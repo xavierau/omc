@@ -192,7 +192,7 @@ Set in the Forge UI under **Site → Environment**. Restart daemons after editin
 | `WAQ_BATCH_DELAY_MS` | Optional — delay between campaign send chunks (default 1000) |
 | `KAPSO_DEFAULT_OPTIN_TEMPLATE_ID` | Optional — platform-default UTILITY template for opt-in prompts (WONB-007) |
 | `STRIPE_SECRET_KEY` | BOOK-014 deposits. Platform **restricted** key (`rk_test_…`/`rk_live_…`), scoped to Connect accounts + account links (write), Checkout Sessions (write), Refunds (write), Events (read). Server only, never `NEXT_PUBLIC_`. Its prefix must match `STRIPE_MODE` or the adapter refuses to start |
-| `STRIPE_WEBHOOK_SECRET` | BOOK-014. Signing secret (`whsec_…`) of the Stripe **Connect** ("connected accounts") endpoint `https://<app>/api/webhooks/payments/stripe` (events: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `refund.updated`, `account.updated`, `account.application.deauthorized`). Unset = the webhook answers 500 and processes nothing |
+| `STRIPE_WEBHOOK_SECRET` | BOOK-014. Signing secret (`whsec_…`) of the Stripe **Connect** ("connected accounts") endpoint `https://<app>/api/webhooks/payments/stripe` (events: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `refund.updated`, `refund.failed`, `account.updated`, `account.application.deauthorized`). Unset = the webhook answers 500 and processes nothing |
 | `STRIPE_MODE` | BOOK-014. `test` or `live`. Events in the other mode are ignored. **No live key before the `next` RCE patch (R66, SEC-NEXT) is in production** |
 
 ## Forge Daemons

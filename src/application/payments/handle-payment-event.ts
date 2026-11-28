@@ -22,7 +22,11 @@
  *   stored, ONLY through a refund id we recorded (W6-fix F1). An id not
  *   recorded yet on a refund_pending deposit (the webhook beat
  *   recordRefundRef) is `retry_later`: the caller releases the claim and
- *   answers 503 so the provider redelivers (F4).
+ *   answers 503 so the provider redelivers (F4). W6c: a failure for the
+ *   refund id recorded on a refunded deposit (Stripe refund.failed after the
+ *   refund succeeded) moves it to refund_failed with a warn line, so staff
+ *   see Retry and the late-refund sweep retries it; any other id changes
+ *   nothing.
  * - payment refunded (Stripe charge.refunded, no refund named): settles none
  *   of our refunds (F1). A paid deposit with no refund attempt of ours that
  *   the provider confirms fully refunded, every refund succeeded, was refunded
@@ -174,6 +178,10 @@ async function onRefundEvent(
     actor: 'provider',
   })
   if (!finished) return 'duplicate'
+  if (deposit.status === 'refunded' && finished.status === 'refund_failed') {
+    const attempt = (await deps.deposits.refundAttemptOf({ depositId: deposit.id, refundRef: event.refundRef })) ?? finished.refundAttempts
+    deps.log('warn', 'deposit.refund_reversed', { depositId: deposit.id, refundRef: event.refundRef, attempt })
+  }
   noteLateRefundFailure(deps.log, finished)
   return 'refund_settled'
 }

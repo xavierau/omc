@@ -70,6 +70,11 @@ describe('deposit transitions (R56, R57)', () => {
     expect(canTransition('lapsed', 'paid')).toBe(false)
     expect(DEPOSIT_TRANSITIONS.kept).toEqual([])
   })
+
+  it('W6c: a refund the provider reports failed after it succeeded: refunded -> refund_failed, and nothing else leaves refunded', () => {
+    expect(canTransition('refunded', 'refund_failed')).toBe(true)
+    expect(DEPOSIT_TRANSITIONS.refunded).toEqual(['refund_failed'])
+  })
   it('holds: 30 min diner, 24 h minus 2 min staff (inside one Checkout Session, review finding 5); refund key per attempt', () => {
     expect(holdMsFor('diner')).toBe(30 * 60_000)
     expect(holdMsFor('staff')).toBe(24 * 3_600_000 - 2 * 60_000)

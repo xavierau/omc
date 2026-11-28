@@ -10,6 +10,7 @@
  *   refund_pending -> refunded | refund_failed
  *   refund_failed -> refund_pending     (Retry)
  *   refund_failed -> refunded           (the provider confirms a refund we had marked failed)
+ *   refunded -> refund_failed           (W6c: the provider reports the refund we recorded failed after it succeeded)
  *   paid -> refunded                    (W6-fix F7: refunded in the provider's dashboard; reason provider_dashboard)
  */
 import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
@@ -28,7 +29,7 @@ export const DEPOSIT_TRANSITIONS: Readonly<Record<DepositStatus, readonly Deposi
   paid: ['refund_pending', 'kept', 'refunded'],
   refund_pending: ['refunded', 'refund_failed'],
   refund_failed: ['refund_pending', 'refunded'],
-  refunded: [],
+  refunded: ['refund_failed'],
   kept: [],
 }
 

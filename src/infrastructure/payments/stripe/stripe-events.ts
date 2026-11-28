@@ -7,6 +7,9 @@
  *                                        refund is CREATED, pending or not, and names no refund;
  *                                        it never settles one of our refunds)
  *   refund.updated (succeeded/failed/canceled) -> refund_succeeded | refund_failed (by refund id)
+ *   refund.failed                     -> refund_failed (by refund id). W6c: a refund that fails
+ *                                        AFTER it succeeded arrives only here; the refund.updated
+ *                                        sent with it still says succeeded (Stripe test mode, 2026-11-28)
  *   account.updated                   -> account_updated
  *   account.application.deauthorized  -> account_deauthorized
  * Any other type, or one of these in a state that settles nothing, maps to
@@ -72,6 +75,12 @@ export function normalizeStripeEvent(event: Stripe.Event): NormalizedPaymentEven
       if (refund.status === 'succeeded') return [{ ...base, type: 'refund_succeeded', paymentRef, refundRef: refund.id }]
       if (refund.status === 'failed' || refund.status === 'canceled') return [{ ...base, type: 'refund_failed', paymentRef, refundRef: refund.id }]
       return []
+    }
+    case 'refund.failed': {
+      const refund = event.data.object
+      const paymentRef = idOf(refund.payment_intent)
+      if (!paymentRef || refund.status !== 'failed') return []
+      return [{ ...base, type: 'refund_failed', paymentRef, refundRef: refund.id }]
     }
     case 'account.updated': {
       const account = event.data.object

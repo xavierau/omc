@@ -268,6 +268,27 @@ describe('parseWebhook: signature on the raw body, then normalised (R48, R51)', 
     ])
   })
 
+  it('W6c: a refund that fails after it succeeded arrives as refund.failed (refund.updated still says succeeded)', () => {
+    // Shapes as Stripe test mode sent them for card 4000000000005126 (re_3Ugn6XBsmWz9nN6A1IUYuqGs, 2026-11-28):
+    // refund.updated changed only destination_details (status succeeded), refund.failed 2 s later carries failed.
+    expect(gateway.parseWebhook(signed({
+      id: 'evt_w6c_failed', type: 'refund.failed', account: 'acct_1R',
+      data: { object: { id: 're_1', object: 'refund', status: 'failed', failure_reason: 'expired_or_canceled_card', payment_intent: 'pi_1' } },
+    }))).toEqual([
+      { type: 'refund_failed', eventId: 'evt_w6c_failed', livemode: false, accountRef: 'acct_1R', occurredAt: T1, paymentRef: 'pi_1', refundRef: 're_1' },
+    ])
+    expect(gateway.parseWebhook(signed({
+      id: 'evt_w6c_updated', type: 'refund.updated', account: 'acct_1R',
+      data: { object: { id: 're_1', object: 'refund', status: 'succeeded', payment_intent: 'pi_1' } },
+    }))).toEqual([
+      { type: 'refund_succeeded', eventId: 'evt_w6c_updated', livemode: false, accountRef: 'acct_1R', occurredAt: T1, paymentRef: 'pi_1', refundRef: 're_1' },
+    ])
+    // refund.failed only ever names a failed refund; any other status settles nothing.
+    expect(gateway.parseWebhook(signed({
+      id: 'evt_w6c_odd', type: 'refund.failed', account: 'acct_1R', data: { object: { id: 're_1', object: 'refund', status: 'succeeded', payment_intent: 'pi_1' } },
+    }))).toEqual([])
+  })
+
   it('unknown types map to nothing (the route answers 200)', () => {
     expect(gateway.parseWebhook(signed({ id: 'evt_7', type: 'customer.created', data: { object: { id: 'cus_1', object: 'customer' } } }))).toEqual([])
   })

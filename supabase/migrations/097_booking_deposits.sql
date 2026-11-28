@@ -807,8 +807,17 @@ GRANT EXECUTE ON FUNCTION public.record_booking_deposit_refund_ref(uuid, int, te
 --   attempt that recorded that id. refunded -> refunded from refund_pending or
 --   refund_failed, whatever the attempt (an older attempt's success is the
 --   provider's word on money; no further attempt can start from refunded);
---   refund_failed -> only for the current attempt while refund_pending. An id
---   never recorded changes nothing.
+--   refund_failed -> for the current attempt while refund_pending, or (W6c)
+--   from refunded when p_refund_ref is the deposit's refund_ref: the provider
+--   reports the refund we recorded as succeeded has failed after all (Stripe
+--   refund.failed minutes later), so staff see Retry and the late-refund sweep
+--   retries it. An older attempt's failure, or a deposit refunded with no
+--   refund id of ours, changes nothing. An id never recorded changes nothing.
+--   W6c ordering guard: refund_failed -> refunded is refused for an id the
+--   provider already reported failed (a provider refund_failed event for that
+--   id): a provider's failed is terminal, so its "succeeded" arriving later is
+--   an out-of-order delivery (Stripe sends refund.updated succeeded and
+--   refund.failed seconds apart, in no guaranteed order).
 -- - p_attempt NULL, p_refund_ref NULL: changes nothing (W6-fix F1). Stripe's
 --   charge.refunded names no refund and fires while a refund is still
 --   pending, so it never settles one of our attempts; a refund made outside
@@ -843,6 +852,15 @@ BEGIN
     IF NOT FOUND THEN RETURN; END IF;
     IF p_outcome = 'refunded' THEN
       IF NOT v_settleable THEN RETURN; END IF;
+      IF v_deposit.status = 'refund_failed' AND EXISTS (
+        SELECT 1 FROM deposit_events e
+         WHERE e.deposit_id = p_deposit_id AND e.event_type = 'refund_failed'
+           AND e.actor_kind = 'provider' AND e.provider_ref = p_refund_ref
+      ) THEN
+        RETURN;
+      END IF;
+    ELSIF v_deposit.status = 'refunded' THEN
+      IF v_deposit.refund_ref IS DISTINCT FROM p_refund_ref THEN RETURN; END IF;
     ELSIF v_deposit.status <> 'refund_pending' OR v_attempt <> v_deposit.refund_attempts THEN
       RETURN;
     END IF;
@@ -850,8 +868,9 @@ BEGIN
 
   UPDATE booking_deposits d
      SET status = p_outcome, refund_ref = coalesce(p_refund_ref, d.refund_ref), updated_at = now()
-   WHERE d.id = p_deposit_id
+   WHERE d.id = p_deposit_id AND d.status = v_deposit.status
   RETURNING d.* INTO v_deposit;
+  IF NOT FOUND THEN RETURN; END IF;
   PERFORM public.booking_deposit_event(
     v_deposit, CASE WHEN p_outcome = 'refunded' THEN 'refund_succeeded' ELSE 'refund_failed' END,
     p_actor_kind, NULL, p_refund_ref

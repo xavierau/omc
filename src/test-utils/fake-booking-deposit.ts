@@ -326,12 +326,25 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     } else {
       const attempt = [...refs].find(([, ref]) => ref === args.refundRef)?.[0]
       if (attempt === undefined) return null
-      if (args.outcome === 'refunded' ? !settleable : d.status !== 'refund_pending' || attempt !== d.refundAttempts) return null
+      if (args.outcome === 'refunded') {
+        if (!settleable) return null
+        // W6c: a refund the provider already reported failed never succeeds later (a late, out-of-order event).
+        if (d.status === 'refund_failed' && this.providerFailed(d.id, args.refundRef)) return null
+      } else if (d.status === 'refunded') {
+        // W6c: the refund we recorded as succeeded failed after all; only that id moves it.
+        if (d.refundRef !== args.refundRef) return null
+      } else if (d.status !== 'refund_pending' || attempt !== d.refundAttempts) {
+        return null
+      }
     }
     d.status = args.outcome as DepositStatus
     d.refundRef = args.refundRef ?? d.refundRef
     this.event(d, args.outcome === 'refunded' ? 'refund_succeeded' : 'refund_failed', args.actor, null, args.refundRef)
     return this.copy(d)
+  }
+
+  private providerFailed(depositId: string, refundRef: string): boolean {
+    return this.events.some((e) => e.depositId === depositId && e.type === 'refund_failed' && e.actor === 'provider' && e.ref === refundRef)
   }
 
   async recordRefundRef(args: { depositId: string; attempt: number; refundRef: string }) {

@@ -559,6 +559,133 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       expect(depositStatus(staff.deposit!.id)).toBe('refund_failed')
     })
 
+    // W6c (W6b Finding A): the provider reports the refund we recorded as succeeded has failed after all.
+    it('W6c: refunded -> refund_failed only for the recorded refund id, once, actor provider; then staff Retry starts attempt 2', () => {
+      const rid = restaurant()
+      const held = paidCancelled(rid, 'w6c-reversed')
+      const dep = held.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      record(dep, 1, 're_w6c')
+      expect(finish(dep, 1, 'refunded', 're_w6c')).toBe('1')
+      expect(state(dep)).toBe('refunded,1,re_w6c')
+
+      expect(finish(dep, null, 'refund_failed', 're_unknown')).toBe('0')
+      expect(finish(dep, null, 'refund_failed', null)).toBe('0')
+      expect(finish(dep, null, 'refunded', 're_w6c')).toBe('0')
+      expect(state(dep)).toBe('refunded,1,re_w6c')
+
+      expect(finish(dep, null, 'refund_failed', 're_w6c')).toBe('1')
+      expect(state(dep)).toBe('refund_failed,1,re_w6c')
+      expect(events(dep)).toBe('created:system,paid:provider,refund_requested:user,refund_succeeded:provider,refund_failed:provider')
+      expect(psql(`SELECT provider_ref FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_failed'`)).toBe('re_w6c')
+      // Stripe sends refund.updated (failed) and refund.failed: the second is a no-op.
+      expect(finish(dep, null, 'refund_failed', 're_w6c')).toBe('0')
+      expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_failed'`)).toBe('1')
+      expect(psql(`SELECT refund_reason FROM booking_deposits WHERE id = '${dep}'`)).toBe('staff')
+
+      expect(begin(dep, rid, 'refund_failed')).toBe('2')
+      expect(state(dep)).toBe('refund_pending,2,-')
+    })
+
+    it("W6c: an older attempt's id failing, or a dashboard refund with no id of ours, leaves refunded alone", () => {
+      const rid = restaurant()
+      const older = paidCancelled(rid, 'w6c-older')
+      const dep = older.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(finish(dep, 1, 'refund_failed', 're_o1')).toBe('1')
+      expect(begin(dep, rid, 'refund_failed')).toBe('2')
+      record(dep, 2, 're_o2')
+      expect(finish(dep, null, 'refunded', 're_o2')).toBe('1')
+      expect(finish(dep, null, 'refund_failed', 're_o1')).toBe('0')
+      expect(state(dep)).toBe('refunded,2,re_o2')
+
+      const dashboard = paidCancelled(rid, 'w6c-dashboard')
+      expect(settleProvider(dashboard.deposit!.id)).toBe('1')
+      expect(finish(dashboard.deposit!.id, null, 'refund_failed', 're_dash')).toBe('0')
+      expect(state(dashboard.deposit!.id)).toBe('refunded,0,-')
+    })
+
+    it('W6c: three concurrent failed calls for the recorded id -> one transition, one event', async () => {
+      const rid = restaurant()
+      const held = paidCancelled(rid, 'w6c-race')
+      const dep = held.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(finish(dep, 1, 'refunded', 're_race')).toBe('1')
+      const sql = asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', NULL, 'refund_failed', 're_race', 'provider')`)
+      const results = await Promise.all([psqlAsync(sql), psqlAsync(sql), psqlAsync(sql)])
+      expect(results.sort()).toEqual(['0', '0', '1'])
+      expect(state(dep)).toBe('refund_failed,1,re_race')
+      expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_failed'`)).toBe('1')
+    })
+
+    it('W6c: the flip takes the deposit row lock and no booking row lock (lock order deposit then booking is kept)', async () => {
+      const rid = restaurant()
+      const bookingHeld = paidCancelled(rid, 'w6c-lock-booking')
+      const depositHeld = paidCancelled(rid, 'w6c-lock-deposit')
+      for (const h of [bookingHeld, depositHeld]) {
+        expect(begin(h.deposit!.id, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+        expect(finish(h.deposit!.id, 1, 'refunded', `re_${h.deposit!.id.slice(0, 8)}`)).toBe('1')
+      }
+      const flip = (dep: string) =>
+        `SET lock_timeout = '400ms'; SET ROLE service_role; SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', NULL, 'refund_failed', 're_${dep.slice(0, 8)}', 'provider')`
+      const hold = (table: string, id: string) => psqlAsync(`BEGIN; SELECT 1 FROM ${table} WHERE id = '${id}' FOR UPDATE; SELECT pg_sleep(1.5); COMMIT;`)
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+      // Another transaction holds the BOOKING row: the flip does not wait for it.
+      const bookingLock = hold('booking_requests', bookingHeld.row!.id)
+      await wait(500)
+      expect(await psqlAsync(flip(bookingHeld.deposit!.id))).toBe('1')
+      await bookingLock
+
+      // Another transaction holds the DEPOSIT row: the flip waits for it (here: times out, nothing changes).
+      const depositLock = hold('booking_deposits', depositHeld.deposit!.id)
+      await wait(500)
+      await expect(psqlAsync(flip(depositHeld.deposit!.id))).rejects.toThrow(/lock timeout/)
+      await depositLock
+      expect(depositStatus(depositHeld.deposit!.id)).toBe('refunded')
+      expect(await psqlAsync(flip(depositHeld.deposit!.id))).toBe('1')
+    }, 20_000)
+
+    it('W6c: a late-payment refund that flips is claimed by the late-refund sweep as attempt 2 after the backoff', () => {
+      const rid = restaurant()
+      const late = insertAwaiting(rid, 'w6c-late', { phone: '+85291230103' })
+      const dep = late.deposit!.id
+      expire(dep)
+      lapse(200, dep)
+      expect(paid(dep).outcome).toBe('late')
+      expect(finish(dep, 1, 'refunded', 're_late')).toBe('1')
+      expect(finish(dep, null, 'refund_failed', 're_late')).toBe('1')
+      expect(psql(`SELECT status || ',' || refund_reason || ',' || refund_attempts FROM booking_deposits WHERE id = '${dep}'`)).toBe('refund_failed,late_payment,1')
+      claimedAgo(dep, 14)
+      expect(claimLate(rid)).toBe('')
+      claimedAgo(dep, 16)
+      expect(claimLate(rid)).toBe(`${dep}#2`)
+      expect(state(dep)).toBe('refund_pending,2,-')
+    })
+
+    it('W6c r3: order. Succeeded then failed ends refund_failed; failed then a late succeeded for the same id stays refund_failed; an id the provider never failed still settles', () => {
+      const rid = restaurant()
+      const a = paidCancelled(rid, 'w6c-order')
+      const dep = a.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      record(dep, 1, 're_ord')
+      expect(finish(dep, 1, 'refunded', 're_ord')).toBe('1')
+      expect(finish(dep, null, 'refunded', 're_ord')).toBe('0')
+      expect(finish(dep, null, 'refund_failed', 're_ord')).toBe('1')
+      // The out-of-order "succeeded" for the same id arrives after the failure.
+      expect(finish(dep, null, 'refunded', 're_ord')).toBe('0')
+      expect(state(dep)).toBe('refund_failed,1,re_ord')
+      expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_succeeded'`)).toBe('1')
+
+      const b = paidCancelled(rid, 'w6c-never-failed')
+      const depB = b.deposit!.id
+      expect(begin(depB, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      record(depB, 1, 're_nf')
+      expect(finish(depB, 1, 'refund_failed', null)).toBe('1')
+      expect(finish(depB, null, 'refunded', 're_nf')).toBe('1')
+      expect(state(depB)).toBe('refunded,1,re_nf')
+    })
+
     it('finding 1: the late-payment refund claims attempt 1; the stalled list returns only refund_pending rows with no id older than the cutoff', () => {
       const rid = restaurant()
       const late = insertAwaiting(rid, 'late', { phone: '+85291230011' })
