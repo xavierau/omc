@@ -328,8 +328,9 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
       if (attempt === undefined) return null
       if (args.outcome === 'refunded') {
         if (!settleable) return null
-        // W6c: a refund the provider already reported failed never succeeds later (a late, out-of-order event).
-        if (d.status === 'refund_failed' && this.providerFailed(d.id, args.refundRef)) return null
+        // W6c/W6d: a refund the provider already reported failed never succeeds later (a late, out-of-order
+        // event), whatever the deposit's status (W6d: also refund_pending after a staff Retry).
+        if (this.providerFailed(d.id, args.refundRef)) return null
       } else if (d.status === 'refunded') {
         // W6c: the refund we recorded as succeeded failed after all; only that id moves it.
         if (d.refundRef !== args.refundRef) return null

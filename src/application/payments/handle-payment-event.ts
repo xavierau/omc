@@ -22,7 +22,13 @@
  *   stored, ONLY through a refund id we recorded (W6-fix F1). An id not
  *   recorded yet on a refund_pending deposit (the webhook beat
  *   recordRefundRef) is `retry_later`: the caller releases the claim and
- *   answers 503 so the provider redelivers (F4). W6c: a failure for the
+ *   answers 503 so the provider redelivers (F4); an id never recorded on any
+ *   other deposit changes nothing and is not looked up. W6d: the event is a
+ *   snapshot sent in no guaranteed order, so its type only routes it: the
+ *   refund's CURRENT status is read from the provider and settles it
+ *   (pending -> ignored; the provider unreachable -> retry_later), and a
+ *   refund id the provider reported failed never ends a deposit refunded
+ *   (the store refuses it too). W6c: a failure for the
  *   refund id recorded on a refunded deposit (Stripe refund.failed after the
  *   refund succeeded) moves it to refund_failed with a warn line, so staff
  *   see Retry and the late-refund sweep retries it; any other id changes
@@ -40,7 +46,13 @@
 import type { BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { BookingRequest } from '@/domain/entities/booking-request'
 import type { BookingDepositStore, PaymentLog } from '@/domain/ports/booking-deposit'
-import type { NormalizedPaymentEvent, PaymentGatewayRegistry, PaymentProviderCode } from '@/domain/ports/payment-gateway'
+import {
+  PaymentGatewayError,
+  type NormalizedPaymentEvent,
+  type PaymentGatewayRegistry,
+  type PaymentProviderCode,
+  type ProviderRefundStatus,
+} from '@/domain/ports/payment-gateway'
 import { sameMoney } from '@/domain/value-objects/money'
 import { issueRefund } from './issue-refund'
 import { noteLateRefundFailure } from './late-refund-retries'
@@ -166,21 +178,43 @@ async function onRefundEvent(
   if (event.accountRef !== deposit.providerAccountId) return reject(deps, 'account_mismatch', { eventId: event.eventId, depositId: deposit.id })
   // F4: our refund call has not recorded this id yet (the webhook won the race): decide on a redelivery.
   // Looked up BEFORE settling, so an id recorded in between is never read as "an earlier attempt".
-  if (deposit.status === 'refund_pending' && (await deps.deposits.refundAttemptOf({ depositId: deposit.id, refundRef: event.refundRef })) === null) {
-    deps.log('warn', 'payment.refund_ref_not_recorded_yet', { eventId: event.eventId, depositId: deposit.id, attempt: deposit.refundAttempts })
+  const recordedFor = await deps.deposits.refundAttemptOf({ depositId: deposit.id, refundRef: event.refundRef })
+  if (recordedFor === null) {
+    if (deposit.status === 'refund_pending') {
+      deps.log('warn', 'payment.refund_ref_not_recorded_yet', { eventId: event.eventId, depositId: deposit.id, attempt: deposit.refundAttempts })
+      return 'retry_later'
+    }
+    // Not a refund of ours (never recorded): settles nothing whatever its status, so the provider is not asked.
+    return 'duplicate'
+  }
+  // W6d: the event is a snapshot in no guaranteed order; the provider's current status decides.
+  const at = { eventId: event.eventId, depositId: deposit.id, refundRef: event.refundRef }
+  let status: ProviderRefundStatus
+  try {
+    status = await deps.registry.get(code).getRefundStatus({ accountRef: deposit.providerAccountId, refundRef: event.refundRef })
+  } catch (err) {
+    // Never settle on the payload instead: the claim is released and the provider redelivers (F4 path).
+    if (!(err instanceof PaymentGatewayError)) throw err
+    deps.log('warn', 'payment.refund_status_unavailable', { ...at, code: err.code })
     return 'retry_later'
+  }
+  if (status === 'pending') {
+    deps.log('info', 'payment.refund_still_pending', at)
+    return 'ignored'
+  }
+  if ((status === 'succeeded') !== (event.type === 'refund_succeeded')) {
+    deps.log('warn', 'payment.refund_event_stale', { ...at, eventType: event.type, provider: status })
   }
   const finished = await deps.deposits.finishRefund({
     depositId: deposit.id,
     attempt: null,
-    outcome: event.type === 'refund_succeeded' ? 'refunded' : 'refund_failed',
+    outcome: status === 'succeeded' ? 'refunded' : 'refund_failed',
     refundRef: event.refundRef,
     actor: 'provider',
   })
   if (!finished) return 'duplicate'
   if (deposit.status === 'refunded' && finished.status === 'refund_failed') {
-    const attempt = (await deps.deposits.refundAttemptOf({ depositId: deposit.id, refundRef: event.refundRef })) ?? finished.refundAttempts
-    deps.log('warn', 'deposit.refund_reversed', { depositId: deposit.id, refundRef: event.refundRef, attempt })
+    deps.log('warn', 'deposit.refund_reversed', { depositId: deposit.id, refundRef: event.refundRef, attempt: recordedFor })
   }
   noteLateRefundFailure(deps.log, finished)
   return 'refund_settled'

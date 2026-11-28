@@ -1,0 +1,56 @@
+# W6d unit tests (AC-1, AC-3). Touched-file runs, vitest.
+
+## RED at base d83557d3 (W6d test file only, no source change), 2026-11-28T16:20:47Z
+     × A succeeded -> refunded; A failed -> refund_failed; Retry -> refund_pending (B); a late "succeeded" for A -> stays refund_pending; B settles 13ms
+     × A pending; A failed -> refund_failed; Retry -> refund_pending (B); a late "succeeded" for A (the W6c open risk) -> stays refund_pending 3ms
+     × payload says succeeded, provider says failed -> the refund_failed path 2ms
+     × payload says failed, provider says succeeded -> refunded 2ms
+     × provider says pending (payload ok=true) -> ignored, info payment.refund_still_pending, nothing changed 1ms
+     × provider says pending (payload ok=false) -> ignored, info payment.refund_still_pending, nothing changed 1ms
+     × getRefundStatus throws -> retry_later (503, claim released), nothing changed; the redelivery settles 1ms
+     × a refund id we never recorded is not looked up at the provider (changes nothing, as before) 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { received: true, …(1) } to deeply equal { received: true, …(1) }
+AssertionError: expected { received: true, …(1) } to deeply equal { received: true, …(1) }
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(1) }
+AssertionError: expected 'refund_failed' to be 'refunded' // Object.is equality
+AssertionError: expected { received: true, …(1) } to deeply equal { received: true, …(1) }
+AssertionError: expected { status: 200, body: { …(2) } } to deeply equal { status: 503, …(1) }
+AssertionError: expected undefined to be +0 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)
+VITEST_EXIT=1
+   (passed at base, the guard: 'a succeeded for an older ref the provider never failed still settles (money back)')
+
+## GREEN: W6d code, payment/domain/adapter/webhook test files, 2026-11-28T16:25:11Z
+ ✓ src/application/payments/__tests__/payment-threats.test.ts > R53: the amount comes from the stored rule only > startDeposit takes no amount: the session is created for rule × party, in the account currency 0ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the staff-Retry race (owner 2026-11-29) > A succeeded -> refunded; A failed -> refund_failed; Retry -> refund_pending (B); a late "succeeded" for A -> stays refund_pending; B settles 13ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the staff-Retry race (owner 2026-11-29) > A pending; A failed -> refund_failed; Retry -> refund_pending (B); a late "succeeded" for A (the W6c open risk) -> stays refund_pending 2ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > payload says succeeded, provider says failed -> the refund_failed path 2ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > payload says failed, provider says succeeded -> refunded 2ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > provider says pending (payload ok=true) -> ignored, info payment.refund_still_pending, nothing changed 1ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > provider says pending (payload ok=false) -> ignored, info payment.refund_still_pending, nothing changed 1ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > getRefundStatus throws -> retry_later (503, claim released), nothing changed; the redelivery settles 2ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > a succeeded for an older ref the provider never failed still settles (money back) 1ms
+ ✓ src/application/payments/__tests__/w6d-refund-provider-state.test.ts > W6d: the provider, not the payload, decides the outcome > a refund id we never recorded is not looked up at the provider (changes nothing, as before) 2ms
+ ✓ src/domain/value-objects/__tests__/booking-config.test.ts > templateBodies and templateCandidates (BOOK-002) > resolves strings per kind × language and drops anything else 0ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > GET /v1/refunds/<id> with the Stripe-Account header 1ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > Stripe succeeded -> succeeded 1ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > Stripe pending -> pending 0ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > Stripe requires_action -> pending 0ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > Stripe failed -> failed 0ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > Stripe canceled -> failed 0ms
+ ✓ src/application/payments/__tests__/refund-redrive.test.ts > finding 2: refund webhooks settle through the attempt that created the refund id > an older attempt’s refund id that succeeds -> refunded (provider truth on money), and no further attempt runs 2ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > HTTP 500 api_error -> PaymentGatewayError undefined with no Stripe text 502ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > HTTP 403 invalid_request_error -> PaymentGatewayError secret_key_required with no Stripe text 1ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6d getRefundStatus: the refund as Stripe holds it now, on the connected account > HTTP 404 invalid_request_error -> PaymentGatewayError resource_missing with no Stripe text 1ms
+ ✓ src/domain/value-objects/__tests__/booking-config-deposit.test.ts > deposit amount (R53) > per guest 100 × 8 → 80000 minor 0ms
+ ✓ src/domain/__tests__/booking-deposit-domain.test.ts > R53: the deposit amount is computed on the server from the stored rule > per guest 100 × 8 -> 80000 minor; flat 300 -> 30000 0ms
+ Test Files  123 passed (123)
+      Tests  1977 passed (1977)
+VITEST_EXIT=0
+
+## GREEN after the walk's log-key fix (payment.refund_event_stale data key event -> eventType), 2026-11-28T16:43:13Z
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+VITEST_EXIT=0

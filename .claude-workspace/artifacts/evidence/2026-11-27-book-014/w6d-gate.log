@@ -1,0 +1,6 @@
+# W6d gate (AC-5): resource-lock heavy, foreground, 2026-11-28T16:43:38Z
+TSC_EXIT=0
+VITEST_EXIT=0
+ Test Files  775 passed | 20 skipped (795)
+      Tests  9142 passed | 197 skipped | 2 todo (9341)
+# end 2026-11-28T16:44:26Z

@@ -806,18 +806,23 @@ GRANT EXECUTE ON FUNCTION public.record_booking_deposit_refund_ref(uuid, int, te
 -- - p_attempt NULL, p_refund_ref given (a refund webhook): matched to the
 --   attempt that recorded that id. refunded -> refunded from refund_pending or
 --   refund_failed, whatever the attempt (an older attempt's success is the
---   provider's word on money; no further attempt can start from refunded);
+--   provider's word on money; no further attempt can start from refunded),
+--   unless the provider reported that id failed (guard below);
 --   refund_failed -> for the current attempt while refund_pending, or (W6c)
 --   from refunded when p_refund_ref is the deposit's refund_ref: the provider
 --   reports the refund we recorded as succeeded has failed after all (Stripe
 --   refund.failed minutes later), so staff see Retry and the late-refund sweep
 --   retries it. An older attempt's failure, or a deposit refunded with no
 --   refund id of ours, changes nothing. An id never recorded changes nothing.
---   W6c ordering guard: refund_failed -> refunded is refused for an id the
---   provider already reported failed (a provider refund_failed event for that
---   id): a provider's failed is terminal, so its "succeeded" arriving later is
---   an out-of-order delivery (Stripe sends refund.updated succeeded and
---   refund.failed seconds apart, in no guaranteed order).
+--   W6c/W6d ordering guard: -> refunded is refused, from refund_pending or
+--   refund_failed, for an id the provider already reported failed (a provider
+--   refund_failed event for that id): a provider's failed is terminal, so its
+--   "succeeded" arriving later is an out-of-order delivery (Stripe sends
+--   refund.updated succeeded and refund.failed seconds apart, in no
+--   guaranteed order). W6d: this holds after a staff Retry too (refund_pending,
+--   a newer attempt), so an older attempt's success settles only for an id the
+--   provider never failed. The app also settles on the refund's current status
+--   read from the provider, never on the event payload; this is the backstop.
 -- - p_attempt NULL, p_refund_ref NULL: changes nothing (W6-fix F1). Stripe's
 --   charge.refunded names no refund and fires while a refund is still
 --   pending, so it never settles one of our attempts; a refund made outside
@@ -852,7 +857,7 @@ BEGIN
     IF NOT FOUND THEN RETURN; END IF;
     IF p_outcome = 'refunded' THEN
       IF NOT v_settleable THEN RETURN; END IF;
-      IF v_deposit.status = 'refund_failed' AND EXISTS (
+      IF EXISTS (
         SELECT 1 FROM deposit_events e
          WHERE e.deposit_id = p_deposit_id AND e.event_type = 'refund_failed'
            AND e.actor_kind = 'provider' AND e.provider_ref = p_refund_ref

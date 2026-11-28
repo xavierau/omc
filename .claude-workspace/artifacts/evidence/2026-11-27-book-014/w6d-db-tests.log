@@ -1,0 +1,26 @@
+# W6d DB tests (AC-2), src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts on the scratch DB of scripts/book-014/scratch-db.sh up (97 migrations 001..097 incl. the W6d 097 change, 'applied 97 migrations'). RUN_DB_TESTS=1 PGPORT=55496.
+# Each run re-applies one version of finish_booking_deposit_refund with CREATE OR REPLACE (extracted from 097). The base function (d83557d3) IS the mutant the brief names: the W6d diff is exactly the removed 'v_deposit.status = ''refund_failed'' AND' condition.
+
+## RED = MUTANT: base function (status condition restored), W6d tests + the re-seeded finding-2 test, 2026-11-28T16:24:05Z
+applied finish-base.sql
+       × W6d: the staff-Retry race. A succeeded, A failed, Retry (attempt 2, B): a late succeeded for A changes nothing; B settles 743ms
+       × W6d: a provider-failed id never moves a deposit to refunded, from refund_pending or refund_failed; an older id the provider never failed still settles 572ms
+       × W6d: concurrent late succeeded for the provider-failed id and succeeded for the current id -> only the current id settles, one event 642ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '1' to be '0' // Object.is equality
+AssertionError: expected '1' to be '0' // Object.is equality
+AssertionError: expected [ '0', '0', '1' ] to deeply equal [ '0', '1', '0' ]
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed | 43 skipped (48)
+VITEST_EXIT=1
+
+## GREEN: W6d function, whole file, 2026-11-28T16:24:11Z
+applied finish-w6d.sql
+ Test Files  1 passed (1)
+      Tests  48 passed (48)
+VITEST_EXIT=0
+
+## Regression: other deposit DB tests, W6d function, 2026-11-28T16:24:59Z
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+VITEST_EXIT=0

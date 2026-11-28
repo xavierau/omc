@@ -19,6 +19,7 @@ import {
   type PaymentGatewayErrorCode,
   type PaymentGatewayPort,
   type ProviderAccountStatus,
+  type ProviderRefundStatus,
   type RefundRequest,
   type RefundResult,
   type WebhookRequest,
@@ -67,6 +68,12 @@ async function call<T>(op: string, run: () => Promise<T>): Promise<T> {
 export function sessionExpiry(requested: Date, now: Date): number {
   const ms = Math.min(Math.max(requested.getTime(), now.getTime() + SESSION_MIN_MS), now.getTime() + SESSION_MAX_MS)
   return Math.ceil(ms / 1000)
+}
+
+/** failed and canceled are terminal failures; pending and requires_action are not final yet. */
+function refundStatus(refund: Stripe.Refund): ProviderRefundStatus {
+  if (refund.status === 'succeeded') return 'succeeded'
+  return refund.status === 'failed' || refund.status === 'canceled' ? 'failed' : 'pending'
 }
 
 export function createStripeGateway(options: StripeGatewayOptions): PaymentGatewayPort {
@@ -161,8 +168,7 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
         }
         throw gatewayError('refunds.create', err)
       }
-      const status = refund.status === 'succeeded' ? 'succeeded' : refund.status === 'failed' || refund.status === 'canceled' ? 'failed' : 'pending'
-      return { refundRef: refund.id, status }
+      return { refundRef: refund.id, status: refundStatus(refund) }
     },
 
     /**
@@ -177,6 +183,11 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
       if (!charge?.refunded) return false
       const refunds = await call('refunds.list', () => stripe.refunds.list({ payment_intent: paymentRef, limit: 100 }, { stripeAccount: accountRef }))
       return refunds.data.length > 0 && !refunds.has_more && refunds.data.every((r) => r.status === 'succeeded')
+    },
+
+    /** W6d: the refund as Stripe holds it now, on the connected account (events are unordered snapshots). */
+    async getRefundStatus({ accountRef, refundRef }): Promise<ProviderRefundStatus> {
+      return refundStatus(await call('refunds.retrieve', () => stripe.refunds.retrieve(refundRef, {}, { stripeAccount: accountRef })))
     },
 
     parseWebhook({ rawBody, headers }: WebhookRequest): NormalizedPaymentEvent[] {

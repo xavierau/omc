@@ -51,6 +51,9 @@ export type RefundResult =
    */
   | { refundRef: null; status: 'already_refunded' }
 
+/** W6d: a refund's status at the provider right now (provider-specific states folded to three). */
+export type ProviderRefundStatus = 'succeeded' | 'pending' | 'failed'
+
 export interface ProviderAccountStatus {
   chargesEnabled: boolean
   detailsSubmitted: boolean
@@ -141,6 +144,13 @@ export interface PaymentGatewayPort {
    * has succeeded (none pending, failed or canceled). Throws PaymentGatewayError when it cannot tell.
    */
   confirmFullyRefunded(input: { accountRef: string; paymentRef: string }): Promise<boolean>
+  /**
+   * W6d: the refund's CURRENT status at the provider. Refund webhooks are snapshots delivered in no
+   * guaranteed order, so a refund event settles on this, never on its payload. A failed or canceled
+   * refund is 'failed' (terminal); anything not final yet is 'pending'. Throws PaymentGatewayError
+   * when it cannot tell.
+   */
+  getRefundStatus(input: { accountRef: string; refundRef: string }): Promise<ProviderRefundStatus>
 
   /** Verifies the signature on the raw body first (throws WebhookSignatureError), then normalises. */
   parseWebhook(request: WebhookRequest): NormalizedPaymentEvent[]

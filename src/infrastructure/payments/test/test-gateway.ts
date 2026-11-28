@@ -19,6 +19,7 @@ import {
   type PaymentGatewayErrorCode,
   type PaymentGatewayPort,
   type ProviderAccountStatus,
+  type ProviderRefundStatus,
   type RefundRequest,
   type RefundResult,
   type WebhookRequest,
@@ -78,7 +79,7 @@ export interface TestGatewayOptions {
   now?: () => Date
 }
 
-type FailableOp = 'createHostedPayment' | 'refund' | 'expireHostedPayment' | 'createAccount' | 'confirmFullyRefunded'
+type FailableOp = 'createHostedPayment' | 'refund' | 'expireHostedPayment' | 'createAccount' | 'confirmFullyRefunded' | 'getRefundStatus'
 
 export class TestPaymentGateway implements PaymentGatewayPort {
   readonly code = 'test' as const
@@ -90,6 +91,7 @@ export class TestPaymentGateway implements PaymentGatewayPort {
   readonly refunds = new Map<string, TestRefund>()
   readonly calls: Record<FailableOp | 'getAccountStatus', number> = {
     createHostedPayment: 0, refund: 0, expireHostedPayment: 0, createAccount: 0, getAccountStatus: 0, confirmFullyRefunded: 0,
+    getRefundStatus: 0,
   }
   /** The next refund settles as this (a real provider can answer pending, then settle by webhook). */
   refundOutcome: TestRefundStatus = 'succeeded'
@@ -215,6 +217,14 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     if (!session) throw new PaymentGatewayError('not_found', 'test payment not found')
     const refunds = this.refundsOf(paymentRef)
     return this.fullyRefunded(session) && refunds.length > 0 && refunds.every((r) => r.status === 'succeeded')
+  }
+
+  /** W6d: the refund's status in this provider's own store now (settleRefund changes it). */
+  async getRefundStatus({ accountRef, refundRef }: { accountRef: string; refundRef: string }): Promise<ProviderRefundStatus> {
+    this.maybeFail('getRefundStatus')
+    const refund = this.refunds.get(refundRef)
+    if (!refund || refund.accountRef !== accountRef) throw new PaymentGatewayError('not_found', 'test refund not found')
+    return refund.status
   }
 
   // ---- webhooks -----------------------------------------------------------

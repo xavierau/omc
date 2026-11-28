@@ -163,11 +163,18 @@ describe('finding 2: refund webhooks settle through the attempt that created the
 
   it('an older attempt’s refund id that succeeds -> refunded (provider truth on money), and no further attempt runs', async () => {
     const w = paymentWorld()
-    const { s, re1 } = await failedThenRetrying(w)
+    // W6d: attempt 1 failed in the app (no provider failure for re1); a ref the provider reported failed never settles.
+    const s = await paidAndCancelled(w)
     w.gateway.refundOutcome = 'pending'
-    expect((await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).ok).toBe(true)
+    await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })
+    const re1 = row(w, s.deposit.id).refundRef!
+    await w.ledger.finishRefund({ depositId: s.deposit.id, attempt: 1, outcome: 'refund_failed', refundRef: null, actor: 'system' })
+    // Staff Retry claimed attempt 2; its refund call is still in flight.
+    await w.ledger.beginRefund({
+      depositId: s.deposit.id, restaurantId: RESTAURANT, from: 'refund_failed', reason: 'staff', bookingStatuses: [],
+      actor: { kind: 'user', userId: STAFF }, at: w.now(),
+    })
     expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundAttempts: 2 })
-    expect(row(w, s.deposit.id).refundRef).not.toBe(re1)
 
     expect((await w.deliver(w.gateway.settleRefund(re1, true))).body).toEqual({ received: true, outcomes: ['refund_settled'] })
     expect(row(w, s.deposit.id).status).toBe('refunded')

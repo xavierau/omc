@@ -38,8 +38,14 @@ export interface BeginRefundArgs {
  * Review finding 2: a refund settles only through the attempt that created it.
  * - `attempt` set (the refund call of that attempt): settles only while that is the current attempt.
  * - `attempt` null (a refund webhook): `refundRef` is matched to the attempt it was recorded for;
- *   succeeded -> refunded from any attempt (the provider's word on money), failed -> refund_failed only
- *   for the current attempt; an id never recorded changes nothing.
+ *   an id never recorded changes nothing.
+ *   - refunded: from refund_pending or refund_failed, whatever the attempt (an older attempt that
+ *     really succeeded is money back), EXCEPT for an id the provider already reported failed (a
+ *     provider refund_failed event for it), in every status: a provider's failed is terminal, so a
+ *     later "succeeded" for it is an out-of-order delivery (W6c, W6d).
+ *   - refund_failed: while refund_pending, only for the current attempt; from refunded, only for the
+ *     deposit's own recorded `refundRef` (the refund we recorded as succeeded failed after all, W6c).
+ *   The caller passes the provider's CURRENT refund status, never a webhook payload's (W6d).
  * W6-fix F1: `attempt` null with a null `refundRef` settles nothing (a payment-level "refunded" event,
  * Stripe charge.refunded, fires while a refund is still pending); see `settleProviderRefund`.
  */

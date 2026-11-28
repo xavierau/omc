@@ -214,6 +214,43 @@ describe('W6-fix F7 confirmFullyRefunded: the charge is fully refunded and every
   })
 })
 
+describe('W6d getRefundStatus: the refund as Stripe holds it now, on the connected account', () => {
+  const refund = (status: string) => ({ id: 're_1', object: 'refund', status, payment_intent: 'pi_1' })
+
+  it('GET /v1/refunds/<id> with the Stripe-Account header', async () => {
+    const { gateway, sent } = stubbedStripe(() => ({ status: 200, json: refund('succeeded') }))
+    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toBe('succeeded')
+    expect(sent).toHaveLength(1)
+    expect(sent[0].method).toBe('GET')
+    expect(sent[0].path).toBe('/v1/refunds/re_1')
+    expect(sent[0].headers.get('stripe-account')).toBe('acct_1R')
+  })
+
+  it.each([
+    ['succeeded', 'succeeded'],
+    ['pending', 'pending'],
+    ['requires_action', 'pending'],
+    ['failed', 'failed'],
+    ['canceled', 'failed'],
+  ])('Stripe %s -> %s', async (stripeStatus, expected) => {
+    const { gateway } = stubbedStripe(() => ({ status: 200, json: refund(stripeStatus) }))
+    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toBe(expected)
+  })
+
+  it.each([
+    [500, 'api_error', undefined, 'unavailable'],
+    [403, 'invalid_request_error', 'secret_key_required', 'rejected'],
+    [404, 'invalid_request_error', 'resource_missing', 'not_found'],
+  ])('HTTP %s %s %s -> PaymentGatewayError %s with no Stripe text', async (status, type, code, expected) => {
+    const { gateway } = stubbedStripe(() => stripeError(status, type, 'No such refund re_1 on acct_1R', code))
+    const err = await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' }).catch((e) => e)
+    expect(err).toBeInstanceOf(PaymentGatewayError)
+    expect(err.code).toBe(expected)
+    expect(err.message).not.toContain('acct_1R')
+    expect(err.message).not.toContain('No such refund')
+  })
+})
+
 const signed = (event: Record<string, unknown>, secret = WHSEC) => {
   const payload = JSON.stringify({ object: 'event', api_version: Stripe.API_VERSION, created: 1, livemode: false, ...event })
   return { rawBody: payload, headers: new Headers({ 'stripe-signature': Stripe.webhooks.generateTestHeaderString({ payload, secret }) }) }
