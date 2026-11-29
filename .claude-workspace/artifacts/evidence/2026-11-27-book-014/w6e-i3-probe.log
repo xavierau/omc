@@ -1,0 +1,7 @@
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+{"at":"2026-11-29T02:48:31.068Z","step":"payment","pi":"pi_3UgyAEBsmWz9nN6A01oYJuUq","status":"succeeded","amount":40000,"currency":"hkd"}
+{"at":"2026-11-29T02:48:32.251Z","step":"partial_refund_outside_app","refund":"re_3UgyAEBsmWz9nN6A04PCFrue","status":"succeeded","amount":10000,"currency":"hkd"}
+{"at":"2026-11-29T02:48:32.776Z","step":"adapter_listRefunds","refunds":[{"refundRef":"re_3UgyAEBsmWz9nN6A04PCFrue","status":"succeeded","amount":{"amountMinor":10000,"currency":"HKD"}}]}
+{"at":"2026-11-29T02:48:33.307Z","step":"issueRefundOnce","status":"refund_failed","adopted":false,"events":["created:system","session_created:system","paid:provider","refund_requested:user","refund_failed:system"]}
+{"at":"2026-11-29T02:48:33.307Z","step":"app_log","lines":[{"level":"warn","event":"deposit.partial_refund_outside_app","data":{"depositId":"dep-w6e-i3","refundedMinor":10000}},{"level":"warn","event":"deposit.refund_failed","data":{"depositId":"dep-w6e-i3","attempt":1,"code":"partial_refund_outside_app"}}]}
+{"at":"2026-11-29T02:48:33.552Z","step":"stripe_refunds_after","count":1,"refunds":[{"id":"re_3UgyAEBsmWz9nN6A04PCFrue","status":"succeeded","amount":10000}]}
