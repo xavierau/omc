@@ -17,11 +17,11 @@ import {
   type DepositStatus,
 } from '@/domain/entities/booking-deposit'
 import type { BookingDepositStore } from '@/domain/ports/booking-deposit'
-import { issueRefund, type IssueRefundDeps } from './issue-refund'
+import { issueRefund, issueRefundOnce, type IssueRefundDeps } from './issue-refund'
 import { isAllowedRedirect } from './resolve-payment-link'
 
 export interface DepositDecisionDeps extends IssueRefundDeps {
-  deposits: Pick<BookingDepositStore, 'findByBookingForRestaurant' | 'beginRefund' | 'finishRefund' | 'recordRefundRef' | 'keep'>
+  deposits: Pick<BookingDepositStore, 'findByBookingForRestaurant' | 'beginRefund' | 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds' | 'keep'>
   now: () => Date
 }
 
@@ -74,7 +74,11 @@ export async function refundDeposit(
   })
 }
 
-/** Retry after refund_failed: a new attempt, so a new idempotency key (R56). */
+/**
+ * Retry after refund_failed: a new attempt, so a new idempotency key (R56). W6d r2: when the provider
+ * already has a refund pending for the payment, none is created and the Retry answers conflict (409)
+ * with the deposit now refund_pending; one that already succeeded ends the deposit refunded.
+ */
 export async function retryDepositRefund(deps: DepositDecisionDeps, input: DepositDecisionInput): Promise<DepositDecisionResult> {
   return withDeposit(deps, input, async (deposit) => {
     const begun = await deps.deposits.beginRefund({
@@ -86,7 +90,9 @@ export async function retryDepositRefund(deps: DepositDecisionDeps, input: Depos
       actor: { kind: 'user', userId: input.actorUserId },
       at: deps.now(),
     })
-    return begun ? issueRefund(deps, begun) : null
+    if (!begun) return null
+    const issued = await issueRefundOnce(deps, begun)
+    return issued.adopted && issued.deposit.status !== 'refunded' ? null : issued.deposit
   })
 }
 

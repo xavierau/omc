@@ -19,6 +19,7 @@ import {
   type PaymentGatewayErrorCode,
   type PaymentGatewayPort,
   type ProviderAccountStatus,
+  type ProviderRefund,
   type ProviderRefundStatus,
   type RefundRequest,
   type RefundResult,
@@ -49,10 +50,14 @@ function codeFor(err: unknown): PaymentGatewayErrorCode {
   return 'unavailable'
 }
 
-/** R64: only Stripe's error type and code travel, never its free text (it can name accounts). */
+/**
+ * R64: only Stripe's error type and code travel, never its free text (it can name accounts). W6d r2:
+ * Stripe sends some refusals with no code (a re-refund after a failed card refund: invalid_request_error,
+ * code null), so the HTTP status stands in for it then (`http_400`).
+ */
 function gatewayError(op: string, err: unknown): PaymentGatewayError {
   const type = err instanceof Stripe.errors.StripeError ? err.type : (err as Error)?.name ?? 'Error'
-  const code = err instanceof Stripe.errors.StripeError ? (err.code ?? '') : ''
+  const code = err instanceof Stripe.errors.StripeError ? (err.code ?? (err.statusCode ? `http_${err.statusCode}` : '')) : ''
   return new PaymentGatewayError(codeFor(err), `stripe ${op} ${type}${code ? ` ${code}` : ''}`)
 }
 
@@ -89,6 +94,8 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
     ...(options.httpClient ? { httpClient: options.httpClient } : {}),
   })
   const now = options.now ?? (() => new Date())
+  const listPage = (accountRef: string, paymentRef: string) =>
+    call('refunds.list', () => stripe.refunds.list({ payment_intent: paymentRef, limit: 100 }, { stripeAccount: accountRef }))
 
   return {
     code: 'stripe',
@@ -181,8 +188,15 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
       )
       const charge = typeof intent.latest_charge === 'object' ? intent.latest_charge : null
       if (!charge?.refunded) return false
-      const refunds = await call('refunds.list', () => stripe.refunds.list({ payment_intent: paymentRef, limit: 100 }, { stripeAccount: accountRef }))
+      const refunds = await listPage(accountRef, paymentRef)
       return refunds.data.length > 0 && !refunds.has_more && refunds.data.every((r) => r.status === 'succeeded')
+    },
+
+    /** W6d r2: one page of 100 covers any deposit; more than that is "cannot tell", so the caller creates nothing. */
+    async listRefunds({ accountRef, paymentRef }): Promise<ProviderRefund[]> {
+      const refunds = await listPage(accountRef, paymentRef)
+      if (refunds.has_more) throw new PaymentGatewayError('rejected', 'stripe refunds.list more than one page')
+      return refunds.data.map((r) => ({ refundRef: r.id, status: refundStatus(r) }))
     },
 
     /** W6d: the refund as Stripe holds it now, on the connected account (events are unordered snapshots). */

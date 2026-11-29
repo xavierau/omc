@@ -54,6 +54,12 @@ export type RefundResult =
 /** W6d: a refund's status at the provider right now (provider-specific states folded to three). */
 export type ProviderRefundStatus = 'succeeded' | 'pending' | 'failed'
 
+/** W6d r2: one refund on a payment as the provider holds it now. */
+export interface ProviderRefund {
+  refundRef: string
+  status: ProviderRefundStatus
+}
+
 export interface ProviderAccountStatus {
   chargesEnabled: boolean
   detailsSubmitted: boolean
@@ -151,6 +157,12 @@ export interface PaymentGatewayPort {
    * when it cannot tell.
    */
   getRefundStatus(input: { accountRef: string; refundRef: string }): Promise<ProviderRefundStatus>
+  /**
+   * W6d r2: every refund on the payment now, whoever made it. Asked before any new refund is
+   * created, so a refund that is pending or succeeded is never requested twice. Throws
+   * PaymentGatewayError when it cannot tell (then nothing is created).
+   */
+  listRefunds(input: { accountRef: string; paymentRef: string }): Promise<ProviderRefund[]>
 
   /** Verifies the signature on the raw body first (throws WebhookSignatureError), then normalises. */
   parseWebhook(request: WebhookRequest): NormalizedPaymentEvent[]

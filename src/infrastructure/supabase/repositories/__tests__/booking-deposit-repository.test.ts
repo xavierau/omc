@@ -77,3 +77,19 @@ describe('W6-fix store methods (F2, F4, F7)', () => {
     expect(await bookingDepositStore.refundAttemptOf({ depositId: 'd-1', refundRef: 're_x' })).toBeNull()
   })
 })
+
+describe('W6d r2 store method', () => {
+  it('adoptProviderRefunds sends the attempt and the refunds as [{ref, status}] and maps the row; no row -> null', async () => {
+    const rec = store([{ ...ROW, status: 'refund_pending', refund_attempts: 2, refund_ref: 're_p' }])
+    const adopted = await bookingDepositStore.adoptProviderRefunds({
+      depositId: 'd-1', attempt: 2, refunds: [{ refundRef: 're_f', status: 'failed' }, { refundRef: 're_p', status: 'pending' }],
+    })
+    expect(adopted).toMatchObject({ status: 'refund_pending', refundAttempts: 2, refundRef: 're_p', bookingId: 'b-1' })
+    expect(rec.queries[0].table).toBe('rpc:adopt_booking_deposit_provider_refunds')
+    expect(rec.queries[0].calls[0]).toEqual([
+      'rpc', { p_deposit_id: 'd-1', p_attempt: 2, p_refunds: [{ ref: 're_f', status: 'failed' }, { ref: 're_p', status: 'pending' }] },
+    ])
+    store([])
+    expect(await bookingDepositStore.adoptProviderRefunds({ depositId: 'd-1', attempt: 2, refunds: [] })).toBeNull()
+  })
+})

@@ -10,6 +10,7 @@ import { expireDeposits } from '../expire-deposits'
 import { refundDeposit, retryDepositRefund } from '../deposit-decisions'
 import { LATE_REFUND_BACKOFF_BASE_MS, redriveStalledRefunds } from '../redrive-stalled-refunds'
 import { ACCOUNT_REF, RESTAURANT, paymentWorld } from '@/test-utils/payment-world'
+import { PaymentGatewayError } from '@/domain/ports/payment-gateway'
 
 const STAFF = 'staff-user-1'
 type World = ReturnType<typeof paymentWorld>
@@ -141,20 +142,32 @@ describe('W6c ruling r3: delivery order (Stripe sends refund.updated succeeded a
     expect(w.ledger.eventsOf(s.deposit.id)).toHaveLength(events)
   })
 
-  it('a succeeded for an id the provider never reported failed still settles a refund_failed deposit (as before W6c)', async () => {
+  // Replaced in W6d (ruling r3 point 3): an app-side failure no longer fails an attempt that has a provider refund id,
+  // so "refund_failed while its own refund is still open" is unreachable. The r2 equivalent: the provider made the
+  // refund but the app heard a refusal (no id): a webhook for that unrecorded id changes nothing, and Retry adopts it.
+  it('a refund the provider made but the app never recorded: its succeeded webhook changes nothing; Retry adopts it -> refunded, none created', async () => {
     const w = paymentWorld()
     const s = await started(w)
     await w.deliver(w.gateway.completeSession(s.deposit.providerSessionId!))
     w.ledger.setBookingStatus(s.booking.id, 'cancelled')
     w.gateway.refundOutcome = 'pending'
+    const original = w.gateway.refund.bind(w.gateway)
+    w.gateway.refund = async (request) => {
+      await original(request)
+      throw new PaymentGatewayError('rejected', 'test refund rejected')
+    }
     await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })
-    const re1 = row(w, s.deposit.id).refundRef!
-    // The app marks the attempt failed with no refund id (e.g. a provider error), as issueRefund's fail() does.
-    await w.ledger.finishRefund({ depositId: s.deposit.id, attempt: 1, outcome: 'refund_failed', refundRef: null, actor: 'system' })
-    expect(row(w, s.deposit.id).status).toBe('refund_failed')
+    w.gateway.refund = original
+    const re1 = [...w.gateway.refunds.keys()][0]
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_failed', refundRef: null })
 
-    expect((await w.deliver(w.gateway.settleRefund(re1, true))).body).toEqual({ received: true, outcomes: ['refund_settled'] })
-    expect(row(w, s.deposit.id).status).toBe('refunded')
+    expect((await w.deliver(w.gateway.settleRefund(re1, true))).body).toEqual({ received: true, outcomes: ['duplicate'] })
+    expect(row(w, s.deposit.id).status).toBe('refund_failed')
+    const created = w.gateway.refunds.size
+    expect(await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).toMatchObject({
+      ok: true, deposit: { status: 'refunded', refundRef: re1 },
+    })
+    expect(w.gateway.refunds.size).toBe(created)
   })
 
   it('after the flip, Retry with a new id that the provider settles -> refunded', async () => {

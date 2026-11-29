@@ -12,7 +12,7 @@
 import type { BookingRequest, BookingSource, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
 import type { BookingDeposit, DepositActor, NewDepositHold, RefundReason } from '@/domain/entities/booking-deposit'
 import type { MerchantAccountUpdate, MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
-import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
 import type { RoomCheck, RoomRefusal } from '@/domain/services/booking-room'
 
 export type MarkDepositPaidResult =
@@ -36,19 +36,27 @@ export interface BeginRefundArgs {
 
 /**
  * Review finding 2: a refund settles only through the attempt that created it.
- * - `attempt` set (the refund call of that attempt): settles only while that is the current attempt.
- * - `attempt` null (a refund webhook): `refundRef` is matched to the attempt it was recorded for;
- *   an id never recorded changes nothing.
- *   - refunded: from refund_pending or refund_failed, whatever the attempt (an older attempt that
- *     really succeeded is money back), EXCEPT for an id the provider already reported failed (a
- *     provider refund_failed event for it), in every status: a provider's failed is terminal, so a
- *     later "succeeded" for it is an out-of-order delivery (W6c, W6d).
- *   - refund_failed: while refund_pending, only for the current attempt; from refunded, only for the
- *     deposit's own recorded `refundRef` (the refund we recorded as succeeded failed after all, W6c).
- *   The caller passes the provider's CURRENT refund status, never a webhook payload's (W6d).
+ * W6d r2: it sets ONE attempt's provider status (refunded -> succeeded, refund_failed -> failed; CAS as
+ * AttemptProviderStatus) and the deposit follows its attempts; null unless the deposit's status changed.
+ * - `attempt` set (the refund call of that attempt): records `refundRef` for it first. With no
+ *   `refundRef` (an app-side failure, or "already refunded") it settles only an attempt with no id.
+ * - `attempt` null (a refund webhook): `refundRef` is matched to the attempt it was recorded for; an id
+ *   never recorded changes nothing. A failed id never succeeds later (terminal; W6c/W6d). A succeeded
+ *   refund the provider fails later moves a refunded deposit back to refund_failed when no other attempt
+ *   succeeded or is open (W6c). The caller passes the provider's CURRENT refund status, never a webhook
+ *   payload's (W6d).
  * W6-fix F1: `attempt` null with a null `refundRef` settles nothing (a payment-level "refunded" event,
  * Stripe charge.refunded, fires while a refund is still pending); see `settleProviderRefund`.
  */
+/**
+ * W6d r2: the provider status of one refund attempt (097 booking_deposit_refund_attempts.provider_status).
+ * 'unknown' = claimed, or the refund call errored with no answer. failed is terminal; succeeded may only
+ * become failed (the provider failed it after it succeeded, W6c). The deposit's refund status follows its
+ * attempts: refunded when any succeeded, refund_pending while any is unknown or pending, refund_failed
+ * when all failed.
+ */
+export type AttemptProviderStatus = 'unknown' | 'pending' | 'succeeded' | 'failed'
+
 export interface FinishRefundArgs {
   depositId: string
   /** The attempt the refund call made; null = a refund webhook. */
@@ -94,6 +102,14 @@ export interface BookingDepositStore {
    * `olderThanMs` by the database clock (a refund that was never issued), oldest first, at most `limit`.
    */
   listStalledRefunds(limit: number, olderThanMs: number): Promise<BookingDeposit[]>
+  /**
+   * W6d r2 (no duplicate refund request): what the provider has for the payment, adopted for the deposit's
+   * CURRENT attempt `attempt` (null unless the deposit is refund_pending at that attempt). A listed refund
+   * recorded on an attempt gives that attempt its status; a pending or succeeded one recorded nowhere is
+   * recorded on the current attempt if it has no id yet; a current attempt still without one made none
+   * (failed). The deposit then follows its attempts. Returns the deposit after.
+   */
+  adoptProviderRefunds(args: { depositId: string; attempt: number; refunds: readonly ProviderRefund[] }): Promise<BookingDeposit | null>
   /** W6-fix F4: the attempt `refundRef` was recorded for on this deposit, or null when it was never recorded. */
   refundAttemptOf(args: { depositId: string; refundRef: string }): Promise<number | null>
   /**

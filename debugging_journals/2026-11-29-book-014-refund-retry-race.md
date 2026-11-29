@@ -53,3 +53,17 @@ silently lost again.
   deposit can move through after the failure must refuse the id.
 - Never put a key named `event` in `PaymentLog` data.
 - Evidence: `.claude-workspace/artifacts/evidence/2026-11-27-book-014/w6d-*` (unit, DB, walk, gate).
+
+## Follow-up (rulings r2 and r3, same day): one state per refund, and no duplicate refund requests
+- **Problem.** The owner asked: "If it will eventually be back, we need a state to record and then update. Don't duplicate request." The deposit's status was the only record. A timeout ended the deposit refund_failed even when Stripe had made the refund, and a Retry could then ask for a second refund while the first was still open.
+- **Fix: per-attempt state.**
+  - 097 `booking_deposit_refund_attempts` gains `provider_status` (unknown / pending / succeeded / failed) and `provider_status_at`.
+  - The status changes by CAS: unknown and pending can move to anything, succeeded can only move to failed (Stripe fails refunds after they succeed: the W6c reversal, seen again on this walk), and failed is terminal.
+  - The deposit follows its attempts: refunded if any attempt succeeded, refund_pending while any attempt is unknown or pending, refund_failed only when every attempt failed.
+  - An app-side failure, which names no refund, fails only an attempt that has no refund id.
+- **Fix: no duplicate request.**
+  - `issueRefund` calls `listRefunds` (Stripe `refunds.list` on the connected account) before every refunds.create.
+  - If a refund is pending or succeeded, nothing is created. `adopt_booking_deposit_provider_refunds` records that refund on an attempt, and a Retry answers 409, or refunded if the refund already succeeded.
+  - An `unavailable` error (network, timeout or 5xx) leaves the attempt unknown, so the stalled re-drive reconciles it with the same idempotency key.
+- **Found.** Stripe refuses a re-refund after `expired_or_canceled_card` with `invalid_request_error`, code null ("A previous attempt to refund charge … failed"). Stripe's docs say to "arrange an alternative way to provide your customer with a refund" (https://docs.stripe.com/refunds#failed-refunds). The gateway error now carries `http_<status>` when Stripe sends no code. Behaviour is unchanged.
+- **Prevention.** Keep the provider's state per provider object, and derive the aggregate from it. Ask the provider what exists before creating anything that moves money. A call that got no answer is "unknown", never "failed".

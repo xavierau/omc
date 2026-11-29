@@ -135,17 +135,13 @@ describe('W6d: the provider, not the payload, decides the outcome', () => {
     expect(row(w, s.deposit.id).status).toBe('refunded')
   })
 
-  it('a succeeded for an older ref the provider never failed still settles (money back)', async () => {
+  // Replaced in W6d (ruling r3 point 3): the older-attempt case is unreachable under r2; its reachable form is a
+  // refund id still open at the provider, which an app-side failure cannot fail, and which settles when it succeeds.
+  it('an app-side failure cannot fail an attempt whose refund is open at the provider; its success settles (money back)', async () => {
     const w = paymentWorld()
     const s = await staffRefund(w, 'pending')
-    // The app marks attempt 1 failed with no provider failure (as issueRefund's fail() on a provider error).
-    await w.ledger.finishRefund({ depositId: s.deposit.id, attempt: 1, outcome: 'refund_failed', refundRef: null, actor: 'system' })
-    // Staff Retry claims attempt 2; its refund call is still in flight (no id yet).
-    await w.ledger.beginRefund({
-      depositId: s.deposit.id, restaurantId: RESTAURANT, from: 'refund_failed', reason: 'staff', bookingStatuses: [],
-      actor: { kind: 'user', userId: STAFF }, at: w.now(),
-    })
-    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundAttempts: 2 })
+    expect(await w.ledger.finishRefund({ depositId: s.deposit.id, attempt: 1, outcome: 'refund_failed', refundRef: null, actor: 'system' })).toBeNull()
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundRef: s.refA })
 
     expect((await w.deliver(w.gateway.settleRefund(s.refA, true))).body).toEqual({ received: true, outcomes: ['refund_settled'] })
     expect(row(w, s.deposit.id)).toMatchObject({ status: 'refunded', refundRef: s.refA })

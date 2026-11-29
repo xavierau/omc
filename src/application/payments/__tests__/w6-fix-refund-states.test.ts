@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'vitest'
 import { expireDeposits } from '../expire-deposits'
 import { keepDeposit, refundDeposit, retryDepositRefund } from '../deposit-decisions'
-import { LATE_REFUND_BACKOFF_BASE_MS, LATE_REFUND_BACKOFF_FACTOR, LATE_REFUND_MAX_ATTEMPTS, redriveStalledRefunds } from '../redrive-stalled-refunds'
+import { LATE_REFUND_BACKOFF_BASE_MS, LATE_REFUND_BACKOFF_FACTOR, LATE_REFUND_MAX_ATTEMPTS, STALLED_REFUND_AFTER_MS, redriveStalledRefunds } from '../redrive-stalled-refunds'
 import { ACCOUNT_REF, RESTAURANT, paymentWorld } from '@/test-utils/payment-world'
 import type { RefundRequest } from '@/domain/ports/payment-gateway'
 
@@ -79,20 +79,21 @@ describe('F1: a payment-level "refunded" event settles none of our refunds', () 
     expect(w.ledger.eventsOf(s.deposit.id)).not.toContain('refund_succeeded:provider')
   })
 
-  it('F1 a refund_failed deposit (an attempt of ours) is not marked refunded by charge.refunded; Retry finds it already refunded', async () => {
+  // Changed in W6d (ruling r3 point 2): no answer is unknown (refund_pending); the stalled re-drive adopts the dashboard refund.
+  it('F1 a refund_pending deposit (an attempt of ours, no answer) is not marked refunded by charge.refunded; the re-drive adopts the refund', async () => {
     const w = paymentWorld()
     const s = await paidAndCancelled(w)
     w.gateway.failNext('refund', 'unavailable')
     await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })
-    expect(row(w, s.deposit.id).status).toBe('refund_failed')
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundRef: null })
     // Someone refunds it in the dashboard meanwhile.
     expect((await w.deliver(w.gateway.refundExternally(paymentOf(w, s.deposit.id)))).body).toEqual({ received: true, outcomes: ['ignored'] })
-    expect(row(w, s.deposit.id).status).toBe('refund_failed')
-    // Staff Retry (a new attempt) gets the provider's "already refunded": refunded, no second refund.
+    expect(row(w, s.deposit.id).status).toBe('refund_pending')
+    // The stalled re-drive lists the provider's refunds first: it adopts the succeeded one, no second refund.
     const before = w.gateway.refunds.size
-    expect(await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).toMatchObject({
-      ok: true, deposit: { status: 'refunded', refundAttempts: 2 },
-    })
+    w.advance(STALLED_REFUND_AFTER_MS + 60_000)
+    expect(await redriveStalledRefunds(w.redriveDeps)).toMatchObject({ refundsRedriven: 1 })
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refunded', refundAttempts: 1 })
     expect(w.gateway.refunds.size).toBe(before)
   })
 })

@@ -66,7 +66,15 @@ export interface DepositPaid {
 export interface HandlePaymentEventDeps {
   deposits: Pick<
     BookingDepositStore,
-    'findBySession' | 'findByPaymentRef' | 'markPaid' | 'lapseExpired' | 'finishRefund' | 'recordRefundRef' | 'refundAttemptOf' | 'settleProviderRefund'
+    | 'findBySession'
+    | 'findByPaymentRef'
+    | 'markPaid'
+    | 'lapseExpired'
+    | 'finishRefund'
+    | 'recordRefundRef'
+    | 'adoptProviderRefunds'
+    | 'refundAttemptOf'
+    | 'settleProviderRefund'
   >
   registry: PaymentGatewayRegistry
   now: () => Date

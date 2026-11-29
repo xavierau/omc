@@ -405,16 +405,17 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       expect(attempts(dep)).toBe('1=re_1,2=re_2')
     })
 
-    it('finding 2: an older attempt’s id that succeeds -> refunded (from refund_pending), and no Retry can start after it', () => {
+    // Replaced in W6d (ruling r3 point 3): attempt 2 in flight while an older attempt's id succeeds is unreachable under r2.
+    // The r2 equivalent: attempt 1 failed in the app (no id), the provider has re_1 pending; Retry (attempt 2) adopts it
+    // instead of a new refund; it succeeds -> refunded, and no Retry can start after it.
+    it('finding 2 (r2): Retry adopts the provider refund re_1 that is still pending; it succeeds -> refunded, and no Retry can start after it', () => {
       const rid = restaurant()
       const held = paidCancelled(rid, 'older-success')
       const dep = held.deposit!.id
       expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
-      // W6d: attempt 1 failed in the app (actor system, no id), so the provider never reported re_1 failed.
-      record(dep, 1, 're_1')
       expect(psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', 1, 'refund_failed', NULL, 'system')`))).toBe('1')
       expect(begin(dep, rid, 'refund_failed')).toBe('2')
-      record(dep, 2, 're_2')
+      expect(adopt(dep, 2, [['re_1', 'pending']])).toBe('refund_pending,2,re_1')
       expect(finish(dep, null, 'refunded', 're_1')).toBe('1')
       expect(state(dep)).toBe('refunded,2,re_1')
       expect(finish(dep, 2, 'refunded', 're_2')).toBe('0')
@@ -679,11 +680,13 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       expect(state(dep)).toBe('refund_failed,1,re_ord')
       expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_succeeded'`)).toBe('1')
 
+      // Changed in W6d (ruling r3 point 3): an app-side failure no longer fails an attempt with a provider id, so the
+      // never-failed id settles from refund_pending.
       const b = paidCancelled(rid, 'w6c-never-failed')
       const depB = b.deposit!.id
       expect(begin(depB, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
       record(depB, 1, 're_nf')
-      expect(finish(depB, 1, 'refund_failed', null)).toBe('1')
+      expect(finish(depB, 1, 'refund_failed', null)).toBe('0')
       expect(finish(depB, null, 'refunded', 're_nf')).toBe('1')
       expect(state(depB)).toBe('refunded,1,re_nf')
     })
@@ -730,16 +733,16 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       expect(state(depF)).toBe('refund_failed,1,re_w6d_f')
       expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id IN ('${depP}', '${depF}') AND event_type = 'refund_succeeded'`)).toBe('0')
 
-      // An older attempt the app failed (actor system, no id): the provider never failed its id, so its success settles.
+      // Replaced in W6d (ruling r3 point 3): an app-side failure cannot fail an attempt whose provider id is open, so a
+      // never-failed id stays refund_pending and its success settles (the reachable form of "older attempt").
       const older = paidCancelled(rid, 'w6d-older')
       const depO = older.deposit!.id
       expect(begin(depO, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
       record(depO, 1, 're_w6d_o1')
-      expect(psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${depO}', 1, 'refund_failed', NULL, 'system')`))).toBe('1')
-      expect(begin(depO, rid, 'refund_failed')).toBe('2')
-      record(depO, 2, 're_w6d_o2')
+      expect(psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${depO}', 1, 'refund_failed', NULL, 'system')`))).toBe('0')
+      expect(state(depO)).toBe('refund_pending,1,re_w6d_o1')
       expect(finish(depO, null, 'refunded', 're_w6d_o1')).toBe('1')
-      expect(state(depO)).toBe('refunded,2,re_w6d_o1')
+      expect(state(depO)).toBe('refunded,1,re_w6d_o1')
     })
 
     it('W6d: concurrent late succeeded for the provider-failed id and succeeded for the current id -> only the current id settles, one event', async () => {
@@ -756,6 +759,104 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       expect(results).toEqual(['0', '1', '0'])
       expect(state(dep)).toBe('refunded,2,re_w6d_c2')
       expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_succeeded'`)).toBe('1')
+    })
+
+    const pstatus = (dep: string) =>
+      psql(`SELECT string_agg(attempt || '=' || provider_status || (CASE WHEN provider_status_at IS NULL THEN '' ELSE '@' END), ',' ORDER BY attempt) FROM booking_deposit_refund_attempts WHERE deposit_id = '${dep}'`)
+    const adopt = (dep: string, attempt: number, refunds: Array<[string, string]>) =>
+      psql(asService(`SELECT status || ',' || refund_attempts || ',' || coalesce(refund_ref, '-') FROM public.adopt_booking_deposit_provider_refunds('${dep}', ${attempt}, '${JSON.stringify(refunds.map(([ref, status]) => ({ ref, status })))}'::jsonb)`))
+
+    it('W6d r2: provider_status is set from the call and the webhooks; failed is terminal, succeeded only becomes failed, CHECK refuses others', () => {
+      const rid = restaurant()
+      const a = paidCancelled(rid, 'w6d-r2-cas')
+      const dep = a.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(pstatus(dep)).toBe('1=unknown')
+      record(dep, 1, 're_r2_a')
+      expect(pstatus(dep)).toBe('1=pending@')
+      expect(finish(dep, null, 'refunded', 're_r2_a')).toBe('1')
+      expect(pstatus(dep)).toBe('1=succeeded@')
+      expect(finish(dep, null, 'refunded', 're_r2_a')).toBe('0')
+      // The provider fails it after it succeeded (W6c): succeeded -> failed, the deposit follows.
+      expect(finish(dep, null, 'refund_failed', 're_r2_a')).toBe('1')
+      expect(pstatus(dep)).toBe('1=failed@')
+      expect(state(dep)).toBe('refund_failed,1,re_r2_a')
+      // failed is terminal: a late succeeded, or a second failed, changes nothing.
+      expect(finish(dep, null, 'refunded', 're_r2_a')).toBe('0')
+      expect(finish(dep, null, 'refund_failed', 're_r2_a')).toBe('0')
+      expect(pstatus(dep)).toBe('1=failed@')
+      expect(error(`UPDATE booking_deposit_refund_attempts SET provider_status = 'canceled' WHERE deposit_id = '${dep}'`)).toMatch(/check constraint/)
+      expect(error(asService(`SELECT public.booking_deposit_set_attempt_status('${dep}', 1, 'unknown')`))).toMatch(/not allowed|permission denied/)
+    })
+
+    it('W6d r2: the deposit follows its attempts: any succeeded -> refunded; any unknown or pending -> refund_pending; all failed -> refund_failed', () => {
+      const rid = restaurant()
+      const a = paidCancelled(rid, 'w6d-r2-derive')
+      const dep = a.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(finish(dep, 1, 'refund_failed', 're_r2_d1')).toBe('1')
+      expect(state(dep)).toBe('refund_failed,1,re_r2_d1')
+      expect(begin(dep, rid, 'refund_failed')).toBe('2')
+      expect(state(dep)).toBe('refund_pending,2,-')
+      expect(pstatus(dep)).toBe('1=failed@,2=unknown')
+      // An app-side failure naming no refund settles an attempt with no id (all failed again).
+      expect(psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', 2, 'refund_failed', NULL, 'system')`))).toBe('1')
+      expect(state(dep)).toBe('refund_failed,2,-')
+      expect(begin(dep, rid, 'refund_failed')).toBe('3')
+      record(dep, 3, 're_r2_d3')
+      // ... but not an attempt that has a provider refund id: the provider's status rules.
+      expect(psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', 3, 'refund_failed', NULL, 'system')`))).toBe('0')
+      expect(state(dep)).toBe('refund_pending,3,re_r2_d3')
+      expect(finish(dep, null, 'refunded', 're_r2_d3')).toBe('1')
+      expect(state(dep)).toBe('refunded,3,re_r2_d3')
+      expect(pstatus(dep)).toBe('1=failed@,2=failed@,3=succeeded@')
+      expect(events(dep)).toBe(
+        'created:system,paid:provider,refund_requested:user,refund_failed:provider,refund_requested:user,refund_failed:system,refund_requested:user,refund_succeeded:provider'
+      )
+    })
+
+    it('W6d r2: adopt. A pending refund the provider has (recorded or not) is adopted, the new attempt made none; a succeeded one ends refunded; only refund_pending at that attempt', () => {
+      const rid = restaurant()
+      // Attempt 1 failed in the app (no id), but the provider made re_r2_p (pending, recorded nowhere).
+      const a = paidCancelled(rid, 'w6d-r2-adopt')
+      const dep = a.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', 1, 'refund_failed', NULL, 'system')`))).toBe('1')
+      expect(begin(dep, rid, 'refund_failed')).toBe('2')
+      expect(adopt(dep, 1, [['re_r2_p', 'pending']])).toBe('')
+      expect(adopt(dep, 2, [['re_r2_p', 'pending']])).toBe('refund_pending,2,re_r2_p')
+      expect(pstatus(dep)).toBe('1=failed@,2=pending@')
+      expect(attempts(dep)).toBe('1=-,2=re_r2_p')
+      expect(finish(dep, null, 'refunded', 're_r2_p')).toBe('1')
+      expect(state(dep)).toBe('refunded,2,re_r2_p')
+
+      // A listed refund recorded on an attempt takes its status there; an unrecorded live one goes on the current attempt.
+      const b = paidCancelled(rid, 'w6d-r2-adopt-b')
+      const depB = b.deposit!.id
+      expect(begin(depB, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      record(depB, 1, 're_r2_b1')
+      expect(finish(depB, 1, 'refund_failed', 're_r2_b1')).toBe('1')
+      expect(begin(depB, rid, 'refund_failed')).toBe('2')
+      expect(error(asService(`SELECT public.adopt_booking_deposit_provider_refunds('${depB}', 2, '[{"ref":"re_x","status":"canceled"}]'::jsonb)`))).toMatch(/bad refund/)
+      expect(adopt(depB, 2, [['re_r2_b1', 'failed'], ['re_r2_b2', 'pending']])).toBe('refund_pending,2,re_r2_b2')
+      expect(pstatus(depB)).toBe('1=failed@,2=pending@')
+
+      // A succeeded one the provider has, recorded nowhere, on a timed-out attempt (no id): refunded, one event.
+      const c = paidCancelled(rid, 'w6d-r2-adopt-c')
+      const depC = c.deposit!.id
+      expect(begin(depC, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(adopt(depC, 1, [['re_r2_c0', 'failed'], ['re_r2_c', 'succeeded']])).toBe('refunded,1,re_r2_c')
+      expect(pstatus(depC)).toBe('1=succeeded@')
+      expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${depC}' AND event_type = 'refund_succeeded' AND actor_kind = 'provider' AND provider_ref = 're_r2_c'`)).toBe('1')
+      // Not refund_pending any more: nothing changes.
+      expect(adopt(depC, 1, [['re_r2_c', 'failed']])).toBe('')
+      expect(pstatus(depC)).toBe('1=succeeded@')
+    })
+
+    it('W6d r2: anon and authenticated cannot execute the adopt RPC', () => {
+      for (const role of ['anon', 'authenticated']) {
+        expect(error(`SET ROLE ${role}; SELECT public.adopt_booking_deposit_provider_refunds('${randomUUID()}', 1, '[]'::jsonb)`)).toMatch(/permission denied/)
+      }
     })
 
     it('finding 1: the late-payment refund claims attempt 1; the stalled list returns only refund_pending rows with no id older than the cutoff', () => {

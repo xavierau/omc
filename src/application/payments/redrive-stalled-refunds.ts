@@ -6,8 +6,11 @@
  * the call). It is re-driven with the SAME attempt, so the same idempotency
  * key: a refund the provider did make comes back instead of a second one, and
  * one past the key window is answered "already refunded" (finding 1c).
- * A re-drive that fails ends refund_failed (staff see Retry), so a row is
- * swept at most until it gets an answer.
+ * A re-drive the provider refuses ends refund_failed (staff see Retry); one
+ * with no answer stays refund_pending and is swept again, so a row is swept
+ * until it gets an answer. W6d r2: the re-drive first lists the payment's
+ * refunds at the provider and adopts a pending or succeeded one instead of
+ * calling again (issue-refund.ts).
  *
  * W6-fix F2: the same step then retries late-payment refunds that ended
  * refund_failed, each as a new attempt, with backoff and a cap
@@ -32,7 +35,7 @@ export const REDRIVE_BATCH = 50
 const REDRIVE_CONCURRENCY = 5
 
 export interface RedriveRefundsDeps {
-  deposits: Pick<BookingDepositStore, 'listStalledRefunds' | 'claimLateRefundRetries' | 'finishRefund' | 'recordRefundRef'>
+  deposits: Pick<BookingDepositStore, 'listStalledRefunds' | 'claimLateRefundRetries' | 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds'>
   registry: PaymentGatewayRegistry
   log: PaymentLog
 }

@@ -19,6 +19,7 @@ import type { StaffBookingDeps } from '@/application/booking/staff-booking-share
 import type { BookingMessageInput, BookingRequestStore, BookingSendResult } from '@/domain/ports/booking'
 import type { DepositDecisionDeps, StaffDepositLinkDeps } from '@/application/payments/deposit-decisions'
 import { decideBookingRequest, type DecideBookingDeps } from '@/application/booking/decide-booking-request'
+import { STALLED_REFUND_AFTER_MS, redriveStalledRefunds } from '@/application/payments/redrive-stalled-refunds'
 
 const world: { staff: StaffBookingDeps | null; decisions: DepositDecisionDeps | null; link: StaffDepositLinkDeps | null } = {
   staff: null,
@@ -309,13 +310,17 @@ describe('decline of a paid booking -> automatic refund (AC-12, R56)', () => {
     expect(buildBookingText('declined', 'zh_hk', deps.sent[0].details)).toContain('你的訂金 HK$400 將會退回。')
   })
 
-  it('the provider refuses: the decline stands, the deposit is refund_failed (Retry), the message still says it will be refunded', async () => {
+  // Changed in W6d (ruling r3 point 2): no answer from the provider is unknown (refund_pending), reconciled by the stalled re-drive.
+  it('the provider gives no answer: the decline stands, the deposit stays refund_pending, and the re-drive refunds it', async () => {
     const id = await paidDinerBooking()
     pw.gateway.failNext('refund')
     const result = await decideBookingRequest(decideDeps(), { restaurantId: RESTAURANT, userId: STAFF, bookingId: id, decision: 'declined' })
-    expect(result).toMatchObject({ ok: true, booking: { status: 'declined', deposit: { status: 'refund_failed' } } })
+    expect(result).toMatchObject({ ok: true, booking: { status: 'declined', deposit: { status: 'refund_pending' } } })
     expect(pw.ledger.booking(id)!.status).toBe('declined')
-    expect(depositOf(id)!.status).toBe('refund_failed')
+    expect(depositOf(id)!.status).toBe('refund_pending')
+    pw.advance(STALLED_REFUND_AFTER_MS + 60_000)
+    await redriveStalledRefunds(pw.redriveDeps)
+    expect(depositOf(id)!.status).toBe('refunded')
   })
 
   it('a booking without a deposit declines as before (no refund line, no provider call)', async () => {

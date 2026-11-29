@@ -251,6 +251,61 @@ describe('W6d getRefundStatus: the refund as Stripe holds it now, on the connect
   })
 })
 
+describe('W6d r2: a refusal with no Stripe code carries the HTTP status instead (no message text)', () => {
+  it('refunds.create 400 invalid_request_error, code null -> rejected, "stripe refunds.create StripeInvalidRequestError http_400"', async () => {
+    const { gateway } = stubbedStripe(() => stripeError(400, 'invalid_request_error', 'A previous attempt to refund charge ch_1 to card card_1 failed'))
+    const err = await gateway
+      .refund({ accountRef: 'acct_1R', paymentRef: 'pi_1', amount: money(20000, 'HKD'), idempotencyKey: 'refund:dep:2' })
+      .catch((e) => e)
+    expect(err).toBeInstanceOf(PaymentGatewayError)
+    expect(err.code).toBe('rejected')
+    expect(err.message).toBe('stripe refunds.create StripeInvalidRequestError http_400')
+  })
+})
+
+describe('W6d r2 listRefunds: every refund on the payment, on the connected account', () => {
+  const list = (rows: Array<[string, string]>, hasMore = false) => ({
+    object: 'list', has_more: hasMore, url: '/v1/refunds',
+    data: rows.map(([id, status]) => ({ id, object: 'refund', status, payment_intent: 'pi_1' })),
+  })
+
+  it('GET /v1/refunds?payment_intent=pi_1&limit=100 with the Stripe-Account header; statuses mapped', async () => {
+    const { gateway, sent } = stubbedStripe(() => ({
+      status: 200,
+      json: list([['re_a', 'failed'], ['re_b', 'canceled'], ['re_c', 'pending'], ['re_d', 'requires_action'], ['re_e', 'succeeded']]),
+    }))
+    expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([
+      { refundRef: 're_a', status: 'failed' },
+      { refundRef: 're_b', status: 'failed' },
+      { refundRef: 're_c', status: 'pending' },
+      { refundRef: 're_d', status: 'pending' },
+      { refundRef: 're_e', status: 'succeeded' },
+    ])
+    expect(sent).toHaveLength(1)
+    expect(sent[0].method).toBe('GET')
+    expect(sent[0].path).toBe('/v1/refunds')
+    expect(sent[0].headers.get('stripe-account')).toBe('acct_1R')
+  })
+
+  it('no refunds -> []', async () => {
+    const { gateway } = stubbedStripe(() => ({ status: 200, json: list([]) }))
+    expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([])
+  })
+
+  it('more than one page -> PaymentGatewayError (cannot tell, so the caller creates nothing)', async () => {
+    const { gateway } = stubbedStripe(() => ({ status: 200, json: list([['re_a', 'failed']], true) }))
+    await expect(gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).rejects.toBeInstanceOf(PaymentGatewayError)
+  })
+
+  it('a Stripe failure is a PaymentGatewayError with no Stripe text', async () => {
+    const { gateway } = stubbedStripe(() => stripeError(500, 'api_error', 'Something about acct_1R went wrong'))
+    const err = await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' }).catch((e) => e)
+    expect(err).toBeInstanceOf(PaymentGatewayError)
+    expect(err.code).toBe('unavailable')
+    expect(err.message).not.toContain('acct_1R')
+  })
+})
+
 const signed = (event: Record<string, unknown>, secret = WHSEC) => {
   const payload = JSON.stringify({ object: 'event', api_version: Stripe.API_VERSION, created: 1, livemode: false, ...event })
   return { rawBody: payload, headers: new Headers({ 'stripe-signature': Stripe.webhooks.generateTestHeaderString({ payload, secret }) }) }

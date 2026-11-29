@@ -19,6 +19,7 @@ import {
   type PaymentGatewayErrorCode,
   type PaymentGatewayPort,
   type ProviderAccountStatus,
+  type ProviderRefund,
   type ProviderRefundStatus,
   type RefundRequest,
   type RefundResult,
@@ -79,7 +80,7 @@ export interface TestGatewayOptions {
   now?: () => Date
 }
 
-type FailableOp = 'createHostedPayment' | 'refund' | 'expireHostedPayment' | 'createAccount' | 'confirmFullyRefunded' | 'getRefundStatus'
+type FailableOp = 'createHostedPayment' | 'refund' | 'expireHostedPayment' | 'createAccount' | 'confirmFullyRefunded' | 'getRefundStatus' | 'listRefunds'
 
 export class TestPaymentGateway implements PaymentGatewayPort {
   readonly code = 'test' as const
@@ -91,7 +92,7 @@ export class TestPaymentGateway implements PaymentGatewayPort {
   readonly refunds = new Map<string, TestRefund>()
   readonly calls: Record<FailableOp | 'getAccountStatus', number> = {
     createHostedPayment: 0, refund: 0, expireHostedPayment: 0, createAccount: 0, getAccountStatus: 0, confirmFullyRefunded: 0,
-    getRefundStatus: 0,
+    getRefundStatus: 0, listRefunds: 0,
   }
   /** The next refund settles as this (a real provider can answer pending, then settle by webhook). */
   refundOutcome: TestRefundStatus = 'succeeded'
@@ -225,6 +226,14 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     const refund = this.refunds.get(refundRef)
     if (!refund || refund.accountRef !== accountRef) throw new PaymentGatewayError('not_found', 'test refund not found')
     return refund.status
+  }
+
+  /** W6d r2: every refund on the payment in this provider's store, oldest first. */
+  async listRefunds({ accountRef, paymentRef }: { accountRef: string; paymentRef: string }): Promise<ProviderRefund[]> {
+    this.maybeFail('listRefunds')
+    return this.refundsOf(paymentRef)
+      .filter((r) => r.accountRef === accountRef)
+      .map((r) => ({ refundRef: r.id, status: r.status }))
   }
 
   // ---- webhooks -----------------------------------------------------------

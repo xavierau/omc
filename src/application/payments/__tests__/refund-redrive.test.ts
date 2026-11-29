@@ -54,6 +54,8 @@ async function stalledAt(w: World, phone: string) {
 const row = (w: World, id: string) => w.ledger.deposits.get(id)!
 
 describe('finding 1a: a redelivered late payment re-drives a refund that was never issued', () => {
+  // Changed in W6d (ruling r3 point 2): 'unavailable' now leaves the attempt unknown and calls no finishRefund (so no 500);
+  // a refusal ('rejected') still records refund_failed, so it is the call that fails here to keep the 500 + redelivery path.
   it('refund call throws AND finishRefund throws -> 500; the redelivery is a duplicate payment yet the refund runs once more with the same key', async () => {
     const w = paymentWorld()
     const s = await started(w)
@@ -63,7 +65,7 @@ describe('finding 1a: a redelivered late payment re-drives a refund that was nev
     const delivery = w.gateway.completeSession(s.deposit.providerSessionId!)
     const keys = refundKeys(w)
 
-    w.gateway.failNext('refund', 'unavailable')
+    w.gateway.failNext('refund', 'rejected')
     w.ledger.failNext = 'finishRefund'
     expect(await w.deliver(delivery)).toEqual({ status: 500, body: { error: 'processing_failed' } })
     expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundReason: 'late_payment', refundRef: null, refundAttempts: 1 })
@@ -110,13 +112,18 @@ describe('finding 1b: the cron sweep re-drives stalled refunds', () => {
     expect(row(w, withRef.deposit.id).refundRef).not.toBeNull()
   })
 
-  it('a re-drive whose provider call fails ends refund_failed (staff see Retry) and is not swept again', async () => {
+  // Changed in W6d (ruling r3 point 2): no answer is unknown, not failed; the next sweep reconciles it with the same key.
+  it('a re-drive whose provider call gets no answer stays refund_pending and is swept again until it gets one (same key)', async () => {
     const w = paymentWorld()
     const stale = await stalledAt(w, '+85291000001')
     w.advance(STALLED_REFUND_AFTER_MS + 60_000)
+    const keys = refundKeys(w)
     w.gateway.failNext('refund', 'unavailable')
     expect(await redriveStalledRefunds(w.redriveDeps)).toEqual({ refundsRedriven: 1, lateRefundsRetried: 0 })
-    expect(row(w, stale.deposit.id).status).toBe('refund_failed')
+    expect(row(w, stale.deposit.id)).toMatchObject({ status: 'refund_pending', refundRef: null })
+    expect(await redriveStalledRefunds(w.redriveDeps)).toEqual({ refundsRedriven: 1, lateRefundsRetried: 0 })
+    expect(row(w, stale.deposit.id)).toMatchObject({ status: 'refunded', refundAttempts: 1 })
+    expect(keys).toEqual([`refund:${stale.deposit.id}:1`, `refund:${stale.deposit.id}:1`])
     expect(await redriveStalledRefunds(w.redriveDeps)).toEqual({ refundsRedriven: 0, lateRefundsRetried: 0 })
   })
 })
@@ -161,24 +168,24 @@ describe('finding 2: refund webhooks settle through the attempt that created the
     expect(row(w, s.deposit.id).refundRef).not.toBe(re1)
   })
 
-  it('an older attempt’s refund id that succeeds -> refunded (provider truth on money), and no further attempt runs', async () => {
+  // Replaced in W6d (ruling r3 point 3): "attempt 2 in flight while an older attempt's refund succeeds" cannot happen any
+  // more (no new attempt while the provider has a pending refund). The r2 equivalent: Retry while attempt 1's refund is
+  // pending -> 409, nothing created; it then succeeds -> refunded, and no further attempt runs.
+  it('Retry while attempt 1’s refund is pending at the provider -> 409, no refund created; it succeeds -> refunded, and no further attempt runs', async () => {
     const w = paymentWorld()
-    // W6d: attempt 1 failed in the app (no provider failure for re1); a ref the provider reported failed never settles.
     const s = await paidAndCancelled(w)
     w.gateway.refundOutcome = 'pending'
     await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })
     const re1 = row(w, s.deposit.id).refundRef!
-    await w.ledger.finishRefund({ depositId: s.deposit.id, attempt: 1, outcome: 'refund_failed', refundRef: null, actor: 'system' })
-    // Staff Retry claimed attempt 2; its refund call is still in flight.
-    await w.ledger.beginRefund({
-      depositId: s.deposit.id, restaurantId: RESTAURANT, from: 'refund_failed', reason: 'staff', bookingStatuses: [],
-      actor: { kind: 'user', userId: STAFF }, at: w.now(),
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundAttempts: 1 })
+    const calls = w.gateway.calls.refund
+    expect(await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).toEqual({
+      ok: false, reason: 'conflict', status: 'refund_pending',
     })
-    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundAttempts: 2 })
+    expect(w.gateway.calls.refund).toBe(calls)
 
     expect((await w.deliver(w.gateway.settleRefund(re1, true))).body).toEqual({ received: true, outcomes: ['refund_settled'] })
     expect(row(w, s.deposit.id).status).toBe('refunded')
-    const calls = w.gateway.calls.refund
     expect(await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).toEqual({
       ok: false, reason: 'conflict', status: 'refunded',
     })
@@ -188,23 +195,27 @@ describe('finding 2: refund webhooks settle through the attempt that created the
   // W6-fix F1 (ruling): a payment-level "refunded" event (Stripe charge.refunded, no refund id) no longer
   // settles a deposit with an attempt of ours; it fires while a refund is still pending. The money truth
   // comes back on the next attempt instead: the provider answers "already refunded".
+  // Changed in W6d (ruling r3 point 2): no answer leaves the attempt unknown (refund_pending), so an unrecorded id is
+  // retry_later (F4) and the stalled re-drive, not Retry, reconciles it: it adopts the provider's refund, none created.
   it('a refund id we never recorded settles nothing; a payment-level "refunded" event (no refund id) settles nothing either (W6-fix F1)', async () => {
     const w = paymentWorld()
     const s = await paidAndCancelled(w)
     w.gateway.failNext('refund', 'unavailable')
     await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })
-    expect(row(w, s.deposit.id).status).toBe('refund_failed')
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_pending', refundRef: null })
     const event = (id: string, refund: string) =>
       w.gateway.signedEvent({
         id, type: 'refund.settled', livemode: false, account: s.deposit.providerAccountId,
         payment: row(w, s.deposit.id).providerPaymentRef!, refund, ok: true,
       })
-    expect((await w.deliver(event('evt_unknown_ref', 'rf_unknown'))).body).toEqual({ received: true, outcomes: ['duplicate'] })
-    expect(row(w, s.deposit.id).status).toBe('refund_failed')
+    expect(await w.deliver(event('evt_unknown_ref', 'rf_unknown'))).toEqual({ status: 503, body: { error: 'retry_later' } })
+    expect(row(w, s.deposit.id).status).toBe('refund_pending')
     expect((await w.deliver(w.gateway.refundExternally(row(w, s.deposit.id).providerPaymentRef!))).body).toEqual({ received: true, outcomes: ['ignored'] })
-    expect(row(w, s.deposit.id).status).toBe('refund_failed')
-    expect(await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).toMatchObject({
-      ok: true, deposit: { status: 'refunded' },
-    })
+    expect(row(w, s.deposit.id).status).toBe('refund_pending')
+    const refunds = w.gateway.refunds.size
+    w.advance(STALLED_REFUND_AFTER_MS + 60_000)
+    expect(await redriveStalledRefunds(w.redriveDeps)).toEqual({ refundsRedriven: 1, lateRefundsRetried: 0 })
+    expect(row(w, s.deposit.id)).toMatchObject({ status: 'refunded', refundAttempts: 1 })
+    expect(w.gateway.refunds.size).toBe(refunds)
   })
 })

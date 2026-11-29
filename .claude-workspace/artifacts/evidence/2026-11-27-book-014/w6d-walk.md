@@ -79,3 +79,69 @@ stripe listen and next dev stopped; `supabase stop` (volume `supabase_db_whatsap
 `book014-w6b-redis` stopped; scratch DB containers removed; `AGENTS.md` written by next dev removed. Stripe
 test objects left in place (this payment and its failed refund). The local booking token added for this walk
 stays in the walk DB.
+
+---
+
+# W6d r2: per-refund state and no duplicate refund requests, on real Stripe test mode (2026-11-29 UTC 02:04-02:13)
+
+Result: PASS.
+- On 5126, each staff Retry made exactly one refunds.create after listing the payment's refunds (all failed). Stripe refused each one, and Stripe's refund list stayed at 1 refund.
+- On 7726, Retry while Stripe had the refund pending created nothing. Both presses answered 409, the refund was adopted, and the refund list stayed at 1. The deposit then settled refunded from the refund's webhook.
+
+## How it ran
+- Tree `feature/book-014-core` at c7457ad6 plus the r2 working tree.
+- The same isolated stack `whatsapp-crm-w4`. The r2 schema was applied to it: the two `provider_status` columns, plus `booking_deposit_set_attempt_status`, `booking_deposit_settle_from_attempts`, `record_booking_deposit_refund_ref`, `finish_booking_deposit_refund` and `adopt_booking_deposit_provider_refunds` from 097.
+- Redis, `next dev -p 3080`, `stripe listen` (secret = the tree's STRIPE_WEBHOOK_SECRET) and the W6c drivers, as before.
+- After each press, `refunds.list?payment_intent=<pi>` was read on acct_1UgkeeBsmWz9nN6A.
+- A fresh local /b token was minted per booking (local DB only).
+
+## Run 1: card 4000000000005126
+Booking 3738ccda-f738-4c07-a646-652c4473c52e, deposit 6be490b9-b956-485e-a3eb-c78b9bc360f5, payment pi_3UgxUtBsmWz9nN6A0cT5oiRf.
+
+| time (UTC) | what | deposit (status, attempts, ref) | attempts (ref:provider_status) | Stripe refunds.list |
+|---|---|---|---|---|
+| 02:06:20 | staff Decline | refunded,1,re_3UgxUtBsmWz9nN6A0YuKzeaB | 1=re_3UgxUt…YuKzeaB:succeeded | 1: re_3UgxUt…YuKzeaB succeeded |
+| 02:08:25 | refund.failed (evt_3UgxUtBsmWz9nN6A0NiED1SV); the earlier refund.updated evt_3UgxUtBsmWz9nN6A0IbnGtqQ was a duplicate | refund_failed,1,re_3UgxUt…YuKzeaB | 1=…:failed (succeeded -> failed, the W6c reversal) | 1: failed, expired_or_canceled_card |
+| 02:09:11 | staff Retry press 1 | refund_failed,2,- | 1=…:failed 2=-:failed | 1: unchanged |
+| 02:09:39 | staff Retry press 2 | refund_failed,3,- | 1=…:failed 2=-:failed 3=-:failed | 1: unchanged |
+
+- What each press did: listRefunds showed every refund failed, so the app made exactly one refunds.create. Stripe refused it, the attempt ended failed with actor system, and the row shows 退款失敗 HK$200 with 重試退款 again.
+- App log for presses 1 and 2: `deposit.refund_call_failed` with attempt 2 (then 3), code rejected, `"stripe refunds.create StripeInvalidRequestError http_400"`. Stripe sends this refusal with `code: null`, so the HTTP status stands in for the code.
+- deposit_events: created, session_created, paid, refund_requested:user, refund_succeeded:provider (re_3UgxUt…), refund_failed:provider (re_3UgxUt…), then refund_requested:user followed by refund_failed:system for each press.
+- Screenshots: `w6d-r2a-*` (diner), `w6d-r2-5126-refunded-zh.png`, `w6d-r2-5126-after-retry1-zh.png`, `w6d-r2-5126-after-retry2-zh.png`.
+
+## Run 2: card 4000000000007726 (the refund stays pending, then succeeds)
+Booking 7d0bbbac-0b27-48ad-9dc3-97e16d5b47f3, deposit ec0d4584-ba85-41a0-8fa0-3bde9843b25c, payment pi_3UgxZHBsmWz9nN6A0ghrda0V.
+
+| time (UTC) | what | deposit | attempts | Stripe refunds.list |
+|---|---|---|---|---|
+| 02:10:52 | staff Decline | refund_pending,1,re_3UgxZHBsmWz9nN6A0gDYgTrG | 1=re_3UgxZH…gDYgTrG:pending | 1: pending |
+| 02:11:04 | **local-DB setup step** (approved, ruling r3 point 5), shown below | refund_failed,1,- | 1=-:failed | 1: pending |
+| 02:11:32 | staff Retry press 1 | **refund_pending,2,re_3UgxZH…gDYgTrG** | 1=-:failed 2=re_3UgxZH…:pending (adopted) | **1: unchanged, no new refund** |
+| 02:12:45 | Retry press 2 (*) | refund_pending,2,re_3UgxZH… | unchanged | **1: unchanged** |
+| 02:12:49 | refund.updated evt_3UgxZHBsmWz9nN6A0Up4WGhU (Stripe: succeeded) | **refunded,2,re_3UgxZH…** | 2=…:succeeded | 1: succeeded |
+
+The setup step simulates the reachable case where the app heard a refusal although Stripe made refund A:
+
+```
+BEGIN;
+UPDATE booking_deposit_refund_attempts
+   SET refund_ref = NULL, ref_recorded_at = NULL, provider_status = 'failed', provider_status_at = now()
+ WHERE deposit_id = 'ec0d4584-…' AND attempt = 1;
+UPDATE booking_deposits SET status = 'refund_failed', refund_ref = NULL, updated_at = now() WHERE id = 'ec0d4584-…';
+COMMIT;
+```
+
+- Press 1: `POST /api/dashboard/bookings/7d0bbbac-…/deposit/refund 409`, and the app logged `deposit.refund_adopted` (attempt 2, status refund_pending, refundRef re_3UgxZHBsmWz9nN6A0gDYgTrG). No refunds.create was made: the app logs `deposit.refund_call_failed` on every call failure and none appeared, and Stripe's list shows no new refund.
+- Press 2 (*): while refund_pending, the row offers no 重試退款, so the press could not be made in the UI. The same POST the button sends was made from the signed-in staff page. It answered 409 `{"error":"conflict","status":"refund_pending"}` and nothing was created.
+- 409 toast (read-only check): `depositMoveToast` maps a 409 to `deposit_conflict`, which shows `deposit.conflict`. No UI change.
+- deposit_events: created, session_created, paid, refund_requested:user (Decline), refund_requested:user (press 1), refund_succeeded:provider (re_3UgxZH…). There is no refund_failed row, because the setup step wrote none.
+- Screenshots: `w6d-r2b-*` (diner), `w6d-r2-7726-after-retry1-zh.png` (退款處理中 HK$200), `w6d-r2-7726-refunded-zh.png` (已退款 HK$200).
+
+## F-W6d-1 answered
+- Stripe's answer to a re-refund on the 5126 payment of the first W6d walk (probe 2026-11-29, nothing created): `invalid_request_error`, `code: null`, message "A previous attempt to refund charge ch_… to card card_… failed".
+- Documented: "In the rare instance that a refund fails, Stripe notifies you using the refund.failed event … If this occurs, you need to arrange an alternative way to provide your customer with a refund." `expired_or_canceled_card` is listed as "Payment method is canceled by a customer or expired by the partner." Source: https://docs.stripe.com/refunds#failed-refunds (read with `stripe docs /refunds`).
+- So after this failure Stripe will not re-refund the card. Staff Retry stays offered, and each press answers refund_failed with no duplicate refund. Behaviour unchanged, per r2 point 4.
+
+## Teardown
+stripe listen and next dev stopped; `supabase stop` (volume kept); Redis stopped; AGENTS.md removed. Stripe test objects left in place: these two payments and their refunds.

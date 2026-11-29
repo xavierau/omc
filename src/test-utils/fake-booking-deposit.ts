@@ -13,6 +13,7 @@ import type { BookingRequest, BookingStatus, NewBookingRequest } from '@/domain/
 import type { BookingDeposit, DepositActor, DepositStatus, NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
 import type {
+  AttemptProviderStatus,
   BeginRefundArgs,
   BookingDepositStore,
   DepositBookingWriter,
@@ -24,7 +25,7 @@ import type {
   PaymentLog,
   WebhookClaimStore,
 } from '@/domain/ports/booking-deposit'
-import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
 import type { RoomCheck } from '@/domain/services/booking-room'
 
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve))
@@ -315,33 +316,73 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     const d = this.deposits.get(args.depositId)
     if (!d) return null
     const refs = this.attemptsOf(d.id)
-    const settleable = d.status === 'refund_pending' || d.status === 'refund_failed'
+    let attempt: number
     if (args.attempt !== null) {
-      // The refund call of that attempt: records its id, settles only while it is the current attempt.
-      if (args.refundRef !== null && !refs.get(args.attempt)) refs.set(args.attempt, args.refundRef)
-      if (d.status !== 'refund_pending' || d.refundAttempts !== args.attempt) return null
+      // The refund call of that attempt: records its id first.
+      this.noteRef(d, args.attempt, args.refundRef)
+      attempt = args.attempt
+      // W6d r2: an answer naming no refund settles only an attempt that has no refund id.
+      if (args.refundRef === null && refs.get(attempt)) return null
     } else if (args.refundRef === null) {
       // W6-fix F1: a webhook naming no refund settles none of ours.
       return null
     } else {
-      const attempt = [...refs].find(([, ref]) => ref === args.refundRef)?.[0]
-      if (attempt === undefined) return null
-      if (args.outcome === 'refunded') {
-        if (!settleable) return null
-        // W6c/W6d: a refund the provider already reported failed never succeeds later (a late, out-of-order
-        // event), whatever the deposit's status (W6d: also refund_pending after a staff Retry).
-        if (this.providerFailed(d.id, args.refundRef)) return null
-      } else if (d.status === 'refunded') {
-        // W6c: the refund we recorded as succeeded failed after all; only that id moves it.
-        if (d.refundRef !== args.refundRef) return null
-      } else if (d.status !== 'refund_pending' || attempt !== d.refundAttempts) {
-        return null
-      }
+      const found = [...refs].find(([, ref]) => ref === args.refundRef)?.[0]
+      if (found === undefined) return null
+      // W6c/W6d backstop: a refund the provider already reported failed never succeeds later.
+      if (args.outcome === 'refunded' && this.providerFailed(d.id, args.refundRef)) return null
+      attempt = found
     }
-    d.status = args.outcome as DepositStatus
-    d.refundRef = args.refundRef ?? d.refundRef
-    this.event(d, args.outcome === 'refunded' ? 'refund_succeeded' : 'refund_failed', args.actor, null, args.refundRef)
-    return this.copy(d)
+    if (!this.setAttemptStatus(d.id, attempt, args.outcome === 'refunded' ? 'succeeded' : 'failed')) return null
+    const before = d.status
+    this.settleFromAttempts(d, args.actor, args.refundRef)
+    return d.status !== before ? this.copy(d) : null
+  }
+
+  /** W6d r2: deposit id:attempt -> the provider status of that attempt's refund (missing = unknown). */
+  readonly attemptStatus = new Map<string, AttemptProviderStatus>()
+
+  private statusOf(depositId: string, attempt: number): AttemptProviderStatus {
+    return this.attemptStatus.get(`${depositId}:${attempt}`) ?? 'unknown'
+  }
+
+  /** Mirrors 097 booking_deposit_set_attempt_status: unknown/pending -> any; succeeded -> failed only; failed terminal. */
+  private setAttemptStatus(depositId: string, attempt: number, status: Exclude<AttemptProviderStatus, 'unknown'>): boolean {
+    if (!this.attemptsOf(depositId).has(attempt)) return false
+    const current = this.statusOf(depositId, attempt)
+    if (current === status) return false
+    if (!(current === 'unknown' || current === 'pending' || (current === 'succeeded' && status === 'failed'))) return false
+    this.attemptStatus.set(`${depositId}:${attempt}`, status)
+    return true
+  }
+
+  /** Mirrors 097 booking_deposit_note_refund_ref: first id wins per attempt; an id already noted on this deposit is not noted again. */
+  private noteRef(d: StoredDeposit, attempt: number, refundRef: string | null) {
+    if (refundRef === null || attempt < 1 || attempt > d.refundAttempts) return
+    const refs = this.attemptsOf(d.id)
+    if ([...refs.values()].includes(refundRef)) return
+    if (!refs.get(attempt)) refs.set(attempt, refundRef)
+  }
+
+  /** Mirrors 097 booking_deposit_settle_from_attempts. */
+  private settleFromAttempts(d: StoredDeposit, actor: DepositActor['kind'], eventRef: string | null) {
+    if (d.status !== 'refund_pending' && d.status !== 'refund_failed' && d.status !== 'refunded') return
+    const rows = [...this.attemptsOf(d.id)].map(([attempt, ref]) => ({ attempt, ref, status: this.statusOf(d.id, attempt) }))
+    if (rows.length === 0) return
+    const next: DepositStatus = rows.some((r) => r.status === 'succeeded')
+      ? 'refunded'
+      : rows.some((r) => r.status === 'unknown' || r.status === 'pending') ? 'refund_pending' : 'refund_failed'
+    const latest = (st: AttemptProviderStatus) => rows.filter((r) => r.status === st && r.ref).sort((a, b) => b.attempt - a.attempt)[0]?.ref ?? null
+    const ref = latest('succeeded') ?? latest('pending')
+    if (next === d.status && (ref === null || ref === d.refundRef)) return
+    const before = d.status
+    d.status = next
+    d.refundRef = ref ?? eventRef ?? d.refundRef
+    if (next !== before && (next === 'refunded' || next === 'refund_failed')) {
+      this.event(d, next === 'refunded' ? 'refund_succeeded' : 'refund_failed', actor, null, eventRef)
+    } else {
+      this.touch(d)
+    }
   }
 
   private providerFailed(depositId: string, refundRef: string): boolean {
@@ -353,9 +394,34 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     await tick()
     const d = this.deposits.get(args.depositId)
     if (!d) return
-    const refs = this.attemptsOf(d.id)
-    if (!refs.get(args.attempt)) refs.set(args.attempt, args.refundRef)
+    this.noteRef(d, args.attempt, args.refundRef)
+    // W6d r2: the provider answered with a refund, so the attempt is at least pending.
+    if (this.attemptsOf(d.id).get(args.attempt) === args.refundRef) this.setAttemptStatus(d.id, args.attempt, 'pending')
     if (d.status === 'refund_pending' && d.refundAttempts === args.attempt && d.refundRef === null) d.refundRef = args.refundRef
+  }
+
+  /** Mirrors 097 adopt_booking_deposit_provider_refunds (W6d r2). */
+  async adoptProviderRefunds(args: { depositId: string; attempt: number; refunds: readonly ProviderRefund[] }) {
+    this.maybeFail('adoptProviderRefunds')
+    await tick()
+    const d = this.deposits.get(args.depositId)
+    if (!d || d.status !== 'refund_pending' || d.refundAttempts !== args.attempt) return null
+    const refs = this.attemptsOf(d.id)
+    const order = { succeeded: 0, pending: 1, failed: 2 } as const
+    for (const r of [...args.refunds].sort((a, b) => order[a.status] - order[b.status])) {
+      const of = [...refs].find(([, ref]) => ref === r.refundRef)?.[0]
+      if (of !== undefined) this.setAttemptStatus(d.id, of, r.status)
+      else if (r.status !== 'failed' && refs.has(args.attempt) && !refs.get(args.attempt)) {
+        this.noteRef(d, args.attempt, r.refundRef)
+        this.setAttemptStatus(d.id, args.attempt, r.status)
+      }
+    }
+    if (refs.has(args.attempt) && !refs.get(args.attempt)) this.setAttemptStatus(d.id, args.attempt, 'failed')
+    const live = [...refs]
+      .filter(([a, ref]) => ref && (this.statusOf(d.id, a) === 'succeeded' || this.statusOf(d.id, a) === 'pending'))
+      .sort(([a], [b]) => Number(this.statusOf(d.id, b) === 'succeeded') - Number(this.statusOf(d.id, a) === 'succeeded') || b - a)
+    this.settleFromAttempts(d, 'provider', live[0]?.[1] ?? null)
+    return this.copy(d)
   }
 
   async listStalledRefunds(limit: number, olderThanMs: number) {

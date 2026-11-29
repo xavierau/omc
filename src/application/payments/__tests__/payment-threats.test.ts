@@ -9,6 +9,7 @@ import { processPaymentWebhook } from '../process-payment-webhook'
 import { expireDeposits } from '../expire-deposits'
 import { keepDeposit, refundDeposit, retryDepositRefund } from '../deposit-decisions'
 import { resolvePaymentLink } from '../resolve-payment-link'
+import { STALLED_REFUND_AFTER_MS, redriveStalledRefunds } from '../redrive-stalled-refunds'
 import { PaymentGatewayError } from '@/domain/ports/payment-gateway'
 import { hashPaymentLinkToken } from '@/domain/services/payment-link-token'
 import { OTHER_RESTAURANT, PER_GUEST_100, RESTAURANT, paymentWorld } from '@/test-utils/payment-world'
@@ -219,20 +220,21 @@ describe('R56: refund state machine with CAS', () => {
   // W6-fix F1 (ruling): the payment-level "fully refunded" event no longer settles a deposit with an
   // attempt of ours (Stripe sends charge.refunded while a refund is still pending). Retry then gets the
   // provider's "already refunded" and ends refunded, with no second refund.
-  it('a refund call that errors marks refund_failed; a payment-level "refunded" event changes nothing, and Retry ends refunded (W6-fix F1)', async () => {
+  // Changed in W6d (ruling r3 point 2): a call with no answer leaves refund_pending (unknown); the stalled re-drive reconciles it.
+  it('a refund call with no answer stays refund_pending; a payment-level "refunded" event changes nothing, and the re-drive ends refunded (W6-fix F1)', async () => {
     const w = paymentWorld()
     const s = await paidAndCancelled(w)
     w.gateway.failNext('refund', 'unavailable')
     expect(await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })).toMatchObject({
-      ok: true, deposit: { status: 'refund_failed' },
+      ok: true, deposit: { status: 'refund_pending' },
     })
     const payment = w.ledger.deposits.get(s.deposit.id)!.providerPaymentRef!
     await w.deliver(w.gateway.refundExternally(payment))
-    expect(w.ledger.deposits.get(s.deposit.id)?.status).toBe('refund_failed')
+    expect(w.ledger.deposits.get(s.deposit.id)?.status).toBe('refund_pending')
     const refunds = w.gateway.refunds.size
-    expect(await retryDepositRefund(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF })).toMatchObject({
-      ok: true, deposit: { status: 'refunded' },
-    })
+    w.advance(STALLED_REFUND_AFTER_MS + 60_000)
+    await redriveStalledRefunds(w.redriveDeps)
+    expect(w.ledger.deposits.get(s.deposit.id)?.status).toBe('refunded')
     expect(w.gateway.refunds.size).toBe(refunds)
   })
 })

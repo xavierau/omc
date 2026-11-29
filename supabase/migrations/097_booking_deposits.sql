@@ -140,12 +140,20 @@ ALTER TABLE booking_deposits ENABLE ROW LEVEL SECURITY;
 -- an older attempt's success still ends the deposit refunded (the provider's
 -- word on money), its failure changes nothing, and an id never recorded
 -- settles nothing. booking_deposits.refund_ref stays the current attempt's id.
+-- W6d r2: each attempt also carries its refund's provider status, and the
+-- deposit's refund status is derived from them (booking_deposit_settle_from_attempts).
 CREATE TABLE booking_deposit_refund_attempts (
   deposit_id      UUID NOT NULL REFERENCES booking_deposits(id) ON DELETE CASCADE,
   attempt         INTEGER NOT NULL CHECK (attempt >= 1),
   refund_ref      TEXT CHECK (refund_ref IS NULL OR char_length(refund_ref) BETWEEN 1 AND 255),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   ref_recorded_at TIMESTAMPTZ,
+  -- W6d r2: the provider's status of this attempt's refund, set from the refund call's answer and
+  -- from every refund webhook (read back from the provider, never the payload). 'unknown' = claimed,
+  -- or the call errored with no answer. failed is terminal; succeeded may only become failed (a
+  -- provider can fail a refund after it succeeded, W6c). The deposit status follows the attempts.
+  provider_status    TEXT NOT NULL DEFAULT 'unknown' CHECK (provider_status IN ('unknown', 'pending', 'succeeded', 'failed')),
+  provider_status_at TIMESTAMPTZ,
   PRIMARY KEY (deposit_id, attempt),
   CONSTRAINT booking_deposit_refund_attempts_ref_once UNIQUE (deposit_id, refund_ref),
   CONSTRAINT booking_deposit_refund_attempts_ref_time CHECK ((refund_ref IS NULL) = (ref_recorded_at IS NULL))
@@ -777,6 +785,79 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 REVOKE ALL ON FUNCTION public.booking_deposit_note_refund_ref(booking_deposits, int, text) FROM PUBLIC, anon, authenticated;
 
+-- Internal (W6d r2): one attempt's provider status, CAS. unknown and pending
+-- may become anything; succeeded may only become failed (the provider failed
+-- it after it succeeded, W6c); failed is terminal. True when it changed. The
+-- caller holds the deposit row lock.
+CREATE OR REPLACE FUNCTION public.booking_deposit_set_attempt_status(
+  p_deposit_id uuid,
+  p_attempt int,
+  p_status text
+) RETURNS boolean AS $$
+BEGIN
+  IF p_status NOT IN ('pending', 'succeeded', 'failed') THEN
+    RAISE EXCEPTION 'booking_deposit_set_attempt_status: status % is not allowed', p_status USING ERRCODE = '22023';
+  END IF;
+  UPDATE booking_deposit_refund_attempts
+     SET provider_status = p_status, provider_status_at = now()
+   WHERE deposit_id = p_deposit_id AND attempt = p_attempt AND provider_status <> p_status
+     AND (provider_status IN ('unknown', 'pending') OR (provider_status = 'succeeded' AND p_status = 'failed'));
+  RETURN FOUND;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.booking_deposit_set_attempt_status(uuid, int, text) FROM PUBLIC, anon, authenticated;
+
+-- Internal (W6d r2): the deposit's refund status follows its attempts:
+-- refunded when any attempt succeeded; refund_pending while any is unknown or
+-- pending; refund_failed only when every attempt failed. Only a deposit in a
+-- refund state with at least one attempt moves. refund_ref becomes the
+-- deciding refund (the succeeded one, else the pending one, else
+-- p_event_ref, else unchanged).
+-- A move to refunded / refund_failed writes its deposit_events row (actor
+-- p_actor_kind, p_event_ref). Returns the row after (changed or not). The
+-- caller holds the deposit row lock.
+CREATE OR REPLACE FUNCTION public.booking_deposit_settle_from_attempts(
+  p_deposit booking_deposits,
+  p_actor_kind text,
+  p_event_ref text
+) RETURNS booking_deposits AS $$
+DECLARE
+  v_deposit booking_deposits := p_deposit;
+  v_status text;
+  v_ref text;
+BEGIN
+  IF p_deposit.status NOT IN ('refund_pending', 'refund_failed', 'refunded') THEN RETURN p_deposit; END IF;
+  SELECT CASE
+           WHEN bool_or(provider_status = 'succeeded') THEN 'refunded'
+           WHEN bool_or(provider_status IN ('unknown', 'pending')) THEN 'refund_pending'
+           ELSE 'refund_failed'
+         END,
+         coalesce(
+           (array_agg(refund_ref ORDER BY attempt DESC) FILTER (WHERE provider_status = 'succeeded' AND refund_ref IS NOT NULL))[1],
+           (array_agg(refund_ref ORDER BY attempt DESC) FILTER (WHERE provider_status = 'pending' AND refund_ref IS NOT NULL))[1]
+         )
+    INTO v_status, v_ref
+    FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit.id
+  HAVING count(*) > 0;
+  IF v_status IS NULL THEN RETURN p_deposit; END IF;
+  IF v_status = p_deposit.status AND (v_ref IS NULL OR v_ref IS NOT DISTINCT FROM p_deposit.refund_ref) THEN RETURN p_deposit; END IF;
+  UPDATE booking_deposits d
+     SET status = v_status, refund_ref = coalesce(v_ref, p_event_ref, d.refund_ref), updated_at = now()
+   WHERE d.id = p_deposit.id AND d.status = p_deposit.status
+  RETURNING d.* INTO v_deposit;
+  IF NOT FOUND THEN RETURN p_deposit; END IF;
+  IF v_status <> p_deposit.status AND v_status IN ('refunded', 'refund_failed') THEN
+    PERFORM public.booking_deposit_event(
+      v_deposit, CASE WHEN v_status = 'refunded' THEN 'refund_succeeded' ELSE 'refund_failed' END, p_actor_kind, NULL, p_event_ref
+    );
+  END IF;
+  RETURN v_deposit;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.booking_deposit_settle_from_attempts(booking_deposits, text, text) FROM PUBLIC, anon, authenticated;
+
 -- The refund call got an id back (any status): note it for its attempt, and
 -- make it the deposit's refund_ref while that attempt is current and pending
 -- (the stalled-refund sweep then leaves the row to the refund webhook).
@@ -791,6 +872,10 @@ BEGIN
   SELECT * INTO v_deposit FROM booking_deposits WHERE id = p_deposit_id FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;
   PERFORM public.booking_deposit_note_refund_ref(v_deposit, p_attempt, p_refund_ref);
+  -- W6d r2: the provider answered with a refund, so the attempt is at least pending (finish settles it).
+  IF EXISTS (SELECT 1 FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit_id AND attempt = p_attempt AND refund_ref = p_refund_ref) THEN
+    PERFORM public.booking_deposit_set_attempt_status(p_deposit_id, p_attempt, 'pending');
+  END IF;
   UPDATE booking_deposits
      SET refund_ref = p_refund_ref, updated_at = now()
    WHERE id = p_deposit_id AND status = 'refund_pending' AND refund_attempts = p_attempt AND refund_ref IS NULL;
@@ -801,28 +886,21 @@ REVOKE ALL ON FUNCTION public.record_booking_deposit_refund_ref(uuid, int, text)
 GRANT EXECUTE ON FUNCTION public.record_booking_deposit_refund_ref(uuid, int, text) TO service_role;
 
 -- finish: settle a refund under the deposit row lock (review finding 2).
+-- W6d r2: it sets ONE attempt's provider status (succeeded / failed, CAS as
+-- booking_deposit_set_attempt_status) and the deposit follows its attempts
+-- (booking_deposit_settle_from_attempts): refunded when any attempt
+-- succeeded, refund_pending while any is unknown or pending, refund_failed
+-- when all failed. Returns the deposit only when its status changed.
 -- - p_attempt given (the refund call of that attempt): notes p_refund_ref for
---   it, then refund_pending -> p_outcome only while it is the current attempt.
--- - p_attempt NULL, p_refund_ref given (a refund webhook): matched to the
---   attempt that recorded that id. refunded -> refunded from refund_pending or
---   refund_failed, whatever the attempt (an older attempt's success is the
---   provider's word on money; no further attempt can start from refunded),
---   unless the provider reported that id failed (guard below);
---   refund_failed -> for the current attempt while refund_pending, or (W6c)
---   from refunded when p_refund_ref is the deposit's refund_ref: the provider
---   reports the refund we recorded as succeeded has failed after all (Stripe
---   refund.failed minutes later), so staff see Retry and the late-refund sweep
---   retries it. An older attempt's failure, or a deposit refunded with no
---   refund id of ours, changes nothing. An id never recorded changes nothing.
---   W6c/W6d ordering guard: -> refunded is refused, from refund_pending or
---   refund_failed, for an id the provider already reported failed (a provider
---   refund_failed event for that id): a provider's failed is terminal, so its
---   "succeeded" arriving later is an out-of-order delivery (Stripe sends
---   refund.updated succeeded and refund.failed seconds apart, in no
---   guaranteed order). W6d: this holds after a staff Retry too (refund_pending,
---   a newer attempt), so an older attempt's success settles only for an id the
---   provider never failed. The app also settles on the refund's current status
---   read from the provider, never on the event payload; this is the backstop.
+--   it first. With no p_refund_ref (an app-side failure, or the provider's
+--   "already refunded") it settles only an attempt that has no refund id.
+-- - p_attempt NULL, p_refund_ref given (a refund webhook; the app passes the
+--   provider's CURRENT status, W6d): the attempt that recorded that id. An id
+--   never recorded changes nothing. A failed id never succeeds later (the
+--   attempt's failed is terminal; W6c/W6d guard on a provider refund_failed
+--   event kept as the backstop). A succeeded attempt that the provider fails
+--   later (Stripe refund.failed minutes after, W6c) moves a refunded deposit
+--   back to refund_failed when no other attempt succeeded or is still open.
 -- - p_attempt NULL, p_refund_ref NULL: changes nothing (W6-fix F1). Stripe's
 --   charge.refunded names no refund and fires while a refund is still
 --   pending, so it never settles one of our attempts; a refund made outside
@@ -836,56 +914,115 @@ CREATE OR REPLACE FUNCTION public.finish_booking_deposit_refund(
 ) RETURNS SETOF booking_deposits AS $$
 DECLARE
   v_deposit booking_deposits;
+  v_after booking_deposits;
   v_attempt int;
-  v_settleable boolean;
 BEGIN
   IF p_outcome NOT IN ('refunded', 'refund_failed') THEN
     RAISE EXCEPTION 'finish_booking_deposit_refund: outcome % is not allowed', p_outcome USING ERRCODE = '22023';
   END IF;
   SELECT * INTO v_deposit FROM booking_deposits WHERE id = p_deposit_id FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;
-  v_settleable := v_deposit.status IN ('refund_pending', 'refund_failed');
 
   IF p_attempt IS NOT NULL THEN
     PERFORM public.booking_deposit_note_refund_ref(v_deposit, p_attempt, p_refund_ref);
-    IF v_deposit.status <> 'refund_pending' OR v_deposit.refund_attempts <> p_attempt THEN RETURN; END IF;
+    v_attempt := p_attempt;
+    -- W6d r2: an answer naming no refund (an app-side failure, or "already refunded") settles only an
+    -- attempt that has no refund id: once the provider returned one, its status rules.
+    IF p_refund_ref IS NULL AND EXISTS (
+      SELECT 1 FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit_id AND attempt = p_attempt AND refund_ref IS NOT NULL
+    ) THEN
+      RETURN;
+    END IF;
   ELSIF p_refund_ref IS NULL THEN
     RETURN;
   ELSE
     SELECT a.attempt INTO v_attempt FROM booking_deposit_refund_attempts a
      WHERE a.deposit_id = p_deposit_id AND a.refund_ref = p_refund_ref;
     IF NOT FOUND THEN RETURN; END IF;
-    IF p_outcome = 'refunded' THEN
-      IF NOT v_settleable THEN RETURN; END IF;
-      IF EXISTS (
-        SELECT 1 FROM deposit_events e
-         WHERE e.deposit_id = p_deposit_id AND e.event_type = 'refund_failed'
-           AND e.actor_kind = 'provider' AND e.provider_ref = p_refund_ref
-      ) THEN
-        RETURN;
-      END IF;
-    ELSIF v_deposit.status = 'refunded' THEN
-      IF v_deposit.refund_ref IS DISTINCT FROM p_refund_ref THEN RETURN; END IF;
-    ELSIF v_deposit.status <> 'refund_pending' OR v_attempt <> v_deposit.refund_attempts THEN
+    -- W6c/W6d ordering guard (backstop to the terminal 'failed' attempt status).
+    IF p_outcome = 'refunded' AND EXISTS (
+      SELECT 1 FROM deposit_events e
+       WHERE e.deposit_id = p_deposit_id AND e.event_type = 'refund_failed'
+         AND e.actor_kind = 'provider' AND e.provider_ref = p_refund_ref
+    ) THEN
       RETURN;
     END IF;
   END IF;
 
-  UPDATE booking_deposits d
-     SET status = p_outcome, refund_ref = coalesce(p_refund_ref, d.refund_ref), updated_at = now()
-   WHERE d.id = p_deposit_id AND d.status = v_deposit.status
-  RETURNING d.* INTO v_deposit;
-  IF NOT FOUND THEN RETURN; END IF;
-  PERFORM public.booking_deposit_event(
-    v_deposit, CASE WHEN p_outcome = 'refunded' THEN 'refund_succeeded' ELSE 'refund_failed' END,
-    p_actor_kind, NULL, p_refund_ref
-  );
-  RETURN NEXT v_deposit;
+  IF NOT public.booking_deposit_set_attempt_status(
+    p_deposit_id, v_attempt, CASE WHEN p_outcome = 'refunded' THEN 'succeeded' ELSE 'failed' END
+  ) THEN
+    RETURN;
+  END IF;
+  v_after := public.booking_deposit_settle_from_attempts(v_deposit, p_actor_kind, p_refund_ref);
+  IF v_after.status IS DISTINCT FROM v_deposit.status THEN RETURN NEXT v_after; END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 REVOKE ALL ON FUNCTION public.finish_booking_deposit_refund(uuid, int, text, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.finish_booking_deposit_refund(uuid, int, text, text, text) TO service_role;
+
+-- W6d r2 (owner: "don't duplicate request"): before a new refund call the app
+-- lists every refund on the payment at the provider. When one is pending or
+-- succeeded, no refund is created; this adopts what the provider has, under
+-- the deposit row lock, for the deposit's CURRENT attempt p_attempt (it must
+-- still be refund_pending at that attempt, else nothing changes):
+-- - a listed refund recorded on some attempt: that attempt takes its status
+--   (CAS, booking_deposit_set_attempt_status);
+-- - a pending or succeeded refund recorded nowhere (e.g. a timed-out call
+--   that did reach the provider): recorded on the current attempt if it has
+--   no refund id yet (succeeded first), with its status;
+-- - a current attempt still without a refund made none: failed.
+-- Then the deposit follows its attempts (refund_ref = the deciding refund).
+-- p_refunds: [{"ref": text, "status": "pending"|"succeeded"|"failed"}].
+-- Returns the deposit after, or nothing when it was not refund_pending at p_attempt.
+CREATE OR REPLACE FUNCTION public.adopt_booking_deposit_provider_refunds(
+  p_deposit_id uuid,
+  p_attempt int,
+  p_refunds jsonb
+) RETURNS SETOF booking_deposits AS $$
+DECLARE
+  v_deposit booking_deposits;
+  v_refund jsonb;
+  v_ref text;
+  v_status text;
+  v_of int;
+BEGIN
+  SELECT * INTO v_deposit FROM booking_deposits WHERE id = p_deposit_id FOR UPDATE;
+  IF NOT FOUND OR v_deposit.status <> 'refund_pending' OR v_deposit.refund_attempts <> p_attempt THEN RETURN; END IF;
+  FOR v_refund IN
+    SELECT r FROM jsonb_array_elements(coalesce(p_refunds, '[]'::jsonb)) r
+     ORDER BY CASE r->>'status' WHEN 'succeeded' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END
+  LOOP
+    v_ref := v_refund->>'ref';
+    v_status := v_refund->>'status';
+    IF v_ref IS NULL OR v_status NOT IN ('pending', 'succeeded', 'failed') THEN
+      RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: bad refund %', v_refund USING ERRCODE = '22023';
+    END IF;
+    SELECT attempt INTO v_of FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit_id AND refund_ref = v_ref;
+    IF FOUND THEN
+      PERFORM public.booking_deposit_set_attempt_status(p_deposit_id, v_of, v_status);
+    ELSIF v_status IN ('pending', 'succeeded') AND EXISTS (
+      SELECT 1 FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit_id AND attempt = p_attempt AND refund_ref IS NULL
+    ) THEN
+      PERFORM public.booking_deposit_note_refund_ref(v_deposit, p_attempt, v_ref);
+      PERFORM public.booking_deposit_set_attempt_status(p_deposit_id, p_attempt, v_status);
+    END IF;
+  END LOOP;
+  IF EXISTS (
+    SELECT 1 FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit_id AND attempt = p_attempt AND refund_ref IS NULL
+  ) THEN
+    PERFORM public.booking_deposit_set_attempt_status(p_deposit_id, p_attempt, 'failed');
+  END IF;
+  SELECT refund_ref INTO v_ref FROM booking_deposit_refund_attempts
+   WHERE deposit_id = p_deposit_id AND provider_status IN ('succeeded', 'pending') AND refund_ref IS NOT NULL
+   ORDER BY (provider_status = 'succeeded') DESC, attempt DESC LIMIT 1;
+  RETURN NEXT public.booking_deposit_settle_from_attempts(v_deposit, 'provider', v_ref);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.adopt_booking_deposit_provider_refunds(uuid, int, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.adopt_booking_deposit_provider_refunds(uuid, int, jsonb) TO service_role;
 
 -- Review finding 1b: refunds claimed but never issued (refund_pending, no
 -- refund id) whose last change is older than p_older_than_seconds by the

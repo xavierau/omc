@@ -18,7 +18,7 @@ import type {
   KeepDepositArgs,
   MarkDepositPaidResult,
 } from '@/domain/ports/booking-deposit'
-import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
 import type { RoomCheck } from '@/domain/services/booking-room'
 import { bookingInsertRow, toBookingRequest } from './booking-request-repository'
 
@@ -211,6 +211,17 @@ export async function findDepositRefundAttempt(args: { depositId: string; refund
   return typeof data === 'number' ? data : null
 }
 
+/** W6d r2: what the provider has for the payment, adopted for the current attempt instead of a new refund call. */
+export async function adoptProviderDepositRefunds(args: { depositId: string; attempt: number; refunds: readonly ProviderRefund[] }) {
+  return firstDeposit(
+    await rpcDeposits('adopt_booking_deposit_provider_refunds', {
+      p_deposit_id: args.depositId,
+      p_attempt: args.attempt,
+      p_refunds: args.refunds.map((r) => ({ ref: r.refundRef, status: r.status })),
+    })
+  )
+}
+
 /** W6-fix F7: a paid deposit refunded outside the app -> refunded (provider_dashboard). */
 export async function settleProviderRefundedDeposit(args: { depositId: string }) {
   return firstDeposit(await rpcDeposits('settle_provider_refunded_booking_deposit', { p_deposit_id: args.depositId }))
@@ -281,6 +292,7 @@ export const bookingDepositStore: BookingDepositStore = {
   beginRefund: beginDepositRefund,
   finishRefund: finishDepositRefund,
   recordRefundRef: recordDepositRefundRef,
+  adoptProviderRefunds: adoptProviderDepositRefunds,
   listStalledRefunds: listStalledDepositRefunds,
   refundAttemptOf: findDepositRefundAttempt,
   settleProviderRefund: settleProviderRefundedDeposit,
