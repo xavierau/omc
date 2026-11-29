@@ -58,7 +58,7 @@ export function DepositActions({ booking, stretch = false }: { booking: BookingI
   return (
     <div className={cn('flex flex-wrap items-center gap-2', stretch && 'w-full [&>button]:flex-1')} data-testid={`booking-row-${booking.id}-deposit-actions`}>
       {d.status === 'refund_failed' ? (
-        <p className="w-full text-sm text-destructive" data-testid={`booking-row-${booking.id}-deposit-failure`} data-reason={d.refundFailure ?? 'other'}>
+        <p className="basis-full whitespace-normal text-left text-sm text-destructive" data-testid={`booking-row-${booking.id}-deposit-failure`} data-reason={d.refundFailure ?? 'other'}>
           {t(d.refundFailure === 'card_unavailable' ? 'failureCardUnavailable' : 'refundFailed')}
         </p>
       ) : null}
