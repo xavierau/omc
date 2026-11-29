@@ -82,12 +82,13 @@ export interface BookingDeposit {
 }
 
 /**
- * BOOK-017: a deposit's refund failure. card_unavailable once ANY attempt failed with a closed card
- * (the provider will not refund that card again), else 'other' while the refund has failed, else null.
+ * BOOK-017: a deposit's refund failure, only while it is refund_failed (R1 F6): card_unavailable once
+ * ANY attempt failed with a closed card (the provider will not refund that card again), else 'other';
+ * null in every other status.
  */
 export function refundFailureOf(status: DepositStatus, cardUnavailable: boolean): ProviderRefundFailure | null {
-  if (cardUnavailable) return 'card_unavailable'
-  return status === 'refund_failed' ? 'other' : null
+  if (status !== 'refund_failed') return null
+  return cardUnavailable ? 'card_unavailable' : 'other'
 }
 
 /** What the atomic booking + deposit insert writes (insert_booking_request_if_room, p_deposit). */

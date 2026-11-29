@@ -10,6 +10,8 @@
 // that failed are claimed again with backoff and a cap (F2).
 // BOOK-017 (098): a failed attempt's reason, noted once; card_unavailable marks
 // the deposit; refund_failed -> refunded_elsewhere by staff (CAS, one event).
+// R1: a finish with `failure` stores it in the same write; the late claim skips
+// a deposit whose card is unavailable.
 import { randomUUID } from 'crypto'
 import type { BookingRequest, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
 import { refundFailureOf, type BookingDeposit, type DepositActor, type DepositStatus, type NewDepositHold } from '@/domain/entities/booking-deposit'
@@ -331,11 +333,22 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     return this.copy(d)
   }
 
+  /**
+   * BOOK-017 R1 (098 finish_booking_deposit_refund_with_failure): with `failure`, the reason is stored
+   * in the same write as the move (also when nothing else changed), and the row returned carries it.
+   */
   async finishRefund(args: FinishRefundArgs) {
     this.maybeFail('finishRefund')
     await tick()
     const d = this.deposits.get(args.depositId)
     if (!d) return null
+    const moved = this.settleRefund(d, args)
+    if (args.failure && args.outcome === 'refund_failed' && args.refundRef) this.storeFailure(d, args.refundRef, args.failure)
+    return moved ? this.copy(d) : null
+  }
+
+  /** The 097 finish under the row lock: true when the deposit's status changed. */
+  private settleRefund(d: StoredDeposit, args: FinishRefundArgs): boolean {
     const refs = this.attemptsOf(d.id)
     let attempt: number
     if (args.attempt !== null) {
@@ -343,21 +356,21 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
       this.noteRef(d, args.attempt, args.refundRef)
       attempt = args.attempt
       // W6d r2: an answer naming no refund settles only an attempt that has no refund id.
-      if (args.refundRef === null && refs.get(attempt)) return null
+      if (args.refundRef === null && refs.get(attempt)) return false
     } else if (args.refundRef === null) {
       // W6-fix F1: a webhook naming no refund settles none of ours.
-      return null
+      return false
     } else {
       const found = [...refs].find(([, ref]) => ref === args.refundRef)?.[0]
-      if (found === undefined) return null
+      if (found === undefined) return false
       // W6c/W6d backstop: a refund the provider already reported failed never succeeds later.
-      if (args.outcome === 'refunded' && this.providerFailed(d.id, args.refundRef)) return null
+      if (args.outcome === 'refunded' && this.providerFailed(d.id, args.refundRef)) return false
       attempt = found
     }
-    if (!this.setAttemptStatus(d.id, attempt, args.outcome === 'refunded' ? 'succeeded' : 'failed')) return null
+    if (!this.setAttemptStatus(d.id, attempt, args.outcome === 'refunded' ? 'succeeded' : 'failed')) return false
     const before = d.status
     this.settleFromAttempts(d, args.actor, args.refundRef)
-    return d.status !== before ? this.copy(d) : null
+    return d.status !== before
   }
 
   /** W6d r2: deposit id:attempt -> the provider status of that attempt's refund (missing = unknown). */
@@ -512,7 +525,8 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     const due = [...this.deposits.values()]
       .filter(
         (d) =>
-          d.status === 'refund_failed' && d.refundReason === 'late_payment' && d.refundAttempts >= 1 && d.refundAttempts < args.maxAttempts &&
+          d.status === 'refund_failed' && d.refundReason === 'late_payment' && !this.cardUnavailable.has(d.id) &&
+          d.refundAttempts >= 1 && d.refundAttempts < args.maxAttempts &&
           claimedAt(d) <= now - args.baseMs * args.factor ** (d.refundAttempts - 1)
       )
       .sort((a, b) => claimedAt(a) - claimedAt(b))
@@ -546,13 +560,16 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     this.maybeFail('noteRefundFailure')
     await tick()
     const d = this.deposits.get(args.depositId)
-    if (!d) return
-    const attempt = [...this.attemptsOf(d.id)].find(([, ref]) => ref === args.refundRef)?.[0]
+    if (d) this.storeFailure(d, args.refundRef, args.failure)
+  }
+
+  private storeFailure(d: StoredDeposit, refundRef: string, failure: ProviderRefundFailure) {
+    const attempt = [...this.attemptsOf(d.id)].find(([, ref]) => ref === refundRef)?.[0]
     if (attempt === undefined || this.statusOf(d.id, attempt) !== 'failed') return
     const key = `${d.id}:${attempt}`
     if (this.failureReasons.has(key)) return
-    this.failureReasons.set(key, args.failure)
-    if (args.failure === 'card_unavailable' && !this.cardUnavailable.has(d.id)) {
+    this.failureReasons.set(key, failure)
+    if (failure === 'card_unavailable' && !this.cardUnavailable.has(d.id)) {
       this.cardUnavailable.add(d.id)
       this.touch(d)
     }

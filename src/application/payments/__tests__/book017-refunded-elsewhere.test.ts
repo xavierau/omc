@@ -132,7 +132,7 @@ describe('BOOK-017: markDepositRefundedElsewhere (R68)', () => {
     const before = w.ledger.eventsOf(s.deposit.id)
 
     const res = await markDepositRefundedElsewhere(w.decisionDeps, input(s.booking.id))
-    expect(res).toMatchObject({ ok: true, deposit: { status: 'refunded_elsewhere', refundFailure: 'card_unavailable' } })
+    expect(res).toMatchObject({ ok: true, deposit: { status: 'refunded_elsewhere', refundFailure: null } })
     expect(row(w, s.deposit.id).status).toBe('refunded_elsewhere')
     expect(w.ledger.eventsOf(s.deposit.id)).toEqual([...before, 'refunded_elsewhere:user'])
     expect(w.ledger.events.at(-1)).toMatchObject({ depositId: s.deposit.id, type: 'refunded_elsewhere', actor: 'user', userId: STAFF })

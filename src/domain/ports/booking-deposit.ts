@@ -64,6 +64,12 @@ export interface FinishRefundArgs {
   outcome: 'refunded' | 'refund_failed'
   refundRef: string | null
   actor: Extract<DepositActor['kind'], 'provider' | 'system'>
+  /**
+   * BOOK-017 R1 (review F1/F5): with outcome refund_failed and a refundRef, why the provider's READ
+   * says it failed. Stored in the same transaction as the move (098
+   * finish_booking_deposit_refund_with_failure), and the deposit returned already carries it.
+   */
+  failure?: ProviderRefundFailure
 }
 
 /** W6f F2: a refund attempt the provider answered pending, with the refund id it returned. */

@@ -8,6 +8,10 @@
  *   RUN_DB_TESTS=1 PGPORT=55516 npx vitest run src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts
  *   scripts/book-017/scratch-db.sh down
  *
+ * R1 (review of PR #245): F1/F5 the failed settle and its reason in one
+ * transaction (finish_booking_deposit_refund_with_failure); F2 the late-refund
+ * claim skips a deposit whose card is unavailable.
+ *
  * Calls run as service_role (the only role granted EXECUTE). Each test's rows
  * belong to a restaurant it creates and deletes (cleanup deletes only what the
  * run created).
@@ -262,5 +266,117 @@ d('BOOK-017 migration 098 on real Postgres', () => {
     expect(finish(depositId, 'refunded', ref)).toBe('0')
     expect(depositStatus(depositId)).toBe('refunded_elsewhere')
     expect(events(depositId)).toBe(evs)
+  })
+})
+
+/** R1 F1/F5: the 098 settle-as-failed with its reason; returns status|card flag of the row it returns. */
+const finishFailed = (depositId: string, ref: string, reason: string, attempt: number | null = null) =>
+  psql(
+    asService(
+      `SELECT coalesce(string_agg(status || '|' || refund_card_unavailable, ','), '') FROM public.finish_booking_deposit_refund_with_failure('${depositId}', ${attempt ?? 'NULL'}, '${ref}', 'provider', '${reason}')`
+    )
+  )
+const attemptState = (depositId: string, attempt = 1) =>
+  psql(`SELECT provider_status || '|' || coalesce(failure_reason, 'NULL') FROM booking_deposit_refund_attempts WHERE deposit_id = '${depositId}' AND attempt = ${attempt}`)
+
+/** paid -> refund_pending (attempt 1) with the refund id recorded: the provider answered pending. */
+function pendingDeposit(rid: string, phone?: string) {
+  const ids = paidDeposit(rid, phone)
+  const ref = `re_${ids.depositId.slice(0, 8)}`
+  expect(begin(rid, ids.depositId)).toBe('1')
+  recordRef(ids.depositId, 1, ref)
+  expect(attemptState(ids.depositId)).toBe('pending|NULL')
+  return { ...ids, ref }
+}
+
+d('BOOK-017 R1 on real Postgres (098)', () => {
+  it('F1/F5 webhook shape: one call settles refund_failed AND stores the closed-card reason; the row returned already carries the flag', () => {
+    const rid = restaurant()
+    const { depositId, ref } = pendingDeposit(rid)
+    expect(finishFailed(depositId, ref, 'card_unavailable')).toBe('refund_failed|true')
+    expect(attemptState(depositId)).toBe('failed|card_unavailable')
+    expect(cardFlag(depositId)).toBe('t')
+    expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${depositId}' AND event_type = 'refund_failed' AND actor_kind = 'provider'`)).toBe('1')
+  })
+
+  it('F1 create shape (the attempt given): other stores the reason and leaves the flag false', () => {
+    const rid = restaurant()
+    const { depositId, ref } = pendingDeposit(rid)
+    expect(finishFailed(depositId, ref, 'other', 1)).toBe('refund_failed|false')
+    expect(attemptState(depositId)).toBe('failed|other')
+  })
+
+  it('F1 redelivery: no row returned and the reason unchanged; an attempt failed WITHOUT its reason gets it on the next read', () => {
+    const rid = restaurant()
+    const first = pendingDeposit(rid, '+85291230501')
+    expect(finishFailed(first.depositId, first.ref, 'card_unavailable')).toBe('refund_failed|true')
+    expect(finishFailed(first.depositId, first.ref, 'other')).toBe('')
+    expect(attemptState(first.depositId)).toBe('failed|card_unavailable')
+
+    const bare = refundFailedDeposit(rid, '+85291230502') // failed through the 097 finish, no reason
+    expect(attemptState(bare.depositId)).toBe('failed|NULL')
+    expect(finishFailed(bare.depositId, bare.ref, 'card_unavailable')).toBe('')
+    expect(attemptState(bare.depositId)).toBe('failed|card_unavailable')
+    expect(cardFlag(bare.depositId)).toBe('t')
+  })
+
+  it('F1 atomic: a forced error while the reason is written rolls back the status move as well', () => {
+    const rid = restaurant()
+    const { depositId, ref } = pendingDeposit(rid)
+    const out = psql(`
+      BEGIN;
+      CREATE FUNCTION public.book017_r1_boom() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'book017 forced failure'; END $f$;
+      CREATE TRIGGER book017_r1_boom BEFORE UPDATE OF refund_card_unavailable ON booking_deposits
+        FOR EACH ROW EXECUTE FUNCTION public.book017_r1_boom();
+      SET LOCAL ROLE service_role;
+      DO $d$ BEGIN
+        PERFORM * FROM public.finish_booking_deposit_refund_with_failure('${depositId}', NULL, '${ref}', 'provider', 'card_unavailable');
+        RAISE EXCEPTION 'no error raised';
+      EXCEPTION WHEN OTHERS THEN
+        IF SQLERRM <> 'book017 forced failure' THEN RAISE; END IF;
+      END $d$;
+      RESET ROLE;
+      SELECT d.status || '|' || a.provider_status || '|' || coalesce(a.failure_reason, 'NULL') || '|' || d.refund_card_unavailable
+        FROM booking_deposits d JOIN booking_deposit_refund_attempts a ON a.deposit_id = d.id AND a.attempt = 1
+       WHERE d.id = '${depositId}';
+      ROLLBACK;`)
+    expect(out).toBe('refund_pending|pending|NULL|false')
+    expect(psql(`SELECT count(*) FROM pg_trigger WHERE tgname = 'book017_r1_boom'`)).toBe('0')
+    expect(depositStatus(depositId)).toBe('refund_pending')
+    expect(events(depositId)).not.toContain('refund_failed')
+  })
+
+  it('F1: a bad code or no refund id raises and changes nothing; anon and authenticated cannot execute it', () => {
+    const rid = restaurant()
+    const { depositId, ref } = pendingDeposit(rid)
+    const call = (r: string, reason: string) =>
+      `SELECT * FROM public.finish_booking_deposit_refund_with_failure('${depositId}', NULL, ${r}, 'provider', ${reason})`
+    expect(error(asService(call(`'${ref}'`, `'expired_or_canceled_card'`)))).toMatch(/not allowed/)
+    expect(error(asService(call(`'${ref}'`, 'NULL')))).toMatch(/not allowed/)
+    expect(error(asService(call('NULL', `'other'`)))).toMatch(/refund id is required/)
+    for (const role of ['anon', 'authenticated']) {
+      expect(error(`SET ROLE ${role}; ${call(`'${ref}'`, `'other'`)}`)).toMatch(/permission denied/)
+    }
+    expect(attemptState(depositId)).toBe('pending|NULL')
+    expect(depositStatus(depositId)).toBe('refund_pending')
+  })
+
+  it('F2: the late-refund claim skips a deposit whose card is unavailable; another late failure is still claimed', () => {
+    const rid = restaurant()
+    const card = refundFailedDeposit(rid, '+85291230601')
+    const other = refundFailedDeposit(rid, '+85291230602')
+    expect(note(card.depositId, card.ref, 'card_unavailable')).toBe('t')
+    expect(note(other.depositId, other.ref, 'other')).toBe('t')
+    for (const id of [card.depositId, other.depositId]) {
+      psql(`UPDATE booking_deposits SET refund_reason = 'late_payment' WHERE id = '${id}'`)
+      psql(`UPDATE booking_deposit_refund_attempts SET created_at = now() - interval '1 day' WHERE deposit_id = '${id}'`)
+    }
+    const claimed = psql(
+      asService(`SELECT coalesce(string_agg(id::text, ','), '') FROM public.claim_late_booking_deposit_refund_retries(50, 5, 900, 4) WHERE restaurant_id = '${rid}'`)
+    )
+    expect(claimed).toBe(other.depositId)
+    expect(depositStatus(card.depositId)).toBe('refund_failed')
+    expect(psql(`SELECT refund_attempts FROM booking_deposits WHERE id = '${card.depositId}'`)).toBe('1')
+    expect(depositStatus(other.depositId)).toBe('refund_pending')
   })
 })

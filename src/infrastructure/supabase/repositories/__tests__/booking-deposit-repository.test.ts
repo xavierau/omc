@@ -40,6 +40,18 @@ describe('bookingDepositStore: RPC rows -> BookingDeposit (mapped once)', () => 
     expect(done).toMatchObject({ status: 'refunded', refundRef: 're_1', refundReason: 'declined', bookingId: 'b-1' })
   })
 
+  it('BOOK-017 R1 F1/F5: finishRefund with a failure calls the one-transaction 098 settle and maps the row after the reason', async () => {
+    const rec = store([{ ...ROW, status: 'refund_failed', refund_ref: 're_1', refund_card_unavailable: true }])
+    const done = await bookingDepositStore.finishRefund({
+      depositId: 'd-1', attempt: null, outcome: 'refund_failed', refundRef: 're_1', actor: 'provider', failure: 'card_unavailable',
+    })
+    expect(rec.queries[0].table).toBe('rpc:finish_booking_deposit_refund_with_failure')
+    expect(rec.queries[0].calls[0][1]).toEqual({
+      p_deposit_id: 'd-1', p_attempt: null, p_refund_ref: 're_1', p_actor_kind: 'provider', p_failure_reason: 'card_unavailable',
+    })
+    expect(done).toMatchObject({ status: 'refund_failed', refundFailure: 'card_unavailable' })
+  })
+
   it('keep and attach map the row; no row -> null', async () => {
     store([{ ...ROW, status: 'kept', refund_reason: null }])
     expect(await bookingDepositStore.keep({ depositId: 'd-1', restaurantId: 'r-a', bookingStatuses: ['cancelled'], actorUserId: 'u', at: new Date() })).toMatchObject({ status: 'kept', decidedBy: 'u', bookingId: 'b-1' })

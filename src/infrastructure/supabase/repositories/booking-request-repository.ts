@@ -98,8 +98,8 @@ interface DepositEmbed {
   refund_reason: BookingDepositView['refundReason']
   decided_at: string | null
   hold_expires_at: string
-  /** BOOK-017 (098). */
-  refund_card_unavailable?: boolean
+  /** BOOK-017 (098): STAFF_COLUMNS embeds it. */
+  refund_card_unavailable: boolean
 }
 
 function depositView(raw: BookingRow['booking_deposits']): BookingDepositView | null {
@@ -111,7 +111,7 @@ function depositView(raw: BookingRow['booking_deposits']): BookingDepositView | 
     refundReason: d.refund_reason ?? null,
     decidedAt: d.decided_at ?? null,
     holdExpiresAt: d.hold_expires_at,
-    refundFailure: refundFailureOf(d.status, d.refund_card_unavailable === true),
+    refundFailure: refundFailureOf(d.status, d.refund_card_unavailable),
   }
 }
 

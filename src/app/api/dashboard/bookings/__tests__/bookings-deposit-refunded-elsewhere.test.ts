@@ -17,6 +17,7 @@ vi.mock('@/application/payments/payment-deps', () => ({ depositDecisionDeps: () 
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { POST as elsewhereRoute } from '../[id]/deposit/refunded-elsewhere/route'
 import { POST as keepRoute } from '../[id]/deposit/keep/route'
+import { POST as refundRoute } from '../[id]/deposit/refund/route'
 
 const STAFF = '7c0f4a3e-0000-4000-8000-0000000017bb'
 let pw: ReturnType<typeof paymentWorld>
@@ -56,7 +57,7 @@ describe('POST /deposit/refunded-elsewhere (R67, R68, R69)', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = await res.json()
     expect(body).toEqual({
-      deposit: expect.objectContaining({ status: 'refunded_elsewhere', refundFailure: 'card_unavailable', amount: { amountMinor: 40000, currency: 'HKD' } }),
+      deposit: expect.objectContaining({ status: 'refunded_elsewhere', refundFailure: null, amount: { amountMinor: 40000, currency: 'HKD' } }),
     })
     expect(pw.ledger.events.at(-1)).toMatchObject({ depositId, type: 'refunded_elsewhere', actor: 'user', userId: STAFF })
   })
@@ -98,5 +99,19 @@ describe('POST /deposit/refunded-elsewhere (R67, R68, R69)', () => {
     as(RESTAURANT, 'viewer')
     expect((await post(elsewhereRoute, bookingId)).status).toBe((await post(keepRoute, bookingId)).status)
     expect((await post(elsewhereRoute, bookingId)).status).toBe(403)
+  })
+})
+
+describe('BOOK-017 R1 F8: Retry on a closed card (POST /deposit/refund on refund_failed)', () => {
+  it('409 {error: conflict, status: refund_failed}; no new attempt, no event, no provider call', async () => {
+    const { bookingId, depositId } = await closedCard()
+    const calls = { ...pw.gateway.calls }
+    const events = pw.ledger.events.length
+    const res = await post(refundRoute, bookingId)
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ error: 'conflict', status: 'refund_failed' })
+    expect(pw.gateway.calls).toEqual(calls)
+    expect(pw.ledger.events).toHaveLength(events)
+    expect(pw.ledger.deposits.get(depositId)!).toMatchObject({ status: 'refund_failed', refundAttempts: 1 })
   })
 })

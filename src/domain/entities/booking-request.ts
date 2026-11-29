@@ -54,7 +54,7 @@ export interface BookingDepositView {
   /** Who decided Refund / Keep and when (R60); null until then. */
   decidedAt: string | null
   holdExpiresAt: string
-  /** BOOK-017 (R70): why the provider failed the refund (two codes); null when it has not failed. */
+  /** BOOK-017 (R70): why the provider failed the refund (two codes); non-null only while status is refund_failed (R1 F6). */
   refundFailure: ProviderRefundFailure | null
 }
 /** AGENT-003 R24/R23: who cancelled a booking. BOOK-013 (migration 095): 'staff' = a staff cancel. */

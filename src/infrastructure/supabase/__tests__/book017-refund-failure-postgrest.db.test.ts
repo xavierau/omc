@@ -96,10 +96,37 @@ d('BOOK-017: refundFailure and Refunded another way through a real PostgREST', (
 
   it('markRefundedElsewhere moves it once (the RPC row maps with refundFailure), the second press is null, the event names the user', async () => {
     const moved = await bookingDepositStore.markRefundedElsewhere({ depositId, restaurantId: rid, actorUserId: STAFF })
-    expect(moved).toMatchObject({ id: depositId, status: 'refunded_elsewhere', refundFailure: 'card_unavailable', refundReason: 'staff' })
+    expect(moved).toMatchObject({ id: depositId, status: 'refunded_elsewhere', refundFailure: null, refundReason: 'staff' })
     expect(await bookingDepositStore.markRefundedElsewhere({ depositId, restaurantId: rid, actorUserId: STAFF })).toBeNull()
     expect(await bookingDepositStore.markRefundedElsewhere({ depositId, restaurantId: randomUUID(), actorUserId: STAFF })).toBeNull()
     expect(psql(`SELECT count(*) || '|' || min(actor_user_id::text) FROM deposit_events WHERE deposit_id = '${depositId}' AND event_type = 'refunded_elsewhere'`)).toBe(`1|${STAFF}`)
     expect((await findBookingForRestaurant(bookingId, rid))?.deposit?.status).toBe('refunded_elsewhere')
+  })
+
+  it('R1 F1/F5: finishRefund with a failure settles through the 098 one-transaction RPC; the row it returns already reads card_unavailable', async () => {
+    const id = randomUUID()
+    const row = JSON.stringify({
+      restaurant_id: rid, member_id: null, phone: '+85291230918', name: 'book017-r1-smoke', party_size: 2, booking_date: '2026-12-24', booking_time: '19:30',
+      notes: null, source: 'chat', campaign_id: null, token: null,
+    })
+    const dep = JSON.stringify({
+      id, provider_code: 'stripe', account_id: null, provider_account_id: 'acct_017', amount_minor: 40000, currency: 'HKD',
+      hold_expires_at: new Date(Date.now() + 30 * 60_000).toISOString(), link_token_hash: createHash('sha256').update(randomUUID()).digest('hex'),
+    })
+    const out = JSON.parse(
+      psql(asService(`SELECT public.insert_booking_request_if_room('${row}'::jsonb, NULL, NULL, NULL, 10, NULL, 'awaiting_deposit', '${dep}'::jsonb, 3)`))
+    ) as { ok: boolean; row: { id: string } }
+    expect(out.ok).toBe(true)
+    psql(asService(`SELECT public.mark_booking_deposit_paid('${id}', 'pi_017_r1', now())`))
+    psql(`UPDATE booking_requests SET status = 'cancelled', cancelled_at = now(), cancelled_by = 'staff' WHERE id = '${out.row.id}'`)
+    psql(asService(`SELECT * FROM public.begin_booking_deposit_refund('${id}', '${rid}', 'paid', 'staff', ARRAY['cancelled'], 'user', '${STAFF}', now())`))
+    await bookingDepositStore.recordRefundRef({ depositId: id, attempt: 1, refundRef: 're_017_r1' })
+
+    const done = await bookingDepositStore.finishRefund({
+      depositId: id, attempt: null, outcome: 'refund_failed', refundRef: 're_017_r1', actor: 'provider', failure: 'card_unavailable',
+    })
+    expect(done).toMatchObject({ id, status: 'refund_failed', refundFailure: 'card_unavailable' })
+    expect(psql(`SELECT provider_status || '|' || failure_reason FROM booking_deposit_refund_attempts WHERE deposit_id = '${id}'`)).toBe('failed|card_unavailable')
+    expect((await findBookingForRestaurant(out.row.id, rid))?.deposit).toMatchObject({ status: 'refund_failed', refundFailure: 'card_unavailable' })
   })
 })

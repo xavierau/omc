@@ -47,8 +47,8 @@ interface DepositRow {
   refund_ref: string | null
   refund_reason: BookingDeposit['refundReason']
   refund_attempts: number
-  /** 098; every RPC returns the whole row, so it is always present once 098 is applied. */
-  refund_card_unavailable?: boolean
+  /** 098: DEPOSIT_COLUMNS selects it and every RPC returns the whole row. */
+  refund_card_unavailable: boolean
   decided_by: string | null
   decided_at: string | null
   created_at: string
@@ -74,7 +74,7 @@ export function toBookingDeposit(row: DepositRow): BookingDeposit {
     refundRef: row.refund_ref,
     refundReason: row.refund_reason,
     refundAttempts: row.refund_attempts,
-    refundFailure: refundFailureOf(row.status, row.refund_card_unavailable === true),
+    refundFailure: refundFailureOf(row.status, row.refund_card_unavailable),
     decidedBy: row.decided_by,
     decidedAt: row.decided_at,
     createdAt: row.created_at,
@@ -181,6 +181,18 @@ export async function beginDepositRefund(args: BeginRefundArgs) {
 }
 
 export async function finishDepositRefund(args: FinishRefundArgs) {
+  // BOOK-017 R1 (F1/F5): a failure read from the provider is settled with its reason in one transaction.
+  if (args.failure && args.outcome === 'refund_failed' && args.refundRef) {
+    return firstDeposit(
+      await rpcDeposits('finish_booking_deposit_refund_with_failure', {
+        p_deposit_id: args.depositId,
+        p_attempt: args.attempt,
+        p_refund_ref: args.refundRef,
+        p_actor_kind: args.actor,
+        p_failure_reason: args.failure,
+      })
+    )
+  }
   return firstDeposit(
     await rpcDeposits('finish_booking_deposit_refund', {
       p_deposit_id: args.depositId,

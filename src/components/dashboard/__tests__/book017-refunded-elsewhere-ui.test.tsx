@@ -17,7 +17,7 @@ vi.mock('@/infrastructure/supabase/client', () => ({ createServerSupabaseClient:
 import en from '@/messages/en.json'
 import zhHK from '@/messages/zh-HK.json'
 import { BookingRow } from '../booking-row'
-import { StaffBookingContext, depositMoveToast, type StaffBookingActions } from '../bookings/use-staff-booking'
+import { StaffBookingContext, closeElsewhereFor, depositMoveToast, type RefundedElsewhereState, type StaffBookingActions } from '../bookings/use-staff-booking'
 import type { BookingDepositView } from '@/domain/entities/booking-request'
 import type { BookingItem } from '@/hooks/use-bookings'
 
@@ -65,7 +65,7 @@ describe('BOOK-017: a refund the provider failed, on a staff row', () => {
   })
 
   it('refunded_elsewhere: its badge, nothing more to choose', () => {
-    const html = row(deposit({ status: 'refunded_elsewhere', refundFailure: 'card_unavailable' }))
+    const html = row(deposit({ status: 'refunded_elsewhere', refundFailure: null }))
     expect(html).toContain('data-state="refunded_elsewhere"')
     expect(html).toContain('bookings.deposit.state.refunded_elsewhere:{&quot;amount&quot;:&quot;HK$400&quot;}')
     expect(html).not.toContain('deposit-actions')
@@ -88,5 +88,22 @@ describe('BOOK-017: a refund the provider failed, on a staff row', () => {
     expect(en.bookings.deposit.failureCardUnavailable).toBe("The guest's card is closed, so this refund can't go through. Refund the guest another way, then mark it here.")
     expect(en.bookings.deposit.refundedElsewhere).toBe('Refunded another way')
     expect(en.bookings.deposit.refundedElsewhereConfirm).toBe('Mark this deposit as refunded another way? Do this only after you have refunded the guest yourself.')
+  })
+})
+
+describe('BOOK-017 R1 F7: a finished save closes only its own dialog', () => {
+  const state = (id: string, saving = false): RefundedElsewhereState => ({ booking: { ...booking(deposit({})), id }, saving })
+
+  it('the dialog of the booking that was saved closes', () => {
+    expect(closeElsewhereFor('b1')(state('b1', true))).toBeNull()
+  })
+
+  it("a dialog staff opened for another booking while the save was in flight stays open", () => {
+    const other = state('b2')
+    expect(closeElsewhereFor('b1')(other)).toBe(other)
+  })
+
+  it('no dialog open: stays closed', () => {
+    expect(closeElsewhereFor('b1')(null)).toBeNull()
   })
 })

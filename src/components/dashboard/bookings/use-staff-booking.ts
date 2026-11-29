@@ -88,6 +88,11 @@ export interface RefundedElsewhereState {
   saving: boolean
 }
 
+/** BOOK-017 R1 (review F7): a finished save closes its own dialog only, never one opened since for another booking. */
+export function closeElsewhereFor(bookingId: string) {
+  return (cur: RefundedElsewhereState | null): RefundedElsewhereState | null => (cur?.booking.id === bookingId ? null : cur)
+}
+
 export const StaffBookingContext = createContext<StaffBookingActions>(NOOP)
 export const useStaffBookingActions = () => useContext(StaffBookingContext)
 
@@ -208,7 +213,7 @@ function useDepositActions(refetch: () => Promise<void>, show: (t: Toast) => voi
     setElsewhere({ booking, saving: true })
     await track(booking.id, async () => {
       show({ kind: depositMoveToast(await requestDepositMove(booking.id, 'refunded-elsewhere')) })
-      setElsewhere(null)
+      setElsewhere(closeElsewhereFor(booking.id))
       await refetch()
     })
   }, [elsewhere, track, show, refetch])

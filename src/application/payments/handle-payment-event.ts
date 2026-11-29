@@ -34,7 +34,8 @@
  *   see Retry and the late-refund sweep retries it; any other id changes
  *   nothing. BOOK-017 (R70): a refund the provider's read reports failed has
  *   its reason (closed card or other) noted on its attempt, from that read,
- *   never from the payload; also on a redelivery that changes nothing else.
+ *   never from the payload, in the same write as the settle (R1 F1); also on
+ *   a redelivery that changes nothing else.
  * - payment refunded (Stripe charge.refunded, no refund named): settles none
  *   of our refunds (F1). A paid deposit with no refund attempt of ours that
  *   the provider confirms fully refunded, every refund succeeded, was refunded
@@ -217,16 +218,15 @@ async function onRefundEvent(
   if ((status === 'succeeded') !== (event.type === 'refund_succeeded')) {
     deps.log('warn', 'payment.refund_event_stale', { ...at, eventType: event.type, provider: status })
   }
+  // R1 F1/F5: a failure is settled with the reason this read gave, in one write.
   const finished = await deps.deposits.finishRefund({
     depositId: deposit.id,
     attempt: null,
     outcome: status === 'succeeded' ? 'refunded' : 'refund_failed',
     refundRef: event.refundRef,
     actor: 'provider',
+    ...(read.status === 'failed' && read.failure ? { failure: read.failure } : {}),
   })
-  if (read.status === 'failed' && read.failure) {
-    await deps.deposits.noteRefundFailure({ depositId: deposit.id, refundRef: event.refundRef, failure: read.failure })
-  }
   if (!finished) return 'duplicate'
   if (deposit.status === 'refunded' && finished.status === 'refund_failed') {
     deps.log('warn', 'deposit.refund_reversed', { depositId: deposit.id, refundRef: event.refundRef, attempt: recordedFor })

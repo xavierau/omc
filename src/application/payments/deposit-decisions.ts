@@ -92,9 +92,12 @@ export async function refundDeposit(
  * Retry after refund_failed: a new attempt, so a new idempotency key (R56). W6d r2: when the provider
  * already has a refund pending for the payment, none is created and the Retry answers conflict (409)
  * with the deposit now refund_pending; one that already succeeded ends the deposit refunded.
+ * BOOK-017 R1 (review F8): a closed card (refundFailure card_unavailable) is conflict with the
+ * current status: no new attempt and no provider call (the provider refuses every new refund).
  */
 export async function retryDepositRefund(deps: DepositDecisionDeps, input: DepositDecisionInput): Promise<DepositDecisionResult> {
   return withDeposit(deps, input, async (deposit) => {
+    if (deposit.refundFailure === 'card_unavailable') return null
     const begun = await deps.deposits.beginRefund({
       depositId: deposit.id,
       restaurantId: input.restaurantId,

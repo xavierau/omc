@@ -43,8 +43,12 @@
  * reconciles it, never refund_failed.
  *
  * BOOK-017 (R70): a refund the provider READ reports failed (the listing, or
- * getRefundStatus after the call) has its reason noted on its attempt
- * (noteRefundFailure), so staff see a closed card and are not offered Retry.
+ * getRefundStatus after the call) has its reason noted on its attempt, so
+ * staff see a closed card and are not offered Retry. R1 (review F1/F5): this
+ * attempt's own failure is settled with its reason in one write (finishRefund
+ * `failure`). F4: the note for EARLIER failed refunds seen in the listing is
+ * best effort: a failed note is a warn line and never blocks the refund call
+ * or fails the answer.
  */
 import { refundIdempotencyKey, type BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { BookingDepositStore, PaymentLog } from '@/domain/ports/booking-deposit'
@@ -69,10 +73,18 @@ function coversDeposit(live: readonly ProviderRefund[], deposit: BookingDeposit)
   return only.amount.currency === deposit.amount.currency && only.amount.amountMinor >= deposit.amount.amountMinor
 }
 
-/** BOOK-017: the reasons of the listed refunds the provider failed (a no-op on any attempt not failed). */
+/**
+ * BOOK-017: the reasons of the listed refunds the provider failed (a no-op on any attempt not failed).
+ * R1 F4: best effort; a failed note never blocks or fails the refund.
+ */
 async function noteListedFailures(deps: IssueRefundDeps, depositId: string, refunds: readonly ProviderRefund[]): Promise<void> {
   for (const r of refunds) {
-    if (r.status === 'failed' && r.failure) await deps.deposits.noteRefundFailure({ depositId, refundRef: r.refundRef, failure: r.failure })
+    if (r.status !== 'failed' || !r.failure) continue
+    try {
+      await deps.deposits.noteRefundFailure({ depositId, refundRef: r.refundRef, failure: r.failure })
+    } catch (err) {
+      deps.log('warn', 'deposit.refund_failure_note_failed', { depositId, refundRef: r.refundRef, error: (err as Error).message })
+    }
   }
 }
 
@@ -166,7 +178,7 @@ export async function issueRefundOnce(deps: IssueRefundDeps, deposit: BookingDep
     outcome: read.status === 'succeeded' ? 'refunded' : 'refund_failed',
     refundRef,
     actor: 'provider',
+    ...(read.status === 'failed' && read.failure ? { failure: read.failure } : {}),
   })
-  if (read.status === 'failed' && read.failure) await deps.deposits.noteRefundFailure({ depositId: deposit.id, refundRef, failure: read.failure })
   return { deposit: finished ?? deposit, adopted: false }
 }

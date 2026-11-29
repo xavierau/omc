@@ -90,15 +90,15 @@ async function reread(deps: RedriveRefundsDeps, pending: PendingRefundToReread):
       return
     }
     if (read.status === 'pending') return
+    // BOOK-017 (R70): the reason comes from this read; R1 F1/F5: settled with it in one write.
     const finished = await deps.deposits.finishRefund({
       depositId: deposit.id,
       attempt: null,
       outcome: read.status === 'succeeded' ? 'refunded' : 'refund_failed',
       refundRef,
       actor: 'provider',
+      ...(read.status === 'failed' && read.failure ? { failure: read.failure } : {}),
     })
-    // BOOK-017 (R70): the reason comes from this read.
-    if (read.status === 'failed' && read.failure) await deps.deposits.noteRefundFailure({ depositId: deposit.id, refundRef, failure: read.failure })
     deps.log('info', 'deposit.pending_refund_reread', { ...ids, provider: read.status, status: finished?.status ?? deposit.status })
     if (finished) noteLateRefundFailure(deps.log, finished)
   } catch (err) {
