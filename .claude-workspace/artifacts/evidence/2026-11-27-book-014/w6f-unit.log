@@ -1,0 +1,47 @@
+=== W6f UNIT RED 2026-11-29T03:09:48Z: HEAD f8b48640, no source change; new w6f test file + W6e replacement ===
+     × HK$100 of HK$400 refunded in the dashboard, then staff Refund -> no create, a warn line, refund_failed 7ms
+     × a failed full refund does not count: failed full + succeeded partial -> no create, refund_failed 2ms
+     × two partial refunds that add up to the deposit -> NOT adopted: no create, a warn line, refund_failed 1ms
+     × two succeeded partial refunds in the dashboard that add up to the deposit -> no create, a warn line, refund_failed 14ms
+     × a succeeded part and a pending part that add up -> no create, refund_failed (the pending part is never adopted) 3ms
+     × the store refuses to adopt a total split over two refunds (mirrors 097) and changes nothing 3ms
+     × older than 15 min, its webhook never came, the provider says succeeded -> the sweep settles it refunded (actor provider), no create 2ms
+     × older than 15 min, the provider says failed -> the sweep settles it refund_failed, no create 2ms
+     × the status read is unavailable -> unchanged; the next run settles it 3ms
+     × still pending at the provider -> unchanged, nothing created 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { level: 'info', …(2) }, …(3) ] to deep equally contain { level: 'warn', …(2) }
+AssertionError: expected [ { level: 'info', …(2) }, …(2) ] to deep equally contain { level: 'warn', …(2) }
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(1) }
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+AssertionError: promise resolved "{ …(19) }" instead of rejecting
+AssertionError: expected { …(20) } to match object { status: 'refunded', …(1) }
+AssertionError: expected 'refund_pending' to be 'refund_failed' // Object.is equality
+AssertionError: expected [ { level: 'info', …(2) } ] to deep equally contain ObjectContaining{…}
+AssertionError: expected 1 to be 2 // Object.is equality
+ Test Files  2 failed (2)
+      Tests  10 failed | 15 passed (25)
+VITEST_EXIT=1
+Note: 'younger than 15 min' and 'a webhook that settled it first' are controls (green before and after: nothing is read).
+
+=== W6f UNIT GREEN 2026-11-29T03:17:39Z: with the W6f fix (issue-refund single full refund, fake + 097 adopt, sweep re-read of pending refunds, M-1 409 mapping removed); 14 touched/related files ===
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > I-4: only one non-failed provider refund covering the whole deposit is adopted > two succeeded partial refunds in the dashboard that add up to the deposit -> no create, a warn line, refund_failed 12ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > I-4: only one non-failed provider refund covering the whole deposit is adopted > a succeeded part and a pending part that add up -> no create, refund_failed (the pending part is never adopted) 3ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > I-4: only one non-failed provider refund covering the whole deposit is adopted > one full refund next to a failed partial one -> adopted: refunded, no create, the full one recorded 2ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > I-4: only one non-failed provider refund covering the whole deposit is adopted > one pending full refund -> adopted: refund_pending with its id, and its webhook settles it 2ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > I-4: only one non-failed provider refund covering the whole deposit is adopted > the store refuses to adopt a total split over two refunds (mirrors 097) and changes nothing 2ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > F2: a pending refund with a recorded id is read back from the provider by the sweep > older than 15 min, its webhook never came, the provider says succeeded -> the sweep settles it refunded (actor provider), no create 3ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > F2: a pending refund with a recorded id is read back from the provider by the sweep > older than 15 min, the provider says failed -> the sweep settles it refund_failed, no create 1ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > F2: a pending refund with a recorded id is read back from the provider by the sweep > younger than 15 min -> untouched: the provider is not asked 2ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > F2: a pending refund with a recorded id is read back from the provider by the sweep > the status read is unavailable -> unchanged; the next run settles it 3ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > F2: a pending refund with a recorded id is read back from the provider by the sweep > still pending at the provider -> unchanged, nothing created 2ms
+ ✓ src/application/payments/__tests__/w6f-refund-rereview-fixes.test.ts > F2: a pending refund with a recorded id is read back from the provider by the sweep > a webhook that settled it first -> the sweep finds nothing to read 2ms
+ ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > two partial refunds that add up to the deposit -> NOT adopted: no create, a warn line, refund_failed 1ms
+ ✓ src/infrastructure/supabase/repositories/__tests__/booking-deposit-repository.test.ts > W6f store method > F2 listPendingRefunds sends the limit and the age in seconds, maps each deposit row with its attempt and refund id; none -> [] 0ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > I-3: listRefunds maps each refund's amount and currency (minor units, upper-case ISO) 1ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > N-1: an idempotency_error (StripeIdempotencyError) -> unavailable 1ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > a permission error (StripePermissionError, e.g. a disconnected account) -> rejected 1ms
+ Test Files  14 passed (14)
+      Tests  203 passed (203)
+VITEST_EXIT=0
