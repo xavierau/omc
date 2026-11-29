@@ -61,6 +61,7 @@ no artifact files were lost._
 
 ### Reviews
 - [2026-11-29-book-014-w6cd-refund-review](reviews/2026-11-29-book-014-w6cd-refund-review.md) — PR #237 W6c+W6d refund money-path review: FAIL/CONDITIONAL, 3 important (list refusal stuck refund_pending, idempotent replay settles a failed refund refunded, partial dashboard refund adopted), 2 nits (verifier)
+- [2026-11-29-book-014-w6e-rereview](reviews/2026-11-29-book-014-w6e-rereview.md) — PR #237 W6e re-review of the refund fixes: FAIL/CONDITIONAL; I-1, I-2, N-2 and decline coverage fixed, N-1 fixed (409 was already unavailable), I-3 partial: a total split over several dashboard refunds is adopted with one recorded (I-4) (verifier)
 - [2026-11-26-book-013-r3-re-review](reviews/2026-11-26-book-013-r3-re-review.md) — PR #235 r3 re-review: APPROVED, R1/R2/R3/R7/R8 hold, 1 nit (verifier)
 - [2026-11-21-book-010-f1-rereview](reviews/2026-11-21-book-010-f1-rereview.md) — PR #223 F1 re-review: APPROVED, 6/6 resolved, 1 new P3 (verifier)
 - ~~[2026-11-21-book-010-review](reviews/2026-11-21-book-010-review.md)~~ → superseded by 2026-11-21-book-010-f1-rereview
