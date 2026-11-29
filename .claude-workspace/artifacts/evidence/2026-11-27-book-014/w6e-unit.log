@@ -1,0 +1,128 @@
+=== W6e RED run A 2026-11-29T02:37:30Z: new tests, no source change (HEAD 7f83bf8e) ===
+     × W6e N-2: a repeated refund key replays the ORIGINAL answer (as Stripe does), not the refund's current status 5ms
+     × W6e I-3: listRefunds carries each refund's amount 2ms
+     × listRefunds rejected (e.g. the account was disconnected) -> refund_failed, nothing created, not swept again 13ms
+     × listRefunds not_found -> refund_failed; staff Retry lists again before it creates 2ms
+     × the call answers succeeded but the provider says pending now -> refund_pending with the id recorded; its webhook settles it 2ms
+     × the call answers pending but the provider says succeeded now -> refunded 1ms
+     × the call answers succeeded but the provider says failed now -> refund_failed 1ms
+     × getRefundStatus unavailable after the call -> the id is recorded, the attempt pending, the deposit refund_pending for the webhook 2ms
+     × HK$100 of HK$400 refunded in the dashboard, then staff Refund -> no create, a warn line, refund_failed 4ms
+     × a pending partial refund in the dashboard -> no create, refund_failed 1ms
+     × a failed full refund does not count: failed full + succeeded partial -> no create, refund_failed 1ms
+     × the store refuses to adopt a partial total (mirrors 097), or one in another currency 2ms
+     × I-3: listRefunds maps each refund's amount and currency (minor units, upper-case ISO) 8ms
+     × N-1: an idempotency_error (StripeIdempotencyError) -> unavailable 2ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-1: a definitive listRefunds refusal is a failed refund staff can see; only "unavailable" is unknown > listRefunds rejected (e.g. the account was disconnected) -> refund_failed, nothing created, not swept again
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(2) }
+- Expected
++ Received
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-1: a definitive listRefunds refusal is a failed refund staff can see; only "unavailable" is unknown > listRefunds not_found -> refund_failed; staff Retry lists again before it creates
+AssertionError: expected 'refund_pending' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refund_pending"
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > the call answers succeeded but the provider says pending now -> refund_pending with the id recorded; its webhook settles it
+AssertionError: expected { …(20) } to match object { status: 'refund_pending', …(1) }
+- Expected
++ Received
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > the call answers pending but the provider says succeeded now -> refunded
+AssertionError: expected 'refund_pending' to be 'refunded' // Object.is equality
+Expected: "refunded"
+Received: "refund_pending"
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > the call answers succeeded but the provider says failed now -> refund_failed
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refunded"
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > getRefundStatus unavailable after the call -> the id is recorded, the attempt pending, the deposit refund_pending for the webhook
+AssertionError: expected { …(20) } to match object { status: 'refund_pending', …(1) }
+- Expected
++ Received
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > HK$100 of HK$400 refunded in the dashboard, then staff Refund -> no create, a warn line, refund_failed
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(1) }
+- Expected
++ Received
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > a pending partial refund in the dashboard -> no create, refund_failed
+AssertionError: expected 'refund_pending' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refund_pending"
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > a failed full refund does not count: failed full + succeeded partial -> no create, refund_failed
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refunded"
+ FAIL  src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > the store refuses to adopt a partial total (mirrors 097), or one in another currency
+AssertionError: promise resolved "{ …(19) }" instead of rejecting
+- Expected
++ Received
+ FAIL  src/infrastructure/payments/__tests__/payment-infrastructure.test.ts > AC-16: the test adapter signs and verifies its own webhooks > W6e N-2: a repeated refund key replays the ORIGINAL answer (as Stripe does), not the refund's current status
+AssertionError: expected { refundRef: 'rf_000004', …(1) } to deeply equal { refundRef: 'rf_000004', …(1) }
+- Expected
++ Received
+ FAIL  src/infrastructure/payments/__tests__/payment-infrastructure.test.ts > AC-16: the test adapter signs and verifies its own webhooks > W6e I-3: listRefunds carries each refund's amount
+AssertionError: expected [ { refundRef: 'rf_000004', …(1) } ] to deeply equal [ { refundRef: Any<String>, …(2) } ]
+- Expected
++ Received
+ FAIL  src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > I-3: listRefunds maps each refund's amount and currency (minor units, upper-case ISO)
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(2) ]
+- Expected
++ Received
+ FAIL  src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > N-1: an idempotency_error (StripeIdempotencyError) -> unavailable
+AssertionError: expected 'rejected' to be 'unavailable' // Object.is equality
+Expected: "unavailable"
+Received: "rejected"
+ Test Files  3 failed | 1 passed (4)
+      Tests  14 failed | 74 passed (88)
+VITEST_EXIT=1 (14 failed)
+Green in run A, by design or not reproducible:
+- I-1 "listRefunds unavailable -> unknown": the behaviour the brief keeps (control case).
+- I-2 main sequence (timeout, R1 fails, replay): green only because the test gateway replays the CURRENT status (N-2 hides I-2). Run B below shows it red once N-2 is fixed.
+- I-3 "a full refund in the dashboard -> adopted", "two partials adding up -> adopted": control cases (adopt already works for a full total).
+- N-1 "409 idempotency_key_in_use" / "409 lock_timeout" -> unavailable: NOT reproducible with stripe-node 23.1.0. Its generateV1Error has no 409 branch, so a 409 is a StripeAPIError, which codeFor already maps to unavailable. The red part of N-1 is StripeIdempotencyError (type idempotency_error, HTTP 400), which mapped to rejected.
+- N-1 through the use case (Stripe adapter + issueRefundOnce, 409) -> unknown: green for the same reason.
+- "permission error -> rejected": control case.
+- Route-level decline + rejected refund -> refund_failed: restores lost coverage; the behaviour was not broken.
+
+=== W6e RED run B 2026-11-29T02:37:58Z: test gateway N-2 fix only (replays the original answer), use case unchanged ===
+     × a timeout hides R1 (succeeded), R1 then fails, the re-drive lists [R1 failed] and the same-key create replays "succeeded" -> NOT refunded: refund_failed, R1 recorded failed 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refunded"
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 20 skipped (22)
+VITEST_EXIT=1
+
+=== W6e GREEN 2026-11-29T02:45:28Z: after the fixes (issue-refund, port, Stripe adapter, test gateway, fake, repository), touched files ===
+  ✓ src/infrastructure/payments/__tests__/payment-infrastructure.test.ts > AC-16: the test adapter signs and verifies its own webhooks > W6e N-2: a repeated refund key replays the ORIGINAL answer (as Stripe does), not the refund's current status 0ms
+  ✓ src/infrastructure/payments/__tests__/payment-infrastructure.test.ts > AC-16: the test adapter signs and verifies its own webhooks > W6e I-3: listRefunds carries each refund's amount 2ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-1: a definitive listRefunds refusal is a failed refund staff can see; only "unavailable" is unknown > listRefunds rejected (e.g. the account was disconnected) -> refund_failed, nothing created, not swept again 15ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-1: a definitive listRefunds refusal is a failed refund staff can see; only "unavailable" is unknown > listRefunds not_found -> refund_failed; staff Retry lists again before it creates 4ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-1: a definitive listRefunds refusal is a failed refund staff can see; only "unavailable" is unknown > listRefunds unavailable -> unknown: refund_pending, nothing created, the re-drive refunds it 4ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > a timeout hides R1 (succeeded), R1 then fails, the re-drive lists [R1 failed] and the same-key create replays "succeeded" -> NOT refunded: refund_failed, R1 recorded failed 6ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > the call answers succeeded but the provider says pending now -> refund_pending with the id recorded; its webhook settles it 2ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > the call answers pending but the provider says succeeded now -> refunded 3ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > the call answers succeeded but the provider says failed now -> refund_failed 4ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-2: a refund call answer is never trusted for its status > getRefundStatus unavailable after the call -> the id is recorded, the attempt pending, the deposit refund_pending for the webhook 2ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > HK$100 of HK$400 refunded in the dashboard, then staff Refund -> no create, a warn line, refund_failed 3ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > a pending partial refund in the dashboard -> no create, refund_failed 1ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > a failed full refund does not count: failed full + succeeded partial -> no create, refund_failed 1ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > a full refund in the dashboard (its event not seen yet) -> adopted: refunded, no create 1ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > two partial refunds that add up to the deposit -> adopted: refunded, no create 1ms
+  ✓ src/application/payments/__tests__/w6e-refund-review-fixes.test.ts > I-3: a partial refund made outside the app is never adopted as the full refund > the store refuses to adopt a partial total (mirrors 097), or one in another currency 2ms
+  ✓ src/app/api/dashboard/bookings/__tests__/bookings-deposit.test.ts > decline of a paid booking -> automatic refund (AC-12, R56) > the provider refuses the refund: the decline stands, the deposit is refund_failed (Retry), the message still says it will be refunded 1ms
+  ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > I-3: listRefunds maps each refund's amount and currency (minor units, upper-case ISO) 1ms
+  ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > N-1: 409 idempotency_key_in_use (after the SDK retry) -> unavailable, never rejected 504ms
+  ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > N-1: 409 lock_timeout -> unavailable 503ms
+  ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > N-1: an idempotency_error (StripeIdempotencyError) -> unavailable 1ms
+  ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > a permission error (StripePermissionError, e.g. a disconnected account) -> rejected 1ms
+  ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1) > N-1 through the use case: an overlapping same-key call answered 409 leaves the attempt unknown (refund_pending), not refund_failed 505ms
+ Test Files  7 passed (7)
+      Tests  118 passed (118)
+VITEST_EXIT=0
+
+Existing tests changed in W6e (each carries a one-line comment naming W6e):
+- w6-fix-refund-states.test.ts "F4 refund.updated before recordRefundRef": failNext('getRefundStatus') before the refund, so the app's new post-call status read gets no answer and the attempt waits for the webhook. That is the race this test covers; its assertions are unchanged.
+- w6d-refund-provider-state.test.ts, two tests: the getRefundStatus call count is now measured from a baseline taken after the refund call, because the call itself now reads the status once.
+- stripe-gateway.test.ts "W6d r2 listRefunds ... statuses mapped": the stub rows carry Stripe's amount/currency and the expected refunds carry amount.
+- booking-deposit-repository.test.ts adoptProviderRefunds: the refunds carry amount, and the RPC payload carries amount_minor/currency.
+- booking-deposits.db.test.ts: the adopt helper sends amount_minor/currency (default HK$400 = the deposit), and existing cases' assertions are unchanged.

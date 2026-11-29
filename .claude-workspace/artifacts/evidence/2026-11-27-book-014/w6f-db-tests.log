@@ -1,0 +1,32 @@
+=== W6f DB RED 2026-11-29T03:14:21Z: scratch DB (scripts/book-014/scratch-db.sh, migrations 001..097) with 097 at HEAD f8b48640 (before W6f); test file with the W6f cases ===
+       × W6e I-3: adopt refuses a partial total (pending + succeeded in the deposit currency below the amount) and changes nothing; a full total is adopted 974ms
+       × W6f I-4: adopt raises on a total split over several refunds (any mix of pending and succeeded) and changes nothing; one full refund next to failed ones is adopted 427ms
+       × returns refund_pending attempts pending with a recorded id older than the cutoff, with that id; not young ones, ones with no id, settled ones or other deposits 1913ms
+       × anon and authenticated cannot execute the listing 49ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '' to match /partial total 40000 of 40000 \(2 live…/
+AssertionError: expected '' to match /partial total 40000 of 40000 \(2 live…/
+Error: Command failed: psql -X -h 127.0.0.1 -p 55496 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg((t.deposit_row->>'id') || ':' || t.attempt_no || ':' || t.attempt_ref, ',' ORDER BY t.n), '') FROM public.pending_booking_deposit_refunds(50, 900) WITH ORDINALITY AS t(deposit_row, attempt_no, attempt_ref, n) WHERE t.deposit_row->>'restaurant_id' = '555ed76e-2ade-44a5-84fc-4341c7a78017'
+AssertionError: expected 'ERROR:  function public.pending_booki…' to match /permission denied/
+ Test Files  1 failed (1)
+      Tests  4 failed | 52 passed (56)
+VITEST_EXIT=1
+
+=== W6f DB GREEN 2026-11-29T03:16:26Z: scratch DB rebuilt from migrations 001..097 with the W6f 097 (adopt: one full refund only; pending_booking_deposit_refunds + index) ===
+ Test Files  2 passed (2)
+      Tests  63 passed (63)
+(booking-deposits.db + agent-booking-deposit.db) VITEST_EXIT=0
+--- same DB, verbose, booking-deposits.db adopt / W6f cases:
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6e I-3: adopt refuses a partial total (pending + succeeded in the deposit currency below the amount) and changes nothing; a full total is adopted 1303ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6f I-4: adopt raises on a total split over several refunds (any mix of pending and succeeded) and changes nothing; one full refund next to failed ones is adopted 927ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d r2: anon and authenticated cannot execute the adopt RPC 95ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > W6f F2: pending refunds the sweep reads back from the provider > returns refund_pending attempts pending with a recorded id older than the cutoff, with that id; not young ones, ones with no id, settled ones or other deposits 2150ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > W6f F2: pending refunds the sweep reads back from the provider > anon and authenticated cannot execute the listing 103ms
+      Tests  56 passed (56)
+VITEST_EXIT=0
+
+=== W6f real PostgREST smoke 2026-11-29T03:17:18Z: scratch-db.sh rest (PostgREST over the same scratch DB), unmocked supabase-js -> bookingDepositStore.listPendingRefunds ===
+ ✓ src/infrastructure/supabase/__tests__/pending-refunds-postgrest.db.test.ts > W6f F2: bookingDepositStore.listPendingRefunds through a real PostgREST > maps the deposit row, the attempt and its refund id; a younger cutoff leaves it out 45ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+(the result is the 'Tests 1 passed' line above; the exit code printed here would be grep's, so none is claimed)

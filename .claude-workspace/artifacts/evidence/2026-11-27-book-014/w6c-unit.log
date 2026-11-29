@@ -1,0 +1,78 @@
+# W6c RED run at base eccc548c (tests only, no fix), 2026-11-28T14:51:44Z
+     × W6c: a refund the provider reports failed after it succeeded: refunded -> refund_failed, and nothing else leaves refunded 4ms
+     × the recorded refund id fails -> refunded becomes refund_failed, warn deposit.refund_reversed, a provider event row 12ms
+     × a second failed event for the same id (Stripe sends refund.updated and refund.failed) is a duplicate 3ms
+     × staff path: the flipped deposit takes Retry (what the deposit refund route calls for refund_failed): a new attempt and key, refunded 1ms
+     × late payment: the automatic refund succeeds, then fails -> the late-refund sweep retries it after the backoff 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/__tests__/booking-deposit-domain.test.ts > deposit transitions (R56, R57) > W6c: a refund the provider reports failed after it succeeded: refunded -> refund_failed, and nothing else leaves refunded
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ FAIL  src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > the recorded refund id fails -> refunded becomes refund_failed, warn deposit.refund_reversed, a provider event row
+AssertionError: expected { status: 200, body: { …(2) } } to deeply equal { status: 200, body: { …(2) } }
+- Expected
++ Received
+ FAIL  src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a second failed event for the same id (Stripe sends refund.updated and refund.failed) is a duplicate
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refunded"
+ FAIL  src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: the deposit that flipped is picked up again (AC-3) > staff path: the flipped deposit takes Retry (what the deposit refund route calls for refund_failed): a new attempt and key, refunded
+AssertionError: expected 'refunded' to be 'refund_failed' // Object.is equality
+Expected: "refund_failed"
+Received: "refunded"
+ FAIL  src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: the deposit that flipped is picked up again (AC-3) > late payment: the automatic refund succeeds, then fails -> the late-refund sweep retries it after the backoff
+AssertionError: expected { received: true, …(1) } to deeply equal { received: true, …(1) }
+- Expected
++ Received
+ Test Files  2 failed (2)
+      Tests  5 failed | 17 passed (22)
+
+# W6c adapter RED (refund.failed unmapped), 2026-11-28T15:12:24Z
+     × W6c: a refund that fails after it succeeded arrives as refund.failed (refund.updated still says succeeded) 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [] to deeply equal [ { type: 'refund_failed', …(6) } ]
+      Tests  1 failed | 25 skipped (26)
+
+# MUTANT (ruling r3): fake ordering guard disabled (if (false && this.providerFailed(...))), w6c-refund-reversal.test.ts, 2026-11-28T15:22Z (file restored after)
+     × failed then a late succeeded for the same id -> stays refund_failed (a provider failure is terminal) 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 11 passed (12)
+
+# GREEN, 2026-11-28T15:28:01Z
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > the recorded refund id fails -> refunded becomes refund_failed, warn deposit.refund_reversed, a provider event row 9ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a second failed event for the same id (Stripe sends refund.updated and refund.failed) is a duplicate 3ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a succeeded event for a refunded deposit stays a duplicate 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > an older attempt's refund id failing does not undo a later attempt's success 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a failed event naming an id we never recorded changes nothing 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a deposit refunded with no refund id of ours (provider dashboard) is not moved by a failed event 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > succeeded then failed -> refund_failed 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > failed then a late succeeded for the same id -> stays refund_failed (a provider failure is terminal) 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > a succeeded for an id the provider never reported failed still settles a refund_failed deposit (as before W6c) 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > after the flip, Retry with a new id that the provider settles -> refunded 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: the deposit that flipped is picked up again (AC-3) > staff path: the flipped deposit takes Retry (what the deposit refund route calls for refund_failed): a new attempt and key, refunded 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: the deposit that flipped is picked up again (AC-3) > late payment: the automatic refund succeeds, then fails -> the late-refund sweep retries it after the backoff 2ms
+ ✓ src/application/payments/__tests__/payment-threats.test.ts > R53: the amount comes from the stored rule only > startDeposit takes no amount: the session is created for rule × party, in the account currency 1ms
+ ✓ src/domain/__tests__/booking-deposit-domain.test.ts > R53: the deposit amount is computed on the server from the stored rule > per guest 100 × 8 -> 80000 minor; flat 300 -> 30000 0ms
+ ✓ src/domain/__tests__/booking-deposit-domain.test.ts > deposit transitions (R56, R57) > W6c: a refund the provider reports failed after it succeeded: refunded -> refund_failed, and nothing else leaves refunded 0ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > parseWebhook: signature on the raw body, then normalised (R48, R51) > W6c: a refund that fails after it succeeded arrives as refund.failed (refund.updated still says succeeded) 1ms
+ Test Files  16 passed (16)
+      Tests  178 passed (178)
+
+# GREEN detail: the W6c tests by name
+ ✓ src/domain/__tests__/booking-deposit-domain.test.ts > deposit transitions (R56, R57) > W6c: a refund the provider reports failed after it succeeded: refunded -> refund_failed, and nothing else leaves refunded 0ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > the recorded refund id fails -> refunded becomes refund_failed, warn deposit.refund_reversed, a provider event row 8ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a second failed event for the same id (Stripe sends refund.updated and refund.failed) is a duplicate 3ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a succeeded event for a refunded deposit stays a duplicate 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > an older attempt's refund id failing does not undo a later attempt's success 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a failed event naming an id we never recorded changes nothing 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: a refund that fails after it succeeded > a deposit refunded with no refund id of ours (provider dashboard) is not moved by a failed event 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > succeeded then failed -> refund_failed 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > failed then a late succeeded for the same id -> stays refund_failed (a provider failure is terminal) 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > a succeeded for an id the provider never reported failed still settles a refund_failed deposit (as before W6c) 2ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c ruling r3: delivery order (Stripe sends refund.updated succeeded and refund.failed seconds apart, unordered) > after the flip, Retry with a new id that the provider settles -> refunded 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: the deposit that flipped is picked up again (AC-3) > staff path: the flipped deposit takes Retry (what the deposit refund route calls for refund_failed): a new attempt and key, refunded 1ms
+ ✓ src/application/payments/__tests__/w6c-refund-reversal.test.ts > W6c: the deposit that flipped is picked up again (AC-3) > late payment: the automatic refund succeeds, then fails -> the late-refund sweep retries it after the backoff 2ms
+ ✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > parseWebhook: signature on the raw body, then normalised (R48, R51) > W6c: a refund that fails after it succeeded arrives as refund.failed (refund.updated still says succeeded) 1ms
+ Test Files  3 passed (3)
+      Tests  52 passed (52)
