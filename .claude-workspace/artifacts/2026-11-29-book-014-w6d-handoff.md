@@ -7,61 +7,80 @@ created: 2026-11-29
 status: active
 item: BOOK-014-W6d
 state: done
-brief: inline (team-lead dispatch BOOK-014-W6d)
+brief: inline (team-lead dispatch BOOK-014-W6d, rulings r1, r2, r3)
 base: d83557d33e8c0817f2addc904b13b2688dd1afbb
-head: 9a9cfcdd9fcf29f114f91f808a2b21b924a74271 (fix) plus this handoff's docs commit on top
+head: c821c3ee6b1c126133033c0a71591560409e9bfd (r2/r3 fix) plus this handoff's docs commit; earlier 9a9cfcdd (W6d fix), c7457ad6 (first handoff)
 branch: feature/book-014-core
 pushed: true
 pr: https://github.com/xavierau/omc/pull/237
 stage: poc
-gate: {result: pass, note: "evidence/2026-11-27-book-014/w6d-gate.log: resource-lock heavy, foreground, TSC_EXIT=0; VITEST_EXIT=0 captured directly (775 files passed / 20 skipped; 9142 tests passed / 197 skipped / 2 todo). w6d-eslint.log: eslint on the 10 touched .ts files exit 0."}
-next: {owner: team-lead, action: "rule on the two re-seeded existing tests (scope_drift); review the W6d diff; F-W6d-1 (Stripe refuses Retry after expired_or_canceled_card) is the owner's call"}
+gate: {result: pass, note: "evidence/2026-11-27-book-014/w6d-gate.log, second block 'W6d r2 gate': resource-lock heavy, foreground, TSC_EXIT=0, VITEST_EXIT=0 captured directly (776 files passed / 20 skipped; 9154 tests passed / 201 skipped / 2 todo). w6d-eslint.log r2 block: 20 touched .ts files, exit 0."}
+next: {owner: team-lead, action: "review W6d (9a9cfcdd + c821c3ee) on PR #237; owner decides the alternative refund path for expired_or_canceled_card (F-W6d-1, Stripe docs say refund the customer another way)"}
 blockers: []
 refs: [artifacts/2026-11-28-book-014-w6c-handoff, artifacts/2026-11-28-book-014-w6b-handoff, specs/2026-11-27-book-014-booking-deposits, threats/2026-11-27-book-014-booking-deposits, kanban:BOOK-014]
 ---
 ac:
   AC-1:
     result: pass
-    evidence: "evidence/2026-11-27-book-014/w6d-unit.log. RED at base d83557d3: 8 of 9 tests in w6d-refund-provider-state.test.ts failed; the guard (an older ref the provider never failed still settles) passed. GREEN: same 9, plus 123 payment/domain/adapter/webhook files (1977 tests), plus a re-run after the walk's log-key fix (4 files, 64 tests)."
-    tests: "the race: A succeeded -> refunded, A failed -> refund_failed, Retry -> refund_pending (B), late A succeeded -> stays refund_pending, B settles. The same race with A pending at creation. Payload succeeded / provider failed -> refund_failed. Payload failed / provider succeeded -> refunded. Provider pending (both payloads) -> ignored + info payment.refund_still_pending. getRefundStatus throws -> 503 retry_later, nothing changed, the redelivery settles. An older never-failed ref settles. An unrecorded ref is not looked up."
+    evidence: "w6d-unit.log. W6d: 8/9 RED at d83557d3, GREEN. r2: w6d-r2-no-duplicate-refund.test.ts 5/6 RED before the use-case change (the all-failed guard passed), GREEN. Final GREEN over 222 payment/domain/adapter/repository/webhook/dashboard-booking files, 3015 tests."
+    tests: "W6d: the staff-Retry race (two variants), the provider status decides over the payload, pending -> ignored, a gateway error -> 503 retry_later. r2: Retry while A is pending -> 409, no create, A adopted, A succeeds -> refunded. Retry after A succeeded late -> refunded, no create. A timeout after the provider made the refund -> unknown, the re-drive adopts it, no second create. A timeout with nothing at the provider -> the re-drive creates once with the same key. All failed -> exactly one new create, and a second press while it is pending creates nothing. listRefunds unavailable -> nothing created, the attempt stays unknown."
   AC-2:
     result: pass
-    evidence: "evidence/2026-11-27-book-014/w6d-db-tests.log, scratch DB (97 migrations). RED = MUTANT: base function, i.e. the status condition restored: the 3 new W6d cases fail, the re-seeded finding-2 case passes. GREEN: 48/48 (45 before + 3 new). Regression: agent-booking-deposit.db 7/7."
-    tests: "Retry race (A succeeded, A failed, Retry, late A refunded -> 0, B -> 1). A provider-failed id from refund_pending (after Retry) and from refund_failed (sync provider failure) -> 0; an older id the app failed (actor system) still settles. Concurrent late A + current B + late A -> ['0','1','0'], one refund_succeeded event."
+    evidence: "w6d-db-tests.log. W6d: 3 cases RED on the base function, GREEN. r2: 4 cases RED on a scratch DB built with 097 at 9a9cfcdd, GREEN on the r2 097: 52/52 whole file; agent-booking-deposit.db 7/7."
+    tests: "provider_status CAS (record -> pending, succeeded -> failed allowed, failed terminal, CHECK refuses others, the helper not callable); the deposit follows its attempts (incl. an app-side failure refused on an attempt with an id); adopt (unrecorded pending onto the current attempt, recorded refunds take their status, succeeded -> refunded with one event, only refund_pending at that attempt, a bad status raises); anon/authenticated cannot execute adopt."
   AC-3:
     result: pass
-    evidence: "w6d-unit.log, stripe-gateway.test.ts 'W6d getRefundStatus' block over Stripe.createFetchHttpClient: GET /v1/refunds/re_1 with stripe-account acct_1R; succeeded->succeeded, pending/requires_action->pending, failed/canceled->failed; HTTP 500/403/404 -> PaymentGatewayError unavailable/rejected/not_found, no Stripe text."
+    evidence: "stripe-gateway.test.ts: getRefundStatus (W6d); listRefunds GET /v1/refunds with Stripe-Account, status mapping, more than one page -> error, errors without Stripe text; a refusal with no code carries http_400. booking-deposit-repository.test.ts: adoptProviderRefunds RPC args and mapping."
   AC-4:
     result: pass
-    evidence: "evidence/2026-11-27-book-014/w6d-walk.md. Deposit 1f302679, booking 74de5b31, pi_3UgoZSBsmWz9nN6A3OA2aqlb paid with 4000000000005126. Staff Decline -> refunded (A = re_3UgoZSBsmWz9nN6A3qrwYRPW). refund.failed evt_3UgoZSBsmWz9nN6A3xADAwvY -> refund_failed. With the deposit row lock held, staff pressed Retry and A's real refund.updated (succeeded, evt_3UgoZSBsmWz9nN6A3navBCAD) was replayed, signed locally. Both queued, Retry first; the replay was processed while the deposit was refund_pending at attempt 2: 200 duplicate, no event row, and the app read A from Stripe as failed (log payment.refund_event_stale provider failed). Staff row screenshot after the replay: w6d-staff-row-after-replay-zh.png."
-    deviation: "There is no ref B: Stripe refused the Retry's refunds.create (400 invalid_request_error) on this payment, so attempt 2 ended refund_failed (actor system). B settling is proven in unit (AC-1) and DB (AC-2) only."
+    evidence: "w6d-walk.md. W6d: the Retry race replay, the app read A as failed from Stripe. r2 run 1 (5126, deposit 6be490b9): Decline -> refunded; refund.failed -> attempt succeeded -> failed, deposit refund_failed; 2 Retry presses, each one refunds.create refused with 'stripe refunds.create StripeInvalidRequestError http_400'; refunds.list = 1 refund after each press (w6d-r2-run1.log). r2 run 2 (7726, deposit ec0d4584): one logged local-DB setup step, then Retry -> 409 with deposit.refund_adopted and no create; the second press (the same POST, button hidden while pending) -> 409, nothing created; refunds.list = 1; the webhook then settled the deposit refunded (w6d-r2-run2.log). Screenshots w6d-r2-*."
   AC-5:
     result: pass
-    evidence: "w6d-gate.log (see gate); w6d-eslint.log exit 0"
+    evidence: "w6d-gate.log and w6d-eslint.log (see gate)"
   AC-6:
     result: pass
-    evidence: "commit 9a9cfcdd 'fix: BOOK-014 settle refund webhooks from the provider's current refund state' + debugging_journals/2026-11-29-book-014-refund-retry-race.md; pushed with rtk proxy git push; ls-remote refs/heads/feature/book-014-core = 9a9cfcdd = HEAD; PR #237 MERGEABLE / CLEAN at 9a9cfcdd; one PR comment https://github.com/xavierau/omc/pull/237#issuecomment-7243354572"
+    evidence: "commits 9a9cfcdd and c821c3ee (fix:), journal debugging_journals/2026-11-29-book-014-refund-retry-race.md (with the r2 follow-up). Pushed with rtk proxy git push; ls-remote = c821c3ee = HEAD before this docs commit. PR #237 MERGEABLE/CLEAN at c821c3ee. PR comments: #issuecomment-7243354572 (W6d), #issuecomment-7249351347 (r2/r3)."
+  r2-4:
+    result: pass
+    evidence: "Stripe's answer to a re-refund after expired_or_canceled_card: invalid_request_error, code null, 'A previous attempt to refund charge … failed' (probe; nothing created). Documented at https://docs.stripe.com/refunds#failed-refunds: 'If this occurs, you need to arrange an alternative way to provide your customer with a refund.' The gateway error now logs http_<status> when Stripe sends no code. No behaviour change."
 decisions:
-  - "getRefundStatus is called for refund_failed payloads too (uniform: the provider decides both)."
-  - "After the F4 check, a refund id never recorded on the deposit returns 'duplicate' without asking the provider. The SQL already returned no row for it in every status. This keeps stray or dashboard ids from causing a Stripe call or a 503 redelivery loop."
-  - "Only a PaymentGatewayError from getRefundStatus becomes retry_later (warn payment.refund_status_unavailable with its code). Any other error is rethrown, so the existing 500 path releases the claim."
-  - "When the payload and the provider disagree: warn payment.refund_event_stale {eventId, depositId, refundRef, eventType, provider}."
-  - "Type name ProviderRefundStatus (port); the Stripe status mapping is shared by refund() and getRefundStatus() (refundStatus helper)."
+  - "getRefundStatus is called for refund_failed payloads too. An id never recorded on a deposit that is not refund_pending returns 'duplicate' without asking the provider."
+  - "issueRefund lists before every create, including the first refund from paid, for uniformity. If the list fails, nothing is created and the attempt stays unknown."
+  - "Adopted with the deposit still pending: Retry returns conflict (409, status refund_pending). Adopted succeeded: Retry returns ok, refunded."
+  - "An attempt whose adoption put the live refund elsewhere (it made none) is marked failed."
+  - "The deposit's refund_ref is the deciding refund: the succeeded one, else the pending one, else the event's id."
+  - "listRefunds reads one page of 100; has_more -> PaymentGatewayError (cannot tell, so nothing is created)."
 invariants:
   - "A refund webhook never settles from its payload; the outcome is the provider's current refund status."
-  - "A refund id with a provider refund_failed event never ends a deposit refunded, from refund_pending or refund_failed (SQL and fake)."
-  - "An older attempt's ref that the provider never failed still settles refunded (money back)."
-  - "Lock order (deposit row only in finish) and the CAS UPDATE are unchanged; deposit_events stays append-only."
+  - "No refunds.create while the provider has a pending or succeeded refund on the payment."
+  - "An attempt's failed is terminal; succeeded only becomes failed; the deposit follows its attempts."
+  - "A call with no answer is unknown (refund_pending), never refund_failed; the same-attempt idempotency key is kept."
+  - "Lock order (deposit row only), CAS updates and append-only deposit_events unchanged."
 unverified:
-  - "F-W6d-1: why Stripe refused the Retry's refund. We log Stripe's type only (R64): 400 invalid_request_error, no code. The likely cause is expired_or_canceled_card on the payment's only refund. Stripe dashboard request log, acct_1UgkeeBsmWz9nN6A, 2026-11-28T16:40:13Z. If confirmed, staff Retry can never return money after this failure."
-  - "The real-Stripe walk could not show B settling (see AC-4 deviation)."
+  - "The deposit_conflict toast was checked in code (depositMoveToast 409 -> deposit_conflict -> deposit.conflict). It was not captured on screen: the walk screenshots are taken after a reload."
+  - "That listRefunds ran before each 5126 create is proven in unit tests and by Stripe's unchanged list; there is no success log line for the list call itself."
   - "The Stripe dashboard subscription to refund.failed is still the owner's release-checklist action (from W6c)."
 scope_drift:
-  - "Two EXISTING tests changed, against AC-2 'add cases only, change none'. Both had encoded the refused edge (a provider-failed id later succeeding), so the fixed SQL rule could not pass them unchanged. Escalated to team-lead (SendMessage) before the change; no ruling had arrived when this was written. (1) booking-deposits.db.test.ts 'finding 2: an older attempt's id that succeeds': attempt 1 is now recorded, then failed with actor system and a null id. (2) refund-redrive.test.ts 'an older attempt's refund id that succeeds': attempt 1 is pending then app-failed, and attempt 2 is claimed with beginRefund. Both keep their intent. To undo: revert those hunks; they then fail under the fixed rule."
+  - "r1: DB booking-deposits.db.test.ts 'finding 2: an older attempt's id that succeeds' and unit refund-redrive 'an older attempt's refund id that succeeds' re-seeded (in 9a9cfcdd). Both were then replaced under r3 point 3, below."
+  - "r3 point 2 ('unavailable' = unknown), 6 tests:"
+  - "- bookings-deposit.test.ts 'the provider refuses' is now 'the provider gives no answer … the re-drive refunds it' (outside the brief's files_allowed; named in ruling r3)."
+  - "- payment-threats 'a refund call that errors…'"
+  - "- refund-redrive 1b 'a re-drive whose provider call fails…'"
+  - "- refund-redrive 'a refund id we never recorded…' (503 retry_later, then the re-drive adopts)"
+  - "- w6-fix F1 'a refund_failed deposit … Retry finds it already refunded'"
+  - "- refund-redrive 1a keeps its 500 path by failing the call with 'rejected' instead of 'unavailable'"
+  - "r3 point 3 (older-attempt cases unreachable under r2), replaced with r2 equivalents:"
+  - "- unit refund-redrive older-attempt"
+  - "- W6c r3 unit 'never-failed id settles a refund_failed deposit'"
+  - "- W6d unit 'older never-failed ref'"
+  - "- DB finding 2 (the adopt version)"
+  - "- DB W6c r3 depB and DB W6d depO (now assert the app-side failure is refused)"
+  - "Each changed or replaced test has a one-line comment naming the ruling."
+  - "r3 point 4: src/infrastructure/supabase/repositories/booking-deposit-repository.ts and its test (approved)."
+  - "The first r2 whole-project tsc check ran outside the heavy lock, once, during the fix loop; the gate ran under the lock."
 in_flight: []
 local_env_notes:
-  - "Stack whatsapp-crm-w4 stopped, volume kept. It holds the W6d finish function, the W6d booking and deposit (refund_failed, attempt 2), and one extra local booking_tokens row minted for this walk."
-  - "The used W6b token's consumed_at was put back to its prior value."
-  - "Redis book014-w6b-redis stopped; stripe listen and next dev stopped; scratch DB containers removed; AGENTS.md (next dev) removed."
-  - "Walk tooling in the session scratchpad: w6d/ (sign-replay.cjs, race logs) and driver/staff.mjs, which gained a 'retry' command."
-  - "Stripe test objects left in place: pi_3UgoZSBsmWz9nN6A3OA2aqlb and its failed refund re_3UgoZSBsmWz9nN6A3qrwYRPW on acct_1UgkeeBsmWz9nN6A."
+  - "Stack whatsapp-crm-w4 stopped, volume kept. It now has the r2 attempt columns and functions (applied with ALTER/CREATE OR REPLACE), the W6d and r2 walk bookings, and local booking_tokens copies minted per walk booking."
+  - "Deposit ec0d4584 went through the logged setup step."
+  - "Redis book014-w6b-redis stopped; stripe listen, next dev, scratch DB down; AGENTS.md removed."
+  - "Stripe test objects left in place: pi_3UgxUtBsmWz9nN6A0cT5oiRf (refund failed) and pi_3UgxZHBsmWz9nN6A0ghrda0V (refund succeeded), plus the W6d walk's pi_3UgoZSBsmWz9nN6A3OA2aqlb."
