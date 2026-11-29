@@ -19,6 +19,7 @@ import type {
 } from '@/domain/entities/booking-request'
 import { PENDING_CAP_STATUSES, STAFF_HIDDEN_STATUS_FILTER, STAFF_HOLD_FILTER, pendingNeedingReply, staffStatusFilter } from '@/domain/entities/booking-request'
 import { REMINDER_LEAD_HOURS } from '@/domain/services/booking-reminder'
+import { refundFailureOf } from '@/domain/entities/booking-deposit'
 import type {
   BookingReminderStore,
   BookingNoShowStore,
@@ -41,7 +42,7 @@ const BOOKING_COLUMNS =
  */
 // BOOK-014 W4 (spec AC-14): plus the booking's deposit (1:1 by booking_id, migration 097), embedded so every staff answer carries it.
 export const STAFF_COLUMNS =
-  'id, restaurant_id, member_id, phone, name, party_size, booking_date, booking_time, notes, status, decline_reason, decided_by, decided_at, source, campaign_id, created_at, decision_message_status, replaces_booking_id, cancelled_by, terms_accepted_at, terms_text, edit_version, created_by, notify_diner, checked_in_at, booking_deposits(status, amount_minor, currency, refund_reason, decided_at, hold_expires_at)'
+  'id, restaurant_id, member_id, phone, name, party_size, booking_date, booking_time, notes, status, decline_reason, decided_by, decided_at, source, campaign_id, created_at, decision_message_status, replaces_booking_id, cancelled_by, terms_accepted_at, terms_text, edit_version, created_by, notify_diner, checked_in_at, booking_deposits(status, amount_minor, currency, refund_reason, decided_at, hold_expires_at, refund_card_unavailable)'
 
 /** PostgREST `max_rows` (supabase/config.toml; the hosted default): no read returns more, whatever `limit` asks. */
 const POSTGREST_MAX_ROWS = 1000
@@ -97,6 +98,8 @@ interface DepositEmbed {
   refund_reason: BookingDepositView['refundReason']
   decided_at: string | null
   hold_expires_at: string
+  /** BOOK-017 (098). */
+  refund_card_unavailable?: boolean
 }
 
 function depositView(raw: BookingRow['booking_deposits']): BookingDepositView | null {
@@ -108,6 +111,7 @@ function depositView(raw: BookingRow['booking_deposits']): BookingDepositView | 
     refundReason: d.refund_reason ?? null,
     decidedAt: d.decided_at ?? null,
     holdExpiresAt: d.hold_expires_at,
+    refundFailure: refundFailureOf(d.status, d.refund_card_unavailable === true),
   }
 }
 

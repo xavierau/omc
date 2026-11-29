@@ -85,8 +85,8 @@ describe('W6d r2 store method', () => {
     const adopted = await bookingDepositStore.adoptProviderRefunds({
       depositId: 'd-1', attempt: 2,
       refunds: [
-        { refundRef: 're_f', status: 'failed', amount: { amountMinor: 40000, currency: 'HKD' } },
-        { refundRef: 're_p', status: 'pending', amount: { amountMinor: 40000, currency: 'HKD' } },
+        { refundRef: 're_f', status: 'failed', amount: { amountMinor: 40000, currency: 'HKD' }, failure: 'other' },
+        { refundRef: 're_p', status: 'pending', amount: { amountMinor: 40000, currency: 'HKD' }, failure: null },
       ],
     })
     expect(adopted).toMatchObject({ status: 'refund_pending', refundAttempts: 2, refundRef: 're_p', bookingId: 'b-1' })

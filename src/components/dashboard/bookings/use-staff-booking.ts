@@ -51,6 +51,8 @@ export type ToastKind =
   // BOOK-014 W4: the deposit link after create, the deposit moves and Copy link.
   | 'deposit_sent' | 'deposit_not_sent' | 'payment_unavailable' | 'link_copied' | 'link_copy_failed'
   | 'refunded' | 'refund_started' | 'refund_failed' | 'kept' | 'deposit_conflict' | 'deposit_failed'
+  // BOOK-017: Refunded another way.
+  | 'refunded_elsewhere'
 export interface Toast {
   kind: ToastKind
   /** For "Booking added · Sat 21 Nov, 19:00, 6 pax". */
@@ -69,13 +71,21 @@ export interface StaffBookingActions {
   checkInRefused: string | null
   /** BOOK-014 W4 (spec AC-12, AC-13): Refund (or Retry) / Keep, and Copy link. */
   depositMove(id: string, move: DepositMove): Promise<void>
+  /** BOOK-017: opens the confirm step of "Refunded another way". */
+  openRefundedElsewhere(booking: BookingItem): void
   copyDepositLink(id: string): Promise<void>
   depositBusy: ReadonlySet<string>
 }
 
 const NOOP: StaffBookingActions = {
   openNew: () => {}, openEdit: () => {}, openCancel: () => {}, checkIn: async () => {}, checkInBusy: new Set(), checkInRefused: null,
-  depositMove: async () => {}, copyDepositLink: async () => {}, depositBusy: new Set(),
+  depositMove: async () => {}, openRefundedElsewhere: () => {}, copyDepositLink: async () => {}, depositBusy: new Set(),
+}
+
+/** BOOK-017: the confirm step of "Refunded another way" (an in-app dialog, not a browser confirm). */
+export interface RefundedElsewhereState {
+  booking: BookingItem
+  saving: boolean
 }
 
 export const StaffBookingContext = createContext<StaffBookingActions>(NOOP)
@@ -144,7 +154,9 @@ export function depositToastFor(message: StaffMessage): ToastKind {
   return message === 'delivered' ? 'deposit_sent' : 'deposit_not_sent'
 }
 
-const MOVE_TOAST = { refunded: 'refunded', refund_pending: 'refund_started', refund_failed: 'refund_failed', kept: 'kept' } as const
+const MOVE_TOAST = {
+  refunded: 'refunded', refund_pending: 'refund_started', refund_failed: 'refund_failed', kept: 'kept', refunded_elsewhere: 'refunded_elsewhere',
+} as const
 
 /** BOOK-014 W4: the toast a deposit move answers with. */
 export function depositMoveToast(outcome: Awaited<ReturnType<typeof requestDepositMove>>): ToastKind {
@@ -188,7 +200,21 @@ function useDepositActions(refetch: () => Promise<void>, show: (t: Toast) => voi
       }),
     [track, show]
   )
-  return { move, copyLink, busy }
+  // BOOK-017: Refunded another way, after its confirm step; the dialog closes on any answer (the toast says it).
+  const [elsewhere, setElsewhere] = useState<RefundedElsewhereState | null>(null)
+  const confirmElsewhere = useCallback(async () => {
+    if (!elsewhere || elsewhere.saving) return
+    const { booking } = elsewhere
+    setElsewhere({ booking, saving: true })
+    await track(booking.id, async () => {
+      show({ kind: depositMoveToast(await requestDepositMove(booking.id, 'refunded-elsewhere')) })
+      setElsewhere(null)
+      await refetch()
+    })
+  }, [elsewhere, track, show, refetch])
+  const openElsewhere = useCallback((booking: BookingItem) => setElsewhere({ booking, saving: false }), [])
+  const closeElsewhere = useCallback(() => setElsewhere(null), [])
+  return { move, copyLink, busy, elsewhere, openElsewhere, closeElsewhere, confirmElsewhere }
 }
 
 export function useStaffBooking(refetch: () => Promise<void>) {
@@ -252,6 +278,7 @@ export function useStaffBooking(refetch: () => Promise<void>) {
     checkInBusy: checkIn.busy,
     checkInRefused: checkIn.refused,
     depositMove: deposit.move,
+    openRefundedElsewhere: deposit.openElsewhere,
     copyDepositLink: deposit.copyLink,
     depositBusy: deposit.busy,
   }
@@ -274,6 +301,10 @@ export function useStaffBooking(refetch: () => Promise<void>) {
     copyToastLink: async (url: string) => show({ kind: (await copyText(url)) ? 'link_copied' : 'link_copy_failed' }),
     closeCancel: () => setCancel(null),
     confirmCancel,
+    /** BOOK-017: the "Refunded another way" confirm step. */
+    refundedElsewhere: deposit.elsewhere,
+    closeRefundedElsewhere: deposit.closeElsewhere,
+    confirmRefundedElsewhere: deposit.confirmElsewhere,
     toast,
     dismissToast: dismiss,
   }

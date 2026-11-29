@@ -8,9 +8,11 @@
 // W6-fix: a webhook with no refund id settles nothing (F1); a provider-side full
 // refund settles only a paid deposit with no attempt (F7); late-payment refunds
 // that failed are claimed again with backoff and a cap (F2).
+// BOOK-017 (098): a failed attempt's reason, noted once; card_unavailable marks
+// the deposit; refund_failed -> refunded_elsewhere by staff (CAS, one event).
 import { randomUUID } from 'crypto'
 import type { BookingRequest, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
-import type { BookingDeposit, DepositActor, DepositStatus, NewDepositHold } from '@/domain/entities/booking-deposit'
+import { refundFailureOf, type BookingDeposit, type DepositActor, type DepositStatus, type NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
 import type {
   AttemptProviderStatus,
@@ -21,12 +23,13 @@ import type {
   InsertWithDepositResult,
   KeepDepositArgs,
   MarkDepositPaidResult,
+  MarkRefundedElsewhereArgs,
   MerchantPaymentAccountReader,
   PaymentLog,
   PendingRefundToReread,
   WebhookClaimStore,
 } from '@/domain/ports/booking-deposit'
-import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefund, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { RoomCheck } from '@/domain/services/booking-room'
 
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve))
@@ -39,7 +42,8 @@ export interface FakeDepositEvent {
   ref: string | null
 }
 
-type StoredDeposit = BookingDeposit & { linkTokenHash: string }
+/** refundFailure is derived on every read (098 refund_card_unavailable + the status), as the repository maps it. */
+type StoredDeposit = Omit<BookingDeposit, 'refundFailure'> & { linkTokenHash: string }
 
 const SEAT_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'awaiting_deposit']
 const CAP_STATUSES: readonly BookingStatus[] = ['pending', 'awaiting_deposit']
@@ -94,7 +98,23 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
   private copy(d: StoredDeposit): BookingDeposit {
     const { linkTokenHash: _hash, ...rest } = d
     void _hash
-    return { ...rest, amount: { ...rest.amount } }
+    return { ...rest, amount: { ...rest.amount }, refundFailure: refundFailureOf(d.status, this.cardUnavailable.has(d.id)) }
+  }
+
+  /** BOOK-017: `${deposit id}:${attempt}` -> its failure_reason (098). */
+  private readonly failureReasons = new Map<string, ProviderRefundFailure>()
+  /** BOOK-017: deposits with refund_card_unavailable (098). */
+  private readonly cardUnavailable = new Set<string>()
+
+  /** BOOK-017: a deposit as every read returns it (with its derived refundFailure). */
+  deposit(id: string): BookingDeposit | undefined {
+    const d = this.deposits.get(id)
+    return d ? this.copy(d) : undefined
+  }
+
+  /** BOOK-017: an attempt's stored failure reason, or null. */
+  failureReasonOf(depositId: string, attempt: number): ProviderRefundFailure | null {
+    return this.failureReasons.get(`${depositId}:${attempt}`) ?? null
   }
 
   guests(date: string, time: string, restaurantId?: string): number {
@@ -518,6 +538,34 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     d.decidedBy = args.actorUserId
     d.decidedAt = args.at.toISOString()
     this.event(d, 'kept', 'user', args.actorUserId)
+    return this.copy(d)
+  }
+
+  /** Mirrors 098 note_booking_deposit_refund_failure: once, only on the failed attempt that recorded the id. */
+  async noteRefundFailure(args: { depositId: string; refundRef: string; failure: ProviderRefundFailure }) {
+    this.maybeFail('noteRefundFailure')
+    await tick()
+    const d = this.deposits.get(args.depositId)
+    if (!d) return
+    const attempt = [...this.attemptsOf(d.id)].find(([, ref]) => ref === args.refundRef)?.[0]
+    if (attempt === undefined || this.statusOf(d.id, attempt) !== 'failed') return
+    const key = `${d.id}:${attempt}`
+    if (this.failureReasons.has(key)) return
+    this.failureReasons.set(key, args.failure)
+    if (args.failure === 'card_unavailable' && !this.cardUnavailable.has(d.id)) {
+      this.cardUnavailable.add(d.id)
+      this.touch(d)
+    }
+  }
+
+  /** Mirrors 098 mark_booking_deposit_refunded_elsewhere: refund_failed (not late_payment) of this restaurant only. */
+  async markRefundedElsewhere(args: MarkRefundedElsewhereArgs) {
+    this.maybeFail('markRefundedElsewhere')
+    await tick()
+    const d = this.deposits.get(args.depositId)
+    if (!d || d.restaurantId !== args.restaurantId || d.status !== 'refund_failed' || d.refundReason === 'late_payment') return null
+    d.status = 'refunded_elsewhere'
+    this.event(d, 'refunded_elsewhere', 'user', args.actorUserId)
     return this.copy(d)
   }
 }

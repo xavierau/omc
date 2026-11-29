@@ -141,7 +141,7 @@ export class FakeStaffBookings implements StaffBookingStore, CheckinStore {
     this.rows.push(row)
     this.audit(args.restaurantId, 'booking.staff_created', args.actorUserId, { bookingId: row.id, deposit: 'required' }, args.brokenRules)
     const deposit = this.ledger.adoptHold(row, hold, args.actorUserId)
-    return { booking: { ...this.view(row), deposit: { status: deposit.status, amount: deposit.amount, refundReason: null, decidedAt: null, holdExpiresAt: deposit.holdExpiresAt } }, deposit }
+    return { booking: { ...this.view(row), deposit: { status: deposit.status, amount: deposit.amount, refundReason: null, decidedAt: null, holdExpiresAt: deposit.holdExpiresAt, refundFailure: null } }, deposit }
   }
 
   async update(args: StaffUpdateArgs) {

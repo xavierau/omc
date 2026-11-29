@@ -76,7 +76,8 @@ export type PaymentLinkState =
   /** W6-fix G3: paid, but the booking could not be read, so its state is unknown. Neutral. */
   | { kind: 'unreadable' }
 
-const REFUNDING: readonly DepositStatus[] = ['refund_pending', 'refunded', 'refund_failed']
+// BOOK-017: refunded another way reads as refunded to the diner (staff refunded them outside the provider).
+const REFUNDING: readonly DepositStatus[] = ['refund_pending', 'refunded', 'refund_failed', 'refunded_elsewhere']
 
 export function isAllowedRedirect(url: string, hosts: readonly string[]): boolean {
   try {

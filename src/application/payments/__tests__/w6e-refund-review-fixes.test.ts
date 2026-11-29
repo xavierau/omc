@@ -236,10 +236,10 @@ describe('I-3: a partial refund made outside the app is never adopted as the ful
     })
     expect(begun?.status).toBe('refund_pending')
     await expect(
-      w.ledger.adoptProviderRefunds({ depositId: s.deposit.id, attempt: 1, refunds: [{ refundRef: 'rf_x', status: 'succeeded', amount: money(10000, 'HKD') }] })
+      w.ledger.adoptProviderRefunds({ depositId: s.deposit.id, attempt: 1, refunds: [{ refundRef: 'rf_x', status: 'succeeded', amount: money(10000, 'HKD'), failure: null }] })
     ).rejects.toThrow(/partial/)
     await expect(
-      w.ledger.adoptProviderRefunds({ depositId: s.deposit.id, attempt: 1, refunds: [{ refundRef: 'rf_y', status: 'succeeded', amount: money(40000, 'USD') }] })
+      w.ledger.adoptProviderRefunds({ depositId: s.deposit.id, attempt: 1, refunds: [{ refundRef: 'rf_y', status: 'succeeded', amount: money(40000, 'USD'), failure: null }] })
     ).rejects.toThrow(/partial/)
     expect(row(w, s.deposit.id).status).toBe('refund_pending')
     expect(attemptRef(w, s.deposit.id, 1)).toBeNull()

@@ -59,12 +59,27 @@ export type RefundResult =
 /** W6d: a refund's status at the provider right now (provider-specific states folded to three). */
 export type ProviderRefundStatus = 'succeeded' | 'pending' | 'failed'
 
+/**
+ * BOOK-017 (R70): why the provider failed a refund, folded to two codes; never the provider's text.
+ * 'card_unavailable' = the guest's card is closed (expired, cancelled, lost or stolen): the provider
+ * will not refund it again, so staff refund the guest another way. Anything else is 'other'.
+ */
+export type ProviderRefundFailure = 'card_unavailable' | 'other'
+
+/** BOOK-017: a refund as the provider holds it now; `failure` is null unless the status is failed. */
+export interface ProviderRefundState {
+  status: ProviderRefundStatus
+  failure: ProviderRefundFailure | null
+}
+
 /** W6d r2: one refund on a payment as the provider holds it now. */
 export interface ProviderRefund {
   refundRef: string
   status: ProviderRefundStatus
   /** W6e I-3: how much this refund returns (minor units), so a partial refund made outside the app is never taken for the deposit's. */
   amount: Money
+  /** BOOK-017: null unless the status is failed. */
+  failure: ProviderRefundFailure | null
 }
 
 export interface ProviderAccountStatus {
@@ -160,10 +175,10 @@ export interface PaymentGatewayPort {
   /**
    * W6d: the refund's CURRENT status at the provider. Refund webhooks are snapshots delivered in no
    * guaranteed order, so a refund event settles on this, never on its payload. A failed or canceled
-   * refund is 'failed' (terminal); anything not final yet is 'pending'. Throws PaymentGatewayError
-   * when it cannot tell.
+   * refund is 'failed' (terminal); anything not final yet is 'pending'. BOOK-017: a failed refund also
+   * says why (`failure`). Throws PaymentGatewayError when it cannot tell.
    */
-  getRefundStatus(input: { accountRef: string; refundRef: string }): Promise<ProviderRefundStatus>
+  getRefundStatus(input: { accountRef: string; refundRef: string }): Promise<ProviderRefundState>
   /**
    * W6d r2: every refund on the payment now, whoever made it. Asked before any new refund is
    * created, so a refund that is pending or succeeded is never requested twice. Throws

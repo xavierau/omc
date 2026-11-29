@@ -26,7 +26,7 @@
  */
 import type { BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { BookingDepositStore, PaymentLog, PendingRefundToReread } from '@/domain/ports/booking-deposit'
-import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefundStatus } from '@/domain/ports/payment-gateway'
+import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefundState } from '@/domain/ports/payment-gateway'
 import { issueRefund } from './issue-refund'
 import {
   LATE_REFUND_BACKOFF_BASE_MS,
@@ -47,7 +47,13 @@ const REDRIVE_CONCURRENCY = 5
 export interface RedriveRefundsDeps {
   deposits: Pick<
     BookingDepositStore,
-    'listStalledRefunds' | 'listPendingRefunds' | 'claimLateRefundRetries' | 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds'
+    | 'listStalledRefunds'
+    | 'listPendingRefunds'
+    | 'claimLateRefundRetries'
+    | 'finishRefund'
+    | 'recordRefundRef'
+    | 'adoptProviderRefunds'
+    | 'noteRefundFailure'
   >
   registry: PaymentGatewayRegistry
   log: PaymentLog
@@ -75,23 +81,25 @@ async function reread(deps: RedriveRefundsDeps, pending: PendingRefundToReread):
   const { deposit, attempt, refundRef } = pending
   const ids = { depositId: deposit.id, attempt, refundRef }
   try {
-    let status: ProviderRefundStatus
+    let read: ProviderRefundState
     try {
-      status = await deps.registry.get(deposit.providerCode).getRefundStatus({ accountRef: deposit.providerAccountId, refundRef })
+      read = await deps.registry.get(deposit.providerCode).getRefundStatus({ accountRef: deposit.providerAccountId, refundRef })
     } catch (err) {
       if (!(err instanceof PaymentGatewayError)) throw err
       deps.log('warn', 'deposit.pending_refund_status_unknown', { ...ids, code: err.code })
       return
     }
-    if (status === 'pending') return
+    if (read.status === 'pending') return
     const finished = await deps.deposits.finishRefund({
       depositId: deposit.id,
       attempt: null,
-      outcome: status === 'succeeded' ? 'refunded' : 'refund_failed',
+      outcome: read.status === 'succeeded' ? 'refunded' : 'refund_failed',
       refundRef,
       actor: 'provider',
     })
-    deps.log('info', 'deposit.pending_refund_reread', { ...ids, provider: status, status: finished?.status ?? deposit.status })
+    // BOOK-017 (R70): the reason comes from this read.
+    if (read.status === 'failed' && read.failure) await deps.deposits.noteRefundFailure({ depositId: deposit.id, refundRef, failure: read.failure })
+    deps.log('info', 'deposit.pending_refund_reread', { ...ids, provider: read.status, status: finished?.status ?? deposit.status })
     if (finished) noteLateRefundFailure(deps.log, finished)
   } catch (err) {
     deps.log('error', 'deposit.pending_refund_reread_failed', { ...ids, error: (err as Error).message })

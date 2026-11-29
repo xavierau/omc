@@ -154,8 +154,8 @@ const hasVersion = (b: BookingItem) => typeof b.editVersion === 'number'
 export const canEditBooking = (b: BookingItem) => (b.status === 'pending' || b.status === 'confirmed') && !b.openChange && hasVersion(b)
 export const canCancelBooking = (b: BookingItem) => b.status === 'confirmed' && !b.openChange && hasVersion(b)
 
-/** BOOK-014 W4 (spec AC-12, AC-13): Refund (or Retry) / Keep a deposit. */
-export type DepositMove = 'refund' | 'keep'
+/** BOOK-014 W4 (spec AC-12, AC-13): Refund (or Retry) / Keep a deposit. BOOK-017: Refunded another way. */
+export type DepositMove = 'refund' | 'keep' | 'refunded-elsewhere'
 export type DepositMoveOutcome =
   | { kind: 'done'; deposit: BookingDepositView }
   | { kind: 'conflict' }

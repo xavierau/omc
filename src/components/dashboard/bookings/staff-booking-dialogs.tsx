@@ -8,6 +8,7 @@
  * BOOK-014 W4: the cancel dialog asks what happens to a paid deposit
  * (Refund / Keep / Decide later, spec AC-13); the toast after a deposit
  * booking whose link did not go out carries Copy link (spec UI states).
+ * BOOK-017: the confirm step of "Refunded another way".
  */
 import { useLocale, useTranslations } from 'next-intl'
 import { AlertTriangle, CheckCircle2, Copy, X } from 'lucide-react'
@@ -205,6 +206,42 @@ function CancelDepositChoices({ staff }: { staff: StaffBookingController }) {
   )
 }
 
+/**
+ * BOOK-017: "Refunded another way" asks first (an in-app dialog like Cancel, never a browser
+ * confirm): it records that staff refunded the guest outside the provider, with their name.
+ */
+export function RefundedElsewhereDialog({ staff }: { staff: StaffBookingController }) {
+  const t = useTranslations('bookings.deposit')
+  const locale = useLocale()
+  const isPhone = useIsPhone()
+  const e = staff.refundedElsewhere
+  const d = e?.booking.deposit
+  const when = e ? `${formatDate(e.booking.bookingDate, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${e.booking.bookingTime}` : ''
+  return (
+    <Sheet open={!!e} onOpenChange={(open) => !open && staff.closeRefundedElsewhere()}>
+      <SheetContent side="bottom" className={cn(isPhone ? SHEET : DIALOG, 'gap-0 p-0')} data-testid="booking-refunded-elsewhere-dialog">
+        {e && d ? (
+          <>
+            <SheetHeader className="pr-12">
+              <SheetTitle className="text-lg font-semibold">{t('refundedElsewhere')}</SheetTitle>
+              <SheetDescription>{t('refundedElsewhereConfirm')}</SheetDescription>
+            </SheetHeader>
+            <p className="mx-4 my-3 rounded-lg border border-border p-3 text-sm text-foreground">
+              {e.booking.name ? `${e.booking.name} · ` : ''}{when} · <span className="tabular-nums">{formatMoney(d.amount)}</span>
+            </p>
+            <SheetFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" size="lg" onClick={staff.closeRefundedElsewhere} data-testid="booking-refunded-elsewhere-back">{t('refundedElsewhereBack')}</Button>
+              <Button size="lg" disabled={e.saving} onClick={() => void staff.confirmRefundedElsewhere()} data-testid="booking-refunded-elsewhere-confirm">
+                {t('refundedElsewhereMark')}
+              </Button>
+            </SheetFooter>
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
 /** Keys under `bookings` (BOOK-014 W4 adds the deposit toasts under `bookings.deposit`). */
 const TOAST_KEY: Record<ToastKind, string> = {
   added: 'staff.toastAdded', updated: 'staff.toastUpdated', cancelled: 'staff.toastCancelled', throttled: 'staff.toastThrottled',
@@ -212,7 +249,7 @@ const TOAST_KEY: Record<ToastKind, string> = {
   deposit_sent: 'deposit.toastSent', deposit_not_sent: 'deposit.toastNotSent', payment_unavailable: 'deposit.toastUnavailable',
   link_copied: 'deposit.linkCopied', link_copy_failed: 'deposit.linkCopyFailed', refunded: 'deposit.refunded',
   refund_started: 'deposit.refundStarted', refund_failed: 'deposit.refundFailed', kept: 'deposit.kept',
-  deposit_conflict: 'deposit.conflict', deposit_failed: 'deposit.actionFailed',
+  deposit_conflict: 'deposit.conflict', deposit_failed: 'deposit.actionFailed', refunded_elsewhere: 'deposit.refundedElsewhereDone',
 }
 
 const WARN: ReadonlySet<ToastKind> = new Set<ToastKind>([

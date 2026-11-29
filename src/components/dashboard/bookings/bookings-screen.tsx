@@ -24,7 +24,7 @@ import { useBookingAvailability } from '@/hooks/use-booking-availability'
 import { BookingsToday } from './bookings-today'
 import { useBookingsToday } from './use-bookings-today'
 import { StaffBookingContext, useStaffBooking } from './use-staff-booking'
-import { BookingToast, CancelBookingDialog, StaffBookingFormDialog } from './staff-booking-dialogs'
+import { BookingToast, CancelBookingDialog, RefundedElsewhereDialog, StaffBookingFormDialog } from './staff-booking-dialogs'
 import { BookingNoticeLine } from '@/components/dashboard/booking-list'
 import { NoShowNoticeLine } from './booking-no-show-action'
 import { useBookingRowActions } from './use-booking-row-actions'
@@ -170,6 +170,7 @@ function BookingsOn() {
       </div>
       <StaffBookingFormDialog staff={staff} />
       <CancelBookingDialog staff={staff} />
+      <RefundedElsewhereDialog staff={staff} />
       <BookingToast toast={staff.toast} onDismiss={staff.dismissToast} onCopyLink={(url) => void staff.copyToastLink(url)} />
       </StaffBookingContext.Provider>
       <MemberDetailPanel memberId={member.openMemberId} open={member.openMemberId !== null} onClose={member.closeMember} onDeleted={refetch} />

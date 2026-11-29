@@ -32,7 +32,9 @@
  *   refund id recorded on a refunded deposit (Stripe refund.failed after the
  *   refund succeeded) moves it to refund_failed with a warn line, so staff
  *   see Retry and the late-refund sweep retries it; any other id changes
- *   nothing.
+ *   nothing. BOOK-017 (R70): a refund the provider's read reports failed has
+ *   its reason (closed card or other) noted on its attempt, from that read,
+ *   never from the payload; also on a redelivery that changes nothing else.
  * - payment refunded (Stripe charge.refunded, no refund named): settles none
  *   of our refunds (F1). A paid deposit with no refund attempt of ours that
  *   the provider confirms fully refunded, every refund succeeded, was refunded
@@ -51,7 +53,7 @@ import {
   type NormalizedPaymentEvent,
   type PaymentGatewayRegistry,
   type PaymentProviderCode,
-  type ProviderRefundStatus,
+  type ProviderRefundState,
 } from '@/domain/ports/payment-gateway'
 import { sameMoney } from '@/domain/value-objects/money'
 import { issueRefund } from './issue-refund'
@@ -75,6 +77,7 @@ export interface HandlePaymentEventDeps {
     | 'adoptProviderRefunds'
     | 'refundAttemptOf'
     | 'settleProviderRefund'
+    | 'noteRefundFailure'
   >
   registry: PaymentGatewayRegistry
   now: () => Date
@@ -197,15 +200,16 @@ async function onRefundEvent(
   }
   // W6d: the event is a snapshot in no guaranteed order; the provider's current status decides.
   const at = { eventId: event.eventId, depositId: deposit.id, refundRef: event.refundRef }
-  let status: ProviderRefundStatus
+  let read: ProviderRefundState
   try {
-    status = await deps.registry.get(code).getRefundStatus({ accountRef: deposit.providerAccountId, refundRef: event.refundRef })
+    read = await deps.registry.get(code).getRefundStatus({ accountRef: deposit.providerAccountId, refundRef: event.refundRef })
   } catch (err) {
     // Never settle on the payload instead: the claim is released and the provider redelivers (F4 path).
     if (!(err instanceof PaymentGatewayError)) throw err
     deps.log('warn', 'payment.refund_status_unavailable', { ...at, code: err.code })
     return 'retry_later'
   }
+  const { status } = read
   if (status === 'pending') {
     deps.log('info', 'payment.refund_still_pending', at)
     return 'ignored'
@@ -220,6 +224,9 @@ async function onRefundEvent(
     refundRef: event.refundRef,
     actor: 'provider',
   })
+  if (read.status === 'failed' && read.failure) {
+    await deps.deposits.noteRefundFailure({ depositId: deposit.id, refundRef: event.refundRef, failure: read.failure })
+  }
   if (!finished) return 'duplicate'
   if (deposit.status === 'refunded' && finished.status === 'refund_failed') {
     deps.log('warn', 'deposit.refund_reversed', { depositId: deposit.id, refundRef: event.refundRef, attempt: recordedFor })

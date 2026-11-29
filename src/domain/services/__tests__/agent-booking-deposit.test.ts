@@ -9,7 +9,7 @@ const NOW = new Date('2026-11-19T02:00:00Z')
 const deposit = (over: Partial<BookingDeposit> = {}): BookingDeposit => ({
   id: 'd1', restaurantId: 'r', bookingId: 'b', providerCode: 'test', accountId: 'a', providerAccountId: 'acct', amount: { amountMinor: 40000, currency: 'HKD' },
   status: 'awaiting', holdExpiresAt: '2026-11-19T02:30:00.000Z', providerSessionId: 's', sessionUrl: 'https://pay.test.invalid/s/1',
-  providerPaymentRef: null, paidAt: null, refundRef: null, refundReason: null, refundAttempts: 0, decidedBy: null, decidedAt: null,
+  providerPaymentRef: null, paidAt: null, refundRef: null, refundReason: null, refundAttempts: 0, refundFailure: null, decidedBy: null, decidedAt: null,
   createdAt: '2026-11-19T02:00:00.000Z', ...over,
 })
 

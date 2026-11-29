@@ -20,6 +20,8 @@ import {
   type PaymentGatewayPort,
   type ProviderAccountStatus,
   type ProviderRefund,
+  type ProviderRefundFailure,
+  type ProviderRefundState,
   type ProviderRefundStatus,
   type RefundRequest,
   type RefundResult,
@@ -83,6 +85,20 @@ export function sessionExpiry(requested: Date, now: Date): number {
 function refundStatus(refund: Stripe.Refund): ProviderRefundStatus {
   if (refund.status === 'succeeded') return 'succeeded'
   return refund.status === 'failed' || refund.status === 'canceled' ? 'failed' : 'pending'
+}
+
+/**
+ * BOOK-017 (R70): Stripe's failure_reason folded to two codes. A closed card (expired, cancelled,
+ * lost or stolen) can't be refunded again (docs.stripe.com/refunds#failed-refunds); any other or
+ * missing reason, and a canceled refund, is 'other'. Null unless the refund failed.
+ */
+const CARD_UNAVAILABLE: ReadonlySet<string> = new Set(['expired_or_canceled_card', 'lost_or_stolen_card'])
+
+function refundState(refund: Stripe.Refund): ProviderRefundState {
+  const status = refundStatus(refund)
+  const failure: ProviderRefundFailure | null =
+    status !== 'failed' ? null : refund.failure_reason && CARD_UNAVAILABLE.has(refund.failure_reason) ? 'card_unavailable' : 'other'
+  return { status, failure }
 }
 
 export function createStripeGateway(options: StripeGatewayOptions): PaymentGatewayPort {
@@ -200,12 +216,12 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
     async listRefunds({ accountRef, paymentRef }): Promise<ProviderRefund[]> {
       const refunds = await listPage(accountRef, paymentRef)
       if (refunds.has_more) throw new PaymentGatewayError('rejected', 'stripe refunds.list more than one page')
-      return refunds.data.map((r) => ({ refundRef: r.id, status: refundStatus(r), amount: money(r.amount, r.currency) }))
+      return refunds.data.map((r) => ({ refundRef: r.id, ...refundState(r), amount: money(r.amount, r.currency) }))
     },
 
     /** W6d: the refund as Stripe holds it now, on the connected account (events are unordered snapshots). */
-    async getRefundStatus({ accountRef, refundRef }): Promise<ProviderRefundStatus> {
-      return refundStatus(await call('refunds.retrieve', () => stripe.refunds.retrieve(refundRef, {}, { stripeAccount: accountRef })))
+    async getRefundStatus({ accountRef, refundRef }): Promise<ProviderRefundState> {
+      return refundState(await call('refunds.retrieve', () => stripe.refunds.retrieve(refundRef, {}, { stripeAccount: accountRef })))
     },
 
     parseWebhook({ rawBody, headers }: WebhookRequest): NormalizedPaymentEvent[] {

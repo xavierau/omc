@@ -10,6 +10,7 @@
  */
 import type { BookingLinkSource } from '@/domain/services/booking-token'
 import type { DepositStatus, RefundReason } from '@/domain/entities/booking-deposit'
+import type { ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { Money } from '@/domain/value-objects/money'
 
 /**
@@ -53,6 +54,8 @@ export interface BookingDepositView {
   /** Who decided Refund / Keep and when (R60); null until then. */
   decidedAt: string | null
   holdExpiresAt: string
+  /** BOOK-017 (R70): why the provider failed the refund (two codes); null when it has not failed. */
+  refundFailure: ProviderRefundFailure | null
 }
 /** AGENT-003 R24/R23: who cancelled a booking. BOOK-013 (migration 095): 'staff' = a staff cancel. */
 export type BookingCancelledBy = 'diner_ai' | 'change' | 'staff'

@@ -8,6 +8,9 @@
  * one, whose automatic refund never started); Retry on a refund the provider
  * refused; Copy link on a staff booking still awaiting its deposit. The
  * server re-checks every move (R56, R58); this only decides what to offer.
+ * BOOK-017: a failed refund says why; a closed card hides Retry (the provider
+ * would refuse it), and "Refunded another way" (behind a confirm step) closes
+ * the deposit once staff refunded the guest themselves.
  */
 import { useTranslations } from 'next-intl'
 import { Copy, Wallet } from 'lucide-react'
@@ -28,6 +31,7 @@ const TONE: Record<DepositStatus, string> = {
   refunded: 'border-border bg-muted text-muted-foreground',
   kept: 'border-border bg-muted text-foreground',
   refund_failed: 'border-destructive text-destructive',
+  refunded_elsewhere: 'border-border bg-muted text-muted-foreground',
 }
 
 export function DepositBadge({ booking, className }: { booking: BookingItem; className?: string }) {
@@ -48,11 +52,16 @@ export function DepositActions({ booking, stretch = false }: { booking: BookingI
   const staff = useStaffBookingActions()
   const can = depositRowActions(booking)
   const d = booking.deposit
-  if (!d || !(can.held || can.retry || can.copyLink)) return null
+  if (!d || !(can.held || can.retry || can.refundedElsewhere || can.copyLink)) return null
   const busy = staff.depositBusy.has(booking.id)
   const size = stretch ? 'lg' : 'sm'
   return (
     <div className={cn('flex flex-wrap items-center gap-2', stretch && 'w-full [&>button]:flex-1')} data-testid={`booking-row-${booking.id}-deposit-actions`}>
+      {d.status === 'refund_failed' ? (
+        <p className="w-full text-sm text-destructive" data-testid={`booking-row-${booking.id}-deposit-failure`} data-reason={d.refundFailure ?? 'other'}>
+          {t(d.refundFailure === 'card_unavailable' ? 'failureCardUnavailable' : 'refundFailed')}
+        </p>
+      ) : null}
       {can.held ? (
         <span className="text-sm font-medium text-foreground" data-testid={`booking-row-${booking.id}-deposit-held`}>
           {t('held', { amount: formatMoney(d.amount) })}
@@ -71,6 +80,11 @@ export function DepositActions({ booking, stretch = false }: { booking: BookingI
       {can.retry ? (
         <Button size={size} variant="outline" disabled={busy} onClick={() => void staff.depositMove(booking.id, 'refund')} data-testid={`booking-row-${booking.id}-refund-retry`}>
           {t('retry')}
+        </Button>
+      ) : null}
+      {can.refundedElsewhere ? (
+        <Button size={size} variant="outline" disabled={busy} onClick={() => staff.openRefundedElsewhere(booking)} data-testid={`booking-row-${booking.id}-refunded-elsewhere`}>
+          {t('refundedElsewhere')}
         </Button>
       ) : null}
       {can.copyLink ? (
