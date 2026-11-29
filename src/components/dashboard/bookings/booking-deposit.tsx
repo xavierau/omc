@@ -34,14 +34,20 @@ const TONE: Record<DepositStatus, string> = {
   refunded_elsewhere: 'border-border bg-muted text-muted-foreground',
 }
 
-export function DepositBadge({ booking, className }: { booking: BookingItem; className?: string }) {
+/** `wrap`: the label may wrap onto a second line instead of being cut (BOOK-017 R1 L1, the desktop table). */
+export function DepositBadge({ booking, className, wrap = false }: { booking: BookingItem; className?: string; wrap?: boolean }) {
   const t = useTranslations('bookings.deposit')
   const d = booking.deposit
   if (!d) return null
   return (
-    <Badge variant="outline" className={cn('max-w-full', TONE[d.status], className)} data-testid={`booking-deposit-badge-${booking.id}`} data-state={d.status}>
+    <Badge
+      variant="outline"
+      className={cn('max-w-full', wrap && 'h-auto whitespace-normal', TONE[d.status], className)}
+      data-testid={`booking-deposit-badge-${booking.id}`}
+      data-state={d.status}
+    >
       <Wallet aria-hidden />
-      <span className="truncate">{t(`state.${d.status}`, { amount: formatMoney(d.amount) })}</span>
+      <span className={wrap ? 'whitespace-normal' : 'truncate'}>{t(`state.${d.status}`, { amount: formatMoney(d.amount) })}</span>
     </Badge>
   )
 }
