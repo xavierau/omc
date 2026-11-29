@@ -100,6 +100,8 @@ export class TestPaymentGateway implements PaymentGatewayPort {
   private readonly secret: string
   private readonly now: () => Date
   private readonly byKey = new Map<string, string>()
+  /** W6e N-2: the first answer per refund key; a repeated key replays it, as Stripe replays its original response. */
+  private readonly refundReplies = new Map<string, RefundResult>()
   private readonly failures = new Map<FailableOp, PaymentGatewayErrorCode>()
   private seq = 0
 
@@ -183,11 +185,8 @@ export class TestPaymentGateway implements PaymentGatewayPort {
   async refund(request: RefundRequest): Promise<RefundResult> {
     this.maybeFail('refund')
     const key = `refund:${request.accountRef}:${request.idempotencyKey}`
-    const known = this.byKey.get(key)
-    if (known) {
-      const r = this.refunds.get(known)!
-      return { refundRef: r.id, status: r.status }
-    }
+    const replay = this.refundReplies.get(key)
+    if (replay) return { ...replay }
     const session = [...this.sessions.values()].find((s) => s.paymentRef === request.paymentRef && s.accountRef === request.accountRef)
     if (!session) throw new PaymentGatewayError('not_found', 'test payment not found')
     const refunded = [...this.refunds.values()]
@@ -197,8 +196,9 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     if (refunded + request.amount.amountMinor > session.amount.amountMinor) throw new PaymentGatewayError('rejected', 'test refund over the paid amount')
     const id = this.nextId('rf')
     this.refunds.set(id, { id, accountRef: request.accountRef, paymentRef: request.paymentRef, amount: request.amount, status: this.refundOutcome })
-    this.byKey.set(key, id)
-    return { refundRef: id, status: this.refundOutcome }
+    const reply: RefundResult = { refundRef: id, status: this.refundOutcome }
+    this.refundReplies.set(key, reply)
+    return { ...reply }
   }
 
   private refundsOf(paymentRef: string): TestRefund[] {
@@ -233,7 +233,7 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     this.maybeFail('listRefunds')
     return this.refundsOf(paymentRef)
       .filter((r) => r.accountRef === accountRef)
-      .map((r) => ({ refundRef: r.id, status: r.status }))
+      .map((r) => ({ refundRef: r.id, status: r.status, amount: r.amount }))
   }
 
   // ---- webhooks -----------------------------------------------------------

@@ -88,11 +88,13 @@ describe('W6d: the provider, not the payload, decides the outcome', () => {
     const w = paymentWorld()
     const s = await staffRefund(w, 'pending')
     w.gateway.refunds.get(s.refA)!.status = 'failed'
+    // Changed in W6e (review W6cd I-2): the refund call itself now reads the status once; count the webhook's read only.
+    const reads = w.gateway.calls.getRefundStatus
 
     expect((await w.deliver(snapshot(w, s, 'evt_stale_ok', s.refA, true))).body).toEqual({ received: true, outcomes: ['refund_settled'] })
     expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_failed', refundRef: s.refA })
     expect(w.ledger.eventsOf(s.deposit.id).at(-1)).toBe('refund_failed:provider')
-    expect(w.gateway.calls.getRefundStatus).toBe(1)
+    expect(w.gateway.calls.getRefundStatus).toBe(reads + 1)
   })
 
   it('payload says failed, provider says succeeded -> refunded', async () => {
@@ -150,8 +152,10 @@ describe('W6d: the provider, not the payload, decides the outcome', () => {
   it('a refund id we never recorded is not looked up at the provider (changes nothing, as before)', async () => {
     const w = paymentWorld()
     const s = await staffRefund(w, 'succeeded')
+    // Changed in W6e (review W6cd I-2): the refund call itself now reads the status once; count the webhook's reads only.
+    const reads = w.gateway.calls.getRefundStatus
     expect((await w.deliver(snapshot(w, s, 'evt_not_ours', 'rf_not_ours', false))).body).toEqual({ received: true, outcomes: ['duplicate'] })
     expect(row(w, s.deposit.id).status).toBe('refunded')
-    expect(w.gateway.calls.getRefundStatus).toBe(0)
+    expect(w.gateway.calls.getRefundStatus).toBe(reads)
   })
 })

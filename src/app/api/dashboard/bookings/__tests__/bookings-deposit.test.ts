@@ -323,6 +323,24 @@ describe('decline of a paid booking -> automatic refund (AC-12, R56)', () => {
     expect(depositOf(id)!.status).toBe('refunded')
   })
 
+  // W6e (review W6cd, lost coverage): the provider REFUSES the refund call (a definitive answer, not a timeout).
+  it('the provider refuses the refund: the decline stands, the deposit is refund_failed (Retry), the message still says it will be refunded', async () => {
+    const id = await paidDinerBooking()
+    pw.gateway.failNext('refund', 'rejected')
+    const deps = decideDeps()
+    const result = await decideBookingRequest(deps, { restaurantId: RESTAURANT, userId: STAFF, bookingId: id, decision: 'declined' })
+    expect(result).toMatchObject({ ok: true, booking: { status: 'declined', deposit: { status: 'refund_failed' } } })
+    expect(pw.ledger.booking(id)!.status).toBe('declined')
+    expect(depositOf(id)!.status).toBe('refund_failed')
+    expect(providerRefunds()).toBe(0)
+    expect(deps.sent).toHaveLength(1)
+    expect(buildBookingText('declined', 'en', deps.sent[0].details)).toContain('Your deposit HK$400 will be refunded.')
+    // Not swept as a stalled refund: staff see Refund failed and Retry.
+    pw.advance(STALLED_REFUND_AFTER_MS + 60_000)
+    await redriveStalledRefunds(pw.redriveDeps)
+    expect(depositOf(id)!.status).toBe('refund_failed')
+  })
+
   it('a booking without a deposit declines as before (no refund line, no provider call)', async () => {
     const id = crypto.randomUUID()
     pw.ledger.bookings.set(id, { ...pw.request(), id, status: 'pending', declineReason: null, decidedBy: null, decidedAt: null, createdAt: NOW.toISOString(), decisionMessageStatus: null } as BookingRequest)

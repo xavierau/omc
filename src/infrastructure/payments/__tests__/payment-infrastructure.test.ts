@@ -70,6 +70,37 @@ describe('AC-16: the test adapter signs and verifies its own webhooks', () => {
     })
     expect(g.refunds.size).toBe(1)
   })
+
+  it('W6e N-2: a repeated refund key replays the ORIGINAL answer (as Stripe does), not the refund\'s current status', async () => {
+    const g = gateway()
+    const s = await g.createHostedPayment({
+      accountRef: 'acct_test_A', amount: money(1000, 'HKD'), description: 'd', successUrl: 'https://a/s', cancelUrl: 'https://a/c',
+      expiresAt: new Date(now.getTime() + 1_800_000), idempotencyKey: 'k2', metadata: { deposit_id: 'd2', booking_id: 'b2' },
+    })
+    g.completeSession(s.sessionRef)
+    const paymentRef = g.sessions.get(s.sessionRef)!.paymentRef!
+    const req = { accountRef: 'acct_test_A', paymentRef, amount: money(1000, 'HKD'), idempotencyKey: 'refund:d2:1' }
+    const first = await g.refund(req)
+    expect(first.status).toBe('succeeded')
+    g.settleRefund(first.refundRef!, false)
+    expect(await g.getRefundStatus({ accountRef: 'acct_test_A', refundRef: first.refundRef! })).toBe('failed')
+    expect(await g.refund(req)).toEqual({ refundRef: first.refundRef, status: 'succeeded' })
+    expect(g.refunds.size).toBe(1)
+  })
+
+  it('W6e I-3: listRefunds carries each refund\'s amount', async () => {
+    const g = gateway()
+    const s = await g.createHostedPayment({
+      accountRef: 'acct_test_A', amount: money(1000, 'HKD'), description: 'd', successUrl: 'https://a/s', cancelUrl: 'https://a/c',
+      expiresAt: new Date(now.getTime() + 1_800_000), idempotencyKey: 'k3', metadata: { deposit_id: 'd3', booking_id: 'b3' },
+    })
+    g.completeSession(s.sessionRef)
+    const paymentRef = g.sessions.get(s.sessionRef)!.paymentRef!
+    g.refundExternally(paymentRef, { amountMinor: 300 })
+    expect(await g.listRefunds({ accountRef: 'acct_test_A', paymentRef })).toEqual([
+      { refundRef: expect.any(String), status: 'succeeded', amount: money(300, 'HKD') },
+    ])
+  })
 })
 
 describe('R51: the registry', () => {

@@ -15,19 +15,33 @@
  * nothing is created and the attempt stays unknown (refund_pending) for the
  * stalled-refund sweep.
  *
- * The refund id is recorded for its attempt as soon as the provider returns
- * it, whatever its status (review finding 2), then:
- * succeeded -> refunded; already fully refunded -> refunded (finding 1c);
- * failed, or the provider refused the call (rejected / not found) ->
- * refund_failed (staff see Retry); pending -> stays refund_pending with the
- * refund id stored, and the refund webhook settles it. W6d r2: a call that
- * errored with no answer (unavailable: network, timeout, outage) may still
- * have reached the provider, so the attempt stays unknown (refund_pending)
- * and the stalled-refund sweep reconciles it, never refund_failed.
+ * W6e (review W6cd):
+ * - I-1: only a list that got no answer ('unavailable') leaves the attempt
+ *   unknown. A definitive refusal (rejected / not found, e.g. a disconnected
+ *   account) fails the attempt: refund_failed, so staff see it.
+ * - I-3: what the provider has is adopted only when its pending + succeeded
+ *   refunds add up to the deposit (same currency). A smaller total is a
+ *   partial refund made outside the app: nothing is created (the provider
+ *   would refuse the full amount), a warn line, and the attempt fails.
+ * - I-2: the refund call's answer is never trusted for its status (an
+ *   idempotent replay answers what the provider said first). Its id is
+ *   recorded (the attempt is pending), then the status is read from the
+ *   provider (getRefundStatus, as the webhooks do). An id the list just
+ *   reported failed is failed whatever the call answered. If the status
+ *   cannot be read, the attempt stays pending with its id for the webhook.
+ *
+ * Outcomes: succeeded -> refunded; already fully refunded -> refunded
+ * (finding 1c); failed, or the provider refused the call (rejected / not
+ * found) -> refund_failed (staff see Retry); pending -> stays refund_pending
+ * with the refund id stored, and the refund webhook settles it. W6d r2: a
+ * call that errored with no answer (unavailable: network, timeout, outage,
+ * an idempotency conflict) may still have reached the provider, so the
+ * attempt stays unknown (refund_pending) and the stalled-refund sweep
+ * reconciles it, never refund_failed.
  */
 import { refundIdempotencyKey, type BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { BookingDepositStore, PaymentLog } from '@/domain/ports/booking-deposit'
-import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefund } from '@/domain/ports/payment-gateway'
+import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefund, type ProviderRefundStatus } from '@/domain/ports/payment-gateway'
 
 export interface IssueRefundDeps {
   registry: PaymentGatewayRegistry
@@ -60,15 +74,25 @@ export async function issueRefundOnce(deps: IssueRefundDeps, deposit: BookingDep
   try {
     existing = await gateway.listRefunds({ accountRef: deposit.providerAccountId, paymentRef: deposit.providerPaymentRef })
   } catch (err) {
-    deps.log('warn', 'deposit.refund_list_failed', { ...ids, code: err instanceof PaymentGatewayError ? err.code : 'internal' })
-    return { deposit, adopted: false }
+    const code = err instanceof PaymentGatewayError ? err.code : 'internal'
+    deps.log('warn', 'deposit.refund_list_failed', { ...ids, code })
+    return code === 'unavailable' ? { deposit, adopted: false } : fail(code)
   }
-  if (existing.some((r) => r.status !== 'failed')) {
+  const live = existing.filter((r) => r.status !== 'failed')
+  if (live.length > 0) {
+    const refundedMinor = live
+      .filter((r) => r.amount.currency === deposit.amount.currency)
+      .reduce((sum, r) => sum + r.amount.amountMinor, 0)
+    if (refundedMinor < deposit.amount.amountMinor) {
+      deps.log('warn', 'deposit.partial_refund_outside_app', { depositId: deposit.id, refundedMinor })
+      return fail('partial_refund_outside_app')
+    }
     const adopted = await deps.deposits.adoptProviderRefunds({ depositId: deposit.id, attempt, refunds: existing })
     const after = adopted ?? deposit
     deps.log('info', 'deposit.refund_adopted', { ...ids, status: after.status, refundRef: after.refundRef })
     return { deposit: after, adopted: true }
   }
+  const listedFailed = new Set(existing.map((r) => r.refundRef))
 
   let result
   try {
@@ -94,13 +118,28 @@ export async function issueRefundOnce(deps: IssueRefundDeps, deposit: BookingDep
     return { deposit: finished ?? deposit, adopted: false }
   }
 
-  await deps.deposits.recordRefundRef({ depositId: deposit.id, attempt, refundRef: result.refundRef })
-  if (result.status === 'pending') return { deposit: { ...deposit, refundRef: result.refundRef }, adopted: false }
+  const refundRef = result.refundRef
+  await deps.deposits.recordRefundRef({ depositId: deposit.id, attempt, refundRef })
+  const pending: IssuedRefund = { deposit: { ...deposit, refundRef }, adopted: false }
+  let status: ProviderRefundStatus
+  if (listedFailed.has(refundRef)) {
+    // I-2: an idempotent replay of an answer the provider has since failed.
+    deps.log('warn', 'deposit.refund_replay_of_failed', { ...ids, refundRef })
+    status = 'failed'
+  } else {
+    try {
+      status = await gateway.getRefundStatus({ accountRef: deposit.providerAccountId, refundRef })
+    } catch (err) {
+      deps.log('warn', 'deposit.refund_status_unknown', { ...ids, refundRef, code: err instanceof PaymentGatewayError ? err.code : 'internal' })
+      return pending
+    }
+  }
+  if (status === 'pending') return pending
   const finished = await deps.deposits.finishRefund({
     depositId: deposit.id,
     attempt,
-    outcome: result.status === 'succeeded' ? 'refunded' : 'refund_failed',
-    refundRef: result.refundRef,
+    outcome: status === 'succeeded' ? 'refunded' : 'refund_failed',
+    refundRef,
     actor: 'provider',
   })
   return { deposit: finished ?? deposit, adopted: false }

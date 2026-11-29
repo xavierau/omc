@@ -196,6 +196,9 @@ describe('F4: a refund event before its refund id is recorded is retryable', () 
       early = { delivery, response: await w.deliver(delivery) }
       return result
     }
+    // Changed in W6e (review W6cd I-2): the app now reads the refund's status after the call; that read gets
+    // no answer here, so the attempt waits for the webhook with its id recorded (the race this test is about).
+    w.gateway.failNext('getRefundStatus')
     await refundDeposit(w.decisionDeps, { restaurantId: RESTAURANT, bookingId: s.booking.id, actorUserId: STAFF, reason: 'staff' })
     expect(early).not.toBeNull()
     const first = early!

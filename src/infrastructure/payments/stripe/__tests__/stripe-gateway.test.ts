@@ -14,6 +14,7 @@ import { processPaymentWebhook } from '@/application/payments/process-payment-we
 import { FakeDepositLedger, FakeWebhookClaims, memoryLog } from '@/test-utils/fake-booking-deposit'
 import { MemoryMerchantAccountStore } from '@/infrastructure/payments/test/memory-account-store'
 import { createPaymentGatewayRegistry } from '@/infrastructure/payments/registry'
+import { issueRefundOnce } from '@/application/payments/issue-refund'
 
 const KEY = 'sk_test_51FAKEkeyForUnitTestsOnly000000'
 const WHSEC = 'whsec_unit_test_secret_000000000000'
@@ -266,7 +267,7 @@ describe('W6d r2: a refusal with no Stripe code carries the HTTP status instead 
 describe('W6d r2 listRefunds: every refund on the payment, on the connected account', () => {
   const list = (rows: Array<[string, string]>, hasMore = false) => ({
     object: 'list', has_more: hasMore, url: '/v1/refunds',
-    data: rows.map(([id, status]) => ({ id, object: 'refund', status, payment_intent: 'pi_1' })),
+    data: rows.map(([id, status]) => ({ id, object: 'refund', status, amount: 40000, currency: 'hkd', payment_intent: 'pi_1' })),
   })
 
   it('GET /v1/refunds?payment_intent=pi_1&limit=100 with the Stripe-Account header; statuses mapped', async () => {
@@ -274,12 +275,14 @@ describe('W6d r2 listRefunds: every refund on the payment, on the connected acco
       status: 200,
       json: list([['re_a', 'failed'], ['re_b', 'canceled'], ['re_c', 'pending'], ['re_d', 'requires_action'], ['re_e', 'succeeded']]),
     }))
+    // W6e I-3: each listed refund also carries its amount (rows now have Stripe's amount/currency).
+    const hkd400 = money(40000, 'HKD')
     expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([
-      { refundRef: 're_a', status: 'failed' },
-      { refundRef: 're_b', status: 'failed' },
-      { refundRef: 're_c', status: 'pending' },
-      { refundRef: 're_d', status: 'pending' },
-      { refundRef: 're_e', status: 'succeeded' },
+      { refundRef: 're_a', status: 'failed', amount: hkd400 },
+      { refundRef: 're_b', status: 'failed', amount: hkd400 },
+      { refundRef: 're_c', status: 'pending', amount: hkd400 },
+      { refundRef: 're_d', status: 'pending', amount: hkd400 },
+      { refundRef: 're_e', status: 'succeeded', amount: hkd400 },
     ])
     expect(sent).toHaveLength(1)
     expect(sent[0].method).toBe('GET')
@@ -303,6 +306,84 @@ describe('W6d r2 listRefunds: every refund on the payment, on the connected acco
     expect(err).toBeInstanceOf(PaymentGatewayError)
     expect(err.code).toBe('unavailable')
     expect(err.message).not.toContain('acct_1R')
+  })
+})
+
+describe('W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1)', () => {
+  const refundCall = (gateway: ReturnType<typeof stubbedStripe>['gateway']) =>
+    gateway.refund({ accountRef: 'acct_1R', paymentRef: 'pi_1', amount: money(40000, 'HKD'), idempotencyKey: 'refund:d1:1' }).catch((e) => e)
+
+  it('I-3: listRefunds maps each refund\'s amount and currency (minor units, upper-case ISO)', async () => {
+    const { gateway } = stubbedStripe(() => ({
+      status: 200,
+      json: {
+        object: 'list', has_more: false, url: '/v1/refunds',
+        data: [
+          { id: 're_part', object: 'refund', status: 'succeeded', amount: 10000, currency: 'hkd', payment_intent: 'pi_1' },
+          { id: 're_pend', object: 'refund', status: 'pending', amount: 30000, currency: 'hkd', payment_intent: 'pi_1' },
+        ],
+      },
+    }))
+    expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([
+      { refundRef: 're_part', status: 'succeeded', amount: money(10000, 'HKD') },
+      { refundRef: 're_pend', status: 'pending', amount: money(30000, 'HKD') },
+    ])
+  })
+
+  it('N-1: 409 idempotency_key_in_use (after the SDK retry) -> unavailable, never rejected', async () => {
+    const { gateway, sent } = stubbedStripe(() =>
+      stripeError(409, 'invalid_request_error', 'There is currently another in-progress request using this Idempotent Key', 'idempotency_key_in_use')
+    )
+    const err = await refundCall(gateway)
+    expect(err).toBeInstanceOf(PaymentGatewayError)
+    expect(err.code).toBe('unavailable')
+    expect(sent.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('N-1: 409 lock_timeout -> unavailable', async () => {
+    const { gateway } = stubbedStripe(() => stripeError(409, 'invalid_request_error', 'This object cannot be accessed right now', 'lock_timeout'))
+    expect((await refundCall(gateway)).code).toBe('unavailable')
+  })
+
+  it('N-1: an idempotency_error (StripeIdempotencyError) -> unavailable', async () => {
+    const { gateway } = stubbedStripe(() => stripeError(400, 'idempotency_error', 'Keys for idempotent requests can only be used with the same parameters'))
+    const err = await refundCall(gateway)
+    expect(err.code).toBe('unavailable')
+    expect(err.message).toBe('stripe refunds.create StripeIdempotencyError http_400')
+  })
+
+  it('a permission error (StripePermissionError, e.g. a disconnected account) -> rejected', async () => {
+    const { gateway } = stubbedStripe(() => stripeError(403, 'invalid_request_error', 'The provided key does not have access to account acct_1R', 'account_invalid'))
+    const err = await refundCall(gateway)
+    expect(err.code).toBe('rejected')
+    expect(err.message).not.toContain('acct_1R')
+  })
+
+  it('N-1 through the use case: an overlapping same-key call answered 409 leaves the attempt unknown (refund_pending), not refund_failed', async () => {
+    const { gateway } = stubbedStripe((req) =>
+      req.method === 'GET'
+        ? { status: 200, json: { object: 'list', has_more: false, url: '/v1/refunds', data: [] } }
+        : stripeError(409, 'invalid_request_error', 'There is currently another in-progress request using this Idempotent Key', 'idempotency_key_in_use')
+    )
+    const ledger = new FakeDepositLedger(() => NOW)
+    const { log } = memoryLog()
+    const seeded = await ledger.insertWithDeposit(
+      { restaurantId: 'rest-a', memberId: null, phone: '+85291234567', name: 'n', partySize: 4, bookingDate: '2026-12-24', bookingTime: '19:00', notes: null, source: 'chat', campaignId: null, token: null },
+      { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null },
+      { id: 'dep-409', providerCode: 'stripe', accountId: 'a', providerAccountId: 'acct_1R', amount: money(40000, 'HKD'), holdExpiresAt: new Date(NOW.getTime() + 1_800_000).toISOString(), linkTokenHash: 'e'.repeat(64) },
+      null
+    )
+    if (!seeded.ok) throw new Error('seed failed')
+    await ledger.attachSession('dep-409', { sessionRef: 'cs_409', url: 'https://checkout.stripe.com/c/pay/cs_409' })
+    await ledger.markPaid({ depositId: 'dep-409', paymentRef: 'pi_1', at: NOW })
+    const begun = await ledger.beginRefund({
+      depositId: 'dep-409', restaurantId: 'rest-a', from: 'paid', reason: 'declined', bookingStatuses: ['pending'], actor: { kind: 'user', userId: 'u1' }, at: NOW,
+    })
+    expect(begun?.status).toBe('refund_pending')
+    const out = await issueRefundOnce({ registry: createPaymentGatewayRegistry({ stripe: () => gateway }), deposits: ledger, log }, begun!)
+    expect(out.deposit.status).toBe('refund_pending')
+    expect(ledger.deposits.get('dep-409')).toMatchObject({ status: 'refund_pending', refundRef: null })
+    expect(ledger.attemptStatus.get('dep-409:1') ?? 'unknown').toBe('unknown')
   })
 })
 

@@ -217,7 +217,7 @@ export async function adoptProviderDepositRefunds(args: { depositId: string; att
     await rpcDeposits('adopt_booking_deposit_provider_refunds', {
       p_deposit_id: args.depositId,
       p_attempt: args.attempt,
-      p_refunds: args.refunds.map((r) => ({ ref: r.refundRef, status: r.status })),
+      p_refunds: args.refunds.map((r) => ({ ref: r.refundRef, status: r.status, amount_minor: r.amount.amountMinor, currency: r.amount.currency })),
     })
   )
 }

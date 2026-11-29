@@ -974,7 +974,12 @@ GRANT EXECUTE ON FUNCTION public.finish_booking_deposit_refund(uuid, int, text, 
 --   no refund id yet (succeeded first), with its status;
 -- - a current attempt still without a refund made none: failed.
 -- Then the deposit follows its attempts (refund_ref = the deciding refund).
--- p_refunds: [{"ref": text, "status": "pending"|"succeeded"|"failed"}].
+-- W6e I-3: only when the pending + succeeded refunds in the deposit's
+-- currency add up to at least the deposit amount; a smaller total is a
+-- partial refund made outside the app and is refused (raises 22023, nothing
+-- changes; the app fails the attempt instead, so staff see refund_failed).
+-- p_refunds: [{"ref": text, "status": "pending"|"succeeded"|"failed",
+--              "amount_minor": int >= 0, "currency": "HKD"}].
 -- Returns the deposit after, or nothing when it was not refund_pending at p_attempt.
 CREATE OR REPLACE FUNCTION public.adopt_booking_deposit_provider_refunds(
   p_deposit_id uuid,
@@ -987,18 +992,28 @@ DECLARE
   v_ref text;
   v_status text;
   v_of int;
+  v_total bigint := 0;
 BEGIN
   SELECT * INTO v_deposit FROM booking_deposits WHERE id = p_deposit_id FOR UPDATE;
   IF NOT FOUND OR v_deposit.status <> 'refund_pending' OR v_deposit.refund_attempts <> p_attempt THEN RETURN; END IF;
+  FOR v_refund IN SELECT r FROM jsonb_array_elements(coalesce(p_refunds, '[]'::jsonb)) r LOOP
+    IF v_refund->>'ref' IS NULL OR v_refund->>'status' IS NULL OR v_refund->>'status' NOT IN ('pending', 'succeeded', 'failed')
+       OR coalesce(v_refund->>'amount_minor', '') !~ '^[0-9]{1,15}$' OR coalesce(v_refund->>'currency', '') !~ '^[A-Z]{3}$' THEN
+      RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: bad refund %', v_refund USING ERRCODE = '22023';
+    END IF;
+    IF v_refund->>'status' IN ('pending', 'succeeded') AND v_refund->>'currency' = v_deposit.currency THEN
+      v_total := v_total + (v_refund->>'amount_minor')::bigint;
+    END IF;
+  END LOOP;
+  IF v_total < v_deposit.amount_minor THEN
+    RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: partial total % of %', v_total, v_deposit.amount_minor USING ERRCODE = '22023';
+  END IF;
   FOR v_refund IN
     SELECT r FROM jsonb_array_elements(coalesce(p_refunds, '[]'::jsonb)) r
      ORDER BY CASE r->>'status' WHEN 'succeeded' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END
   LOOP
     v_ref := v_refund->>'ref';
     v_status := v_refund->>'status';
-    IF v_ref IS NULL OR v_status NOT IN ('pending', 'succeeded', 'failed') THEN
-      RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: bad refund %', v_refund USING ERRCODE = '22023';
-    END IF;
     SELECT attempt INTO v_of FROM booking_deposit_refund_attempts WHERE deposit_id = p_deposit_id AND refund_ref = v_ref;
     IF FOUND THEN
       PERFORM public.booking_deposit_set_attempt_status(p_deposit_id, v_of, v_status);

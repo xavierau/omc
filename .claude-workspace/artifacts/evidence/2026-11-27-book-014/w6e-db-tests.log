@@ -1,0 +1,49 @@
+=== W6e DB RED 2026-11-29T02:41:22Z: scratch DB (scripts/book-014/scratch-db.sh, migrations 001..097) with 097 at HEAD 7f83bf8e (before the W6e adopt check); test file with the W6e cases ===
+       × W6e I-3: adopt refuses a partial total (pending + succeeded in the deposit currency below the amount) and changes nothing; a full total is adopted 525ms
+     × R58: anon and authenticated cannot execute any 097 function and read no deposit rows 5559ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '' to match /partial total 10000 of 40000/
+- Expected:
++ Received:
+ Test Files  1 failed (1)
+      Tests  2 failed | 51 passed (53)
+VITEST_EXIT=1
+Note: R58 timed out at 5559 ms against vitest's 5000 ms default (load on the shared machine); it does not touch adopt. See the green run.
+
+=== W6e DB GREEN 2026-11-29T02:43:15Z: scratch DB rebuilt from migrations 001..097 with the W6e 097 (adopt partial-total check + amount validation) ===
+ Test Files  2 passed (2)
+      Tests  60 passed (60)
+VITEST_EXIT=0
+--- same DB, verbose, adopt/derivation/CAS cases:
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > two concurrent Refund calls: exactly one wins (attempt 1) 630ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > Refund after Keep and Keep after Refund change nothing; a foreign restaurant changes nothing 1734ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > a paid deposit on a still-pending booking cannot be refunded or kept by staff 372ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > refund_pending -> refund_failed -> Retry (attempt 2) -> refunded; a stale refund id from attempt 1 changes nothing 1064ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > finding 2: attempt 1 re_1 failed, Retry -> attempt 2 with no id yet; a delayed failed/canceled for re_1 changes nothing; attempt 2 settles 1866ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > finding 2 (r2): Retry adopts the provider refund re_1 that is still pending; it succeeds -> refunded, and no Retry can start after it 1314ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > finding 2: ids are noted once per attempt and once per deposit; an unclaimed attempt is never created; W6-fix F1: "fully refunded" with no id settles nothing 1123ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F1: a pending refund is not settled by "fully refunded" with no id; the later failure for its id still lands 1113ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F4: booking_deposit_refund_attempt_of names the attempt a refund id was recorded for, NULL before it is 1294ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F7: a paid deposit refunded in the dashboard -> refunded (provider_dashboard, actor provider) once; Keep then changes nothing 1627ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F7: anything but a paid deposit with no attempt of ours is left alone (refund_pending, refund_failed, kept, awaiting) 1972ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F7: the refund_reason CHECK takes provider_dashboard and still refuses anything else 721ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F2: a late refund_failed is claimed as a new attempt after 15 min x4^(n-1), actor cron, and never past 5 attempts 3795ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6-fix F2: staff-path refund_failed is never claimed; two concurrent sweeps claim a late row once 1517ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6c: refunded -> refund_failed only for the recorded refund id, once, actor provider; then staff Retry starts attempt 2 1952ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6c: an older attempt's id failing, or a dashboard refund with no id of ours, leaves refunded alone 1476ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6c: three concurrent failed calls for the recorded id -> one transition, one event 902ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6c: the flip takes the deposit row lock and no booking row lock (lock order deposit then booking is kept) 4381ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6c: a late-payment refund that flips is claimed by the late-refund sweep as attempt 2 after the backoff 1117ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6c r3: order. Succeeded then failed ends refund_failed; failed then a late succeeded for the same id stays refund_failed; an id the provider never failed still settles 1638ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d: the staff-Retry race. A succeeded, A failed, Retry (attempt 2, B): a late succeeded for A changes nothing; B settles 1240ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d: a provider-failed id never moves a deposit to refunded, from refund_pending or refund_failed; an older id the provider never failed still settles 2639ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d: concurrent late succeeded for the provider-failed id and succeeded for the current id -> only the current id settles, one event 1169ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d r2: provider_status is set from the call and the webhooks; failed is terminal, succeeded only becomes failed, CHECK refuses others 1532ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d r2: the deposit follows its attempts: any succeeded -> refunded; any unknown or pending -> refund_pending; all failed -> refund_failed 1563ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d r2: adopt. A pending refund the provider has (recorded or not) is adopted, the new attempt made none; a succeeded one ends refunded; only refund_pending at that attempt 2839ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6e I-3: adopt refuses a partial total (pending + succeeded in the deposit currency below the amount) and changes nothing; a full total is adopted 2432ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > W6d r2: anon and authenticated cannot execute the adopt RPC 158ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R56 / R58 refund and keep CAS > finding 1: the late-payment refund claims attempt 1; the stalled list returns only refund_pending rows with no id older than the cutoff 1682ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > R58: anon and authenticated cannot execute any 097 function and read no deposit rows 2550ms
+ ✓ src/infrastructure/supabase/__tests__/booking-deposits.db.test.ts > BOOK-014 migration 097 on real Postgres > W4 R58: anon and authenticated cannot execute the staff deposit create RPCs 320ms
+      Tests  53 passed (53)

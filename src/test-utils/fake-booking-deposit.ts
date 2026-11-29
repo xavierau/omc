@@ -406,6 +406,11 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     await tick()
     const d = this.deposits.get(args.depositId)
     if (!d || d.status !== 'refund_pending' || d.refundAttempts !== args.attempt) return null
+    // W6e I-3: only a pending + succeeded total of at least the deposit (same currency) is adopted.
+    const total = args.refunds
+      .filter((r) => r.status !== 'failed' && r.amount.currency === d.amount.currency)
+      .reduce((sum, r) => sum + r.amount.amountMinor, 0)
+    if (total < d.amount.amountMinor) throw new Error(`adopt_booking_deposit_provider_refunds: partial total ${total} of ${d.amount.amountMinor}`)
     const refs = this.attemptsOf(d.id)
     const order = { succeeded: 0, pending: 1, failed: 2 } as const
     for (const r of [...args.refunds].sort((a, b) => order[a.status] - order[b.status])) {

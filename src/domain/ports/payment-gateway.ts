@@ -43,6 +43,11 @@ export interface RefundRequest {
   idempotencyKey: string
 }
 
+/**
+ * W6e I-2: the status here is what the call answered, and an idempotent replay answers what the provider
+ * said FIRST (Stripe), so booking code never settles on it: it records `refundRef` and reads the status
+ * with getRefundStatus.
+ */
 export type RefundResult =
   | { refundRef: string; status: 'succeeded' | 'pending' | 'failed' }
   /**
@@ -58,6 +63,8 @@ export type ProviderRefundStatus = 'succeeded' | 'pending' | 'failed'
 export interface ProviderRefund {
   refundRef: string
   status: ProviderRefundStatus
+  /** W6e I-3: how much this refund returns (minor units), so a partial refund made outside the app is never taken for the deposit's. */
+  amount: Money
 }
 
 export interface ProviderAccountStatus {

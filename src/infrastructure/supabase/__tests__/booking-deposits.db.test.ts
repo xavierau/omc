@@ -763,8 +763,13 @@ d('BOOK-014 migration 097 on real Postgres', () => {
 
     const pstatus = (dep: string) =>
       psql(`SELECT string_agg(attempt || '=' || provider_status || (CASE WHEN provider_status_at IS NULL THEN '' ELSE '@' END), ',' ORDER BY attempt) FROM booking_deposit_refund_attempts WHERE deposit_id = '${dep}'`)
-    const adopt = (dep: string, attempt: number, refunds: Array<[string, string]>) =>
-      psql(asService(`SELECT status || ',' || refund_attempts || ',' || coalesce(refund_ref, '-') FROM public.adopt_booking_deposit_provider_refunds('${dep}', ${attempt}, '${JSON.stringify(refunds.map(([ref, status]) => ({ ref, status })))}'::jsonb)`))
+    // W6e I-3: each refund carries its amount; unless given, the deposit's full HK$400.
+    const adoptJson = (refunds: Array<[string, string, number?, string?]>) =>
+      JSON.stringify(refunds.map(([ref, status, amountMinor = 40000, currency = 'HKD']) => ({ ref, status, amount_minor: amountMinor, currency })))
+    const adopt = (dep: string, attempt: number, refunds: Array<[string, string, number?, string?]>) =>
+      psql(asService(`SELECT status || ',' || refund_attempts || ',' || coalesce(refund_ref, '-') FROM public.adopt_booking_deposit_provider_refunds('${dep}', ${attempt}, '${adoptJson(refunds)}'::jsonb)`))
+    const adoptError = (dep: string, attempt: number, json: string) =>
+      error(asService(`SELECT public.adopt_booking_deposit_provider_refunds('${dep}', ${attempt}, '${json}'::jsonb)`))
 
     it('W6d r2: provider_status is set from the call and the webhooks; failed is terminal, succeeded only becomes failed, CHECK refuses others', () => {
       const rid = restaurant()
@@ -851,6 +856,34 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       // Not refund_pending any more: nothing changes.
       expect(adopt(depC, 1, [['re_r2_c', 'failed']])).toBe('')
       expect(pstatus(depC)).toBe('1=succeeded@')
+    })
+
+    it('W6e I-3: adopt refuses a partial total (pending + succeeded in the deposit currency below the amount) and changes nothing; a full total is adopted', () => {
+      const rid = restaurant()
+      const a = paidCancelled(rid, 'w6e-adopt-partial')
+      const dep = a.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      // HK$100 of HK$400 refunded in the dashboard.
+      expect(adoptError(dep, 1, adoptJson([['re_e_part', 'succeeded', 10000]]))).toMatch(/partial total 10000 of 40000/)
+      // A failed full refund does not count; another currency does not count.
+      expect(adoptError(dep, 1, adoptJson([['re_e_f', 'failed'], ['re_e_p', 'pending', 30000]]))).toMatch(/partial total 30000 of 40000/)
+      expect(adoptError(dep, 1, adoptJson([['re_e_usd', 'succeeded', 40000, 'USD']]))).toMatch(/partial total 0 of 40000/)
+      expect(adoptError(dep, 1, '[]')).toMatch(/partial total 0 of 40000/)
+      // A refund without an amount (or a bad currency) is a bad refund.
+      expect(adoptError(dep, 1, '[{"ref":"re_e_x","status":"succeeded"}]')).toMatch(/bad refund/)
+      expect(adoptError(dep, 1, '[{"ref":"re_e_x","status":"succeeded","amount_minor":40000,"currency":"hkd"}]')).toMatch(/bad refund/)
+      expect(adoptError(dep, 1, '[{"ref":"re_e_x","status":"succeeded","amount_minor":-1,"currency":"HKD"}]')).toMatch(/bad refund/)
+      // Nothing changed.
+      expect(state(dep)).toBe('refund_pending,1,-')
+      expect(pstatus(dep)).toBe('1=unknown')
+      expect(attempts(dep)).toBe('1=-')
+      expect(events(dep)).toBe('created:system,paid:provider,refund_requested:user')
+      // Two partials that add up to the deposit: adopted (succeeded first), refunded with one event.
+      expect(adopt(dep, 1, [['re_e_p1', 'pending', 15000], ['re_e_s1', 'succeeded', 25000]])).toBe('refunded,1,re_e_s1')
+      expect(pstatus(dep)).toBe('1=succeeded@')
+      expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_succeeded'`)).toBe('1')
+      // Not refund_pending any more: nothing changes and nothing raises, whatever the total.
+      expect(adopt(dep, 1, [['re_e_part', 'succeeded', 10000]])).toBe('')
     })
 
     it('W6d r2: anon and authenticated cannot execute the adopt RPC', () => {
