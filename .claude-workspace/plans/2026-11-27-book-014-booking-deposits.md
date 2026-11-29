@@ -66,7 +66,7 @@ Migrations: only W1 writes one (096). A later WI that needs schema escalates ins
 | `booking_requests` status CHECK + decision CHECK; seat RPCs; per-phone cap; staff list filters (`booking-request-repository.ts:186,284,344`, `staff-booking-repository.ts:35,136`, `booking-member-repository.ts:30,79`) | W1 |
 | `BookingStatus` type + every typed status map (`booking-row.tsx:50`, `calendar-month-grid.tsx:19,28`, `bookings-today.tsx:33`, `agent-booking.ts:151`, `booking-groups.ts:13`) | W1 types, W4 UI tones |
 | Registry composition root (`booking-deps.ts`, `agent-deps.ts`) | W1, W5 |
-| Webhook route + Stripe dashboard Connect endpoint (events: checkout.session.completed / expired, charge.refunded, refund.updated, account.updated, account.application.deauthorized) | W1 route, W6 endpoint |
+| Webhook route + Stripe dashboard Connect endpoint (events: checkout.session.completed / expired, charge.refunded, refund.updated, refund.failed (added W6c 2026-11-28: Stripe sends the failure only there), account.updated, account.application.deauthorized) | W1 route, W6 endpoint |
 | Cron step in `/api/cron/booking-reminders` + `deploy/README.md` note | W1 |
 | `/p/[token]` page + `booking-security-headers` + `next.config.ts` headers | W1 |
 | `booking_config.deposit` in `SETTINGS_FIELDS` / parse / apply; settings route PUT | W2 |

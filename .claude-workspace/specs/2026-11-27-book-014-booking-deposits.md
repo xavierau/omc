@@ -170,6 +170,19 @@ Test ids follow `rules/frontend-testing.md`: `booking-deposit-badge-<id>`, `book
   restaurant's Stripe dashboard; our Refund action shows *Refund failed*.
 - Multi-currency per restaurant: one currency, the connected account's default.
 - Retrying payment after a lapse from the same `/b` link (the token is spent at submit).
+- Staff cancelling a staff-created booking that is still awaiting its deposit: no cancel action; the
+  24 h hold lapses on its own (owner 2026-11-28: keep as is, deal with it later).
+- Row "Copy link" returns the stored hosted-checkout URL, not a re-minted `/p` link; PAP `payment_url`
+  does the same (owner default 2026-11-28).
+- A refund the provider fails after first reporting success moves the deposit back to refund_failed
+  (staff see Retry; late-payment refunds are re-driven), but the diner gets no new message about it
+  (W6b Finding A, team-lead 2026-11-28).
+- A refund made outside the app that doesn't cover the deposit in ONE refund (a partial refund, or a
+  total split over several) is never adopted: the deposit goes to refund_failed and staff finish it in
+  the provider's dashboard (owner 2026-11-29).
+- A refund the provider refuses because the guest's card is closed: today it stays refund_failed.
+  The "Refunded another way" action (staff record who and when) is BOOK-017, before go-live
+  (owner 2026-11-29, option A).
 
 ## Owner rulings at the scope check (2026-11-27)
 
@@ -180,6 +193,13 @@ Test ids follow `rules/frontend-testing.md`: `booking-deposit-badge-<id>`, `book
 - **Amount:** configurable per restaurant, per guest × party or flat per booking (AC-3).
 - **Stripe platform account:** exists (HK entity, Connect). The owner puts test-mode keys in
   `.env.local` and Forge env; dev builds against Stripe test mode plus the test adapter.
+
+## Owner rulings (2026-11-28)
+
+- **Keep Connect Standard** over restaurant-pasted API keys. Stripe's HK Connect pricing charges the
+  platform nothing when Stripe bills connected accounts directly. The restaurant pays the card fee
+  (3.4% + HK$2.35, HK cards), and Stripe keeps it on refunds.
+- "Link an existing Stripe account" (Standard OAuth): future item, after BOOK-014.
 
 ## Open Questions
 
