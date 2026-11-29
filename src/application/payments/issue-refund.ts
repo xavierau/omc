@@ -19,10 +19,13 @@
  * - I-1: only a list that got no answer ('unavailable') leaves the attempt
  *   unknown. A definitive refusal (rejected / not found, e.g. a disconnected
  *   account) fails the attempt: refund_failed, so staff see it.
- * - I-3: what the provider has is adopted only when its pending + succeeded
- *   refunds add up to the deposit (same currency). A smaller total is a
- *   partial refund made outside the app: nothing is created (the provider
- *   would refuse the full amount), a warn line, and the attempt fails.
+ * - I-3: a partial refund made outside the app is never adopted: nothing is
+ *   created (the provider would refuse the full amount), a warn line, and the
+ *   attempt fails.
+ * - W6f I-4: what the provider has is adopted only when exactly ONE pending or
+ *   succeeded refund covers the whole deposit (same currency). A total split
+ *   over several refunds is also a partial refund outside the app: adopting it
+ *   would record one part, so a later failure of another part went unseen.
  * - I-2: the refund call's answer is never trusted for its status (an
  *   idempotent replay answers what the provider said first). Its id is
  *   recorded (the attempt is pending), then the status is read from the
@@ -55,6 +58,13 @@ export interface IssuedRefund {
   adopted: boolean
 }
 
+/** W6f I-4: one non-failed refund, in the deposit's currency, for at least the deposit amount. */
+function coversDeposit(live: readonly ProviderRefund[], deposit: BookingDeposit): boolean {
+  if (live.length !== 1) return false
+  const [only] = live
+  return only.amount.currency === deposit.amount.currency && only.amount.amountMinor >= deposit.amount.amountMinor
+}
+
 export async function issueRefund(deps: IssueRefundDeps, deposit: BookingDeposit): Promise<BookingDeposit> {
   return (await issueRefundOnce(deps, deposit)).deposit
 }
@@ -80,11 +90,11 @@ export async function issueRefundOnce(deps: IssueRefundDeps, deposit: BookingDep
   }
   const live = existing.filter((r) => r.status !== 'failed')
   if (live.length > 0) {
-    const refundedMinor = live
-      .filter((r) => r.amount.currency === deposit.amount.currency)
-      .reduce((sum, r) => sum + r.amount.amountMinor, 0)
-    if (refundedMinor < deposit.amount.amountMinor) {
-      deps.log('warn', 'deposit.partial_refund_outside_app', { depositId: deposit.id, refundedMinor })
+    if (!coversDeposit(live, deposit)) {
+      const refundedMinor = live
+        .filter((r) => r.amount.currency === deposit.amount.currency)
+        .reduce((sum, r) => sum + r.amount.amountMinor, 0)
+      deps.log('warn', 'deposit.partial_refund_outside_app', { depositId: deposit.id, refundedMinor, refunds: live.length })
       return fail('partial_refund_outside_app')
     }
     const adopted = await deps.deposits.adoptProviderRefunds({ depositId: deposit.id, attempt, refunds: existing })

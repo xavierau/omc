@@ -178,7 +178,7 @@ describe('I-3: a partial refund made outside the app is never adopted as the ful
     expect(c.keys).toEqual([])
     expect(row(w, s.deposit.id)).toMatchObject({ status: 'refund_failed', refundAttempts: 1 })
     expect(w.ledger.eventsOf(s.deposit.id)).not.toContain('refund_succeeded:provider')
-    expect(w.lines).toContainEqual({ level: 'warn', event: 'deposit.partial_refund_outside_app', data: { depositId: s.deposit.id, refundedMinor: 10000 } })
+    expect(w.lines).toContainEqual({ level: 'warn', event: 'deposit.partial_refund_outside_app', data: { depositId: s.deposit.id, refundedMinor: 10000, refunds: 1 } }) // W6f: + refunds count
   })
 
   it('a pending partial refund in the dashboard -> no create, refund_failed', async () => {
@@ -200,7 +200,7 @@ describe('I-3: a partial refund made outside the app is never adopted as the ful
     await refund(w, s.booking.id)
     expect(c.keys).toEqual([])
     expect(row(w, s.deposit.id).status).toBe('refund_failed')
-    expect(w.lines).toContainEqual({ level: 'warn', event: 'deposit.partial_refund_outside_app', data: { depositId: s.deposit.id, refundedMinor: 30000 } })
+    expect(w.lines).toContainEqual({ level: 'warn', event: 'deposit.partial_refund_outside_app', data: { depositId: s.deposit.id, refundedMinor: 30000, refunds: 1 } }) // W6f: + refunds count
   })
 
   it('a full refund in the dashboard (its event not seen yet) -> adopted: refunded, no create', async () => {
@@ -213,7 +213,9 @@ describe('I-3: a partial refund made outside the app is never adopted as the ful
     expect(row(w, s.deposit.id).status).toBe('refunded')
   })
 
-  it('two partial refunds that add up to the deposit -> adopted: refunded, no create', async () => {
+  // W6f (re-review I-4, team-lead ruling): replaces W6e "two partial refunds that add up -> adopted".
+  // A total split over several refunds would be adopted with one recorded, so a failed part went unseen.
+  it('two partial refunds that add up to the deposit -> NOT adopted: no create, a warn line, refund_failed', async () => {
     const w = paymentWorld()
     const s = await paidCancelled(w)
     w.gateway.refundExternally(s.paymentRef, { amountMinor: 15000 })
@@ -221,7 +223,8 @@ describe('I-3: a partial refund made outside the app is never adopted as the ful
     const c = calls(w)
     await refund(w, s.booking.id)
     expect(c.keys).toEqual([])
-    expect(row(w, s.deposit.id).status).toBe('refunded')
+    expect(row(w, s.deposit.id).status).toBe('refund_failed')
+    expect(w.lines).toContainEqual({ level: 'warn', event: 'deposit.partial_refund_outside_app', data: { depositId: s.deposit.id, refundedMinor: 40000, refunds: 2 } })
   })
 
   it('the store refuses to adopt a partial total (mirrors 097), or one in another currency', async () => {

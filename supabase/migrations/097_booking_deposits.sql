@@ -159,6 +159,10 @@ CREATE TABLE booking_deposit_refund_attempts (
   CONSTRAINT booking_deposit_refund_attempts_ref_time CHECK ((refund_ref IS NULL) = (ref_recorded_at IS NULL))
 );
 
+-- W6f F2: the sweep's re-read of refunds pending at the provider with a recorded id.
+CREATE INDEX IF NOT EXISTS booking_deposit_refund_attempts_pending_idx
+  ON booking_deposit_refund_attempts (provider_status_at) WHERE provider_status = 'pending' AND refund_ref IS NOT NULL;
+
 ALTER TABLE booking_deposit_refund_attempts ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------------------------
@@ -974,10 +978,12 @@ GRANT EXECUTE ON FUNCTION public.finish_booking_deposit_refund(uuid, int, text, 
 --   no refund id yet (succeeded first), with its status;
 -- - a current attempt still without a refund made none: failed.
 -- Then the deposit follows its attempts (refund_ref = the deciding refund).
--- W6e I-3: only when the pending + succeeded refunds in the deposit's
--- currency add up to at least the deposit amount; a smaller total is a
--- partial refund made outside the app and is refused (raises 22023, nothing
--- changes; the app fails the attempt instead, so staff see refund_failed).
+-- W6e I-3 / W6f I-4: only when exactly ONE pending or succeeded refund, in
+-- the deposit's currency, covers at least the deposit amount. Anything else
+-- (a smaller total, or a total split over several refunds, of which only one
+-- could be recorded here) is a partial refund made outside the app and is
+-- refused (raises 22023, nothing changes; the app fails the attempt instead,
+-- so staff see refund_failed).
 -- p_refunds: [{"ref": text, "status": "pending"|"succeeded"|"failed",
 --              "amount_minor": int >= 0, "currency": "HKD"}].
 -- Returns the deposit after, or nothing when it was not refund_pending at p_attempt.
@@ -993,6 +999,8 @@ DECLARE
   v_status text;
   v_of int;
   v_total bigint := 0;
+  v_live int := 0;
+  v_full int := 0;
 BEGIN
   SELECT * INTO v_deposit FROM booking_deposits WHERE id = p_deposit_id FOR UPDATE;
   IF NOT FOUND OR v_deposit.status <> 'refund_pending' OR v_deposit.refund_attempts <> p_attempt THEN RETURN; END IF;
@@ -1001,12 +1009,17 @@ BEGIN
        OR coalesce(v_refund->>'amount_minor', '') !~ '^[0-9]{1,15}$' OR coalesce(v_refund->>'currency', '') !~ '^[A-Z]{3}$' THEN
       RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: bad refund %', v_refund USING ERRCODE = '22023';
     END IF;
-    IF v_refund->>'status' IN ('pending', 'succeeded') AND v_refund->>'currency' = v_deposit.currency THEN
-      v_total := v_total + (v_refund->>'amount_minor')::bigint;
+    IF v_refund->>'status' IN ('pending', 'succeeded') THEN
+      v_live := v_live + 1;
+      IF v_refund->>'currency' = v_deposit.currency THEN
+        v_total := v_total + (v_refund->>'amount_minor')::bigint;
+        IF (v_refund->>'amount_minor')::bigint >= v_deposit.amount_minor THEN v_full := v_full + 1; END IF;
+      END IF;
     END IF;
   END LOOP;
-  IF v_total < v_deposit.amount_minor THEN
-    RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: partial total % of %', v_total, v_deposit.amount_minor USING ERRCODE = '22023';
+  IF v_live <> 1 OR v_full <> 1 THEN
+    RAISE EXCEPTION 'adopt_booking_deposit_provider_refunds: partial total % of % (% live refunds)', v_total, v_deposit.amount_minor, v_live
+      USING ERRCODE = '22023';
   END IF;
   FOR v_refund IN
     SELECT r FROM jsonb_array_elements(coalesce(p_refunds, '[]'::jsonb)) r
@@ -1057,6 +1070,33 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
 REVOKE ALL ON FUNCTION public.stalled_booking_deposit_refunds(int, int) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.stalled_booking_deposit_refunds(int, int) TO service_role;
+
+-- W6f F2 (owner: a refund that may still come back has a recorded state
+-- updated from the provider): refund attempts of refund_pending deposits that
+-- the provider answered pending, with the refund id recorded, whose provider
+-- status last changed more than p_older_than_seconds ago by the DATABASE
+-- clock; oldest first, at most p_limit. Read only: the app reads each refund's
+-- status back from the provider and settles it through
+-- finish_booking_deposit_refund (p_attempt NULL, the id, actor provider), as
+-- the refund webhook does, so its row lock and CAS settle any race with that
+-- webhook. It never creates a refund. The deposit row comes without its link
+-- token hash.
+CREATE OR REPLACE FUNCTION public.pending_booking_deposit_refunds(
+  p_limit int,
+  p_older_than_seconds int
+) RETURNS TABLE (deposit_row jsonb, attempt_no int, attempt_ref text) AS $$
+  SELECT to_jsonb(d) - 'link_token_hash', a.attempt, a.refund_ref
+    FROM booking_deposit_refund_attempts a
+    JOIN booking_deposits d ON d.id = a.deposit_id
+   WHERE d.status = 'refund_pending'
+     AND a.provider_status = 'pending' AND a.refund_ref IS NOT NULL
+     AND a.provider_status_at < now() - make_interval(secs => greatest(p_older_than_seconds, 0))
+   ORDER BY a.provider_status_at, a.deposit_id, a.attempt
+   LIMIT greatest(p_limit, 0);
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.pending_booking_deposit_refunds(int, int) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.pending_booking_deposit_refunds(int, int) TO service_role;
 
 -- W6-fix F2: a late-payment refund (the booking lapsed, so staff never see it)
 -- that ended refund_failed is retried by the sweep as a NEW attempt, so a new

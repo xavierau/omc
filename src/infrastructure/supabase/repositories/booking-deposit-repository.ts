@@ -17,6 +17,7 @@ import type {
   InsertWithDepositResult,
   KeepDepositArgs,
   MarkDepositPaidResult,
+  PendingRefundToReread,
 } from '@/domain/ports/booking-deposit'
 import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
 import type { RoomCheck } from '@/domain/services/booking-room'
@@ -200,6 +201,22 @@ export async function listStalledDepositRefunds(limit: number, olderThanMs: numb
   return rpcDeposits('stalled_booking_deposit_refunds', { p_limit: limit, p_older_than_seconds: Math.ceil(olderThanMs / 1000) })
 }
 
+interface PendingRefundRow {
+  deposit_row: DepositRow
+  attempt_no: number
+  attempt_ref: string
+}
+
+/** W6f F2: pending refunds with a recorded id, unchanged at the provider for longer than `olderThanMs` (database clock). */
+export async function listPendingDepositRefunds(limit: number, olderThanMs: number): Promise<PendingRefundToReread[]> {
+  const { data, error } = await createServerSupabaseClient().rpc('pending_booking_deposit_refunds', {
+    p_limit: limit,
+    p_older_than_seconds: Math.ceil(olderThanMs / 1000),
+  })
+  if (error) throw new Error(`pending_booking_deposit_refunds: ${error.message}`)
+  return ((data ?? []) as PendingRefundRow[]).map((r) => ({ deposit: toBookingDeposit(r.deposit_row), attempt: r.attempt_no, refundRef: r.attempt_ref }))
+}
+
 /** W6-fix F4: the attempt a refund id was recorded for (booking_deposit_refund_attempts), or null. */
 export async function findDepositRefundAttempt(args: { depositId: string; refundRef: string }): Promise<number | null> {
   const { data, error } = await createServerSupabaseClient().rpc('booking_deposit_refund_attempt_of', {
@@ -294,6 +311,7 @@ export const bookingDepositStore: BookingDepositStore = {
   recordRefundRef: recordDepositRefundRef,
   adoptProviderRefunds: adoptProviderDepositRefunds,
   listStalledRefunds: listStalledDepositRefunds,
+  listPendingRefunds: listPendingDepositRefunds,
   refundAttemptOf: findDepositRefundAttempt,
   settleProviderRefund: settleProviderRefundedDeposit,
   claimLateRefundRetries: claimLateDepositRefundRetries,

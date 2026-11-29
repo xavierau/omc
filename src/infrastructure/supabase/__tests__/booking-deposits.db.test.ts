@@ -878,12 +878,37 @@ d('BOOK-014 migration 097 on real Postgres', () => {
       expect(pstatus(dep)).toBe('1=unknown')
       expect(attempts(dep)).toBe('1=-')
       expect(events(dep)).toBe('created:system,paid:provider,refund_requested:user')
-      // Two partials that add up to the deposit: adopted (succeeded first), refunded with one event.
-      expect(adopt(dep, 1, [['re_e_p1', 'pending', 15000], ['re_e_s1', 'succeeded', 25000]])).toBe('refunded,1,re_e_s1')
+      // W6f (re-review I-4, team-lead ruling): replaces W6e "two partials that add up -> adopted". A total split
+      // over two refunds is refused and changes nothing; one full refund is adopted, refunded with one event.
+      expect(adoptError(dep, 1, adoptJson([['re_e_p1', 'pending', 15000], ['re_e_s1', 'succeeded', 25000]]))).toMatch(/partial total 40000 of 40000 \(2 live refunds\)/)
+      expect(state(dep)).toBe('refund_pending,1,-')
+      expect(attempts(dep)).toBe('1=-')
+      expect(adopt(dep, 1, [['re_e_s1', 'succeeded']])).toBe('refunded,1,re_e_s1')
       expect(pstatus(dep)).toBe('1=succeeded@')
       expect(psql(`SELECT count(*) FROM deposit_events WHERE deposit_id = '${dep}' AND event_type = 'refund_succeeded'`)).toBe('1')
       // Not refund_pending any more: nothing changes and nothing raises, whatever the total.
       expect(adopt(dep, 1, [['re_e_part', 'succeeded', 10000]])).toBe('')
+    })
+
+    it('W6f I-4: adopt raises on a total split over several refunds (any mix of pending and succeeded) and changes nothing; one full refund next to failed ones is adopted', () => {
+      const rid = restaurant()
+      const a = paidCancelled(rid, 'w6f-adopt-split')
+      const dep = a.deposit!.id
+      expect(begin(dep, rid, 'paid', "ARRAY['cancelled']")).toBe('1')
+      expect(adoptError(dep, 1, adoptJson([['re_f_s1', 'succeeded', 25000], ['re_f_s2', 'succeeded', 15000]]))).toMatch(/partial total 40000 of 40000 \(2 live refunds\)/)
+      expect(adoptError(dep, 1, adoptJson([['re_f_p1', 'pending', 20000], ['re_f_p2', 'pending', 20000]]))).toMatch(/\(2 live refunds\)/)
+      // A full refund next to another live one is still not ONE refund covering the deposit.
+      expect(adoptError(dep, 1, adoptJson([['re_f_full', 'succeeded'], ['re_f_more', 'pending', 100]]))).toMatch(/\(2 live refunds\)/)
+      // A full refund in another currency next to a full HKD one: two live refunds.
+      expect(adoptError(dep, 1, adoptJson([['re_f_hkd', 'succeeded'], ['re_f_usd', 'succeeded', 40000, 'USD']]))).toMatch(/\(2 live refunds\)/)
+      expect(state(dep)).toBe('refund_pending,1,-')
+      expect(pstatus(dep)).toBe('1=unknown')
+      expect(attempts(dep)).toBe('1=-')
+      expect(events(dep)).toBe('created:system,paid:provider,refund_requested:user')
+      // One full refund next to failed ones (a failed full and a failed part): adopted.
+      expect(adopt(dep, 1, [['re_f_x', 'failed'], ['re_f_y', 'failed', 10000], ['re_f_one', 'pending']])).toBe('refund_pending,1,re_f_one')
+      expect(pstatus(dep)).toBe('1=pending@')
+      expect(attempts(dep)).toBe('1=re_f_one')
     })
 
     it('W6d r2: anon and authenticated cannot execute the adopt RPC', () => {
@@ -912,6 +937,75 @@ d('BOOK-014 migration 097 on real Postgres', () => {
         asService(`SELECT coalesce(string_agg(id::text, ','), '') FROM public.stalled_booking_deposit_refunds(50, 600) WHERE restaurant_id = '${rid}'`)
       )
       expect(stalled).toBe(late.deposit!.id)
+    })
+  })
+
+  describe('W6f F2: pending refunds the sweep reads back from the provider', () => {
+    const begin = (dep: string, rid: string, from = 'paid') =>
+      psql(asService(`SELECT coalesce(string_agg(refund_attempts::text, ','), '') FROM public.begin_booking_deposit_refund('${dep}', '${rid}', '${from}', 'staff', ARRAY['cancelled'], 'user', '${randomUUID()}', now())`))
+    const finish = (dep: string, attempt: number | null, outcome: string, ref: string | null) =>
+      psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund('${dep}', ${attempt ?? 'NULL'}, '${outcome}', ${ref ? `'${ref}'` : 'NULL'}, 'provider')`))
+    const record = (dep: string, attempt: number, ref: string) =>
+      psql(asService(`SELECT public.record_booking_deposit_refund_ref('${dep}', ${attempt}, '${ref}')`))
+    const age = (dep: string, minutes: number) =>
+      psql(`UPDATE booking_deposit_refund_attempts SET provider_status_at = now() - make_interval(mins => ${minutes}) WHERE deposit_id = '${dep}' AND provider_status_at IS NOT NULL`)
+    const listed = (rid: string, olderThanSeconds = 900) =>
+      psql(
+        asService(
+          `SELECT coalesce(string_agg((t.deposit_row->>'id') || ':' || t.attempt_no || ':' || t.attempt_ref, ',' ORDER BY t.n), '') FROM public.pending_booking_deposit_refunds(50, ${olderThanSeconds}) WITH ORDINALITY AS t(deposit_row, attempt_no, attempt_ref, n) WHERE t.deposit_row->>'restaurant_id' = '${rid}'`
+        )
+      )
+    function paidCancelled(rid: string, name: string) {
+      const held = insertAwaiting(rid, name, { phone: `+8529${Math.floor(1e7 + Math.random() * 8e7)}`, party: 1 })
+      paid(held.deposit!.id)
+      psql(`UPDATE booking_requests SET status = 'cancelled', cancelled_at = now(), cancelled_by = 'staff' WHERE id = '${held.row!.id}'`)
+      return held.deposit!.id
+    }
+
+    it('returns refund_pending attempts pending with a recorded id older than the cutoff, with that id; not young ones, ones with no id, settled ones or other deposits', () => {
+      const rid = restaurant()
+      const old = paidCancelled(rid, 'w6f-old')
+      expect(begin(old, rid)).toBe('1')
+      record(old, 1, 're_f2_old')
+      age(old, 16)
+      const young = paidCancelled(rid, 'w6f-young')
+      expect(begin(young, rid)).toBe('1')
+      record(young, 1, 're_f2_young')
+      age(young, 14)
+      const noRef = paidCancelled(rid, 'w6f-noref')
+      expect(begin(noRef, rid)).toBe('1')
+      psql(`UPDATE booking_deposit_refund_attempts SET provider_status = 'pending', provider_status_at = now() - interval '1 hour' WHERE deposit_id = '${noRef}'`)
+      const settled = paidCancelled(rid, 'w6f-settled')
+      expect(begin(settled, rid)).toBe('1')
+      record(settled, 1, 're_f2_settled')
+      expect(finish(settled, null, 'refunded', 're_f2_settled')).toBe('1')
+      age(settled, 16)
+      // Attempt 2 of a retried deposit: the old failed attempt 1 is not listed, the pending attempt 2 is, with its id.
+      const retried = paidCancelled(rid, 'w6f-retried')
+      expect(begin(retried, rid)).toBe('1')
+      record(retried, 1, 're_f2_r1')
+      expect(finish(retried, null, 'refund_failed', 're_f2_r1')).toBe('1')
+      expect(begin(retried, rid, 'refund_failed')).toBe('2')
+      record(retried, 2, 're_f2_r2')
+      age(retried, 20)
+
+      // Oldest provider status first.
+      expect(listed(rid)).toBe(`${retried}:2:re_f2_r2,${old}:1:re_f2_old`)
+      // The age is the database clock against the cutoff: 13 minutes takes the young one too.
+      expect(listed(rid, 13 * 60)).toBe(`${retried}:2:re_f2_r2,${old}:1:re_f2_old,${young}:1:re_f2_young`)
+      // Read only: nothing changed.
+      expect(psql(`SELECT status FROM booking_deposits WHERE id = '${old}'`)).toBe('refund_pending')
+      // The deposit row comes without its link token hash.
+      expect(psql(asService(`SELECT count(*) FROM public.pending_booking_deposit_refunds(50, 900) WHERE deposit_row ? 'link_token_hash'`))).toBe('0')
+      // Settled through the webhook's finish path (attempt NULL, the id, actor provider), it is no longer listed.
+      expect(finish(old, null, 'refunded', 're_f2_old')).toBe('1')
+      expect(listed(rid)).toBe(`${retried}:2:re_f2_r2`)
+    })
+
+    it('anon and authenticated cannot execute the listing', () => {
+      for (const role of ['anon', 'authenticated']) {
+        expect(error(`SET ROLE ${role}; SELECT * FROM public.pending_booking_deposit_refunds(1, 900)`)).toMatch(/permission denied/)
+      }
     })
   })
 

@@ -23,6 +23,7 @@ import type {
   MarkDepositPaidResult,
   MerchantPaymentAccountReader,
   PaymentLog,
+  PendingRefundToReread,
   WebhookClaimStore,
 } from '@/domain/ports/booking-deposit'
 import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
@@ -353,8 +354,12 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     if (current === status) return false
     if (!(current === 'unknown' || current === 'pending' || (current === 'succeeded' && status === 'failed'))) return false
     this.attemptStatus.set(`${depositId}:${attempt}`, status)
+    this.attemptStatusAt.set(`${depositId}:${attempt}`, this.dbNow().getTime())
     return true
   }
+
+  /** W6f F2: `${deposit id}:${attempt}` -> when its provider status last changed (provider_status_at). */
+  private readonly attemptStatusAt = new Map<string, number>()
 
   /** Mirrors 097 booking_deposit_note_refund_ref: first id wins per attempt; an id already noted on this deposit is not noted again. */
   private noteRef(d: StoredDeposit, attempt: number, refundRef: string | null) {
@@ -406,11 +411,13 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     await tick()
     const d = this.deposits.get(args.depositId)
     if (!d || d.status !== 'refund_pending' || d.refundAttempts !== args.attempt) return null
-    // W6e I-3: only a pending + succeeded total of at least the deposit (same currency) is adopted.
-    const total = args.refunds
-      .filter((r) => r.status !== 'failed' && r.amount.currency === d.amount.currency)
-      .reduce((sum, r) => sum + r.amount.amountMinor, 0)
-    if (total < d.amount.amountMinor) throw new Error(`adopt_booking_deposit_provider_refunds: partial total ${total} of ${d.amount.amountMinor}`)
+    // W6e I-3 / W6f I-4: adopted only when exactly ONE pending or succeeded refund covers the deposit (same currency).
+    const listedLive = args.refunds.filter((r) => r.status !== 'failed')
+    const total = listedLive.filter((r) => r.amount.currency === d.amount.currency).reduce((sum, r) => sum + r.amount.amountMinor, 0)
+    const full = listedLive.length === 1 && listedLive[0].amount.currency === d.amount.currency && listedLive[0].amount.amountMinor >= d.amount.amountMinor
+    if (!full) {
+      throw new Error(`adopt_booking_deposit_provider_refunds: partial total ${total} of ${d.amount.amountMinor} (${listedLive.length} live refunds)`)
+    }
     const refs = this.attemptsOf(d.id)
     const order = { succeeded: 0, pending: 1, failed: 2 } as const
     for (const r of [...args.refunds].sort((a, b) => order[a.status] - order[b.status])) {
@@ -438,6 +445,25 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
       .sort((a, b) => (this.updatedAt.get(a.id) ?? 0) - (this.updatedAt.get(b.id) ?? 0))
       .slice(0, Math.max(limit, 0))
       .map((d) => this.copy(d))
+  }
+
+  /** Mirrors 097 pending_booking_deposit_refunds (W6f F2). */
+  async listPendingRefunds(limit: number, olderThanMs: number): Promise<PendingRefundToReread[]> {
+    this.maybeFail('listPendingRefunds')
+    await tick()
+    const cutoff = this.dbNow().getTime() - olderThanMs
+    const found: Array<PendingRefundToReread & { at: number }> = []
+    for (const d of this.deposits.values()) {
+      if (d.status !== 'refund_pending') continue
+      for (const [attempt, ref] of this.attemptsOf(d.id)) {
+        const at = this.attemptStatusAt.get(`${d.id}:${attempt}`) ?? 0
+        if (ref && this.statusOf(d.id, attempt) === 'pending' && at < cutoff) found.push({ deposit: this.copy(d), attempt, refundRef: ref, at })
+      }
+    }
+    return found
+      .sort((a, b) => a.at - b.at)
+      .slice(0, Math.max(limit, 0))
+      .map(({ deposit, attempt, refundRef }) => ({ deposit, attempt, refundRef }))
   }
 
   async refundAttemptOf(args: { depositId: string; refundRef: string }) {

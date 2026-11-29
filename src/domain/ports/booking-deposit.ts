@@ -66,6 +66,13 @@ export interface FinishRefundArgs {
   actor: Extract<DepositActor['kind'], 'provider' | 'system'>
 }
 
+/** W6f F2: a refund attempt the provider answered pending, with the refund id it returned. */
+export interface PendingRefundToReread {
+  deposit: BookingDeposit
+  attempt: number
+  refundRef: string
+}
+
 export interface KeepDepositArgs {
   depositId: string
   restaurantId: string
@@ -103,8 +110,17 @@ export interface BookingDepositStore {
    */
   listStalledRefunds(limit: number, olderThanMs: number): Promise<BookingDeposit[]>
   /**
+   * W6f F2: refund attempts of refund_pending deposits whose refund is pending at the provider, with a
+   * recorded refund id, and whose provider status last changed more than `olderThanMs` ago by the
+   * database clock; oldest first, at most `limit`. Read only: the sweep reads each one's status back
+   * from the provider (its webhook may never come).
+   */
+  listPendingRefunds(limit: number, olderThanMs: number): Promise<PendingRefundToReread[]>
+  /**
    * W6d r2 (no duplicate refund request): what the provider has for the payment, adopted for the deposit's
-   * CURRENT attempt `attempt` (null unless the deposit is refund_pending at that attempt). A listed refund
+   * CURRENT attempt `attempt` (null unless the deposit is refund_pending at that attempt). W6f I-4: only
+   * when exactly one pending or succeeded refund covers the whole deposit (same currency); anything else
+   * throws and changes nothing. A listed refund
    * recorded on an attempt gives that attempt its status; a pending or succeeded one recorded nowhere is
    * recorded on the current attempt if it has no id yet; a current attempt still without one made none
    * (failed). The deposit then follows its attempts. Returns the deposit after.

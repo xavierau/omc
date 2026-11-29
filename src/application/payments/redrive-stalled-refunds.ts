@@ -12,13 +12,21 @@
  * refunds at the provider and adopts a pending or succeeded one instead of
  * calling again (issue-refund.ts).
  *
+ * W6f F2 (owner: a refund that may still come back has a recorded state
+ * updated from the provider): an attempt the provider answered pending, with
+ * its refund id recorded, used to rely only on its webhook. After 15 minutes
+ * pending the sweep reads its status back from the provider (getRefundStatus)
+ * and settles it through the same finish path as the refund webhook (actor
+ * provider). It never creates a refund for them. Still pending, or the read
+ * gets no answer, leaves the row for the next run.
+ *
  * W6-fix F2: the same step then retries late-payment refunds that ended
  * refund_failed, each as a new attempt, with backoff and a cap
  * (late-refund-retries.ts). Staff-path refund_failed stays staff-driven.
  */
 import type { BookingDeposit } from '@/domain/entities/booking-deposit'
-import type { BookingDepositStore, PaymentLog } from '@/domain/ports/booking-deposit'
-import type { PaymentGatewayRegistry } from '@/domain/ports/payment-gateway'
+import type { BookingDepositStore, PaymentLog, PendingRefundToReread } from '@/domain/ports/booking-deposit'
+import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefundStatus } from '@/domain/ports/payment-gateway'
 import { issueRefund } from './issue-refund'
 import {
   LATE_REFUND_BACKOFF_BASE_MS,
@@ -31,11 +39,16 @@ export { LATE_REFUND_BACKOFF_BASE_MS, LATE_REFUND_BACKOFF_FACTOR, LATE_REFUND_MA
 
 /** Longer than any refund call (10 s timeout, one retry), so a call in flight is never doubled. */
 export const STALLED_REFUND_AFTER_MS = 10 * 60_000
+/** W6f F2: a pending refund whose webhook has not settled it by now is read back from the provider. */
+export const PENDING_REFUND_REREAD_AFTER_MS = 15 * 60_000
 export const REDRIVE_BATCH = 50
 const REDRIVE_CONCURRENCY = 5
 
 export interface RedriveRefundsDeps {
-  deposits: Pick<BookingDepositStore, 'listStalledRefunds' | 'claimLateRefundRetries' | 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds'>
+  deposits: Pick<
+    BookingDepositStore,
+    'listStalledRefunds' | 'listPendingRefunds' | 'claimLateRefundRetries' | 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds'
+  >
   registry: PaymentGatewayRegistry
   log: PaymentLog
 }
@@ -57,15 +70,46 @@ async function redrive(deps: RedriveRefundsDeps, deposit: BookingDeposit): Promi
   }
 }
 
-async function inBatches(deps: RedriveRefundsDeps, deposits: BookingDeposit[]): Promise<void> {
-  for (let i = 0; i < deposits.length; i += REDRIVE_CONCURRENCY) {
-    await Promise.all(deposits.slice(i, i + REDRIVE_CONCURRENCY).map((d) => redrive(deps, d)))
+/** W6f F2: the provider's current status of a pending refund settles it, as the refund webhook does. Never creates one. */
+async function reread(deps: RedriveRefundsDeps, pending: PendingRefundToReread): Promise<void> {
+  const { deposit, attempt, refundRef } = pending
+  const ids = { depositId: deposit.id, attempt, refundRef }
+  try {
+    let status: ProviderRefundStatus
+    try {
+      status = await deps.registry.get(deposit.providerCode).getRefundStatus({ accountRef: deposit.providerAccountId, refundRef })
+    } catch (err) {
+      if (!(err instanceof PaymentGatewayError)) throw err
+      deps.log('warn', 'deposit.pending_refund_status_unknown', { ...ids, code: err.code })
+      return
+    }
+    if (status === 'pending') return
+    const finished = await deps.deposits.finishRefund({
+      depositId: deposit.id,
+      attempt: null,
+      outcome: status === 'succeeded' ? 'refunded' : 'refund_failed',
+      refundRef,
+      actor: 'provider',
+    })
+    deps.log('info', 'deposit.pending_refund_reread', { ...ids, provider: status, status: finished?.status ?? deposit.status })
+    if (finished) noteLateRefundFailure(deps.log, finished)
+  } catch (err) {
+    deps.log('error', 'deposit.pending_refund_reread_failed', { ...ids, error: (err as Error).message })
+  }
+}
+
+async function inBatches<T>(items: T[], run: (item: T) => Promise<void>): Promise<void> {
+  for (let i = 0; i < items.length; i += REDRIVE_CONCURRENCY) {
+    await Promise.all(items.slice(i, i + REDRIVE_CONCURRENCY).map(run))
   }
 }
 
 export async function redriveStalledRefunds(deps: RedriveRefundsDeps): Promise<RedriveRefundsResult> {
   const stalled = await deps.deposits.listStalledRefunds(REDRIVE_BATCH, STALLED_REFUND_AFTER_MS)
-  await inBatches(deps, stalled)
+  await inBatches(stalled, (d) => redrive(deps, d))
+  // W6f F2: pending refunds whose webhook never settled them (listed after the re-drive, so a row it just left pending waits 15 min).
+  const pending = await deps.deposits.listPendingRefunds(REDRIVE_BATCH, PENDING_REFUND_REREAD_AFTER_MS)
+  await inBatches(pending, (p) => reread(deps, p))
   // F2: claimed as a new attempt (refund_pending) first; a crash before the call leaves a stalled row the next run re-drives.
   const late = await deps.deposits.claimLateRefundRetries({
     limit: REDRIVE_BATCH,
@@ -73,6 +117,6 @@ export async function redriveStalledRefunds(deps: RedriveRefundsDeps): Promise<R
     baseMs: LATE_REFUND_BACKOFF_BASE_MS,
     factor: LATE_REFUND_BACKOFF_FACTOR,
   })
-  await inBatches(deps, late)
+  await inBatches(late, (d) => redrive(deps, d))
   return { refundsRedriven: stalled.length, lateRefundsRetried: late.length }
 }

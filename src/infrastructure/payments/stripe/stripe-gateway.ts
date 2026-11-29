@@ -42,9 +42,6 @@ export interface StripeGatewayOptions extends StripeSettings {
   now?: () => Date
 }
 
-/** W6e N-1: Stripe's codes for a request that lost a race on the same key or object, not a refusal. */
-const CONFLICT_CODES = new Set(['idempotency_key_in_use', 'lock_timeout'])
-
 function codeFor(err: unknown): PaymentGatewayErrorCode {
   if (err instanceof Stripe.errors.StripeConnectionError || err instanceof Stripe.errors.StripeAPIError || err instanceof Stripe.errors.StripeRateLimitError) {
     return 'unavailable'
@@ -52,7 +49,6 @@ function codeFor(err: unknown): PaymentGatewayErrorCode {
   // W6e N-1: an idempotency conflict says nothing about the refund the key made (an overlapping call may
   // still create it), so the attempt stays unknown, never failed.
   if (err instanceof Stripe.errors.StripeIdempotencyError) return 'unavailable'
-  if (err instanceof Stripe.errors.StripeError && err.statusCode === 409 && CONFLICT_CODES.has(err.code ?? '')) return 'unavailable'
   if (err instanceof Stripe.errors.StripeError && (err.statusCode === 404 || err.code === 'resource_missing')) return 'not_found'
   if (err instanceof Stripe.errors.StripeError) return 'rejected'
   return 'unavailable'

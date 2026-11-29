@@ -104,3 +104,19 @@ describe('W6d r2 store method', () => {
     expect(await bookingDepositStore.adoptProviderRefunds({ depositId: 'd-1', attempt: 2, refunds: [] })).toBeNull()
   })
 })
+
+describe('W6f store method', () => {
+  it('F2 listPendingRefunds sends the limit and the age in seconds, maps each deposit row with its attempt and refund id; none -> []', async () => {
+    const { link_token_hash: _hash, ...withoutHash } = ROW
+    void _hash
+    const rec = store([{ deposit_row: { ...withoutHash, refund_ref: 're_p' }, attempt_no: 1, attempt_ref: 're_p' }])
+    const pending = await bookingDepositStore.listPendingRefunds(50, 15 * 60_000)
+    expect(pending).toEqual([
+      { deposit: expect.objectContaining({ id: 'd-1', status: 'refund_pending', providerAccountId: 'acct_1', providerCode: 'stripe', refundRef: 're_p' }), attempt: 1, refundRef: 're_p' },
+    ])
+    expect(rec.queries[0].table).toBe('rpc:pending_booking_deposit_refunds')
+    expect(rec.queries[0].calls[0]).toEqual(['rpc', { p_limit: 50, p_older_than_seconds: 900 }])
+    store(null)
+    expect(await bookingDepositStore.listPendingRefunds(50, 15 * 60_000)).toEqual([])
+  })
+})

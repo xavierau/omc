@@ -45,3 +45,27 @@ Review: `.claude-workspace/reviews/2026-11-29-book-014-w6cd-refund-review.md` (P
 - Only "no answer" is unknown. Every definitive refusal must reach a state staff can see.
 - "The provider already has a refund" is a statement about money, so compare amounts, not just existence.
 - A test double for an idempotent API must replay the original response. Otherwise it hides exactly these bugs.
+
+## W6f: re-review findings (reviews/2026-11-29-book-014-w6e-rereview)
+
+### Problem
+
+- **I-4.** The W6e rule adopted a refund total that was split over several dashboard refunds. Adopt records only one refund per attempt, so with R_a HK$250 + R_b HK$150 on a HK$400 deposit, R_a was recorded and R_b nowhere. When R_b later failed at the bank, its webhook named an id we had never recorded, so nothing changed: the deposit stayed *Refunded* while the diner got HK$250.
+- **M-1.** The `CONFLICT_CODES` 409 mapping in `stripe-gateway.ts` was dead. In stripe-node 23.1.0 a 409 is already a `StripeAPIError`, which maps to `unavailable`, and its three tests passed with or without it.
+- **F2.** An attempt answered `pending` (or whose status read after the create got no answer) has its refund id recorded. The stalled sweep only picks rows with no id, so that refund settled only if `refund.updated` arrived, and Stripe does not guarantee that event.
+
+### Root causes
+
+- I-4: the check summed amounts, but the attempt model holds one refund per attempt. A total that needs two refunds cannot be represented, so a failure of the second part has nowhere to land.
+- F2: the sweep's listing filtered `refund_ref IS NULL`, so it never looked at refunds that had an id.
+
+### Fix
+
+- **I-4** (`issue-refund.ts`, 097 `adopt_booking_deposit_provider_refunds`, `fake-booking-deposit.ts`): adopt only when exactly one non-failed refund, in the deposit's currency, covers at least the deposit amount. Any other mix fails the attempt (`refund_failed`) and logs `deposit.partial_refund_outside_app` `{ depositId, refundedMinor, refunds }`. The RPC raises `22023 partial total X of Y (N live refunds)` and changes nothing.
+- **M-1**: the 409 mapping and its three tests are removed. `StripeIdempotencyError` → `unavailable` stays.
+- **F2** (`redrive-stalled-refunds.ts`, new 097 `pending_booking_deposit_refunds` + partial index): every 5-minute run also lists refund attempts of `refund_pending` deposits whose provider status is `pending`, with an id, unchanged for over 15 minutes (database clock). For each it reads `getRefundStatus` and settles through `finishRefund` with no attempt, the id, and actor provider, the same path as the refund webhook. It never creates a refund. Still pending, or a read with no answer, leaves the row for the next run.
+
+### Prevention
+
+- A rule about money has to fit the state model that records it. If the model holds one refund per attempt, a rule that accepts two refunds silently drops one.
+- Every refund that can still change at the provider needs a poller, not only a webhook. A webhook is a hint to look sooner, not the only way a state gets updated.
