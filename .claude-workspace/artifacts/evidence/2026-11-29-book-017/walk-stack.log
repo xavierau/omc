@@ -1,0 +1,27 @@
+=== local walk stack whatsapp-crm-w4 (127.0.0.1:55622) brought to this branch's schema, 2026-11-29T14:51:28Z
+before: 29 097 functions compared by prosrc; differing: adopt_booking_deposit_provider_refunds (W6e/W6f body), missing: pending_booking_deposit_refunds (W6f). Applied those two from the branch's 097 + the W6f index + 098, one transaction:
+BEGIN
+CREATE INDEX
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER TABLE
+psql:/private/tmp/claude-501/-Users-xavierau-Code-js-whatsapp-crm/2e4ab39d-4e09-448a-b6ea-5abf01583c18/scratchpad/w4-stack-sync.sql:115: NOTICE:  constraint "booking_deposit_refund_attempts_failure_reason" of relation "booking_deposit_refund_attempts" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+PSQL_EXIT=0

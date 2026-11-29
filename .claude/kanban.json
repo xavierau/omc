@@ -1569,23 +1569,6 @@
           "related": [
             "kanban:BOOK-014"
           ]
-        },
-        {
-          "id": "BOOK-017",
-          "title": "Deposits: 'Refunded another way' when the provider can't refund a closed card",
-          "description": "Owner 2026-11-29 (option A, before go-live): when Stripe refuses a refund because the guest's card is closed (expired_or_canceled_card; Stripe will not re-refund, docs.stripe.com/refunds#failed-refunds), staff see why on the refund_failed deposit, refund the guest another way, then press 'Refunded another way', which records who and when (deposit_events). No provider call. Same ruling: a deposit refunded in several parts in the Stripe dashboard stays refund_failed and staff finish it in Stripe.",
-          "priority": "high",
-          "labels": [
-            "booking",
-            "payments"
-          ],
-          "related": [
-            "kanban:BOOK-014"
-          ],
-          "workspace_artifacts": [
-            "plans/2026-11-29-book-017-refunded-another-way",
-            "threats/2026-11-29-book-017-refunded-another-way"
-          ]
         }
       ]
     },
@@ -1731,6 +1714,26 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "BOOK-017",
+          "title": "Deposits: 'Refunded another way' when the provider can't refund a closed card",
+          "description": "Owner 2026-11-29 (option A, before go-live): when Stripe refuses a refund because the guest's card is closed (expired_or_canceled_card; Stripe will not re-refund, docs.stripe.com/refunds#failed-refunds), staff see why on the refund_failed deposit, refund the guest another way, then press 'Refunded another way', which records who and when (deposit_events). No provider call. Same ruling: a deposit refunded in several parts in the Stripe dashboard stays refund_failed and staff finish it in Stripe.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "related": [
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "plans/2026-11-29-book-017-refunded-another-way",
+            "threats/2026-11-29-book-017-refunded-another-way",
+            "artifacts/2026-11-29-book-017-handoff",
+            "artifacts/evidence/2026-11-29-book-017"
+          ],
+          "status_note": "2026-11-29: PR into develop (branch feature/book-017-refunded-elsewhere); migration 098 must be applied after 097 before deploy; real Stripe test-mode walk passed."
+        },
         {
           "id": "BOOK-004",
           "title": "Bookings page: Calendar view (default) + Table view",
