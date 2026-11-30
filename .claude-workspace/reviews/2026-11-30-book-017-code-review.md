@@ -85,5 +85,15 @@ rows. The page-overflow audit reported 0 because the container hides it.
 open, nothing hidden; verify with the ui-layout-audit script including clipping/occlusion checks on
 `[data-testid]` elements, screenshots at 1280 / 1440 (en + zh-HK) and 390.
 
-## Outcomes
-Filled by round R1: see `artifacts/2026-11-30-book-017-r1-handoff` and the PR #245 comment.
+## Outcomes (round R1, commits ae580128 + 243a8d75)
+| id | outcome | proof |
+|---|---|---|
+| F1 | fixed: 098 `finish_booking_deposit_refund_with_failure` (097 finish + 098 note, one transaction); webhook settle, sweep re-read and create path pass the read's reason in `finishRefund` | unit: a note-RPC failure can no longer leave refund_failed without its reason (webhook, sweep), red then green; DB: settle + reason in one call, a forced error rolls back both, redelivery stores a missing reason |
+| F2 | fixed: 098 redefines `claim_late_booking_deposit_refund_retries` (body verbatim + `NOT refund_card_unavailable`); warn `deposit.late_refund_card_unavailable` once at settle | unit: no claim, no provider call over three backoff steps, one warn line; DB: claim returns only the non-card deposit (red on the 097 body) |
+| F3 | no code change per ruling; `refund_card_unavailable` no longer optional on `DepositRow` / `DepositEmbed`; release order in the PR body and the handoff | tsc whole project 0 |
+| F4 | fixed: the listing note is best effort (warn `deposit.refund_failure_note_failed`) before the create and after adopt | unit: note error -> refund still called, staff answer ok; after adopt -> conflict refund_pending, no error |
+| F5 | fixed with F1: the returned deposit is the row after the reason | unit: staff Refund answer says card_unavailable; repository + PostgREST smoke map it |
+| F6 | fixed: `refundFailureOf` null outside refund_failed; doc updated | unit table of statuses; route + use case return refundFailure null on refunded_elsewhere |
+| F7 | fixed: `closeElsewhereFor(id)` | UI test: own dialog closes, another booking's stays, none stays none |
+| F8 | fixed: `retryDepositRefund` conflict on card_unavailable | unit: no attempt, no event, no provider call; route: 409 {status: refund_failed} |
+| L1 | fixed in the desktop table (badge may wrap with an 11 rem status floor, 13 rem actions cell with wrapping buttons, px-2 cells) | before: table 1083 px in 974, 39 test ids clipped; after: 0 clipped of 88, 0 occluded of 38, 0 blocking at 1280 / 1440 en + zh-HK; 390 cards unchanged |
