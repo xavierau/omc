@@ -115,8 +115,8 @@ describe('I-4: only one non-failed provider refund covering the whole deposit is
         depositId: s.deposit.id,
         attempt: 1,
         refunds: [
-          { refundRef: 'rf_a', status: 'succeeded', amount: money(25000, 'HKD') },
-          { refundRef: 'rf_b', status: 'pending', amount: money(15000, 'HKD') },
+          { refundRef: 'rf_a', status: 'succeeded', amount: money(25000, 'HKD'), failure: null },
+          { refundRef: 'rf_b', status: 'pending', amount: money(15000, 'HKD'), failure: null },
         ],
       })
     ).rejects.toThrow(/partial/)

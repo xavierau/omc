@@ -11,6 +11,9 @@
  * first). When the last one fails the deposit stays refund_failed and one
  * error line names it (deposit.late_refund_gave_up) for a human to act on.
  * Staff-path refund_failed (declined / staff) is untouched: staff press Retry.
+ * BOOK-017 R1 (review F2): a late refund that failed with the card unavailable
+ * is never retried (the provider refuses every new refund of that charge; 098
+ * claim skips it); one warn line names it when the failure settles.
  */
 import type { BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { PaymentLog } from '@/domain/ports/booking-deposit'
@@ -19,9 +22,16 @@ export const LATE_REFUND_MAX_ATTEMPTS = 5
 export const LATE_REFUND_BACKOFF_BASE_MS = 15 * 60_000
 export const LATE_REFUND_BACKOFF_FACTOR = 4
 
-/** Logs once, at error level, the late-payment refund that failed its last allowed attempt. */
+/**
+ * Logs once, for a late-payment refund whose failure just settled: at warn when the card is
+ * unavailable (no retry will come), at error when it failed its last allowed attempt.
+ */
 export function noteLateRefundFailure(log: PaymentLog, deposit: BookingDeposit): void {
   if (deposit.status !== 'refund_failed' || deposit.refundReason !== 'late_payment') return
+  if (deposit.refundFailure === 'card_unavailable') {
+    log('warn', 'deposit.late_refund_card_unavailable', { depositId: deposit.id, attempts: deposit.refundAttempts })
+    return
+  }
   if (deposit.refundAttempts < LATE_REFUND_MAX_ATTEMPTS) return
   log('error', 'deposit.late_refund_gave_up', { depositId: deposit.id, attempts: deposit.refundAttempts })
 }

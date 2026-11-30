@@ -20,7 +20,8 @@ import {
   type PaymentGatewayPort,
   type ProviderAccountStatus,
   type ProviderRefund,
-  type ProviderRefundStatus,
+  type ProviderRefundFailure,
+  type ProviderRefundState,
   type RefundRequest,
   type RefundResult,
   type WebhookRequest,
@@ -50,6 +51,8 @@ interface TestRefund {
   paymentRef: string
   amount: Money
   status: TestRefundStatus
+  /** BOOK-017: why it failed (null unless failed). */
+  failure: ProviderRefundFailure | null
 }
 
 type TestRefundStatus = 'succeeded' | 'pending' | 'failed'
@@ -96,6 +99,8 @@ export class TestPaymentGateway implements PaymentGatewayPort {
   }
   /** The next refund settles as this (a real provider can answer pending, then settle by webhook). */
   refundOutcome: TestRefundStatus = 'succeeded'
+  /** BOOK-017: why a refund created failed (refundOutcome 'failed') failed. */
+  refundFailure: ProviderRefundFailure = 'other'
 
   private readonly secret: string
   private readonly now: () => Date
@@ -195,7 +200,10 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     if (refunded >= session.amount.amountMinor) return { refundRef: null, status: 'already_refunded' }
     if (refunded + request.amount.amountMinor > session.amount.amountMinor) throw new PaymentGatewayError('rejected', 'test refund over the paid amount')
     const id = this.nextId('rf')
-    this.refunds.set(id, { id, accountRef: request.accountRef, paymentRef: request.paymentRef, amount: request.amount, status: this.refundOutcome })
+    this.refunds.set(id, {
+      id, accountRef: request.accountRef, paymentRef: request.paymentRef, amount: request.amount, status: this.refundOutcome,
+      failure: this.refundOutcome === 'failed' ? this.refundFailure : null,
+    })
     const reply: RefundResult = { refundRef: id, status: this.refundOutcome }
     this.refundReplies.set(key, reply)
     return { ...reply }
@@ -220,12 +228,12 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     return this.fullyRefunded(session) && refunds.length > 0 && refunds.every((r) => r.status === 'succeeded')
   }
 
-  /** W6d: the refund's status in this provider's own store now (settleRefund changes it). */
-  async getRefundStatus({ accountRef, refundRef }: { accountRef: string; refundRef: string }): Promise<ProviderRefundStatus> {
+  /** W6d: the refund's status in this provider's own store now (settleRefund changes it); BOOK-017: and why it failed. */
+  async getRefundStatus({ accountRef, refundRef }: { accountRef: string; refundRef: string }): Promise<ProviderRefundState> {
     this.maybeFail('getRefundStatus')
     const refund = this.refunds.get(refundRef)
     if (!refund || refund.accountRef !== accountRef) throw new PaymentGatewayError('not_found', 'test refund not found')
-    return refund.status
+    return { status: refund.status, failure: refund.failure }
   }
 
   /** W6d r2: every refund on the payment in this provider's store, oldest first. */
@@ -233,7 +241,7 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     this.maybeFail('listRefunds')
     return this.refundsOf(paymentRef)
       .filter((r) => r.accountRef === accountRef)
-      .map((r) => ({ refundRef: r.id, status: r.status, amount: r.amount }))
+      .map((r) => ({ refundRef: r.id, status: r.status, amount: r.amount, failure: r.failure }))
   }
 
   // ---- webhooks -----------------------------------------------------------
@@ -325,11 +333,12 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     return this.deliver({ id: this.nextId('evt'), type: 'session.expired', livemode: this.livemode, account: session.accountRef, session: session.id })
   }
 
-  /** A refund settles at the provider: returns the signed event. */
-  settleRefund(refundRef: string, ok: boolean): SignedDelivery {
+  /** A refund settles at the provider: returns the signed event. BOOK-017: a failure says why (the event itself never does). */
+  settleRefund(refundRef: string, ok: boolean, failure: ProviderRefundFailure = 'other'): SignedDelivery {
     const refund = this.refunds.get(refundRef)
     if (!refund) throw new Error(`test refund ${refundRef} not found`)
     refund.status = ok ? 'succeeded' : 'failed'
+    refund.failure = ok ? null : failure
     return this.deliver({ id: this.nextId('evt'), type: 'refund.settled', livemode: this.livemode, account: refund.accountRef, payment: refund.paymentRef, refund: refund.id, ok })
   }
 
@@ -352,7 +361,8 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     if (!session) throw new Error(`test payment ${paymentRef} not found`)
     const id = this.nextId('rf')
     const amount = money(opts.amountMinor ?? session.amount.amountMinor, session.amount.currency)
-    this.refunds.set(id, { id, accountRef: session.accountRef, paymentRef, amount, status: opts.status ?? 'succeeded' })
+    const status = opts.status ?? 'succeeded'
+    this.refunds.set(id, { id, accountRef: session.accountRef, paymentRef, amount, status, failure: status === 'failed' ? 'other' : null })
     return this.paymentRefunded(paymentRef)
   }
 

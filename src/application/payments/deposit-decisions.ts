@@ -9,6 +9,10 @@
  * (R56); Refund after Keep, Keep after Refund and a second Refund are
  * `conflict` (409). Every move writes its deposit_events row with the staff
  * user (R60, in the SQL).
+ *
+ * BOOK-017 (R67, R68, R69): "Refunded another way" closes a refund the
+ * provider failed (refund_failed -> refunded_elsewhere) once staff refunded
+ * the guest themselves; no provider call and no diner message.
  */
 import {
   KEEPABLE_BOOKING_STATUSES,
@@ -21,7 +25,17 @@ import { issueRefund, issueRefundOnce, type IssueRefundDeps } from './issue-refu
 import { isAllowedRedirect } from './resolve-payment-link'
 
 export interface DepositDecisionDeps extends IssueRefundDeps {
-  deposits: Pick<BookingDepositStore, 'findByBookingForRestaurant' | 'beginRefund' | 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds' | 'keep'>
+  deposits: Pick<
+    BookingDepositStore,
+    | 'findByBookingForRestaurant'
+    | 'beginRefund'
+    | 'finishRefund'
+    | 'recordRefundRef'
+    | 'adoptProviderRefunds'
+    | 'noteRefundFailure'
+    | 'keep'
+    | 'markRefundedElsewhere'
+  >
   now: () => Date
 }
 
@@ -78,9 +92,12 @@ export async function refundDeposit(
  * Retry after refund_failed: a new attempt, so a new idempotency key (R56). W6d r2: when the provider
  * already has a refund pending for the payment, none is created and the Retry answers conflict (409)
  * with the deposit now refund_pending; one that already succeeded ends the deposit refunded.
+ * BOOK-017 R1 (review F8): a closed card (refundFailure card_unavailable) is conflict with the
+ * current status: no new attempt and no provider call (the provider refuses every new refund).
  */
 export async function retryDepositRefund(deps: DepositDecisionDeps, input: DepositDecisionInput): Promise<DepositDecisionResult> {
   return withDeposit(deps, input, async (deposit) => {
+    if (deposit.refundFailure === 'card_unavailable') return null
     const begun = await deps.deposits.beginRefund({
       depositId: deposit.id,
       restaurantId: input.restaurantId,
@@ -106,6 +123,17 @@ export async function keepDeposit(deps: DepositDecisionDeps, input: DepositDecis
       actorUserId: input.actorUserId,
       at: deps.now(),
     })
+  )
+}
+
+/**
+ * BOOK-017: staff refunded the guest another way (the provider failed the refund, e.g. a closed
+ * card); terminal. The staff user and time are on the deposit_events row (R69). Any status but
+ * refund_failed is `conflict` with the status it is in now.
+ */
+export async function markDepositRefundedElsewhere(deps: DepositDecisionDeps, input: DepositDecisionInput): Promise<DepositDecisionResult> {
+  return withDeposit(deps, input, (deposit) =>
+    deps.deposits.markRefundedElsewhere({ depositId: deposit.id, restaurantId: input.restaurantId, actorUserId: input.actorUserId })
   )
 }
 

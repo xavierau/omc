@@ -219,7 +219,7 @@ describe('W6d getRefundStatus: the refund as Stripe holds it now, on the connect
 
   it('GET /v1/refunds/<id> with the Stripe-Account header', async () => {
     const { gateway, sent } = stubbedStripe(() => ({ status: 200, json: refund('succeeded') }))
-    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toBe('succeeded')
+    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toEqual({ status: 'succeeded', failure: null }) // BOOK-017: the read now carries the failure reason
     expect(sent).toHaveLength(1)
     expect(sent[0].method).toBe('GET')
     expect(sent[0].path).toBe('/v1/refunds/re_1')
@@ -234,7 +234,7 @@ describe('W6d getRefundStatus: the refund as Stripe holds it now, on the connect
     ['canceled', 'failed'],
   ])('Stripe %s -> %s', async (stripeStatus, expected) => {
     const { gateway } = stubbedStripe(() => ({ status: 200, json: refund(stripeStatus) }))
-    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toBe(expected)
+    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toMatchObject({ status: expected }) // BOOK-017: reasons in the BOOK-017 block below
   })
 
   it.each([
@@ -277,11 +277,11 @@ describe('W6d r2 listRefunds: every refund on the payment, on the connected acco
     // W6e I-3: each listed refund also carries its amount (rows now have Stripe's amount/currency).
     const hkd400 = money(40000, 'HKD')
     expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([
-      { refundRef: 're_a', status: 'failed', amount: hkd400 },
-      { refundRef: 're_b', status: 'failed', amount: hkd400 },
-      { refundRef: 're_c', status: 'pending', amount: hkd400 },
-      { refundRef: 're_d', status: 'pending', amount: hkd400 },
-      { refundRef: 're_e', status: 'succeeded', amount: hkd400 },
+      { refundRef: 're_a', status: 'failed', amount: hkd400, failure: 'other' },
+      { refundRef: 're_b', status: 'failed', amount: hkd400, failure: 'other' },
+      { refundRef: 're_c', status: 'pending', amount: hkd400, failure: null },
+      { refundRef: 're_d', status: 'pending', amount: hkd400, failure: null },
+      { refundRef: 're_e', status: 'succeeded', amount: hkd400, failure: null },
     ])
     expect(sent).toHaveLength(1)
     expect(sent[0].method).toBe('GET')
@@ -324,8 +324,8 @@ describe('W6e: refund amounts and idempotency conflicts (review W6cd I-3, N-1)',
       },
     }))
     expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([
-      { refundRef: 're_part', status: 'succeeded', amount: money(10000, 'HKD') },
-      { refundRef: 're_pend', status: 'pending', amount: money(30000, 'HKD') },
+      { refundRef: 're_part', status: 'succeeded', amount: money(10000, 'HKD'), failure: null },
+      { refundRef: 're_pend', status: 'pending', amount: money(30000, 'HKD'), failure: null },
     ])
   })
 
@@ -484,5 +484,67 @@ describe('R50 / R63: settings are checked at construction', () => {
   })
   it('hosted pages may only be checkout.stripe.com (R62)', () => {
     expect(stripeGatewayFromEnv({ STRIPE_SECRET_KEY: KEY, STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_MODE: 'test' }).allowedRedirectHosts).toEqual(['checkout.stripe.com'])
+  })
+})
+
+describe('BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ', () => {
+  const refund = (status: string, failure_reason?: string) => ({
+    id: 're_1', object: 'refund', status, payment_intent: 'pi_1', amount: 40000, currency: 'hkd', ...(failure_reason ? { failure_reason } : {}),
+  })
+
+  it.each([
+    ['expired_or_canceled_card', 'card_unavailable'],
+    ['lost_or_stolen_card', 'card_unavailable'],
+    ['declined', 'other'],
+    ['insufficient_funds', 'other'],
+    ['merchant_request', 'other'],
+    ['charge_for_pending_refund_disputed', 'other'],
+    ['unknown', 'other'],
+    ['a_reason_stripe_adds_later', 'other'],
+    [undefined, 'other'],
+  ])('getRefundStatus: failed + failure_reason %s -> failure %s', async (reason, expected) => {
+    const { gateway } = stubbedStripe(() => ({ status: 200, json: refund('failed', reason) }))
+    expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toEqual({ status: 'failed', failure: expected })
+  })
+
+  it('canceled (no reason) -> failed, other; succeeded and pending -> no failure, whatever failure_reason says', async () => {
+    const cases: Array<[ReturnType<typeof refund>, unknown]> = [
+      [refund('canceled'), { status: 'failed', failure: 'other' }],
+      [refund('succeeded', 'expired_or_canceled_card'), { status: 'succeeded', failure: null }],
+      [refund('pending', 'expired_or_canceled_card'), { status: 'pending', failure: null }],
+    ]
+    for (const [json, expected] of cases) {
+      const { gateway } = stubbedStripe(() => ({ status: 200, json }))
+      expect(await gateway.getRefundStatus({ accountRef: 'acct_1R', refundRef: 're_1' })).toEqual(expected)
+    }
+  })
+
+  it('listRefunds: each refund carries its failure (null unless failed); never the Stripe text', async () => {
+    const { gateway } = stubbedStripe(() => ({
+      status: 200,
+      json: {
+        object: 'list', has_more: false, url: '/v1/refunds',
+        data: [
+          { ...refund('failed', 'expired_or_canceled_card'), id: 're_a' },
+          { ...refund('failed', 'declined'), id: 're_b' },
+          { ...refund('succeeded'), id: 're_c' },
+        ],
+      },
+    }))
+    const hkd400 = money(40000, 'HKD')
+    expect(await gateway.listRefunds({ accountRef: 'acct_1R', paymentRef: 'pi_1' })).toEqual([
+      { refundRef: 're_a', status: 'failed', amount: hkd400, failure: 'card_unavailable' },
+      { refundRef: 're_b', status: 'failed', amount: hkd400, failure: 'other' },
+      { refundRef: 're_c', status: 'succeeded', amount: hkd400, failure: null },
+    ])
+  })
+
+  it('a refund.failed payload carrying failure_reason normalises to no reason at all (the read decides)', () => {
+    const { gateway } = stubbedStripe(() => ({ status: 500, json: {} }))
+    const [event] = gateway.parseWebhook(signed({
+      id: 'evt_017', type: 'refund.failed', account: 'acct_1R',
+      data: { object: { id: 're_1', object: 'refund', status: 'failed', failure_reason: 'expired_or_canceled_card', payment_intent: 'pi_1' } },
+    }))
+    expect(Object.keys(event).sort()).toEqual(['accountRef', 'eventId', 'livemode', 'occurredAt', 'paymentRef', 'refundRef', 'type'])
   })
 })

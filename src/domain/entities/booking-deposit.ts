@@ -12,12 +12,13 @@
  *   refund_failed -> refunded           (the provider confirms a refund we had marked failed)
  *   refunded -> refund_failed           (W6c: the provider reports the refund we recorded failed after it succeeded)
  *   paid -> refunded                    (W6-fix F7: refunded in the provider's dashboard; reason provider_dashboard)
+ *   refund_failed -> refunded_elsewhere (BOOK-017: staff refunded the guest another way; terminal, R68)
  */
-import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { BookingDepositView, BookingStatus } from '@/domain/entities/booking-request'
 import type { Money } from '@/domain/value-objects/money'
 
-export type DepositStatus = 'awaiting' | 'paid' | 'lapsed' | 'refund_pending' | 'refunded' | 'refund_failed' | 'kept'
+export type DepositStatus = 'awaiting' | 'paid' | 'lapsed' | 'refund_pending' | 'refunded' | 'refund_failed' | 'kept' | 'refunded_elsewhere'
 /** W6-fix F7: 'provider_dashboard' = refunded outside the app (Stripe dashboard); never a staff choice. */
 export type RefundReason = 'declined' | 'late_payment' | 'staff' | 'provider_dashboard'
 /** Who started the booking: a diner channel holds 30 minutes, staff 24 hours (spec Q3). */
@@ -28,9 +29,10 @@ export const DEPOSIT_TRANSITIONS: Readonly<Record<DepositStatus, readonly Deposi
   lapsed: ['refund_pending'],
   paid: ['refund_pending', 'kept', 'refunded'],
   refund_pending: ['refunded', 'refund_failed'],
-  refund_failed: ['refund_pending', 'refunded'],
+  refund_failed: ['refund_pending', 'refunded', 'refunded_elsewhere'],
   refunded: ['refund_failed'],
   kept: [],
+  refunded_elsewhere: [],
 }
 
 export function canTransition(from: DepositStatus, to: DepositStatus): boolean {
@@ -72,9 +74,21 @@ export interface BookingDeposit {
   refundRef: string | null
   refundReason: RefundReason | null
   refundAttempts: number
+  /** BOOK-017 (R70): why the provider failed the refund; see refundFailureOf. */
+  refundFailure: ProviderRefundFailure | null
   decidedBy: string | null
   decidedAt: string | null
   createdAt: string
+}
+
+/**
+ * BOOK-017: a deposit's refund failure, only while it is refund_failed (R1 F6): card_unavailable once
+ * ANY attempt failed with a closed card (the provider will not refund that card again), else 'other';
+ * null in every other status.
+ */
+export function refundFailureOf(status: DepositStatus, cardUnavailable: boolean): ProviderRefundFailure | null {
+  if (status !== 'refund_failed') return null
+  return cardUnavailable ? 'card_unavailable' : 'other'
 }
 
 /** What the atomic booking + deposit insert writes (insert_booking_request_if_room, p_deposit). */
@@ -98,7 +112,10 @@ export function refundIdempotencyKey(depositId: string, attempt: number): string
 
 /** BOOK-014 W4 (spec AC-14): what a staff list shows of a deposit. */
 export function depositViewOf(d: BookingDeposit): BookingDepositView {
-  return { status: d.status, amount: { ...d.amount }, refundReason: d.refundReason, decidedAt: d.decidedAt, holdExpiresAt: d.holdExpiresAt }
+  return {
+    status: d.status, amount: { ...d.amount }, refundReason: d.refundReason, decidedAt: d.decidedAt, holdExpiresAt: d.holdExpiresAt,
+    refundFailure: d.refundFailure,
+  }
 }
 
 /** BOOK-014 W4 (spec AC-12, AC-13): the deposit moves staff are offered on a row. */
@@ -107,22 +124,25 @@ export interface DepositRowActions {
   held: boolean
   refund: boolean
   keep: boolean
-  /** refund_failed: a new attempt (R56). */
+  /** refund_failed: a new attempt (R56). BOOK-017: not when the card is closed (the provider would refuse it). */
   retry: boolean
+  /** BOOK-017: refund_failed, staff refunded the guest another way (not a late-payment refund: the sweep owns those). */
+  refundedElsewhere: boolean
   /** A staff-made booking still waiting for its deposit: Copy link. */
   copyLink: boolean
 }
 
 export function depositRowActions(b: { status: BookingStatus; source: string; deposit?: BookingDepositView | null }): DepositRowActions {
   const d = b.deposit
-  const none = { held: false, refund: false, keep: false, retry: false, copyLink: false }
+  const none = { held: false, refund: false, keep: false, retry: false, refundedElsewhere: false, copyLink: false }
   if (!d) return none
   const paid = d.status === 'paid'
   return {
     held: paid && REFUNDABLE_BOOKING_STATUSES.includes(b.status),
     refund: paid && REFUNDABLE_BOOKING_STATUSES.includes(b.status),
     keep: paid && KEEPABLE_BOOKING_STATUSES.includes(b.status),
-    retry: d.status === 'refund_failed',
+    retry: d.status === 'refund_failed' && d.refundFailure !== 'card_unavailable',
+    refundedElsewhere: d.status === 'refund_failed' && d.refundReason !== 'late_payment',
     copyLink: d.status === 'awaiting' && b.status === 'awaiting_deposit' && b.source === 'staff',
   }
 }

@@ -35,7 +35,7 @@ import { staffBookingStore } from '@/infrastructure/supabase/repositories/staff-
 import { toBookingRequest } from '@/infrastructure/supabase/repositories/booking-request-repository'
 
 const deposit = (status: BookingDepositView['status']): BookingDepositView => ({
-  status, amount: { amountMinor: 40000, currency: 'HKD' }, refundReason: null, decidedAt: null, holdExpiresAt: '2026-11-27T02:58:00Z',
+  status, amount: { amountMinor: 40000, currency: 'HKD' }, refundReason: null, decidedAt: null, holdExpiresAt: '2026-11-27T02:58:00Z', refundFailure: null,
 })
 const booking = (over: Partial<BookingItem> = {}): BookingItem => ({
   id: 'b1', restaurantId: 'r', memberId: null, phone: '+85291234567', name: 'Mr Lam', partySize: 4, bookingDate: '2026-11-28',
@@ -45,7 +45,7 @@ const booking = (over: Partial<BookingItem> = {}): BookingItem => ({
 })
 const actions: StaffBookingActions = {
   openNew: vi.fn(), openEdit: vi.fn(), openCancel: vi.fn(), checkIn: vi.fn(async () => {}), checkInBusy: new Set(), checkInRefused: null,
-  depositMove: vi.fn(async () => {}), copyDepositLink: vi.fn(async () => {}), depositBusy: new Set(),
+  depositMove: vi.fn(async () => {}), openRefundedElsewhere: vi.fn(), copyDepositLink: vi.fn(async () => {}), depositBusy: new Set(),
 }
 const noop = () => {}
 const row = (b: BookingItem) =>
@@ -100,7 +100,7 @@ describe('AC-12 / AC-13: what each row offers', () => {
   })
 
   it('a confirmed (going ahead) paid booking offers no Refund / Keep', () => {
-    expect(depositRowActions(booking({ deposit: deposit('paid') }))).toEqual({ held: false, refund: false, keep: false, retry: false, copyLink: false })
+    expect(depositRowActions(booking({ deposit: deposit('paid') }))).toEqual({ held: false, refund: false, keep: false, retry: false, refundedElsewhere: false, copyLink: false }) // BOOK-017 adds refundedElsewhere
   })
 
   it('a staff booking awaiting its deposit: Copy link (a diner hold never reaches a row)', () => {
@@ -191,7 +191,9 @@ describe('repository shape (migration 097)', () => {
       created_at: 'x', decision_message_status: null, edit_version: 1,
     } as const
     const d = { status: 'paid', amount_minor: 40000, currency: 'HKD', refund_reason: null, decided_at: null, hold_expires_at: 'h' }
-    expect(toBookingRequest({ ...base, booking_deposits: d } as never).deposit).toEqual({ status: 'paid', amount: { amountMinor: 40000, currency: 'HKD' }, refundReason: null, decidedAt: null, holdExpiresAt: 'h' })
+    expect(toBookingRequest({ ...base, booking_deposits: d } as never).deposit).toEqual({
+      status: 'paid', amount: { amountMinor: 40000, currency: 'HKD' }, refundReason: null, decidedAt: null, holdExpiresAt: 'h', refundFailure: null, // BOOK-017
+    })
     expect(toBookingRequest({ ...base, booking_deposits: [d] } as never).deposit?.status).toBe('paid')
     expect(toBookingRequest({ ...base, booking_deposits: null } as never).deposit).toBeNull()
   })
@@ -235,6 +237,9 @@ describe('repository shape (migration 097)', () => {
     const embed = /booking_deposits\(([^)]*)\)/.exec(repo)?.[1].split(',').map((c) => c.trim()) ?? []
     const table = /CREATE TABLE booking_deposits \(([\s\S]*?)\n\);/.exec(MIGRATION)?.[1] ?? ''
     const columns = new Set([...table.matchAll(/^\s{2}([a-z_]+)\s/gm)].map((m) => m[1]))
+    // BOOK-017: columns later migrations add to booking_deposits (098 refund_card_unavailable).
+    const later = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/098_booking_deposit_refunded_elsewhere.sql'), 'utf8')
+    for (const m of later.matchAll(/ALTER TABLE booking_deposits\s+ADD COLUMN IF NOT EXISTS ([a-z_]+)/g)) columns.add(m[1])
     expect(embed.length).toBeGreaterThan(0)
     expect(embed.filter((c) => !columns.has(c))).toEqual([])
   })

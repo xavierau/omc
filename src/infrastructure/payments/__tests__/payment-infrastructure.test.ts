@@ -83,7 +83,7 @@ describe('AC-16: the test adapter signs and verifies its own webhooks', () => {
     const first = await g.refund(req)
     expect(first.status).toBe('succeeded')
     g.settleRefund(first.refundRef!, false)
-    expect(await g.getRefundStatus({ accountRef: 'acct_test_A', refundRef: first.refundRef! })).toBe('failed')
+    expect(await g.getRefundStatus({ accountRef: 'acct_test_A', refundRef: first.refundRef! })).toEqual({ status: 'failed', failure: 'other' }) // BOOK-017: the read carries the reason
     expect(await g.refund(req)).toEqual({ refundRef: first.refundRef, status: 'succeeded' })
     expect(g.refunds.size).toBe(1)
   })
@@ -98,7 +98,7 @@ describe('AC-16: the test adapter signs and verifies its own webhooks', () => {
     const paymentRef = g.sessions.get(s.sessionRef)!.paymentRef!
     g.refundExternally(paymentRef, { amountMinor: 300 })
     expect(await g.listRefunds({ accountRef: 'acct_test_A', paymentRef })).toEqual([
-      { refundRef: expect.any(String), status: 'succeeded', amount: money(300, 'HKD') },
+      { refundRef: expect.any(String), status: 'succeeded', amount: money(300, 'HKD'), failure: null },
     ])
   })
 })

@@ -1,0 +1,375 @@
+{
+ "audit": {
+  "url": "http://localhost:3170/dashboard/bookings?view=table",
+  "viewport": {
+   "w": 1280,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false,
+   "consistent": true,
+   "inner": [
+    1280,
+    900
+   ]
+  },
+  "page": {
+   "scrollW": 1280,
+   "scrollH": 1906,
+   "scrollable": true,
+   "overlaysOpen": []
+  },
+  "scanned": {
+   "elements": 423,
+   "domNodes": 618,
+   "capped": false
+  },
+  "cls": 0.009982991536458333,
+  "summary": {
+   "blocking": 0,
+   "warning": 1,
+   "info": 1
+  },
+  "truncated": false,
+  "findings": [
+   {
+    "check": "content-spill",
+    "sev": "warning",
+    "el": "svg @942,45 16x16",
+    "detail": "extends past its parent's left edge by 4px (parent: button[data-testid=\"bookings-view-calendar\"].inline-flex.h-8 \"Calendar\" @946,37 74x32)"
+   },
+   {
+    "check": "horizontal-scroll-region",
+    "sev": "info",
+    "el": "div.relative.w-full \"TIME GUEST PHONE PARTY STATUS SOURCE NOT\" @273,233 974x1587",
+    "detail": "horizontally scrollable by 109px (verify intentional; on mobile check the affordance is discoverable)"
+   }
+  ]
+ },
+ "clip": {
+  "viewport": 1280,
+  "pageOverflow": 0,
+  "tableScroll": {
+   "scrollWidth": 1083,
+   "clientWidth": 974
+  },
+  "elements": 88,
+  "clipped": [
+   {
+    "testid": "booking-row-d879d005-f0f7-4394-9b8a-ed2ca77809ea",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-d879d005-f0f7-4394-9b8a-ed2ca77809ea-decline",
+    "interactive": true,
+    "x": 1236,
+    "w": 68,
+    "clipX": 57,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-d879d005-f0f7-4394-9b8a-ed2ca77809ea-menu",
+    "interactive": true,
+    "x": 1308,
+    "w": 36,
+    "clipX": 36,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-0872c605-a750-4c18-9c21-b55464e3caea",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-5265b269-99d4-4f20-a4f7-a4b536c62360",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-6af402f1-b7ac-4ed9-98ee-11be5ee59ead",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-6af402f1-b7ac-4ed9-98ee-11be5ee59ead-decline",
+    "interactive": true,
+    "x": 1236,
+    "w": 68,
+    "clipX": 57,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-6af402f1-b7ac-4ed9-98ee-11be5ee59ead-menu",
+    "interactive": true,
+    "x": 1308,
+    "w": 36,
+    "clipX": 36,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-8369e8be-824e-4b9c-9992-9b1ec7a32088",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c1417c75-45dc-410b-86c3-2a6d4281a66c",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c1417c75-45dc-410b-86c3-2a6d4281a66c-arrived",
+    "interactive": true,
+    "x": 1219,
+    "w": 85,
+    "clipX": 57,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c1417c75-45dc-410b-86c3-2a6d4281a66c-menu",
+    "interactive": true,
+    "x": 1308,
+    "w": 36,
+    "clipX": 36,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5-deposit-actions",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5-deposit-failure",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5-refund-retry",
+    "interactive": true,
+    "x": 1157,
+    "w": 98,
+    "clipX": 8,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5-refunded-elsewhere",
+    "interactive": true,
+    "x": 1157,
+    "w": 160,
+    "clipX": 70,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-8b21c4cf-1c5e-4fec-b574-c5b764aea915",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8-deposit-actions",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8-deposit-failure",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8-refund-retry",
+    "interactive": true,
+    "x": 1157,
+    "w": 98,
+    "clipX": 8,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8-refunded-elsewhere",
+    "interactive": true,
+    "x": 1157,
+    "w": 160,
+    "clipX": 70,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-de5b7c8c-0702-48a5-92bf-b5fcc56929c3",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-de5b7c8c-0702-48a5-92bf-b5fcc56929c3-arrived",
+    "interactive": true,
+    "x": 1219,
+    "w": 85,
+    "clipX": 57,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-de5b7c8c-0702-48a5-92bf-b5fcc56929c3-menu",
+    "interactive": true,
+    "x": 1308,
+    "w": 36,
+    "clipX": 36,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee-deposit-actions",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee-deposit-failure",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee-refund-retry",
+    "interactive": true,
+    "x": 1157,
+    "w": 98,
+    "clipX": 8,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee-refunded-elsewhere",
+    "interactive": true,
+    "x": 1157,
+    "w": 160,
+    "clipX": 70,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-02950897-17b1-4efd-a0b4-e8cf49e6ceeb",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-02950897-17b1-4efd-a0b4-e8cf49e6ceeb-decline",
+    "interactive": true,
+    "x": 1236,
+    "w": 68,
+    "clipX": 57,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-02950897-17b1-4efd-a0b4-e8cf49e6ceeb-menu",
+    "interactive": true,
+    "x": 1308,
+    "w": 36,
+    "clipX": 36,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-3738ccda-f738-4c07-a646-652c4473c52e",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-3738ccda-f738-4c07-a646-652c4473c52e-deposit-actions",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-3738ccda-f738-4c07-a646-652c4473c52e-deposit-failure",
+    "interactive": false,
+    "x": 1157,
+    "w": 187,
+    "clipX": 97,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-3738ccda-f738-4c07-a646-652c4473c52e-refunded-elsewhere",
+    "interactive": true,
+    "x": 1157,
+    "w": 160,
+    "clipX": 70,
+    "clipY": 0
+   },
+   {
+    "testid": "booking-row-7d0bbbac-0b27-48ad-9dc3-97e16d5b47f3",
+    "interactive": false,
+    "x": 273,
+    "w": 1083,
+    "clipX": 109,
+    "clipY": 0
+   }
+  ]
+ },
+ "occlusion": {
+  "checked": 38,
+  "occluded": []
+ }
+}

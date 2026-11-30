@@ -5,9 +5,11 @@
  * deposit_events row in the same transaction (R56, R57, R60). Staff lookups
  * are scoped by restaurant in the query (R58); provider lookups use only the
  * references we stored (R49). 22P02 (not a uuid) is a miss, like an unknown id.
+ * BOOK-017: migration 098 adds refund_card_unavailable (read as refundFailure),
+ * the failure-reason note and the refunded_elsewhere move.
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import type { BookingDeposit, DepositActor, NewDepositHold } from '@/domain/entities/booking-deposit'
+import { refundFailureOf, type BookingDeposit, type DepositActor, type NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { NewBookingRequest } from '@/domain/entities/booking-request'
 import type {
   BeginRefundArgs,
@@ -17,14 +19,15 @@ import type {
   InsertWithDepositResult,
   KeepDepositArgs,
   MarkDepositPaidResult,
+  MarkRefundedElsewhereArgs,
   PendingRefundToReread,
 } from '@/domain/ports/booking-deposit'
-import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefund, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { RoomCheck } from '@/domain/services/booking-room'
 import { bookingInsertRow, toBookingRequest } from './booking-request-repository'
 
 const DEPOSIT_COLUMNS =
-  'id, restaurant_id, booking_id, account_id, provider_code, provider_account_id, amount_minor, currency, status, hold_expires_at, provider_session_id, session_url, provider_payment_ref, paid_at, refund_ref, refund_reason, refund_attempts, decided_by, decided_at, created_at'
+  'id, restaurant_id, booking_id, account_id, provider_code, provider_account_id, amount_minor, currency, status, hold_expires_at, provider_session_id, session_url, provider_payment_ref, paid_at, refund_ref, refund_reason, refund_attempts, refund_card_unavailable, decided_by, decided_at, created_at'
 
 interface DepositRow {
   id: string
@@ -44,6 +47,8 @@ interface DepositRow {
   refund_ref: string | null
   refund_reason: BookingDeposit['refundReason']
   refund_attempts: number
+  /** 098: DEPOSIT_COLUMNS selects it and every RPC returns the whole row. */
+  refund_card_unavailable: boolean
   decided_by: string | null
   decided_at: string | null
   created_at: string
@@ -69,6 +74,7 @@ export function toBookingDeposit(row: DepositRow): BookingDeposit {
     refundRef: row.refund_ref,
     refundReason: row.refund_reason,
     refundAttempts: row.refund_attempts,
+    refundFailure: refundFailureOf(row.status, row.refund_card_unavailable),
     decidedBy: row.decided_by,
     decidedAt: row.decided_at,
     createdAt: row.created_at,
@@ -175,6 +181,18 @@ export async function beginDepositRefund(args: BeginRefundArgs) {
 }
 
 export async function finishDepositRefund(args: FinishRefundArgs) {
+  // BOOK-017 R1 (F1/F5): a failure read from the provider is settled with its reason in one transaction.
+  if (args.failure && args.outcome === 'refund_failed' && args.refundRef) {
+    return firstDeposit(
+      await rpcDeposits('finish_booking_deposit_refund_with_failure', {
+        p_deposit_id: args.depositId,
+        p_attempt: args.attempt,
+        p_refund_ref: args.refundRef,
+        p_actor_kind: args.actor,
+        p_failure_reason: args.failure,
+      })
+    )
+  }
   return firstDeposit(
     await rpcDeposits('finish_booking_deposit_refund', {
       p_deposit_id: args.depositId,
@@ -266,6 +284,27 @@ export async function keepDeposit(args: KeepDepositArgs) {
   )
 }
 
+/** BOOK-017 (R70): a failed refund's reason, as the provider's read gave it (098 note_booking_deposit_refund_failure). */
+export async function noteDepositRefundFailure(args: { depositId: string; refundRef: string; failure: ProviderRefundFailure }): Promise<void> {
+  const { error } = await createServerSupabaseClient().rpc('note_booking_deposit_refund_failure', {
+    p_deposit_id: args.depositId,
+    p_refund_ref: args.refundRef,
+    p_failure_reason: args.failure,
+  })
+  if (error) throw new Error(`note_booking_deposit_refund_failure: ${error.message}`)
+}
+
+/** BOOK-017 (R67, R68, R69): refund_failed -> refunded_elsewhere, scoped by restaurant, the staff user on the event. */
+export async function markDepositRefundedElsewhere(args: MarkRefundedElsewhereArgs) {
+  return firstDeposit(
+    await rpcDeposits('mark_booking_deposit_refunded_elsewhere', {
+      p_deposit_id: args.depositId,
+      p_restaurant_id: args.restaurantId,
+      p_actor_user: args.actorUserId,
+    })
+  )
+}
+
 interface InsertWithDepositRow {
   ok: boolean
   row?: BookingRow
@@ -316,6 +355,8 @@ export const bookingDepositStore: BookingDepositStore = {
   settleProviderRefund: settleProviderRefundedDeposit,
   claimLateRefundRetries: claimLateDepositRefundRetries,
   keep: keepDeposit,
+  noteRefundFailure: noteDepositRefundFailure,
+  markRefundedElsewhere: markDepositRefundedElsewhere,
 }
 
 export const depositBookingWriter: DepositBookingWriter = { insertWithDeposit: insertBookingWithDeposit }

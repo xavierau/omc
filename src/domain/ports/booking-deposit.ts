@@ -12,7 +12,7 @@
 import type { BookingRequest, BookingSource, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
 import type { BookingDeposit, DepositActor, NewDepositHold, RefundReason } from '@/domain/entities/booking-deposit'
 import type { MerchantAccountUpdate, MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
-import type { PaymentProviderCode, ProviderRefund } from '@/domain/ports/payment-gateway'
+import type { PaymentProviderCode, ProviderRefund, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { RoomCheck, RoomRefusal } from '@/domain/services/booking-room'
 
 export type MarkDepositPaidResult =
@@ -64,6 +64,12 @@ export interface FinishRefundArgs {
   outcome: 'refunded' | 'refund_failed'
   refundRef: string | null
   actor: Extract<DepositActor['kind'], 'provider' | 'system'>
+  /**
+   * BOOK-017 R1 (review F1/F5): with outcome refund_failed and a refundRef, why the provider's READ
+   * says it failed. Stored in the same transaction as the move (098
+   * finish_booking_deposit_refund_with_failure), and the deposit returned already carries it.
+   */
+  failure?: ProviderRefundFailure
 }
 
 /** W6f F2: a refund attempt the provider answered pending, with the refund id it returned. */
@@ -79,6 +85,13 @@ export interface KeepDepositArgs {
   bookingStatuses: readonly BookingStatus[]
   actorUserId: string
   at: Date
+}
+
+/** BOOK-017 (R67, R68, R69): staff refunded the guest another way. */
+export interface MarkRefundedElsewhereArgs {
+  depositId: string
+  restaurantId: string
+  actorUserId: string
 }
 
 export interface BookingDepositStore {
@@ -142,6 +155,18 @@ export interface BookingDepositStore {
    */
   claimLateRefundRetries(args: { limit: number; maxAttempts: number; baseMs: number; factor: number }): Promise<BookingDeposit[]>
   keep(args: KeepDepositArgs): Promise<BookingDeposit | null>
+  /**
+   * BOOK-017 (R70): why the provider failed the refund `refundRef`, as read back from the provider
+   * (never a webhook payload). Stored once on the attempt that recorded that id, and only while that
+   * attempt is failed; card_unavailable also marks the deposit (refundFailure). Otherwise a no-op.
+   */
+  noteRefundFailure(args: { depositId: string; refundRef: string; failure: ProviderRefundFailure }): Promise<void>
+  /**
+   * BOOK-017 (R67, R68, R69): refund_failed -> refunded_elsewhere (terminal), scoped by restaurant in
+   * the query, one CAS (the loser gets null) and one deposit_events row naming the staff user. A
+   * late-payment refund is not staff's to close (null). No provider call.
+   */
+  markRefundedElsewhere(args: MarkRefundedElsewhereArgs): Promise<BookingDeposit | null>
 }
 
 export type InsertWithDepositResult =

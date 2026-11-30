@@ -13,6 +13,8 @@ import { money } from '@/domain/value-objects/money'
 const REPOS_DIR = path.join(process.cwd(), 'src/infrastructure/supabase/repositories')
 const MIGRATION = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/097_booking_deposits.sql'), 'utf8')
 const read = (file: string) => fs.readFileSync(path.join(REPOS_DIR, file), 'utf8')
+// BOOK-017: 098 adds the failure-reason note and the refunded_elsewhere move.
+const RPC_MIGRATIONS = MIGRATION + fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/098_booking_deposit_refunded_elsewhere.sql'), 'utf8')
 
 const CASES = [
   { table: 'booking_deposits', file: 'booking-deposit-repository.ts' },
@@ -56,12 +58,12 @@ describe('BOOK-014 schema contract: deposit repositories match migration 097', (
     expect(Object.keys(dep).filter((c) => !deposits.has(c))).toEqual([])
   })
 
-  it('every RPC the deposit repository calls exists in 097 with every argument name it passes', () => {
+  it('every RPC the deposit repository calls exists in 097 / 098 with every argument name it passes', () => {
     const source = read('booking-deposit-repository.ts')
     const calls = [...source.matchAll(/rpc(?:Deposits)?\(\s*'([a-z_]+)',\s*\{([^}]*)\}/g)]
     expect(calls.length).toBeGreaterThanOrEqual(8)
     for (const [, fn, body] of calls) {
-      const signature = new RegExp(`FUNCTION public\\.${fn}\\(([\\s\\S]*?)\\) RETURNS`).exec(MIGRATION)?.[1]
+      const signature = new RegExp(`FUNCTION public\\.${fn}\\(([\\s\\S]*?)\\) RETURNS`).exec(RPC_MIGRATIONS)?.[1]
       expect(signature, fn).toBeDefined()
       for (const arg of [...body.matchAll(/(p_[a-z_]+)\s*:/g)].map((m) => m[1])) expect(signature, `${fn}.${arg}`).toContain(arg)
     }

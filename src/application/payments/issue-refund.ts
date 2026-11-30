@@ -41,14 +41,22 @@
  * an idempotency conflict) may still have reached the provider, so the
  * attempt stays unknown (refund_pending) and the stalled-refund sweep
  * reconciles it, never refund_failed.
+ *
+ * BOOK-017 (R70): a refund the provider READ reports failed (the listing, or
+ * getRefundStatus after the call) has its reason noted on its attempt, so
+ * staff see a closed card and are not offered Retry. R1 (review F1/F5): this
+ * attempt's own failure is settled with its reason in one write (finishRefund
+ * `failure`). F4: the note for EARLIER failed refunds seen in the listing is
+ * best effort: a failed note is a warn line and never blocks the refund call
+ * or fails the answer.
  */
 import { refundIdempotencyKey, type BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { BookingDepositStore, PaymentLog } from '@/domain/ports/booking-deposit'
-import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefund, type ProviderRefundStatus } from '@/domain/ports/payment-gateway'
+import { PaymentGatewayError, type PaymentGatewayRegistry, type ProviderRefund, type ProviderRefundState } from '@/domain/ports/payment-gateway'
 
 export interface IssueRefundDeps {
   registry: PaymentGatewayRegistry
-  deposits: Pick<BookingDepositStore, 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds'>
+  deposits: Pick<BookingDepositStore, 'finishRefund' | 'recordRefundRef' | 'adoptProviderRefunds' | 'noteRefundFailure'>
   log: PaymentLog
 }
 
@@ -63,6 +71,21 @@ function coversDeposit(live: readonly ProviderRefund[], deposit: BookingDeposit)
   if (live.length !== 1) return false
   const [only] = live
   return only.amount.currency === deposit.amount.currency && only.amount.amountMinor >= deposit.amount.amountMinor
+}
+
+/**
+ * BOOK-017: the reasons of the listed refunds the provider failed (a no-op on any attempt not failed).
+ * R1 F4: best effort; a failed note never blocks or fails the refund.
+ */
+async function noteListedFailures(deps: IssueRefundDeps, depositId: string, refunds: readonly ProviderRefund[]): Promise<void> {
+  for (const r of refunds) {
+    if (r.status !== 'failed' || !r.failure) continue
+    try {
+      await deps.deposits.noteRefundFailure({ depositId, refundRef: r.refundRef, failure: r.failure })
+    } catch (err) {
+      deps.log('warn', 'deposit.refund_failure_note_failed', { depositId, refundRef: r.refundRef, error: (err as Error).message })
+    }
+  }
 }
 
 export async function issueRefund(deps: IssueRefundDeps, deposit: BookingDeposit): Promise<BookingDeposit> {
@@ -98,11 +121,14 @@ export async function issueRefundOnce(deps: IssueRefundDeps, deposit: BookingDep
       return fail('partial_refund_outside_app')
     }
     const adopted = await deps.deposits.adoptProviderRefunds({ depositId: deposit.id, attempt, refunds: existing })
+    await noteListedFailures(deps, deposit.id, existing)
     const after = adopted ?? deposit
     deps.log('info', 'deposit.refund_adopted', { ...ids, status: after.status, refundRef: after.refundRef })
     return { deposit: after, adopted: true }
   }
-  const listedFailed = new Set(existing.map((r) => r.refundRef))
+  // Every listed refund is failed here (or there is none).
+  const listedFailed = new Map(existing.map((r) => [r.refundRef, r.failure ?? 'other'] as const))
+  await noteListedFailures(deps, deposit.id, existing)
 
   let result
   try {
@@ -131,26 +157,28 @@ export async function issueRefundOnce(deps: IssueRefundDeps, deposit: BookingDep
   const refundRef = result.refundRef
   await deps.deposits.recordRefundRef({ depositId: deposit.id, attempt, refundRef })
   const pending: IssuedRefund = { deposit: { ...deposit, refundRef }, adopted: false }
-  let status: ProviderRefundStatus
-  if (listedFailed.has(refundRef)) {
+  let read: ProviderRefundState
+  const replayed = listedFailed.get(refundRef)
+  if (replayed) {
     // I-2: an idempotent replay of an answer the provider has since failed.
     deps.log('warn', 'deposit.refund_replay_of_failed', { ...ids, refundRef })
-    status = 'failed'
+    read = { status: 'failed', failure: replayed }
   } else {
     try {
-      status = await gateway.getRefundStatus({ accountRef: deposit.providerAccountId, refundRef })
+      read = await gateway.getRefundStatus({ accountRef: deposit.providerAccountId, refundRef })
     } catch (err) {
       deps.log('warn', 'deposit.refund_status_unknown', { ...ids, refundRef, code: err instanceof PaymentGatewayError ? err.code : 'internal' })
       return pending
     }
   }
-  if (status === 'pending') return pending
+  if (read.status === 'pending') return pending
   const finished = await deps.deposits.finishRefund({
     depositId: deposit.id,
     attempt,
-    outcome: status === 'succeeded' ? 'refunded' : 'refund_failed',
+    outcome: read.status === 'succeeded' ? 'refunded' : 'refund_failed',
     refundRef,
     actor: 'provider',
+    ...(read.status === 'failed' && read.failure ? { failure: read.failure } : {}),
   })
   return { deposit: finished ?? deposit, adopted: false }
 }

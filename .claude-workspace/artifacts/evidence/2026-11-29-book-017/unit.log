@@ -1,0 +1,95 @@
+=== AC-1 RED: base 2bc0ebbd + the new tests only (no source change), 2026-11-29T14:38:13Z
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a refund that fails after it succeeded with a closed card: refund_failed, refundFailure card_unavailable, Retry hidden, Refunded another way offered 13ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > any other failure: refundFailure 'other', Retry and Refunded another way both offered 3ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a webhook payload claiming a closed card is ignored: the provider read (other) decides 2ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > the refund call path: a create the provider answers failed with a closed card stores card_unavailable from getRefundStatus 1ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > the sweep re-read path: a pending refund the provider failed with a closed card, no webhook, settles with card_unavailable 2ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a closed card on an older attempt keeps the deposit card_unavailable after a later attempt fails for another reason 2ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a deposit that never failed has no refundFailure 1ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > refund_failed -> refunded_elsewhere, one event naming the staff user, no provider call, no diner message 2ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > another restaurant's booking -> not_found, nothing changes 2ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > a second press -> conflict refunded_elsewhere, one event only 1ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > paid, refund_pending, refunded and kept -> conflict with the status it is in, nothing changes 2ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > a late-payment refund that failed is not staff's to close (the sweep re-drives it): conflict, and no button offered 1ms
+ × src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > the domain: refunded_elsewhere is terminal and reached only from refund_failed 0ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason expired_or_canceled_card -> failure card_unavailable 3ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason lost_or_stolen_card -> failure card_unavailable 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason declined -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason insufficient_funds -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason merchant_request -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason charge_for_pending_refund_disputed -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason unknown -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason a_reason_stripe_adds_later -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason undefined -> failure other 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > canceled (no reason) -> failed, other; succeeded and pending -> no failure, whatever failure_reason says 1ms
+ × src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > listRefunds: each refund carries its failure (null unless failed); never the Stripe text 3ms
+ FAIL  src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts [ src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts ]
+Error: Cannot find module '/src/app/api/dashboard/bookings/[id]/deposit/refunded-elsewhere/route' imported from /Users/xavierau/Code/js/whatsapp-crm--book-017/src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(1) }
+AssertionError: expected { status: 'refund_failed', …(4) } to match object { status: 'refund_failed', …(1) }
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(1) }
+AssertionError: expected { ok: true, deposit: { …(19) } } to match object { ok: true, deposit: { …(2) } }
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(1) }
+AssertionError: expected { …(20) } to match object { status: 'refund_failed', …(2) }
+AssertionError: expected undefined to be null
+TypeError: markDepositRefundedElsewhere is not a function
+TypeError: markDepositRefundedElsewhere is not a function
+TypeError: markDepositRefundedElsewhere is not a function
+TypeError: markDepositRefundedElsewhere is not a function
+TypeError: markDepositRefundedElsewhere is not a function
+AssertionError: expected undefined to deeply equal []
+AssertionError: expected 'failed' to deeply equal { status: 'failed', …(1) }
+AssertionError: expected 'failed' to deeply equal { status: 'failed', failure: 'other' }
+AssertionError: expected 'failed' to deeply equal { status: 'failed', failure: 'other' }
+AssertionError: expected [ { refundRef: 're_a', …(2) }, …(2) ] to deeply equal [ { refundRef: 're_a', …(3) }, …(2) ]
+ Test Files  3 failed (3)
+      Tests  24 failed | 44 passed (68)
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  24 failed | 44 passed (68)
+VITEST_EXIT=1
+
+=== AC-1 GREEN: the same files after the change (+ book017-refunded-elsewhere-ui.test.tsx, written after the components; not run red), 2026-11-29T14:49:09Z
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a refund that fails after it succeeded with a closed card: refund_failed, refundFailure card_unavailable, Retry hidden, Refunded another way offered 8ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > any other failure: refundFailure 'other', Retry and Refunded another way both offered 2ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a webhook payload claiming a closed card is ignored: the provider read (other) decides 2ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > the refund call path: a create the provider answers failed with a closed card stores card_unavailable from getRefundStatus 1ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > the sweep re-read path: a pending refund the provider failed with a closed card, no webhook, settles with card_unavailable 1ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a closed card on an older attempt keeps the deposit card_unavailable after a later attempt fails for another reason 2ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: the failure reason comes from the provider read (R70) > a deposit that never failed has no refundFailure 1ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > refund_failed -> refunded_elsewhere, one event naming the staff user, no provider call, no diner message 2ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > another restaurant's booking -> not_found, nothing changes 3ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > a second press -> conflict refunded_elsewhere, one event only 2ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > paid, refund_pending, refunded and kept -> conflict with the status it is in, nothing changes 2ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > a late-payment refund that failed is not staff's to close (the sweep re-drives it): conflict, and no button offered 1ms
+✓ src/application/payments/__tests__/book017-refunded-elsewhere.test.ts > BOOK-017: markDepositRefundedElsewhere (R68) > the domain: refunded_elsewhere is terminal and reached only from refund_failed 0ms
+✓ src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts > POST /deposit/refunded-elsewhere (R67, R68, R69) > 200 {deposit} with status refunded_elsewhere and the reason; the event names the session user 11ms
+✓ src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts > POST /deposit/refunded-elsewhere (R67, R68, R69) > a second press -> 409 {error: conflict, status: refunded_elsewhere}, nothing changes 3ms
+✓ src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts > POST /deposit/refunded-elsewhere (R67, R68, R69) > unauthenticated -> 401, nothing changes 2ms
+✓ src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts > POST /deposit/refunded-elsewhere (R67, R68, R69) > another restaurant's staff with this booking id -> 404, no row changed 2ms
+✓ src/app/api/dashboard/bookings/__tests__/bookings-deposit-refunded-elsewhere.test.ts > POST /deposit/refunded-elsewhere (R67, R68, R69) > a malformed id -> 404; a role that is not staff -> 403 (as Keep) 3ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > closed card: the card reason line, NO Retry, Refunded another way 33ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > any other failure: the existing failed text, Retry and Refunded another way 3ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > a late-payment refund that failed: no Refunded another way (the sweep owns it) 2ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > refunded_elsewhere: its badge, nothing more to choose 2ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > the toast after the move 0ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > en carries every new string 0ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > zh-HK carries every new string 0ms
+✓ src/components/dashboard/__tests__/book017-refunded-elsewhere-ui.test.tsx > BOOK-017: a refund the provider failed, on a staff row > the English copy is the one the owner ruled 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason expired_or_canceled_card -> failure card_unavailable 1ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason lost_or_stolen_card -> failure card_unavailable 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason declined -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason insufficient_funds -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason merchant_request -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason charge_for_pending_refund_disputed -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason unknown -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason a_reason_stripe_adds_later -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > getRefundStatus: failed + failure_reason undefined -> failure other 0ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > canceled (no reason) -> failed, other; succeeded and pending -> no failure, whatever failure_reason says 1ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > listRefunds: each refund carries its failure (null unless failed); never the Stripe text 1ms
+✓ src/infrastructure/payments/stripe/__tests__/stripe-gateway.test.ts > BOOK-017 (R70): a failed refund carries a two-value reason, mapped from Stripe failure_reason on the READ > a refund.failed payload carrying failure_reason normalises to no reason at all (the read decides) 0ms
+ Test Files  4 passed (4)
+      Tests  81 passed (81)
+VITEST_EXIT=0
