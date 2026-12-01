@@ -1,0 +1,21 @@
+# Seed of tmp-sec-next-seed (ruling A, 2026-12-01). Each piece = the tree object at <path> in release.sh's scanned bundle commit 929aa642 (subset by object id), re-scanned with release.sh's rules, committed on the previous piece, pushed, verified with ls-remote.
+09:07:22Z piece=.next/standalone/node_modules/@img/sharp-libvips-darwin-arm64 tree=25011ad4f79b commit=5aa210799e31 scan: files=6 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN push rc=1 1796116041-1796116041=0s ls-remote= MISMATCH
+error: src refspec 5aa210799e31adaf7cae46a3c9917ac1438b912fefs/heads/tmp-sec-next-seed does not match any
+error: failed to push some refs to 'https://github.com/xavierau/omc.git'
+# (run 1 at 09:07:22Z failed before sending anything: a shell refspec bug, ls-remote empty; run 2 below)
+09:08:51Z piece=.next/standalone/node_modules/@img/sharp-libvips-darwin-arm64 tree=25011ad4f79b commit=940348c0ad11 scan: files=6 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 70s ls-remote=940348c0ad11 OK
+09:09:19Z piece=.next/standalone/node_modules/@img tree=325d308a0133 commit=499ca21868df scan: files=21 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 26s ls-remote=499ca21868df OK
+09:09:38Z piece=.next/standalone/node_modules/next tree=9bbffb79360f commit=52daf6cfa7c1 scan: files=994 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 16s ls-remote=52daf6cfa7c1 OK
+09:11:04Z piece=.next/standalone tree=9e0715bbb6ef commit=4f1df661300c scan: files=3557 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 78s ls-remote=4f1df661300c OK
+09:11:40Z piece=.next/server/chunks/ssr tree=03ac293ee16d commit=99bee521276a scan: files=570 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 31s ls-remote=99bee521276a OK
+09:12:46Z piece=.next/server/chunks tree=6ba2096bd86e commit=d4997f509310 scan: files=1670 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 56s ls-remote=d4997f509310 OK
+09:13:03Z piece=.next/server tree=ab0f9785e496 commit=1fa7a9e09a80 scan: files=3221 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=0 8s ls-remote=1fa7a9e09a80 OK
+09:14:14Z piece=.next tree=dde3af72a5db commit=59011de6f7b7 scan: files=6889 env=[] logs=[] secret-grep-exit=1 service_role_jwts=0 => CLEAN | push rc=1 55s ls-remote=1fa7a9e09a80 MISMATCH
+error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+Everything up-to-date
+09:16:44Z piece .next push failed (HTTP 408 after 55s). Measured with pack-objects --revs --thin (what push runs): that push carried 19.1 MB, not the 0.8 MB estimate, because exclusion follows parent edges, not object ids under other paths.
+Decisive test: orphan release commit 929aa642 vs ^<seed commit with the identical root tree> ^655cd089 -> 66,825,264 bytes (useSparse true and false), same as vs ^655cd089 alone. An orphan push gets no exclusion from remote refs, so seeding cannot shrink release.sh's push. Stopped; path-aligned seed commits built locally, never pushed.
+Uplink from the seed pushes: 8.1 MB in 70 s (~115 KB/s); a 66.8 MB push needs ~10 min.
+09:16:44Z tmp-sec-next-seed deleted; ls-remote empty. origin/release still 655cd089.

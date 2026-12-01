@@ -1,0 +1,42 @@
+# release.sh try 2: first 25 and last 15 lines, ANSI stripped
+start 08:48:23Z
+→ Preflight
+→   building release-sec-next @ 497b792
+→   node v22.21.1
+→ Installing dependencies
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 837 packages, and audited 838 packages in 8m
+
+253 packages are looking for funding
+  run `npm fund` for details
+
+37 vulnerabilities (2 low, 18 moderate, 14 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+→ Building Next.js
+
+> whatsapp-crm-scaffold@0.1.0 build
+> next build
+[...]
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+→   BUILD_ID 7eoeelpbSV9aLdqYdVzst
+→ Staging release tree
+→ Scrubbing secrets from the bundle
+→ Scanning bundle for inlined credentials
+→   clean
+→ Publishing to origin/release
+error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+Everything up-to-date
+release.sh exit=1 end 09:00:43Z

@@ -1,0 +1,48 @@
+# Box pre-flight (2026-12-01, read-only, Forge site command 14851277, ran 02:42:08Z)
+# command: RELEASE.json, .next/BUILD_ID, checkout HEAD, supervisor app/worker, disk, memory, uptime, health on :3100, next version in node_modules, lock stamp vs lockfile, last 2 migration files, node
+/home/forge/app.ohmyclient.io
+875bdb95b5be4176dd94b2c1f970423d94f9440a eFn2M8pzUEgL_DOiytD5C release-book013
+eFn2M8pzUEgL_DOiytD5C
+655cd089
+daemon-746791:daemon-746791_00   RUNNING   pid 3456741, uptime 3 days, 1:02:41
+daemon-801730:daemon-801730_00   RUNNING   pid 3456813, uptime 3 days, 1:02:36
+/dev/root        58G   32G   26G  56% /
+               total        used        free      shared  buff/cache   available
+Mem:            3908        2415        1227          10         525        1493
+Swap:           1023        1023           0
+ 02:42:13 up 66 days, 21:24,  1 user,  load average: 0.31, 0.36, 0.29
+health 200
+next on box: 16.3.4
+lock stamp 5b141452304d lockfile 5b141452304d
+095_booking_staff_crud.sql
+096_booking_staff_phone_optional.sql
+v22.23.4
+
+
+# Pending-migration check from the Mac (02:42:12Z): Management API read_only ledger vs git ls-tree release-sec-next supabase/migrations
+ledger tail: 096 booking_staff_phone_optional, 095 booking_staff_crud, 094 booking_ai_routing_default_on
+ledger rows 96, repo (release-sec-next) files 96
+in repo not ledger: (none)
+in ledger not repo: (none)
+
+# Second pre-flight (read-only, Forge site command 14859399, ran 08:39:57Z), repeated because the first was ~6 h old at the merge
+/home/forge/app.ohmyclient.io
+875bdb95b5be4176dd94b2c1f970423d94f9440a eFn2M8pzUEgL_DOiytD5C release-book013
+eFn2M8pzUEgL_DOiytD5C
+655cd089
+daemon-746791:daemon-746791_00   RUNNING   pid 3456741, uptime 3 days, 7:00:30
+daemon-801730:daemon-801730_00   RUNNING   pid 3456813, uptime 3 days, 7:00:25
+/dev/root        58G   32G   26G  56% /
+               total        used        free      shared  buff/cache   available
+Mem:            3908        2465        1143           9         559        1442
+Swap:           1023        1023           0
+ 08:40:02 up 67 days,  3:21,  1 user,  load average: 0.84, 0.55, 0.33
+health 200
+next on box: 16.3.4
+lock stamp 5b141452304d lockfile 5b141452304d
+095_booking_staff_crud.sql
+096_booking_staff_phone_optional.sql
+v22.23.4
+
+
+# Ledger re-check 08:40:28Z (Management API read_only): 96 rows, tail 096; origin/main has 96 migration files
