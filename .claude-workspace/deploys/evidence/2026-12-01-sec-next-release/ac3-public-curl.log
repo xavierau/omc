@@ -1,0 +1,12 @@
+# Public smoke from this Mac, 2026-12-01T13:34:54Z (restart ~13:33:35Z)
+/api/health 200 
+/login 200 
+/b/sec-next-release-probe 200 
+/dashboard 307 https://app.ohmyclient.io/login
+/dashboard/bookings 307 https://app.ohmyclient.io/login
+/api/dashboard/bookings/today 401 
+/api/webhooks/payments 404 
+# served Next version (public /login chunks)
+login: 200, 11 js chunks referenced
+chunks not 200: 0
+next version markers: version:"16.4.6" (in 2_1mc84f1ajcg.js)

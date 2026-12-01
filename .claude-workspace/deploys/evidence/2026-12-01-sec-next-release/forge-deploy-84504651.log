@@ -1,0 +1,53 @@
+Tue Dec 1 13:31:18 UTC 2026
+From github.com:xavierau/omc
+ * branch              release    -> FETCH_HEAD
+ + 655cd089...389dd13f release    -> origin/release  (forced update)
+→ Syncing checkout with origin/release
+  already at 389dd13
+→ Checking free disk space
+  26401MB free (minimum 1500MB)
+→ Verifying prebuilt bundle
+→ Installing runtime env for the standalone server
+  site .env → .next/standalone/.env
+  BUILD_ID qsQ3iL-2xvW1gdhBy1RBP
+  from release-sec-next @ 497b792 — Merge pull request #246 from xavierau/release-sec-next
+  built 2026-12-01T13:30:21Z by <builder> on node v22.21.1
+→ Installing dependencies
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 845 packages, and audited 846 packages in 2m
+
+257 packages are looking for funding
+  run `npm fund` for details
+
+37 vulnerabilities (2 low, 18 moderate, 14 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+  installed (lockfile a71c735127d1)
+→ Verifying supabase CLI
+  supabase 2.98.2
+→ Applying pending migrations
+Initialising login role...
+Connecting to remote database...
+Remote database is up to date.
+A new version of Supabase CLI is available: v3.4.0 (currently installed v2.98.2)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+→ Seeding platform admin (idempotent)
+Admin <builder> already exists (user_id=9ac4b424-f859-4c98-b8ca-a98b8ac6a4d8)
+→ Restarting daemons
+  restarting app → daemon-746791
+daemon-746791:daemon-746791_00: stopped
+daemon-746791:daemon-746791_00: started
+  app is RUNNING
+  restarting worker → daemon-801730
+daemon-801730:daemon-801730_00: stopped
+daemon-801730:daemon-801730_00: started
+  worker is RUNNING
+✓ Deploy complete
+=> Deployment complete

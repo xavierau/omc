@@ -1,0 +1,42 @@
+{
+ "base": "https://app.ohmyclient.io",
+ "at": "2026-12-01T13:35:08.593Z",
+ "pages": [
+  {
+   "name": "booking-token",
+   "path": "/b/sec-next-release-probe",
+   "status": 200,
+   "finalUrl": "https://app.ohmyclient.io/b/sec-next-release-probe",
+   "redirects": 0,
+   "title": "Booking",
+   "text": "網上訂座 提交訂座要求 此訂座連結無效 在 WhatsApp 問問餐廳,我們會給你一個新連結。 請返回 WhatsApp 對話,輸入 BOOK 索取新連結。",
+   "consoleErrors": [],
+   "failed": [],
+   "responsesGte400": []
+  },
+  {
+   "name": "login",
+   "path": "/login",
+   "status": 200,
+   "finalUrl": "https://app.ohmyclient.io/login",
+   "redirects": 0,
+   "title": "OhMyClient",
+   "text": "OhMyClient 無需安裝 App — 由 WhatsApp 驅動 登入您的管理介面 電郵地址 密碼 忘記密碼？ 登入",
+   "consoleErrors": [],
+   "failed": [],
+   "responsesGte400": []
+  },
+  {
+   "name": "dashboard",
+   "path": "/dashboard",
+   "status": 200,
+   "finalUrl": "https://app.ohmyclient.io/login",
+   "redirects": 1,
+   "title": "OhMyClient",
+   "text": "OhMyClient 無需安裝 App — 由 WhatsApp 驅動 登入您的管理介面 電郵地址 密碼 忘記密碼？ 登入",
+   "consoleErrors": [],
+   "failed": [],
+   "responsesGte400": []
+  }
+ ]
+}

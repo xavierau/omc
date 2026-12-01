@@ -45,6 +45,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-loop](threats/2026-06-07-stamp-collection-loop.md) — Threat model: staff-operated stamp collection loop (security-architect)
 
 ### Deploys
+- [2026-12-01-sec-next-release-runbook](deploys/2026-12-01-sec-next-release-runbook.md) — SEC-NEXT (#243) alone to prod: #246 → main 497b792 → release 389dd13, Next 16.4.6, no migration (dev)
 - [2026-11-26-book-012-release-runbook](deploys/2026-11-26-book-012-release-runbook.md) — BOOK-012+TPL-012+BUILD-FONT-001 to prod: main ffcf73a → release b8976f9, mig 094 (dev)
 - [2026-11-22-book-009-010-release-runbook](deploys/2026-11-22-book-009-010-release-runbook.md) — BOOK-009/010 to prod: #225 → main 0c41a4d → release f495266, mig 091-093 (dev)
 - [2026-11-20-wonb-020-release-runbook](deploys/2026-11-20-wonb-020-release-runbook.md) — WONB-020 to prod: #221 → main 660f82d → release c353dea, mig 089 + 090 (dev)

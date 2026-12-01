@@ -1960,7 +1960,12 @@
           "status": "review",
           "updated": "2026-11-26",
           "pr": "https://github.com/xavierau/omc/pull/235"
-        },
+        }
+      ]
+    },
+    "done": {
+      "label": "Done",
+      "tasks": [
         {
           "id": "SEC-NEXT",
           "title": "Patch next RCE advisories (16.3.4 -> 16.4.6)",
@@ -1975,18 +1980,15 @@
           ],
           "workspace_artifacts": [
             "threats/2026-11-27-book-014-booking-deposits",
-            "artifacts/2026-11-27-sec-next-handoff"
+            "artifacts/2026-11-27-sec-next-handoff",
+            "deploys/2026-12-01-sec-next-release-runbook"
           ],
           "branch": "fix/sec-next-16-4-6",
-          "status": "review",
-          "updated": "2026-11-28",
-          "pr": "https://github.com/xavierau/omc/pull/243"
-        }
-      ]
-    },
-    "done": {
-      "label": "Done",
-      "tasks": [
+          "status": "done",
+          "updated": "2026-12-01",
+          "pr": "https://github.com/xavierau/omc/pull/243",
+          "notes": "Released 2026-12-01 alone, without develop (owner ruling 1A): #243 8d93704a cherry-picked onto main 875bdb95 as 0bdc82e7, #246 merged into main 497b7927 → release 389dd13f, BUILD_ID qsQ3iL-2xvW1gdhBy1RBP, Forge deploy 84504651 (13:33:47Z); no migration. Prod serves Next 16.4.6; threat R66 met before any live Stripe key. release.sh's push needed HTTP/1.1 (deploys/2026-12-01-sec-next-release-runbook)."
+        },
         {
           "id": "BOOK-012",
           "title": "Booking-intent classifier on by default (aiRoutingEnabled becomes an opt-out)",

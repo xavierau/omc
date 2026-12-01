@@ -1,0 +1,25 @@
+start 13:28:48Z
+→ Preflight
+→   building release-sec-next @ 497b792
+→   node v22.21.1
+→ Installing dependencies
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 837 packages, and audited 838 packages in 29s
+
+253 packages are looking for funding
+  run `npm fund` for details
+
+[...]
+→ Publishing to origin/release
+remote: 
+remote: GitHub found 108 vulnerabilities on xavierau/omc's default branch (2 critical, 33 high, 63 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+remote: 
+To https://github.com/xavierau/omc.git
+ + 655cd089...389dd13f 389dd13fdc28b58253cc54c8234187205dc1222b -> release (forced update)
+
+✓ Released release-sec-next @ 497b792 → origin/release (389dd13)
+  Forge deploys this branch automatically. Watch it land:
+    curl -sf https://app.ohmyclient.io/api/health
+release.sh exit=0 end 13:30:47Z

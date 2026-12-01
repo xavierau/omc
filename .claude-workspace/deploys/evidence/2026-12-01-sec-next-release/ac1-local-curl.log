@@ -1,0 +1,4 @@
+/api/health 200 
+/login 200 
+/b/sec-next-release-probe 200 
+/dashboard 307 http://127.0.0.1:3075/login
