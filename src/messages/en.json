@@ -2074,13 +2074,22 @@
         "action_needed": "Action needed",
         "disconnected": "Disconnected"
       },
-      "connect": "Connect Stripe",
+      "connect": "Create a Stripe account",
+      "link": "Link my existing Stripe account",
       "continue": "Continue setup",
       "opening": "Opening Stripe...",
       "loading": "Checking Stripe...",
       "adminOnly": "Only admins can connect a payment account.",
       "loadFailed": "Couldn't load the payment account.",
       "connectFailed": "Couldn't reach Stripe, try again.",
+      "linked": "Stripe account linked",
+      "linkError": {
+        "unavailable": "Stripe is unavailable right now, try again later.",
+        "failed": "Not linked, try again.",
+        "expired": "This link has expired, start again.",
+        "currency": "This Stripe account doesn't use HKD.",
+        "taken": "This Stripe account is already connected to another restaurant."
+      },
       "reason": {
         "past_due": "Stripe needs more information before this account can take payments.",
         "rejected": "Stripe rejected this account. Check your Stripe dashboard.",

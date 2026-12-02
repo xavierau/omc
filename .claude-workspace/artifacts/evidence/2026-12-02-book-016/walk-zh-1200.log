@@ -1,0 +1,23 @@
+PASS AC-1 no account: Create + Link both shown {"create":"建立 Stripe 帳戶","link":"連結現有的 Stripe 帳戶","status":"未連接"}
+01-payments-create-and-link-zh-1200.jpeg  blocking=0 warning=3
+PASS Link → 502: inline "Stripe is unavailable", nothing changes {"kind":"unavailable","text":"Stripe 暫時未能使用，請稍後再試。"}
+02-link-unavailable-zh-1200.jpeg  blocking=0 warning=3
+PASS authorize URL: response_type=code, client id, scope read_write, 43-char state, redirect_uri = our return route {"response_type":"code","client_id":"ca_walkfake0000000000","scope":"read_write","state":"<43 chars>","redirect_uri":"http://localhost:3161/api/dashboard/settings/payments/link/return"}
+PASS AC-3 cancelled → "Not linked, try again", both actions still offered, nothing stored {"text":"未能連結，請再試一次。","url":"/dashboard/setup/bookings"}
+03-link-cancelled-zh-1200.jpeg  blocking=0 warning=3
+PASS R71 unknown state → "This link has expired, start again", no token exchange, nothing stored {"text":"此連結已過期，請重新開始。"}
+04-link-expired-zh-1200.jpeg  blocking=0 warning=3
+PASS R75 USD account → "doesn't use HKD", nothing stored, link revoked (oauth/deauthorize) {"text":"此 Stripe 帳戶不是使用港幣（HKD）。"}
+05-link-currency-zh-1200.jpeg  blocking=0 warning=3
+PASS R75 account held by another restaurant → "already connected to another restaurant", nothing stored, NOT revoked {"text":"此 Stripe 帳戶已連接到另一間餐廳。"}
+06-link-taken-zh-1200.jpeg  blocking=0 warning=3
+PASS AC-2 restricted account linked → chip Action needed + Stripe reason + "Stripe account linked"; Continue + Link still offered {"status":"需要處理","reason":"Stripe 需要你補充資料，帳戶才可以收款。"}
+07-linked-restricted-zh-1200.jpeg  blocking=0 warning=3
+PASS AC-2 active account linked → chip Active, "Stripe account linked", Link and Create hidden; row active acct_1WalkActive {"status":"已啟用","notice":"已連結 Stripe 帳戶"}
+PASS R73 audit rows: one per link, actor = the admin, provider account ids 2 rows, users 0c55a48f-b097-4e4b-bceb-b03754e18dd7
+PASS R71/R74: states stored by hash only; every state whose return came back is used (6 started, 1 unused = the forged-return one) 6|1|true
+08-linked-active-zh-1200.jpeg  blocking=0 warning=3
+PASS R71 replaying the same return (state + code) → "link has expired", code not traded again, account unchanged {"text":"此連結已過期，請重新開始。","tokenCalls":1}
+09-replay-expired-zh-1200.jpeg  blocking=0 warning=3
+PASS R74 app log ([Payments] lines) has no OAuth code, state or token 13 [Payments] lines
+PASS 0 console errors (the simulated 502 of step 02 excepted) {"real":[],"expected502":1}

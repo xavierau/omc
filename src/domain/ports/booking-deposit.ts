@@ -201,6 +201,12 @@ export interface MerchantPaymentAccountStore extends MerchantPaymentAccountReade
   /** A disconnected (or id-less) row gets a new provider account, back to pending; null when the row is no longer replaceable. */
   relink(input: { restaurantId: string; accountId: string; providerAccountId: string }): Promise<MerchantPaymentAccount | null>
   /**
+   * BOOK-016: a row of this restaurant that is not active (pending, restricted, disconnected or id-less)
+   * takes a LINKED provider account, back to pending; null when the row turned active meanwhile.
+   * Throws when another restaurant holds that provider account (one restaurant per account, threat A4).
+   */
+  replaceUnlessActive(input: { restaurantId: string; accountId: string; providerAccountId: string }): Promise<MerchantPaymentAccount | null>
+  /**
    * Writes a status onto the row only while it still holds `providerAccountId`; null when it no longer does.
    * W6-fix F6: with `eventAt` (the provider event's time) the write also needs `last_webhook_at` to be
    * unset or not newer than it, and stores it there; an older event than the stored one is null.
