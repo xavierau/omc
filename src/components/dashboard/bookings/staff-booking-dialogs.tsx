@@ -250,6 +250,7 @@ const TOAST_KEY: Record<ToastKind, string> = {
   link_copied: 'deposit.linkCopied', link_copy_failed: 'deposit.linkCopyFailed', refunded: 'deposit.refunded',
   refund_started: 'deposit.refundStarted', refund_failed: 'deposit.refundFailed', kept: 'deposit.kept',
   deposit_conflict: 'deposit.conflict', deposit_failed: 'deposit.actionFailed', refunded_elsewhere: 'deposit.refundedElsewhereDone',
+  table_saved: 'table.saved',
 }
 
 const WARN: ReadonlySet<ToastKind> = new Set<ToastKind>([

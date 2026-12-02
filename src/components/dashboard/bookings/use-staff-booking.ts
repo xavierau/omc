@@ -18,7 +18,9 @@ import {
   initialForm,
   requestCheckIn,
   requestDepositMove,
+  saveBookingTable,
   type DepositMove,
+  type TableSaveOutcome,
   type StaffBookingForm,
   type StaffMessage,
   type StaffSaveOutcome,
@@ -53,6 +55,8 @@ export type ToastKind =
   | 'refunded' | 'refund_started' | 'refund_failed' | 'kept' | 'deposit_conflict' | 'deposit_failed'
   // BOOK-017: Refunded another way.
   | 'refunded_elsewhere'
+  // BOOK-022: the Table.
+  | 'table_saved'
 export interface Toast {
   kind: ToastKind
   /** For "Booking added · Sat 21 Nov, 19:00, 6 pax". */
@@ -75,11 +79,14 @@ export interface StaffBookingActions {
   openRefundedElsewhere(booking: BookingItem): void
   copyDepositLink(id: string): Promise<void>
   depositBusy: ReadonlySet<string>
+  /** BOOK-022 (spec AC-1, AC-3): set / change / clear the table; a clash comes back for the control to ask Save anyway. */
+  saveTable(id: string, table: string, confirmClash?: boolean): Promise<TableSaveOutcome>
 }
 
 const NOOP: StaffBookingActions = {
   openNew: () => {}, openEdit: () => {}, openCancel: () => {}, checkIn: async () => {}, checkInBusy: new Set(), checkInRefused: null,
   depositMove: async () => {}, openRefundedElsewhere: () => {}, copyDepositLink: async () => {}, depositBusy: new Set(),
+  saveTable: async () => ({ kind: 'error' }),
 }
 
 /** BOOK-017: the confirm step of "Refunded another way" (an in-app dialog, not a browser confirm). */
@@ -275,6 +282,18 @@ export function useStaffBooking(refetch: () => Promise<void>) {
     await refetch()
   }
 
+  /** BOOK-022: "Table saved" and a reload on save; the control shows a clash or the length error itself. */
+  async function saveTable(id: string, table: string, confirmClash = false): Promise<TableSaveOutcome> {
+    const outcome = await saveBookingTable(id, table, confirmClash)
+    if (outcome.kind === 'saved') {
+      show({ kind: 'table_saved' })
+      await refetch()
+    } else if (outcome.kind === 'booking_off') show({ kind: 'off' })
+    else if (outcome.kind === 'error') show({ kind: 'failed' })
+    else if (outcome.kind === 'not_found') await refetch()
+    return outcome
+  }
+
   const actions: StaffBookingActions = {
     openNew: (date) => open('new', null, date),
     openEdit: (booking) => open('edit', booking, booking.bookingDate),
@@ -286,6 +305,7 @@ export function useStaffBooking(refetch: () => Promise<void>) {
     openRefundedElsewhere: deposit.openElsewhere,
     copyDepositLink: deposit.copyLink,
     depositBusy: deposit.busy,
+    saveTable,
   }
 
   return {

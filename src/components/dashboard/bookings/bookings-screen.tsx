@@ -14,6 +14,8 @@
  * BOOK-013: staff add / edit / cancel (StaffBookingContext: the form, rules
  * prompt, cancel dialog, toast), the Today view with search, sort and
  * Arrived, and "Bookings are off" when the restaurant's booking mode is off.
+ * BOOK-022: the Day view (day navigation, its own Show cancelled in place of
+ * the filters, the capacity day for its bands); a month day opens it.
  */
 import { useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -35,7 +37,8 @@ import { BookingsCalendar } from './bookings-calendar'
 import { BookingsFilters } from './bookings-filters'
 import { BookingsHeader } from './bookings-header'
 import { BookingsTable } from './bookings-table'
-import { CalendarNav, TableRangeControl } from './bookings-toolbar'
+import { CalendarNav, DayNav, TableRangeControl } from './bookings-toolbar'
+import { BookingsDayView } from './bookings-day-view'
 import { useBookingsPage } from './use-bookings-page'
 import { MemberDetailPanel } from '@/components/dashboard/member-detail-panel'
 import { MemberLinkNoticeLine } from './booking-member'
@@ -99,8 +102,9 @@ function BookingsOn() {
   const page = useBookingsPage()
   const { data, pendingCount, isLoading, error, refetch } = useBookings(page.range)
   const calendar = page.view === 'calendar'
+  const dayView = page.view === 'day'
   const todayView = useBookingsToday()
-  const capacity = useBookingCapacity(calendar ? page.selected : null, calendar && !page.isPhone ? gridRange(page.selected) : null)
+  const capacity = useBookingCapacity(calendar || dayView ? page.selected : null, calendar && !page.isPhone ? gridRange(page.selected) : null)
   const { reload: reloadCapacity } = capacity
   const { refetch: refetchToday } = todayView
   const refetchAll = useCallback(async () => {
@@ -117,6 +121,8 @@ function BookingsOn() {
   const actions = { busyIds: rows.busyIds, undelivered: rows.undelivered, onDecide: rows.onDecide, onNoShow: rows.onNoShow }
   const nav = calendar ? (
     <CalendarNav selected={page.selected} isPhone={page.isPhone} onShift={page.shift} onToday={page.goToday} />
+  ) : dayView ? (
+    <DayNav selected={page.selected} onShift={page.shift} onToday={page.goToday} />
   ) : (
     <TableRangeControl range={page.tableRange} onRange={page.setTableRange} />
   )
@@ -127,11 +133,11 @@ function BookingsOn() {
       <div className="space-y-5">
         <BookingsHeader
           view={page.view} pendingCount={pendingCount} today={page.today} onView={page.setView} onShowPending={page.showPending}
-          onNew={() => staff.actions.openNew(calendar ? page.selected : page.today)}
+          onNew={() => staff.actions.openNew(calendar || dayView ? page.selected : page.today)}
         />
         <div className={page.view === 'today' ? 'hidden' : 'flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between'}>
           {nav}
-          {lists.filtersShown ? (
+          {lists.filtersShown && !dayView ? (
             <BookingsFilters
               status={page.status} counts={lists.counts} query={page.query} showSearch
               onStatus={page.setStatus} onQuery={page.setQuery}
@@ -154,10 +160,15 @@ function BookingsOn() {
         ) : calendar ? (
           <BookingsCalendar
             bookings={lists.shown} monthEmpty={lists.scopeEmpty} dayHidden={lists.dayHidden} selected={page.selected} today={page.today}
-            isPhone={page.isPhone} onSelect={page.select} {...actions}
+            isPhone={page.isPhone} onSelect={page.select} onOpenDay={page.openDay} {...actions}
             capacity={<DayCapacity capacity={capacity} bookings={all} date={page.selected} />} footer={prompt} badges={capacity.badges}
             holds={data?.holds}
           />
+        ) : dayView ? (
+          <>
+            {prompt}
+            <BookingsDayView date={page.selected} bookings={all} capacity={capacity.day} isPhone={page.isPhone} {...actions} />
+          </>
         ) : (
           <>
             {prompt}

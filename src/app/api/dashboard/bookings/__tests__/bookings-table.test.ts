@@ -129,11 +129,12 @@ describe('PATCH table: the clash warning (AC-3)', () => {
     const other = seed({ bookingTime: '18:30', tableLabel: 't3', name: '陳生', partySize: 4 })
     const row = seed({ bookingTime: '19:00' })
     const res = await patch(row.id, { table: 'T3' })
-    expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ error: 'table_clash', clashes: [{ id: other.id, time: '18:30', name: '陳生', partySize: 4, table: 't3' }] })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ saved: false, clashes: [{ id: other.id, time: '18:30', name: '陳生', partySize: 4, table: 't3' }] })
     expect(row.tableLabel ?? null).toBeNull()
     const anyway = await patch(row.id, { table: 'T3', confirmClash: true })
     expect(anyway.status).toBe(200)
+    expect(await anyway.json()).toMatchObject({ saved: true, booking: { id: row.id, tableLabel: 'T3' } })
     expect(row.tableLabel).toBe('T3')
   })
 
@@ -142,27 +143,28 @@ describe('PATCH table: the clash warning (AC-3)', () => {
     seed({ bookingTime: '19:00', tableLabel: 'T3', bookingDate: '2026-12-11' })
     seed({ bookingTime: '19:00', tableLabel: 'T3', status: 'cancelled' })
     const row = seed({ bookingTime: '19:00' })
-    expect((await patch(row.id, { table: 'T3' })).status).toBe(200)
+    expect(await (await patch(row.id, { table: 'T3' })).json()).toMatchObject({ saved: true })
   })
 
   it('不限: only the same slot clashes', async () => {
     config = { ...config, bookingHours: { ...config.bookingHours!, tableMinutes: null } }
     seed({ bookingTime: '19:30', tableLabel: 'T3' })
     const row = seed({ bookingTime: '19:00' })
-    expect((await patch(row.id, { table: 'T3' })).status).toBe(200)
+    expect(await (await patch(row.id, { table: 'T3' })).json()).toMatchObject({ saved: true })
     const late = seed({ bookingTime: '19:30' })
-    expect((await patch(late.id, { table: 'T3' })).status).toBe(409)
+    expect(await (await patch(late.id, { table: 'T3' })).json()).toMatchObject({ saved: false })
   })
 
   it('another restaurant’s tables never clash (the read is scoped)', async () => {
     seed({ restaurantId: B, bookingTime: '19:00', tableLabel: 'T3' })
     const row = seed()
-    expect((await patch(row.id, { table: 'T3' })).status).toBe(200)
+    expect(await (await patch(row.id, { table: 'T3' })).json()).toMatchObject({ saved: true })
   })
 
   it('clearing a table never checks for a clash', async () => {
     seed({ tableLabel: 'T3' })
     const row = seed({ tableLabel: 'T3' })
-    expect((await patch(row.id, { table: '' })).status).toBe(200)
+    expect(await (await patch(row.id, { table: '' })).json()).toMatchObject({ saved: true })
+    expect(row.tableLabel).toBeNull()
   })
 })

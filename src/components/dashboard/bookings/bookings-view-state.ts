@@ -18,8 +18,8 @@ import {
   type TodaySortKey,
 } from '@/domain/services/booking-today-sort'
 
-/** BOOK-013: Today joins (first; the default on a phone). */
-export const BOOKINGS_VIEWS = ['today', 'calendar', 'table'] as const
+/** BOOK-013: Today joins (first; the default on a phone). BOOK-022: Day, next to Calendar. */
+export const BOOKINGS_VIEWS = ['today', 'calendar', 'day', 'table'] as const
 export type BookingsView = (typeof BOOKINGS_VIEWS)[number]
 export type TableRange = 'upcoming' | 'past' | 'pending'
 
@@ -52,6 +52,8 @@ export function fetchRange(view: BookingsView, selected: string, range: TableRan
   // BOOK-013: Today reads its own list (/today); the pending count still comes from this one.
   if (view === 'today') return { from: today, to: today }
   if (view === 'calendar') return gridRange(selected)
+  // BOOK-022 (plan: one query per date): the Day view reads its one date.
+  if (view === 'day') return { from: selected, to: selected }
   return range === 'pending' ? { status: 'pending' } : tableRangeDates(range, today)
 }
 
@@ -72,8 +74,9 @@ export function resolveTodaySort(sort: string | null, dir: string | null): Today
 /** The Today view's query string with its sort, so a reload keeps it. */
 export const todaySortSearch = (sort: TodaySort): string => `view=today&sort=${sort.key}&dir=${sort.dir}`
 
-/** Desktop prev/next: the next month's 1st, or today when that month holds today. Phone: a week. */
-export function stepSelected(selected: string, direction: 1 | -1, byWeek: boolean, today: string): string {
+/** Desktop prev/next: the next month's 1st, or today when that month holds today. Phone: a week. BOOK-022 Day view: a day. */
+export function stepSelected(selected: string, direction: 1 | -1, byWeek: boolean, today: string, byDay = false): string {
+  if (byDay) return addDays(selected, direction)
   if (byWeek) return addDays(selected, 7 * direction)
   const first = shiftMonth(selected, direction)
   return monthKey(first) === monthKey(today) ? today : first

@@ -14,7 +14,7 @@ import { decideBookingRequest } from '@/application/booking/decide-booking-reque
 import { bookingMessageFor } from '@/application/booking/booking-message-for'
 import { buildBookingText, buildBookingTemplateParams } from '@/domain/services/booking-message'
 import { agentBookingStatusView } from '@/domain/services/agent-booking'
-import { buildAgentBookingOpenApi, buildPoppyJson } from '@/domain/services/poppy-documents'
+import { buildAgentBookingOpenApi, buildCollectionStatement, buildPoppyJson } from '@/domain/services/poppy-documents'
 import { bookingSkill } from '@/application/agent/skills/booking-skill'
 import { AGENT_TOOL_NAMES, DEFAULT_DISCLOSURE_TEXT } from '@/domain/value-objects/agent-config'
 import { EMPTY_BOOKING_HOURS } from '@/domain/value-objects/booking-hours'
@@ -57,7 +57,7 @@ describe('AC-2: WhatsApp message builders never carry the table', () => {
     const input = await bookingMessageFor({ settings: { getRestaurant: async () => ({ name: 'OMC', logoUrl: null, whatsappNumber: null }) } }, booking(), 'confirmed')
     expect(leaks(input)).toBe(false)
     for (const kind of KINDS) {
-      for (const language of ['zh_HK', 'en'] as const) expect(leaks(buildBookingText(kind, language, input.details))).toBe(false)
+      for (const language of ['zh_hk', 'en'] as const) expect(leaks(buildBookingText(kind, language, input.details))).toBe(false)
     }
     expect(leaks(buildBookingTemplateParams(input.details))).toBe(false)
   })
@@ -125,9 +125,9 @@ describe('AC-2: personal agents (PAP), poppy.json and the OpenAPI document', () 
     const poppy = buildPoppyJson({ restaurantName: 'OMC', websiteHost: 'omc.example', openApiUrl: 'https://x.example/openapi.json' })
     expect(leaks(poppy)).toBe(false)
     const doc = buildAgentBookingOpenApi({
-      restaurantName: 'OMC', apiBaseUrl: 'https://x.example/api/poppy/p1', maxPartySize: 8, statement: 'statement',
+      restaurantName: 'OMC', apiBaseUrl: 'https://x.example/api/poppy/p1', maxPartySize: 8, statement: buildCollectionStatement('OMC', 'https://x.example/privacy'),
       booking: { hours: { ...EMPTY_BOOKING_HOURS, scheduleEnabled: true, tableMinutes: 120 }, today: '2026-11-20' }, deposit: null,
-    } as Parameters<typeof buildAgentBookingOpenApi>[0])
+    })
     expect(leaks(doc)).toBe(false)
     expect(tableProperties(doc)).toEqual([])
   })

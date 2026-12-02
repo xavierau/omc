@@ -125,7 +125,7 @@ describe('BookingsScreen (BOOK-013)', () => {
     const markup = render()
     expect(markup).toContain('data-testid="booking-new-button"')
     expect(markup).toContain('data-testid="booking-day-new-button"')
-    for (const v of ['today', 'calendar', 'table']) expect(markup).toContain(`data-testid="bookings-view-${v}"`)
+    for (const v of ['today', 'calendar', 'day', 'table']) expect(markup).toContain(`data-testid="bookings-view-${v}"`)
   })
 
   it('?view=today renders the Today view (search, sort, counters; no Scan) instead of the calendar', () => {

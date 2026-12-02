@@ -13,6 +13,7 @@
  * BOOK-017 R1 (L1): every column fits at 1280 px with the sidebar open, nothing cut: the deposit badge
  * may wrap (the status cell keeps a floor so short badges stay on one line), the actions cell has a
  * bounded width and its buttons wrap, cells use px-2.
+ * BOOK-022: the staff-only Table under the party size.
  */
 import { useTranslations } from 'next-intl'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -36,6 +37,7 @@ import { BookingSource } from './booking-source'
 import { DayHeading } from './booking-day-heading'
 import { ArrivedAction, BookingRowMenu, CheckInRefusedLine, StaffSourceBadge } from './booking-staff-controls'
 import { DepositActions, DepositBadge } from './booking-deposit'
+import { TableBadge } from './booking-table-control'
 import type { DayGroup } from './booking-groups'
 
 export interface BookingGroupsProps extends BookingActionProps {
@@ -53,7 +55,10 @@ function BookingTableRow({ booking, busyIds, undelivered, onDecide, onNoShow }: 
         <MemberLinkControl booking={booking} />
       </TableCell>
       <TableCell className="text-muted-foreground"><PhoneLink phone={booking.phone} /></TableCell>
-      <TableCell className="tabular-nums">{booking.partySize}</TableCell>
+      <TableCell className="whitespace-normal tabular-nums">
+        {booking.partySize}
+        <TableBadge booking={booking} className="mt-1 flex w-fit max-w-24" />
+      </TableCell>
       <TableCell className="min-w-44">
         <span className="flex flex-wrap items-center gap-1.5">
           <BookingStatusBadge booking={booking} />

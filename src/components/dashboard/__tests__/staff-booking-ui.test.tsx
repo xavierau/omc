@@ -47,6 +47,7 @@ const booking = (over: Partial<BookingItem> = {}): BookingItem => ({
 const actions: StaffBookingActions = {
   openNew: vi.fn(), openEdit: vi.fn(), openCancel: vi.fn(), checkIn: vi.fn(async () => {}), checkInBusy: new Set(), checkInRefused: null,
   depositMove: vi.fn(async () => {}), openRefundedElsewhere: vi.fn(), copyDepositLink: vi.fn(async () => {}), depositBusy: new Set(),
+  saveTable: vi.fn(async () => ({ kind: 'error' as const })),
 }
 const noop = () => {}
 const rowProps = { busyIds: new Set<string>(), undelivered: new Set<string>(), onDecide: noop }

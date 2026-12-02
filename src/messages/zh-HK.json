@@ -1587,7 +1587,10 @@
         "campaign": "推廣活動",
         "agent": "AI 助理",
         "staff": "職員"
-      }
+      },
+      "day": "單日",
+      "prevDay": "前一日",
+      "nextDay": "後一日"
     },
     "viewMember": "查看會員資料",
     "linkMember": "連結會員",
@@ -1808,6 +1811,29 @@
       "toastSent": "已儲存訂座 · 已發送付款連結",
       "toastNotSent": "已儲存訂座 · 未能發送連結，請自行分享",
       "toastUnavailable": "付款服務暫時未能使用，未有儲存任何資料。"
+    },
+    "day": {
+      "open": "打開 {date} 的單日檢視",
+      "dayView": "單日檢視",
+      "showCancelled": "顯示已取消",
+      "closed": "今日休息",
+      "noBookings": "未有訂座",
+      "detail": "訂座",
+      "closeDetail": "關閉訂座"
+    },
+    "table": {
+      "label": "枱",
+      "set": "枱號",
+      "change": "更改枱號 {table}",
+      "inputLabel": "枱號",
+      "placeholder": "例如 T3 或 T1+T2",
+      "save": "儲存",
+      "cancel": "取消",
+      "saved": "已儲存枱號",
+      "tooLong": "最多 {max} 個字（現有 {count} 個）",
+      "clash": "{table} 已有 {time} {name}（{party} 位）的訂座",
+      "noName": "客人",
+      "saveAnyway": "仍然儲存"
     }
   },
   "bookingSettings": {
