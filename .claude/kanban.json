@@ -2042,6 +2042,39 @@
           "status": "review",
           "updated": "2026-12-02",
           "pr": "https://github.com/xavierau/omc/pull/250"
+        },
+        {
+          "id": "BOOK-021",
+          "title": "Deposits release switch: DEPOSITS_ENABLED (off | all | restaurant ids)",
+          "description": "POC (owner 2026-12-02: 'a .env toggle to control the deposit feature release'; 1y build it, 2a per-restaurant list allowed). One server-only env var, fail closed, read once at start-up (restart to change). Off for a restaurant = today's production booking on every channel (no Payments/Deposit blocks, no deposit line or redirect on /b, AI agent and PAP documents say nothing of deposits, staff create without Require deposit, no deposit request template); payments settings routes 404; settings PUT keeps the stored rule. /p and the Stripe webhook 404 only while off everywhere and no deposit in flight. Money in flight ignores the switch. No migration.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments",
+            "release",
+            "fullstack",
+            "poc"
+          ],
+          "related": [
+            "kanban:BOOK-014",
+            "kanban:BOOK-016",
+            "kanban:BOOK-017",
+            "kanban:BOOK-018",
+            "kanban:BOOK-019"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-021-deposits-release-switch",
+            "threats/2026-12-02-book-021-deposits-release-switch",
+            "plans/2026-12-02-book-021-deposits-release-switch",
+            "artifacts/2026-12-02-book-021-deposits-switch-impl",
+            "reviews/2026-12-02-book-021-code-review",
+            "artifacts/evidence/2026-12-02-book-021/walk-log",
+            "artifacts/2026-12-02-book-021-handoff"
+          ],
+          "branch": "feature/book-021-deposits-switch",
+          "status": "review",
+          "updated": "2026-12-02",
+          "pr": "https://github.com/xavierau/omc/pull/254"
         }
       ]
     },

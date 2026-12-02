@@ -1,0 +1,3 @@
+# DEPOSITS_ENABLED unset, no booking_deposits rows: 0
+GET /p/<43-char token> -> 404 cache-control=no-store, max-age=0
+POST /api/webhooks/payments/stripe -> 404

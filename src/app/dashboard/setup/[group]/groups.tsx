@@ -17,6 +17,8 @@ import { getBookingConfig } from '@/infrastructure/supabase/repositories/booking
 import { withoutPastSpecialDates } from '@/domain/value-objects/booking-hours'
 import { hongKongToday } from '@/domain/services/booking-submission'
 import { getAgentSettings } from '@/infrastructure/supabase/repositories/agent-config-repository'
+import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
+import { DEPOSIT_RULE_OFF } from '@/domain/value-objects/deposit-rule'
 
 // CAMP-016: the sections that were stacked on /dashboard/setup, moved
 // unchanged into their groups (each keeps its own Save).
@@ -74,19 +76,23 @@ export async function MessagesGroup({ restaurantId }: GroupProps) {
   )
 }
 
-/** BOOK-009 (spec S1.4): special dates already past drop out of the form, so a re-save never fails on them. */
-async function bookingSettingsFormConfig(restaurantId: string) {
+/**
+ * BOOK-009 (spec S1.4): special dates already past drop out of the form, so a re-save never fails on them.
+ * BOOK-021: while DEPOSITS_ENABLED leaves the restaurant off, the form gets the deposit rule as off (the stored one is kept).
+ */
+async function bookingSettingsFormConfig(restaurantId: string, deposits: boolean) {
   const config = await getBookingConfig(restaurantId)
   const hours = config.bookingHours ? withoutPastSpecialDates(config.bookingHours, hongKongToday(new Date())) : null
-  return { ...config, bookingHours: hours }
+  return { ...config, bookingHours: hours, ...(deposits ? {} : { deposit: DEPOSIT_RULE_OFF }) }
 }
 
 /** Admin-only; the page refuses the group for other roles before this renders. */
 export async function BookingsGroup({ restaurantId }: GroupProps) {
+  const deposits = depositsEnabledFor(restaurantId)
   return (
     <div className="space-y-6">
       <GroupTitle id="bookings" />
-      <BookingSettingsSection initialConfig={await bookingSettingsFormConfig(restaurantId)} />
+      <BookingSettingsSection initialConfig={await bookingSettingsFormConfig(restaurantId, deposits)} deposits={deposits} />
       <Separator />
       {/* AGENT-001: a read error renders the section's error state, never a form primed with defaults. */}
       <AgentSettingsSection initial={await getAgentSettings(restaurantId).catch(() => null)} />

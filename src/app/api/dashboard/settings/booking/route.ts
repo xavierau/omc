@@ -25,6 +25,10 @@
  * `payment_account_not_active` otherwise (R52, AC-4). A rule already on stays
  * savable when the account later goes inactive (deposits are then paused by
  * startDeposit), so other edits and turning it off are never blocked.
+ * BOOK-021 (spec AC-2; threat R79): for a restaurant DEPOSITS_ENABLED leaves
+ * off, a PUT never stores deposit fields (the stored rule stays as it was and
+ * returns when the switch is on again) and answers with the rule shown as off;
+ * the message list has no deposit request (booking-template-deps).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
@@ -43,6 +47,8 @@ import { summarizeInWindow } from '@/domain/services/agent-booking'
 import { activeSchedule, withoutPastSpecialDates } from '@/domain/value-objects/booking-hours'
 import { findPaymentAccountForRestaurant } from '@/infrastructure/supabase/repositories/merchant-payment-account-repository'
 import { isChargeable } from '@/domain/entities/merchant-payment-account'
+import { DEPOSIT_RULE_OFF } from '@/domain/value-objects/deposit-rule'
+import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
 
 /**
  * BOOK-009: the hours as the form loads them, and their summary in both
@@ -58,6 +64,19 @@ function hoursView(config: BookingConfig) {
     ? { zh_hk: summarizeInWindow(schedule, config.maxPartySize, 'zh_hk', today), en: summarizeInWindow(schedule, config.maxPartySize, 'en', today) }
     : null
   return { bookingHours: hours, summary }
+}
+
+/** BOOK-021: an off restaurant's saved settings come back with the deposit rule shown as off (the stored one is kept). */
+function shownConfig(config: BookingConfig, deposits: boolean): BookingConfig {
+  return deposits ? config : { ...config, deposit: DEPOSIT_RULE_OFF }
+}
+
+/** BOOK-021 (R79): an off restaurant's PUT carries no deposit fields to the parser, so the stored rule is kept. */
+function withoutDepositFields(body: unknown, deposits: boolean): unknown {
+  if (deposits || !body || typeof body !== 'object' || Array.isArray(body)) return body
+  const rest = { ...(body as Record<string, unknown>) }
+  delete rest.deposit
+  return rest
 }
 
 function authError(error: unknown) {
@@ -119,15 +138,16 @@ export async function PUT(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: 'invalid_json' }, { status: 400 })
     }
+    const deposits = depositsEnabledFor(ctx.restaurantId)
     const current = await getBookingConfig(ctx.restaurantId)
-    const result = parseBookingSettings(body, current, hongKongToday(new Date()))
+    const result = parseBookingSettings(withoutDepositFields(body, deposits), current, hongKongToday(new Date()))
     if (!result.ok) return NextResponse.json({ error: 'invalid', fields: result.errors }, { status: 400 })
     if (await depositNeedsAccount(ctx.restaurantId, current, result.config)) {
       return NextResponse.json({ error: 'payment_account_not_active' }, { status: 409 })
     }
     await saveBookingSettings(ctx.restaurantId, result.config)
     const templates = await templatesAfterSave(ctx.restaurantId, result.config)
-    return NextResponse.json({ success: true, config: result.config, templates })
+    return NextResponse.json({ success: true, config: shownConfig(result.config, deposits), templates })
   } catch (error) {
     const denied = authError(error)
     if (denied) return denied

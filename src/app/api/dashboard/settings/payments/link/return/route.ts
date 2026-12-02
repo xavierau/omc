@@ -7,11 +7,13 @@
  * Settings → Booking with an outcome marker, and never echoes the code.
  *
  * 303 → /dashboard/setup/bookings?payments=<outcome> · 401 / 403.
+ * BOOK-021 (R79): 404 for a restaurant DEPOSITS_ENABLED leaves off.
  */
 import { NextResponse, type NextRequest } from 'next/server'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { requireTenantAdmin } from '@/infrastructure/supabase/guards/require-tenant-admin'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
+import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
 import { linkPaymentAccountDeps } from '@/application/payments/payment-deps'
 import { completePaymentLink, linkLandingPath, type PaymentLinkOutcome } from '@/application/payments/link-payment-account'
 import { appBaseUrl } from '@/infrastructure/config/app-url'
@@ -38,6 +40,8 @@ function landing(request: NextRequest, outcome: PaymentLinkOutcome) {
 export async function GET(request: NextRequest) {
   try {
     const ctx = await getTenantContext()
+    // BOOK-021 (R79): no payments settings for a restaurant DEPOSITS_ENABLED leaves off.
+    if (!depositsEnabledFor(ctx.restaurantId)) return NextResponse.json({ error: 'not_found' }, { status: 404 })
     requireTenantAdmin(ctx)
     const { outcome } = await completePaymentLink(linkPaymentAccountDeps(), {
       userId: ctx.userId,

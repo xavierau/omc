@@ -19,6 +19,7 @@ import { agentAndStaffPaidHook } from '@/application/payments/notify-agent-depos
 import { processPaymentWebhook } from '@/application/payments/process-payment-webhook'
 import { expireDeposits } from '@/application/payments/expire-deposits'
 import { FakeAgentBookingStore, FakeAgentDirectory, scriptedSecrets } from './fake-agent-booking'
+import { depositGatedAccounts } from '@/application/payments/deposits-release'
 
 const R = 'rest-a'
 const PID = 'A'.repeat(32)
@@ -193,5 +194,27 @@ describe('AC-10 PAP: the code step with a deposit', () => {
     })
     expect(result).toMatchObject({ ok: false, reason: 'invalid', errors: { deposit: 'unknown_field', amount: 'unknown_field' } })
     expect(store.rows).toHaveLength(0)
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (active account + rule on)', () => {
+  it('PAP verify: pending + "received" as today; no deposit, no link text, status without deposit fields', async () => {
+    verifyDeps = { ...verifyDeps, deposit: { ...verifyDeps.deposit!, accounts: depositGatedAccounts(pay.accounts, () => false) } }
+    const created = await create()
+    expect(await verify()).toEqual({ handled: true })
+    expect(store.rows.find((r) => r.id === created.booking_id)?.status).toBe('pending')
+    expect(pay.ledger.deposits.size).toBe(0)
+    expect(sender.sent.map((m) => m.kind)).toEqual(['received'])
+    expect(texts.join('\n')).not.toMatch(/deposit|訂金|Stripe/i)
+    const read = await status(created.booking_id, created.status_token)
+    expect(read).toMatchObject({ ok: true, view: { status: 'pending' } })
+    expect(JSON.stringify(read)).not.toMatch(/deposit|payment_url/)
+  })
+
+  it('switched on for this restaurant only: the same verify holds the deposit (the gate passes the account through)', async () => {
+    verifyDeps = { ...verifyDeps, deposit: { ...verifyDeps.deposit!, accounts: depositGatedAccounts(pay.accounts, (id) => id === R) } }
+    const created = await create()
+    await verify()
+    expect(store.rows.find((r) => r.id === created.booking_id)?.status).toBe('awaiting_deposit')
   })
 })

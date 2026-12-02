@@ -219,6 +219,11 @@ export interface MerchantPaymentAccountReader {
   findForRestaurant(restaurantId: string): Promise<MerchantPaymentAccount | null>
 }
 
+/** BOOK-021 (R78): whether any restaurant has a deposit that is not final (NON_FINAL_DEPOSIT_STATUSES). */
+export interface DepositActivityReader {
+  hasNonFinal(): Promise<boolean>
+}
+
 /**
  * BOOK-014 W2 (R52, R58): the onboarding routes and the provider's account
  * events write the account. A provider account id is created server side and

@@ -94,6 +94,14 @@ export function bookingToolsForMode(mode: BookingMode | null, agentMode: AgentRu
 /** The only arguments propose_booking reads; anything else the model sends is dropped (R12). */
 const PROPOSAL_FIELDS = ['date', 'time', 'partySize', 'name', 'notes'] as const
 
+const CREATE_REQUEST_DESCRIPTION =
+  'Send the booking you proposed with propose_booking to the restaurant, only after the diner has agreed to your read-back in a later message. When the diner\'s message agrees, call this directly: do not propose again (proposing again restarts the confirmation). Takes no arguments: it sends exactly the last proposal. The booking is a request: restaurant staff confirm or decline it and the diner gets a WhatsApp update.'
+const CREATE_REQUEST_DEPOSIT_SENTENCE =
+  'When the restaurant asks a deposit, the booking is held instead and the diner gets a payment link; it goes to the restaurant once paid.'
+
+/** BOOK-021 (spec AC-2): create_booking_request as it reads for a restaurant DEPOSITS_ENABLED leaves off (no deposit sentence). */
+export const CREATE_REQUEST_WITHOUT_DEPOSITS: AgentToolDeclaration = { name: 'create_booking_request', description: CREATE_REQUEST_DESCRIPTION }
+
 export const AGENT_BOOKING_TOOL_DECLARATIONS: Record<AgentBookingToolName, AgentToolDeclaration> = {
   propose_booking: {
     name: 'propose_booking',
@@ -113,8 +121,7 @@ export const AGENT_BOOKING_TOOL_DECLARATIONS: Record<AgentBookingToolName, Agent
   },
   create_booking_request: {
     name: 'create_booking_request',
-    description:
-      'Send the booking you proposed with propose_booking to the restaurant, only after the diner has agreed to your read-back in a later message. When the diner\'s message agrees, call this directly: do not propose again (proposing again restarts the confirmation). Takes no arguments: it sends exactly the last proposal. The booking is a request: restaurant staff confirm or decline it and the diner gets a WhatsApp update. When the restaurant asks a deposit, the booking is held instead and the diner gets a payment link; it goes to the restaurant once paid.',
+    description: `${CREATE_REQUEST_DESCRIPTION} ${CREATE_REQUEST_DEPOSIT_SENTENCE}`,
   },
   get_booking_link: {
     name: 'get_booking_link',

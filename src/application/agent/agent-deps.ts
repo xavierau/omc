@@ -21,6 +21,7 @@ import { bookingMessageSender, members } from '@/application/booking/booking-dep
 import { bookingRoomStore } from '@/infrastructure/supabase/repositories/booking-room-repository'
 import { bookingDepositStore } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { depositChannelPorts, startDepositDeps } from '@/application/payments/payment-deps'
+import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
 import type { AdmitAgentDeps, AgentLogFn } from './admit-inbound-for-agent'
 import type { AgentBookingWorkerDeps, AgentWorkerDeps } from './process-agent-reply'
 import type { PurgeAgentDeps } from './purge-agent-messages'
@@ -59,6 +60,8 @@ function agentBookingWorkerDeps(): AgentBookingWorkerDeps {
     room: bookingRoomStore,
     // BOOK-014 W5 (spec AC-9): the deposit hold and link on create; deposit bookings are not changed by chat.
     deposit: { ...depositChannelPorts, start: startDepositDeps(), deposits: bookingDepositStore },
+    // BOOK-021: no deposit sentence in the tool descriptions while the switch leaves the tenant off.
+    depositsEnabledFor,
     // R24: the diner just wrote, so the service window is open; a closed one is a failed send.
     notifyText: async (restaurantId, phone, text) => {
       const phoneNumberId = await getRestaurantPhoneNumberId(restaurantId)

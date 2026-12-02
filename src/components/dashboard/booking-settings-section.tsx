@@ -13,6 +13,7 @@
  * BOOK-010 S1: the guest limits ride in the same form and Save.
  * BOOK-014 W2: in Simple mode, Payments (connect the restaurant's Stripe
  * account) and 訂金 Deposit (the rule, same Save) follow the hours blocks.
+ * BOOK-021: only while DEPOSITS_ENABLED has the restaurant on (`deposits`).
  */
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -27,9 +28,7 @@ import { BookingTemplateEditor } from './booking-template-editor'
 import { BookingAgentSettings } from './booking-agent-settings'
 import { BookingHoursBlocks } from './booking-settings/booking-hours-blocks'
 import { errorCount } from './booking-settings/hours-errors'
-import { PaymentsBlock } from './booking-settings/payments-block'
-import { DepositBlock } from './booking-settings/deposit-block'
-import { paymentsActive, usePaymentAccount } from '@/hooks/use-payment-account'
+import { DepositSettings } from './booking-settings/deposit-settings'
 import { BOOKING_RULES_MAX_CHARS, type BookingConfig, type BookingMode } from '@/domain/value-objects/booking-config'
 
 const MODES: BookingMode[] = ['off', 'simple', 'external']
@@ -99,7 +98,7 @@ function NotSavedNotice({ errors }: { errors: Record<string, string> }) {
   return count > 0 ? <p data-testid="booking-settings-not-saved" role="alert" className="text-xs text-destructive">{t('notSaved', { count })}</p> : null
 }
 
-export function BookingSettingsSection({ initialConfig }: { initialConfig: BookingConfig }) {
+export function BookingSettingsSection({ initialConfig, deposits = false }: { initialConfig: BookingConfig; deposits?: boolean }) {
   const t = useTranslations('bookingSettings')
   const { form, update, save: saveForm, saving, outcome } = useBookingSettings(initialConfig)
   // BOOK-009: Preview shows the last SAVED settings; track them to warn about unsaved edits.
@@ -121,7 +120,6 @@ export function BookingSettingsSection({ initialConfig }: { initialConfig: Booki
   const { loading, summary } = useBookingSettingsSummaryState(summaryVersion)
   const saved = outcome?.kind === 'saved'
   const messages = useBookingTemplateOverview(summary, outcome)
-  const payments = usePaymentAccount()
   return (
     <Card data-testid="booking-settings-section">
       <CardHeader>
@@ -144,12 +142,8 @@ export function BookingSettingsSection({ initialConfig }: { initialConfig: Booki
             onLimit={(field, v) => update(field, v)}
             summary={summary?.hoursSummary ?? null} dirty={dirty} depositsAvailable={!payments.loading && paymentsActive(payments.account)} />
         ) : null}
-        {form.mode === 'simple' ? (
-          <>
-            <PaymentsBlock payments={payments} />
-            <DepositBlock deposit={form.deposit} onChange={(d) => update('deposit', d)} active={payments.loading ? null : paymentsActive(payments.account)}
-              currency={payments.account?.currency ?? 'HKD'} errors={errors} blocked={outcome?.kind === 'deposit_blocked'} />
-          </>
+        {form.mode === 'simple' && deposits ? (
+          <DepositSettings deposit={form.deposit} onChange={(d) => update('deposit', d)} errors={errors} blocked={outcome?.kind === 'deposit_blocked'} />
         ) : null}
         {form.mode !== 'off' ? <BookingRulesField form={form} update={update} error={errors.bookingRules} /> : null}
         {form.mode === 'simple' ? (

@@ -17,10 +17,10 @@ vi.mock('@/hooks/use-booking-availability', () => ({
 vi.mock('@/hooks/use-booking-template-overview', () => ({
   useBookingTemplateOverview: () => ({ templates: null, editor: null, editingKind: null, toggle: () => {}, close: () => {}, onSaved: () => {} }),
 }))
-const payments = vi.hoisted(() => ({ value: null as unknown }))
+const payments = vi.hoisted(() => ({ value: null as unknown, reads: 0 }))
 vi.mock('@/hooks/use-payment-account', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/use-payment-account')>()
-  return { ...actual, usePaymentAccount: () => payments.value }
+  return { ...actual, usePaymentAccount: () => (payments.reads++, payments.value) }
 })
 
 import { BookingSettingsSection } from '../booking-settings-section'
@@ -41,10 +41,13 @@ function setPayments(account: PaymentAccountView | null, patch: Record<string, u
   }
 }
 const simple = (patch: Partial<BookingConfig> = {}): BookingConfig => ({ ...structuredClone(DEFAULT_BOOKING_CONFIG), mode: 'simple', ...patch })
-const render = (config: BookingConfig = simple()) => renderToStaticMarkup(<BookingSettingsSection initialConfig={config} />)
+const render = (config: BookingConfig = simple()) => renderToStaticMarkup(<BookingSettingsSection initialConfig={config} deposits />)
 const toggleTag = (html: string) => /<button[^>]*data-testid="booking-settings-deposit-toggle"[^>]*>/.exec(html)?.[0] ?? ''
 
-beforeEach(() => setPayments(null))
+beforeEach(() => {
+  payments.reads = 0
+  setPayments(null)
+})
 
 describe('Payments block (AC-1, AC-2)', () => {
   it('no account: chip "Not connected", admin gets Connect Stripe', () => {
@@ -194,5 +197,23 @@ describe('payment account helpers', () => {
     expect(parsePaymentAccount({ account: view('active'), canManage: false })?.account?.status).toBe('active')
     expect(parsePaymentAccount({ account: { status: 'weird' }, canManage: true })).toBeNull()
     expect(parsePaymentAccount({ error: 'x' })).toBeNull()
+  })
+})
+
+describe('BOOK-021 (spec AC-2): DEPOSITS_ENABLED leaves the restaurant off', () => {
+  it('no Payments or Deposit block and the payment account is not read, even with an active account and a rule on', () => {
+    setPayments(view('active'))
+    const html = renderToStaticMarkup(<BookingSettingsSection initialConfig={simple({ deposit: RULE })} />)
+    expect(html).not.toMatch(/booking-settings-payment|booking-settings-deposit/)
+    expect(html).not.toMatch(/bookingSettings\.(payments|deposit)\./)
+    expect(payments.reads).toBe(0)
+    expect(html).toContain('data-testid="booking-settings-save"')
+  })
+
+  it('on (deposits) -> both blocks, as on develop', () => {
+    setPayments(view('active'))
+    const html = render(simple({ deposit: RULE }))
+    expect(html).toContain('data-testid="booking-settings-deposit-toggle"')
+    expect(html).toMatch(/data-testid="booking-settings-payment-status"/)
   })
 })

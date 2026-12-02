@@ -20,6 +20,7 @@ import type { BookingMessageInput, BookingRequestStore, BookingSendResult } from
 import type { DepositDecisionDeps, StaffDepositLinkDeps } from '@/application/payments/deposit-decisions'
 import { decideBookingRequest, type DecideBookingDeps } from '@/application/booking/decide-booking-request'
 import { STALLED_REFUND_AFTER_MS, redriveStalledRefunds } from '@/application/payments/redrive-stalled-refunds'
+import { depositGatedAccounts } from '@/application/payments/deposits-release'
 
 const world: { staff: StaffBookingDeps | null; decisions: DepositDecisionDeps | null; link: StaffDepositLinkDeps | null } = {
   staff: null,
@@ -28,6 +29,12 @@ const world: { staff: StaffBookingDeps | null; decisions: DepositDecisionDeps | 
 }
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch; on unless a BOOK-021 case turns it off.
+const depositsSwitch = vi.hoisted(() => ({ on: true }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: () => depositsSwitch.on,
+  depositsEnabledAnywhere: () => depositsSwitch.on,
+}))
 vi.mock('@/application/booking/booking-deps', () => ({ staffBookingDeps: () => world.staff }))
 vi.mock('@/application/payments/payment-deps', () => ({
   depositDecisionDeps: () => world.decisions,
@@ -62,6 +69,7 @@ function as(restaurantId = RESTAURANT, role = 'staff') {
 }
 
 beforeEach(() => {
+  depositsSwitch.on = true
   vi.clearAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -349,5 +357,53 @@ describe('decline of a paid booking -> automatic refund (AC-12, R56)', () => {
     expect(result).toMatchObject({ ok: true, booking: { status: 'declined' } })
     expect(providerRefunds()).toBe(0)
     expect(deps.sent[0].details.depositRefund ?? null).toBeNull()
+  })
+})
+
+describe('BOOK-021: DEPOSITS_ENABLED off for the restaurant (rule on, account Active)', () => {
+  /** What booking-deps wires for an off restaurant: the switch-gated account reader. */
+  const switchOff = () => {
+    depositsSwitch.on = false
+    world.staff = { ...world.staff!, deposit: { ...world.staff!.deposit!, accounts: depositGatedAccounts(pw.accounts, () => false) } }
+  }
+
+  it('AC-2 staff create: confirmed as today, no deposit, no deposit request message, no provider session', async () => {
+    switchOff()
+    const res = await createRoute(json(form))
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.booking).toMatchObject({ status: 'confirmed', source: 'staff' })
+    expect(body.booking.deposit ?? null).toBeNull()
+    expect(body).not.toHaveProperty('paymentUrl')
+    expect(pw.ledger.deposits.size).toBe(0)
+    expect(pw.gateway.calls.createHostedPayment).toBe(0)
+    expect(sends.map((m) => m.kind)).not.toContain('deposit_request')
+  })
+
+  it('AC-4 R78: deposits taken before the switch-off still get Refund, Keep, Retry and Copy link', async () => {
+    const refunded = await paidStaffBooking('cancelled')
+    const kept = await paidStaffBooking('no_show')
+    const retried = await paidStaffBooking('cancelled')
+    const { booking: awaiting } = await (await createRoute(json({ ...form, time: '20:00' }))).json()
+    switchOff()
+
+    const refund = await post(refundRoute, refunded)
+    expect(refund.status).toBe(200)
+    expect((await refund.json()).deposit).toMatchObject({ status: 'refunded', refundReason: 'staff' })
+
+    const keep = await post(keepRoute, kept)
+    expect(keep.status).toBe(200)
+    expect((await keep.json()).deposit).toMatchObject({ status: 'kept' })
+
+    pw.gateway.refundOutcome = 'failed'
+    expect((await (await post(refundRoute, retried)).json()).deposit.status).toBe('refund_failed')
+    pw.gateway.refundOutcome = 'succeeded'
+    const retry = await post(refundRoute, retried)
+    expect(retry.status).toBe(200)
+    expect((await retry.json()).deposit.status).toBe('refunded')
+
+    const link = await linkRoute(new Request('http://localhost/x'), ctx(awaiting.id))
+    expect(link.status).toBe(200)
+    expect((await link.json()).url).toBe(depositOf(awaiting.id)!.sessionUrl)
   })
 })
