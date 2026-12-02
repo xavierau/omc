@@ -193,6 +193,21 @@ try {
     await shot('03-settings-row', W, 'special date row with its summary line', ROW)
     await openMore()
     await shot('04-settings-more', W, 'More settings opened', `[data-testid=${S0}-more]`)
+    if (W === 1280) {
+      // Review ruling 4: clear "from party size", pick No deposit, save → saved (a hidden field never blocks it).
+      await setValue(`[data-testid=${S0}-deposit-from]`, '')
+      await click(`[data-testid=${S0}-deposit-kind-off]`)
+      await save()
+      const offSaved = await exists('[data-testid=booking-settings-saved]')
+      check('settings: cleared from-party-size then No deposit → saves', offSaved && !(await exists(`[data-testid=${S0}-deposit-error]`)), await text('[data-testid=booking-settings-not-saved]'))
+      const offSummary = await text(`[data-testid=${S0}-summary]`)
+      await shot('08-settings-no-deposit', W, 'No deposit after clearing from party size: saved', ROW)
+      // Back to Deposit: the amount is kept, from party size back to 1; restore and save.
+      await click(`[data-testid=${S0}-deposit-kind-on]`)
+      await save()
+      const back = await text(`[data-testid=${S0}-summary]`)
+      check('settings: back to Deposit $200/guest from 1, saved', (await exists('[data-testid=booking-settings-saved]')) && /200/.test(back ?? ''), `${offSummary} → ${back}`)
+    }
 
     // /b: party 4, the Christmas date.
     await goto(`/b/${TOKEN}`, '[data-testid=booking-form]')
@@ -212,10 +227,17 @@ try {
     check(`/b ${W}: only the two seatings, 18:00 已滿`, JSON.stringify(slots) === JSON.stringify(['booking-slot-1800:full', 'booking-slot-2030:open']), JSON.stringify(slots))
     check(`/b ${W}: the date deposit line (HK$800 for 4)`, !!line && line.includes('800'), line)
     await shot('05-b-xmas', W, '/b 2026-12-24, party 4', '[data-testid=booking-date-note]')
+    // Review ruling 5: a time picked first, then the party grows past the date's largest.
+    await click('[data-testid=booking-slot-2030]')
+    await sleep(300)
     await click('[data-testid=booking-party-8]')
     await sleep(500)
     const tooLarge = await text('[data-testid=booking-date-too-large]')
     check(`/b ${W}: party 8 → too-large with 6`, !!tooLarge && tooLarge.includes('6'), tooLarge)
+    const submit = await evaluate(`(() => { const b = document.querySelector('[data-testid=booking-submit]'); return b ? { disabled: b.disabled, text: b.innerText } : null })()`)
+    const noLine = !(await exists('[data-testid=booking-deposit-line]'))
+    check(`/b ${W}: party too large after a time was picked → submit disabled, never offers to pay, no deposit line`,
+      !!submit && submit.disabled && !/HK\$|訂金|Pay|付/.test(submit.text) && noLine, JSON.stringify(submit))
     await shot('06-b-too-large', W, '/b 2026-12-24, party 8', '[data-testid=booking-date-too-large]')
 
     // Staff: New booking on the date → the deposit default from the date rule.

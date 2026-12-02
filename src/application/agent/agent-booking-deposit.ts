@@ -64,9 +64,9 @@ export const DEPOSIT_NOT_CHANGEABLE: AgentToolOutput = {
 }
 
 /**
- * BOOK-020 (R80): a change in chat never moves a booking onto a date whose
- * own rule would charge a deposit the old date did not; staff take it (a
- * change request carries no deposit).
+ * BOOK-020 (R80): a change in chat never moves a booking with no deposit onto
+ * a date whose own rule would charge one; the diner contacts the restaurant
+ * (a change request carries no deposit). Staff edits stay as they are.
  */
 export const DEPOSIT_DUE_ON_CHANGE: AgentToolOutput = {
   error: 'deposit_due',
@@ -91,13 +91,13 @@ async function planFor(call: BookingCall, date: string, partySize: number): Prom
 }
 
 /**
- * BOOK-020 (R80): whether a change moves the booking onto a date whose rule
- * charges this party where the old date's rule did not (a special date's
- * deposit). A change within one rule is BOOK-014's case, unchanged.
+ * BOOK-020 (R80): whether a change moves the booking (which has no live
+ * deposit: `depositBlocksChange` refused that first) onto a date whose own
+ * rule would charge this party. A change on the same date is BOOK-014's case,
+ * unchanged.
  */
 export async function changeNeedsDeposit(call: BookingCall, fromDate: string, to: { date: string; partySize: number }): Promise<boolean> {
-  if (to.date === fromDate || (await planFor(call, to.date, to.partySize)) === null) return false
-  return (await planFor(call, fromDate, to.partySize)) === null
+  return to.date !== fromDate && (await planFor(call, to.date, to.partySize)) !== null
 }
 
 /** What a proposal stores of its deposit (F5). */

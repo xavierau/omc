@@ -119,6 +119,20 @@ describe('AI assistant tools on the special date', () => {
     expect(pay.ledger.deposits.size).toBe(0)
   })
 
+  it('ruling F2: a booking with no deposit is not moved in chat onto any date that charges it (here both rules charge); the same date stays changeable', async () => {
+    const { job, world } = setup()
+    const booking = await world.requests.insert({
+      restaurantId: R, memberId: null, phone: PHONE, name: '陳生', partySize: 4, bookingDate: OTHER, bookingTime: '19:00',
+      notes: null, source: 'agent', campaignId: null, token: null,
+    })
+    booking.status = 'confirmed'
+    const ref = booking.id.slice(0, 8)
+    expect(await (await job())('propose_booking_change', { bookingRef: ref, date: '2026-11-23', time: '19:00' })).toMatchObject({
+      error: 'deposit_due', note: expect.stringContaining('restaurant staff will help'),
+    })
+    expect(await (await job())('propose_booking_change', { bookingRef: ref, time: '20:00' })).toMatchObject({ proposed: true })
+  })
+
   it('R84: no active account → no deposit on the date', async () => {
     const { job, pay } = setup()
     pay.accounts.set({ restaurantId: R, status: 'restricted', chargesEnabled: false })

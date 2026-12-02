@@ -33,6 +33,29 @@
       "blocking": []
     },
     {
+      "check": "settings: cleared from-party-size then No deposit → saves",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "step": "08-settings-no-deposit",
+      "width": 1280,
+      "note": "No deposit after clearing from party size: saved",
+      "file": "08-settings-no-deposit-zh-HK-1280.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "settings: back to Deposit $200/guest from 1, saved",
+      "ok": true,
+      "detail": "18:00 / 20:30 · 2 小時 · 最多 6 位 · 不收訂金 · 有須知 → 18:00 / 20:30 · 2 小時 · 最多 6 位 · 訂金 $200/位 · 有須知"
+    },
+    {
       "check": "/b 1280: note above the times, literal",
       "ok": true,
       "detail": "當日須知\n\n聖誕夜只供應聖誕套餐（$888/位），兩輪入座：18:00 及 20:30。<b>請準時</b>\n\nChristmas Eve: set menu only ($888 per guest), two seatings: 18:00 and 20:30. See https://example.test/xmas"
@@ -64,6 +87,11 @@
       "check": "/b 1280: party 8 → too-large with 6",
       "ok": true,
       "detail": "這天每枱最多 6 位。\n\n超過 6 位？請在 WhatsApp 聯絡我們"
+    },
+    {
+      "check": "/b 1280: party too large after a time was picked → submit disabled, never offers to pay, no deposit line",
+      "ok": true,
+      "detail": "{\"disabled\":true,\"text\":\"請選擇人數\"}"
     },
     {
       "step": "06-b-too-large",
@@ -168,6 +196,11 @@
       "detail": "這天每枱最多 6 位。\n\n超過 6 位？請在 WhatsApp 聯絡我們"
     },
     {
+      "check": "/b 390: party too large after a time was picked → submit disabled, never offers to pay, no deposit line",
+      "ok": true,
+      "detail": "{\"disabled\":true,\"text\":\"請選擇人數\"}"
+    },
+    {
       "step": "06-b-too-large",
       "width": 390,
       "note": "/b 2026-12-24, party 8",
@@ -201,7 +234,7 @@
       "audit": {
         "blocking": 0,
         "warning": 2,
-        "info": 1
+        "info": 2
       },
       "blocking": []
     },

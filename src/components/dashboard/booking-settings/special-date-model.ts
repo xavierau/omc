@@ -90,3 +90,31 @@ export function overrideSummary(s: SpecialBookingDate, c: SummaryCopy): string {
   ]
   return parts.join(' · ')
 }
+
+/**
+ * Review F4: the deposit line's error: any `deposit` / `deposit.*` error of the
+ * date that no visible field shows (amount and from-party-size show their own
+ * only while the date's deposit is on).
+ */
+export function depositLineError(errors: Record<string, string>, date: string, kind: DepositKind): string | null {
+  const prefix = `bookingHours.special.${date}.deposit`
+  const byField = kind === 'on' ? [`${prefix}.amount`, `${prefix}.fromPartySize`] : []
+  const key = Object.keys(errors).find((k) => (k === prefix || k.startsWith(`${prefix}.`)) && !byField.includes(k))
+  return key ? errors[key] : null
+}
+
+/** Whether a special date row's "More settings" is open, and for which date. */
+export interface MoreOpen {
+  date: string
+  open: boolean
+}
+
+/**
+ * Review F7: rows are keyed by index, since a date key would remount the row
+ * (and drop focus) on each keystroke in its date field. When a different date
+ * takes this index (a row above removed), it starts closed, or open on its own
+ * errors. The same date keeps its state (the same object back).
+ */
+export function moreOpenFor(shown: MoreOpen, date: string, anyError: boolean): MoreOpen {
+  return shown.date === date ? shown : { date, open: anyError }
+}

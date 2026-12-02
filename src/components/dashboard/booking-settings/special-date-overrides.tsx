@@ -26,6 +26,8 @@ import { HoursFieldError } from './block'
 import { Segmented } from './segmented'
 import {
   depositKindOf,
+  depositLineError,
+  moreOpenFor,
   overrideSummary,
   withDeposit,
   withDepositKind,
@@ -157,7 +159,7 @@ function DepositOverride({ special, stem, errors, onChange }: Omit<SpecialDateOv
           </div>
         </div>
       ) : null}
-      <HoursFieldError message={errorText(t, err('mode') ?? err('enabled') ?? (kind === 'on' ? null : err('amount') ?? err('fromPartySize')) ?? errors[`bookingHours.special.${special.date}.deposit`] ?? null)} testId={`${stem}-deposit-error`} />
+      <HoursFieldError message={errorText(t, depositLineError(errors, special.date, kind))} testId={`${stem}-deposit-error`} />
     </fieldset>
   )
 }
@@ -168,19 +170,17 @@ export function SpecialDateOverrides({ special, stem, errors, depositsAvailable,
   const at = (field: OverrideField | 'limits' | 'note') => overrideError(errors, special.date, field)
   const anyError = Object.keys(errors).some((k) => k.startsWith(`bookingHours.special.${special.date}.`))
   // Stays open while the admin edits (an edit clears the errors); a save with errors opens it.
-  const [open, setOpen] = useState(anyError)
+  // Review F7: a different date at this index (a row above removed) starts closed (moreOpenFor).
+  const [shown, setShown] = useState({ date: special.date, open: anyError })
+  const view = moreOpenFor(shown, special.date, anyError)
+  if (view !== shown) setShown(view)
+  const open = view.open
   useEffect(() => {
-    if (anyError) setOpen(true)
+    if (anyError) setShown((s) => (s.open ? s : { ...s, open: true }))
   }, [anyError])
-  // Rows are keyed by index: a different date at this index (a row above removed) starts closed.
-  const [shownDate, setShownDate] = useState(special.date)
-  if (shownDate !== special.date) {
-    setShownDate(special.date)
-    setOpen(anyError)
-  }
   const tableOptions: Array<TableMinutes | null> = [null, ...TABLE_MINUTES_OPTIONS]
   return (
-    <details className="group rounded-lg border border-border" open={open} onToggle={(e) => setOpen(e.currentTarget.open)} data-testid={`${stem}-more`}>
+    <details className="group rounded-lg border border-border" open={open} onToggle={(e) => { const next = e.currentTarget.open; setShown((s) => (s.open === next ? s : { ...s, open: next })) }} data-testid={`${stem}-more`}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
         <span>{t('more')}</span>
         <span className="text-xs text-muted-foreground group-open:hidden">{t('moreHint')}</span>

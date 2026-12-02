@@ -25,6 +25,8 @@ import {
   withNote,
   withSeatings,
   withTableMinutes,
+  depositLineError,
+  moreOpenFor,
 } from '../booking-settings/special-date-model'
 import { setSpecialOpen } from '../booking-settings/hours-model'
 import { toForm, toPayload } from '@/hooks/use-booking-settings'
@@ -112,5 +114,26 @@ describe('form edits: blank = normal', () => {
     const form = toForm({ ...DEFAULT_BOOKING_CONFIG, mode: 'simple', bookingHours: hours([{ ...SET, seatings: ['18:00', ''] }]) })
     const payload = toPayload(form) as { bookingHours: BookingHours }
     expect(payload.bookingHours.special[0].seatings).toEqual(['18:00'])
+  })
+})
+
+describe('review F4: no deposit error is ever hidden', () => {
+  const K = (f: string) => `bookingHours.special.${XMAS}.deposit${f}`
+  it('off / as usual: amount and from-party-size errors go on the deposit line; on: they stay on their fields', () => {
+    expect(depositLineError({ [K('.fromPartySize')]: 'invalid' }, XMAS, 'off')).toBe('invalid')
+    expect(depositLineError({ [K('.amount')]: 'invalid' }, XMAS, 'normal')).toBe('invalid')
+    expect(depositLineError({ [K('.amount')]: 'invalid' }, XMAS, 'on')).toBeNull()
+    expect(depositLineError({ [K('')]: 'unknown_field:x' }, XMAS, 'on')).toBe('unknown_field:x')
+    expect(depositLineError({ [K('.mode')]: 'invalid' }, XMAS, 'on')).toBe('invalid')
+    expect(depositLineError({ [`bookingHours.special.2099-12-25.deposit.amount`]: 'invalid' }, XMAS, 'off')).toBeNull()
+  })
+})
+
+describe('review F7: "More settings" state when rows shift', () => {
+  it('the same date keeps its state; a different date at the index starts closed, or open on its own errors', () => {
+    const shown = { date: XMAS, open: true }
+    expect(moreOpenFor(shown, XMAS, false)).toBe(shown)
+    expect(moreOpenFor(shown, '2099-12-31', false)).toEqual({ date: '2099-12-31', open: false })
+    expect(moreOpenFor(shown, '2099-12-31', true)).toEqual({ date: '2099-12-31', open: true })
   })
 })
