@@ -51,7 +51,7 @@ const period = (key: string, first: string, last: string, guests: number, limit:
   slots: [first, last].map((time) => ({ time, guests: 2, limit: slotLimit, full: false, load: 2, stopped: false, stoppedBy: null, stoppedAt: null })),
 })
 const capacity = (periods: ReturnType<typeof period>[], over: Partial<CapacityDayView> = {}): CapacityDayView => ({
-  date: DATE, hoursSet: true, full: false, stopped: false, stoppedBy: null, stoppedAt: null, periods, tableMinutes: 120, slotMinutes: 30, ...over,
+  date: DATE, hoursSet: true, full: false, stopped: false, stoppedBy: null, stoppedAt: null, periods, seating: { tableMinutes: 120, arrivals: {} }, tableMinutes: 120, slotMinutes: 30, ...over,
 })
 
 describe('Table on the staff surfaces (AC-1, AC-2)', () => {

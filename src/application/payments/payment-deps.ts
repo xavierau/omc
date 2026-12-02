@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto'
 import { productionPaymentRegistry } from '@/infrastructure/payments/registry'
 import { paymentLog } from '@/infrastructure/payments/payment-logger'
-import { bookingDepositStore, depositBookingWriter } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
+import { bookingDepositStore, depositBookingWriter, handRefundDepositReader } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { merchantPaymentAccountReader } from '@/infrastructure/supabase/repositories/merchant-payment-account-repository'
 import { merchantPaymentAccountStore } from '@/infrastructure/supabase/repositories/merchant-payment-account-store'
 import { releaseIdempotencyKey, tryMarkProcessed } from '@/infrastructure/supabase/idempotency'
@@ -18,7 +18,7 @@ import { bookingTokenStore } from '@/infrastructure/supabase/repositories/bookin
 import { paymentLinkDetailsReader } from '@/infrastructure/supabase/repositories/payment-link-details-repository'
 import { mintPaymentLinkToken } from '@/domain/services/payment-link-token'
 import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
-import type { WebhookClaimStore } from '@/domain/ports/booking-deposit'
+import type { HandRefundDepositReader, WebhookClaimStore } from '@/domain/ports/booking-deposit'
 import type { StartDepositDeps } from './start-deposit'
 import type { ProcessPaymentWebhookDeps } from './process-payment-webhook'
 import type { DepositPaid } from './handle-payment-event'
@@ -27,6 +27,9 @@ import type { RedriveRefundsDeps } from './redrive-stalled-refunds'
 import type { DepositDecisionDeps, StaffDepositLinkDeps } from './deposit-decisions'
 import type { ResolvePaymentLinkDeps } from './resolve-payment-link'
 import type { PaymentAccountDeps } from './payment-account'
+import type { LinkPaymentAccountDeps } from './link-payment-account'
+import { paymentLinkAudit, paymentLinkStateStore } from '@/infrastructure/supabase/repositories/payment-link-repository'
+import { mintLinkState } from '@/domain/services/payment-link-state'
 import type { BookingPageDepositDeps } from './booking-page-deposit'
 import { recordDecisionMessage } from '@/infrastructure/supabase/repositories/booking-request-repository'
 import { depositPaidHook } from './deposit-paid-hook'
@@ -128,6 +131,11 @@ export function depositDecisionDeps(): DepositDecisionDeps {
   return { deposits: bookingDepositStore, registry: productionPaymentRegistry(), log: paymentLog, now }
 }
 
+/** BOOK-018: the "Deposits to refund by hand" list. */
+export function handRefundDeps(): { deposits: HandRefundDepositReader } {
+  return { deposits: handRefundDepositReader }
+}
+
 /** W4: Copy link on a staff booking awaiting its deposit. */
 export function staffDepositLinkDeps(): StaffDepositLinkDeps {
   return { deposits: bookingDepositStore, registry: productionPaymentRegistry(), findBooking: findStaffBooking }
@@ -160,4 +168,9 @@ export function paymentAccountDeps(): PaymentAccountDeps {
     now,
     log: paymentLog,
   }
+}
+
+/** BOOK-016: Settings → Booking → Payments → "Link my existing Stripe account" (start and the provider's return). */
+export function linkPaymentAccountDeps(): LinkPaymentAccountDeps {
+  return { ...paymentAccountDeps(), states: paymentLinkStateStore, audit: paymentLinkAudit, newState: mintLinkState }
 }

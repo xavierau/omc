@@ -39,9 +39,9 @@
       "detail": "{\"status\":400,\"body\":{\"error\":\"invalid_request\",\"error_description\":\"A field is missing or invalid.\",\"fields\":{\"time\":\"full\"},\"suggested_times\":[{\"date\":\"2026-12-05\",\"time\":\"13:30\"},{\"date\":\"2026-12-05\",\"time\":\"14:00\"},{\"date\":\"2026-12-05\",\"time\":\"14:30\"}]}}"
     },
     {
-      "check": "staff calendar (d=90): 12:30 shows 8 / 8 Full, 13:00 8 / 8 Full, 13:30 4 / 8",
+      "check": "staff calendar (d=90, number = load): 12:00, 12:30, 13:00 show 8 / 8 Full, 13:30 4 / 8, 14:00 0 / 8",
       "ok": true,
-      "detail": "{\"12:00\":{\"row\":\"12:00 4 / 8 已滿\",\"full\":true},\"12:30\":{\"row\":\"12:30 8 / 8 已滿\",\"full\":true},\"13:00\":{\"row\":\"13:00 8 / 8 已滿\",\"full\":true},\"13:30\":{\"row\":\"13:30 4 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
+      "detail": "{\"12:00\":{\"row\":\"12:00 8 / 8 已滿\",\"full\":true},\"12:30\":{\"row\":\"12:30 8 / 8 已滿\",\"full\":true},\"13:00\":{\"row\":\"13:00 8 / 8 已滿\",\"full\":true},\"13:30\":{\"row\":\"13:30 4 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
     },
     {
       "check": "staff calendar agrees with /b on which slots are Full",
@@ -63,8 +63,8 @@
         "column-indent: div.flex.min-w-0 \"Seated Twelve 已確認 +85291000001 連結會員\" @893,717 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "column-indent: div.flex.min-w-0 \"Seated Half Past 已確認 +85291000002 連結會員\" @893,838 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "row-misaligned: header.flex.items-start \"12月5日星期六 2 個訂座 · 8 位客人 新增\" @809,209 358x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
-        "row-misaligned: li[data-testid=\"booking-row-b7f2f8c3-0379-44ad-913f-0a0da73c639a\"].flex.gap-4 \"12:00 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
-        "row-misaligned: li[data-testid=\"booking-row-d3590a13-fda5-487a-b6d4-6eb4fce54f02\"].flex.gap-4 \"12:30 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-a2239eda-58aa-47be-881c-b0b83afcd028\"].flex.gap-4 \"12:00 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-12741f6f-d206-4235-8fa9-e27faa965484\"].flex.gap-4 \"12:30 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
         "text-truncated: span.truncate.text-xs \"8 位客人\" @743,252 38x16 | ellipsis truncation, 9px hidden (no tooltip); full text: \"8 位客人\""
       ]
     },
@@ -115,8 +115,8 @@
         "column-indent: div.flex.min-w-0 \"Seated Twelve 已確認 +85291000001 連結會員\" @893,717 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "column-indent: div.flex.min-w-0 \"Seated Half Past 已確認 +85291000002 連結會員\" @893,838 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "row-misaligned: header.flex.items-start \"12月5日星期六 2 個訂座 · 8 位客人 新增\" @809,209 358x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
-        "row-misaligned: li[data-testid=\"booking-row-b7f2f8c3-0379-44ad-913f-0a0da73c639a\"].flex.gap-4 \"12:00 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
-        "row-misaligned: li[data-testid=\"booking-row-d3590a13-fda5-487a-b6d4-6eb4fce54f02\"].flex.gap-4 \"12:30 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-a2239eda-58aa-47be-881c-b0b83afcd028\"].flex.gap-4 \"12:00 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-12741f6f-d206-4235-8fa9-e27faa965484\"].flex.gap-4 \"12:30 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
         "text-truncated: span.truncate.text-xs \"8 位客人\" @743,252 38x16 | ellipsis truncation, 9px hidden (no tooltip); full text: \"8 位客人\""
       ]
     },

@@ -3,7 +3,7 @@
 // every minute of the stay, written independently of the implementation.
 import { describe, it, expect } from 'vitest'
 import fc from 'fast-check'
-import { DAY_END_MINUTES, seatedAt, slotLoad, slotSeated, type DayGuests } from '@/domain/services/seated-guests'
+import { DAY_END_MINUTES, seatedAt, slotLoad, type DayGuests } from '@/domain/services/seated-guests'
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
@@ -45,7 +45,6 @@ describe('BOOK-019 slotLoad', () => {
     fc.assert(
       fc.property(dayGuests, minute, (day, at) => {
         expect(slotLoad(day, hhmm(at), null)).toBe(day[hhmm(at)] ?? 0)
-        expect(slotSeated(day, hhmm(at), null)).toBe(day[hhmm(at)] ?? 0)
       })
     )
   })
@@ -64,8 +63,8 @@ describe('BOOK-019 slotLoad', () => {
     expect(slotLoad(day, '13:00', 90)).toBe(8)
     expect(slotLoad(day, '13:30', 90)).toBe(4)
     expect(slotLoad(day, '14:00', 90)).toBe(0)
-    expect(slotSeated(day, '12:30', 90)).toBe(8)
-    expect(slotSeated(day, '13:30', 90)).toBe(4)
+    expect(seatedAt(day, 12 * 60 + 30, 90)).toBe(8)
+    expect(seatedAt(day, 13 * 60 + 30, 90)).toBe(4)
   })
 
   it('a request is checked against bookings that start later inside its stay (11:30 meets 12:30)', () => {
@@ -91,6 +90,6 @@ describe('BOOK-019 slotLoad', () => {
     expect(slotLoad({ '23:00': 4 }, '00:00', 120)).toBe(0)
     expect(slotLoad({ '23:00': 4 }, '00:30', 120)).toBe(0)
     expect(slotLoad({ '00:30': 4 }, '23:00', 180)).toBe(0)
-    expect(slotSeated({ '23:00': 4 }, '00:30', 120)).toBe(0)
+    expect(seatedAt({ '23:00': 4 }, 30, 120)).toBe(0)
   })
 })

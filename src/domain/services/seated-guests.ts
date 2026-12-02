@@ -64,14 +64,6 @@ export function stayOf(time: string, tableMinutes: number | null, slotMinutes = 
 /** Two stays share at least one minute. */
 export const staysOverlap = (a: Stay, b: Stay): boolean => a.start < b.end && b.start < a.end
 
-/**
- * The staff calendar's per-slot number: guests seated at `time` with a dining
- * time, guests arriving at `time` without one.
- */
-export function slotSeated(day: DayGuests, time: string, tableMinutes: number | null): number {
-  return tableMinutes === null ? (day[time] ?? 0) : seatedAt(day, toMinutes(time), tableMinutes)
-}
-
 /** A date's booking starts in minutes, ascending, with running guest totals (`prefix[i]` = guests of starts[0..i-1]). */
 interface DayIndex {
   starts: number[]

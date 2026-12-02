@@ -15,10 +15,11 @@
  * is never retried (the provider refuses every new refund of that charge; 098
  * claim skips it); one warn line names it when the failure settles.
  */
-import type { BookingDeposit } from '@/domain/entities/booking-deposit'
+import { LATE_REFUND_MAX_ATTEMPTS, type BookingDeposit } from '@/domain/entities/booking-deposit'
 import type { PaymentLog } from '@/domain/ports/booking-deposit'
 
-export const LATE_REFUND_MAX_ATTEMPTS = 5
+/** BOOK-018: the cap moved to the domain (the hand-refund list and migration 101 use it too). */
+export { LATE_REFUND_MAX_ATTEMPTS }
 export const LATE_REFUND_BACKOFF_BASE_MS = 15 * 60_000
 export const LATE_REFUND_BACKOFF_FACTOR = 4
 

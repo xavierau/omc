@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { DayCapacityBody } from '@/application/booking/booking-capacity'
+import { seatsLeft, type CapacityDay, type OwnBooking } from '@/domain/services/booking-capacity'
 import { depositFor } from '@/domain/value-objects/deposit-rule'
 import { formatMoney, type Money } from '@/domain/value-objects/money'
 import { searchMembers, type MemberOption } from './use-booking-member'
@@ -121,19 +122,15 @@ function SlotButton({ time, note, tone, selected, onPick }: { time: string; note
   )
 }
 
-/** The booking being edited: its own guests are counted in its slot, so they go back into "left" there. */
-export interface OwnSlot { date: string; time: string; partySize: number }
+/** The booking being edited: its own guests are counted, so they go back into "left". */
+export type OwnSlot = OwnBooking
 
 /**
- * Guests left in a slot, with the edited booking's own guests given back in its own slot (null = no limit).
- * BOOK-019: measured against the slot's load (the most guests seated during a stay there when a dining
- * time is set). In other slots its stay overlaps, the booking's guests are not given back, so "left" can
- * read low there; the server's rule check on save counts it exactly.
+ * Guests left in a slot (null = no limit), the edited booking's own guests given back. BOOK-019: over
+ * its whole stay when a dining time is set (`seatsLeft`, the same rule as the server's check).
  */
-export function slotLeft(slot: { time: string; load: number; limit: number | null }, date: string, own?: OwnSlot): number | null {
-  if (slot.limit === null) return null
-  const mine = own && own.date === date && own.time.slice(0, 5) === slot.time ? own.partySize : 0
-  return slot.limit - slot.load + mine
+export function slotLeft(slot: { time: string; limit: number | null }, day: Pick<CapacityDay, 'date' | 'seating'>, own?: OwnSlot): number | null {
+  return seatsLeft(day.seating, day.date, slot, own)
 }
 
 function TimeSlots({ date, time, partySize, own, onTime }: { date: string; time: string; partySize: number; own?: OwnSlot; onTime: (time: string) => void }) {
@@ -148,7 +145,7 @@ function TimeSlots({ date, time, partySize, own, onTime }: { date: string; time:
       {slots.length > 0 ? (
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-4">
           {slots.map((s) => {
-            const left = slotLeft(s, date, own)
+            const left = day ? slotLeft(s, day, own) : null
             const tone = s.stopped || (left !== null && left < partySize) ? (s.stopped ? 'off' : 'low') : 'ok'
             const note = s.stopped ? t('stopped') : left === null ? null : left <= 0 ? t('full') : t('left', { count: left })
             return <SlotButton key={s.time} time={s.time} note={note} tone={tone} selected={time === s.time} onPick={() => (setOther(false), onTime(s.time))} />

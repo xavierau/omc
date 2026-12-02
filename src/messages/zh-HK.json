@@ -1812,6 +1812,23 @@
       "toastNotSent": "已儲存訂座 · 未能發送連結，請自行分享",
       "toastUnavailable": "付款服務暫時未能使用，未有儲存任何資料。"
     },
+    "handRefund": {
+      "notice": "{count} 位客人的訂金需要人手退款",
+      "open": "查看",
+      "title": "需要人手退款的訂金",
+      "description": "這些客人在訂座保留時間過後才付款，而自動退款無法完成。請用其他方式退款給每位客人，然後在這裡標記。",
+      "noName": "未有名字",
+      "booking": "訂座 {when}",
+      "bookingStatus": "訂座狀態：{status}",
+      "paidAt": "付款於 {when}",
+      "reasonCardUnavailable": "客人的付款卡已失效",
+      "reasonGaveUp": "自動退款多次失敗，已停止重試",
+      "markButton": "已用其他方式退款",
+      "empty": "已沒有需要人手退款的訂金。",
+      "done": "已標記為已退款",
+      "closed": "已經處理",
+      "failed": "未能儲存，請再試"
+    },
     "day": {
       "open": "打開 {date} 的單日檢視",
       "dayView": "單日檢視",
@@ -2101,13 +2118,22 @@
         "action_needed": "需要處理",
         "disconnected": "已中斷連接"
       },
-      "connect": "連接 Stripe",
+      "connect": "建立 Stripe 帳戶",
+      "link": "連結現有的 Stripe 帳戶",
       "continue": "繼續設定",
       "opening": "正在開啟 Stripe…",
       "loading": "正在檢查 Stripe…",
       "adminOnly": "只有管理員可以連接收款帳戶。",
       "loadFailed": "未能載入收款帳戶。",
       "connectFailed": "未能連接 Stripe，請再試一次。",
+      "linked": "已連結 Stripe 帳戶",
+      "linkError": {
+        "unavailable": "Stripe 暫時未能使用，請稍後再試。",
+        "failed": "未能連結，請再試一次。",
+        "expired": "此連結已過期，請重新開始。",
+        "currency": "此 Stripe 帳戶不是使用港幣（HKD）。",
+        "taken": "此 Stripe 帳戶已連接到另一間餐廳。"
+      },
       "reason": {
         "past_due": "Stripe 需要你補充資料，帳戶才可以收款。",
         "rejected": "Stripe 拒絕了此帳戶，請查看你的 Stripe 後台。",

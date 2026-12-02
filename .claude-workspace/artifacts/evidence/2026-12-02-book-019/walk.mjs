@@ -158,8 +158,8 @@ try {
   await sleep(3500)
 
   const s1 = await staffSlots()
-  check('staff calendar (d=90): 12:30 shows 8 / 8 Full, 13:00 8 / 8 Full, 13:30 4 / 8',
-    s1['12:30'].row.includes('8 / 8') && s1['12:30'].full && s1['13:00'].row.includes('8 / 8') && s1['13:30'].row.includes('4 / 8') && !s1['13:30'].full, JSON.stringify(s1))
+  check('staff calendar (d=90, number = load): 12:00, 12:30, 13:00 show 8 / 8 Full, 13:30 4 / 8, 14:00 0 / 8',
+    ['12:00', '12:30', '13:00'].every((t) => s1[t].row.includes('8 / 8') && s1[t].full) && s1['13:30'].row.includes('4 / 8') && !s1['13:30'].full && s1['14:00'].row.includes('0 / 8'), JSON.stringify(s1))
   check('staff calendar agrees with /b on which slots are Full', TIMES.every((t) => s1[t].full === (d1[t] === 'full')), JSON.stringify(Object.fromEntries(TIMES.map((t) => [t, [s1[t].full, d1[t]]]))))
   await shot('02-staff-seated', 'Staff calendar, Sat 5 Dec, Lunch: seated guests per slot (8 at 12:30 and 13:00)')
 
