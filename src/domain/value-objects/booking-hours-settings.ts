@@ -30,7 +30,8 @@ import {
   type SpecialBookingDate,
 } from './booking-hours'
 import { isSafeHttpsUrl } from './safe-https-url'
-import { parseBookingLimits } from './booking-limits'
+import { parseBookingLimits, type BookingLimits } from './booking-limits'
+import { parseSpecialDateOverrides } from './special-date-overrides-settings'
 
 export type BookingHoursErrors = Record<`bookingHours${string}`, string>
 export type ParseBookingHoursResult = { ok: true; hours: BookingHours | null } | { ok: false; errors: BookingHoursErrors }
@@ -96,7 +97,15 @@ function parseWeekly(raw: unknown, errors: Errors): BookingHours['weekly'] {
   return weekly
 }
 
-function parseSpecialDate(raw: unknown, index: number, ctx: { today: string; seen: Set<string>; errors: Errors }): SpecialBookingDate | null {
+interface SpecialContext {
+  today: string
+  seen: Set<string>
+  errors: Errors
+  /** BOOK-020: the normal limits in the same save (a date's per-slot ≤ per-meal is checked on its effective pair). */
+  normalLimits: BookingLimits | undefined
+}
+
+function parseSpecialDate(raw: unknown, index: number, ctx: SpecialContext): SpecialBookingDate | null {
   const s = asRecord(raw)
   if (!s || !isCalendarDate(s.date)) return ctx.errors.add(`special.${index}`, 'invalid_date'), null
   const at = `special.${s.date}`
@@ -106,14 +115,20 @@ function parseSpecialDate(raw: unknown, index: number, ctx: { today: string; see
   const label = typeof s.label === 'string' ? s.label.trim() : ''
   if (charLength(label) > PERIOD_LABEL_MAX_CHARS) return ctx.errors.add(at, 'label_too_long'), null
   const periods = parsePeriods(s.periods, (_i, code) => ctx.errors.add(at, code))
-  return { date: s.date, ...(label === '' ? {} : { label }), periods }
+  // BOOK-020 (R82, R83): the date's overrides, each error under `special.<date>.<field>`.
+  const overrides = parseSpecialDateOverrides(s, {
+    periods,
+    normalLimits: ctx.normalLimits,
+    report: (field, code) => ctx.errors.add(field === '' ? at : `${at}.${field}`, code),
+  })
+  return { date: s.date, ...(label === '' ? {} : { label }), periods, ...overrides }
 }
 
-function parseSpecial(raw: unknown, today: string, errors: Errors): SpecialBookingDate[] {
+function parseSpecial(raw: unknown, today: string, errors: Errors, normalLimits: BookingLimits | undefined): SpecialBookingDate[] {
   if (raw === undefined) return []
   if (!Array.isArray(raw)) return errors.add('special', 'invalid'), []
   if (raw.length > MAX_SPECIAL_DATES) return errors.add('special', 'too_many'), []
-  const ctx = { today, seen: new Set<string>(), errors }
+  const ctx = { today, seen: new Set<string>(), errors, normalLimits }
   return raw.flatMap((item, i) => parseSpecialDate(item, i, ctx) ?? [])
 }
 
@@ -159,8 +174,8 @@ function parseFields(r: Record<string, unknown>, today: string, errors: Errors):
   const d = EMPTY_BOOKING_HOURS
   const tableMinutes = r.tableMinutes === null ? null : option(TABLE_MINUTES_OPTIONS, r.tableMinutes, null, 'tableMinutes', errors)
   const weekly = parseWeekly(r.weekly, errors)
-  const special = parseSpecial(r.special, today, errors)
   const limits = parseBookingLimits(r.limits, (path, code) => errors.add(path === '' ? 'limits' : `limits.${path}`, code))
+  const special = parseSpecial(r.special, today, errors, limits)
   return {
     scheduleEnabled: parseScheduleEnabled(r.scheduleEnabled, { weekly, special }, errors),
     weekly,

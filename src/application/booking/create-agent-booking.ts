@@ -258,7 +258,7 @@ async function contextFor(deps: CreateAgentBookingDeps, tenant: AgentBookingTena
 /** W6a (R61): the Stripe sentence while the restaurant takes deposits; a failed account read leaves it out (logged). */
 async function depositProcessing(deps: CreateAgentBookingDeps, tenant: AgentBookingTenant, restaurantName: string) {
   try {
-    return (await documentDeposit(deps.accounts, tenant.restaurantId, tenant.config.deposit, restaurantName))?.processing ?? null
+    return (await documentDeposit(deps.accounts, tenant.restaurantId, tenant.config, restaurantName, hongKongToday(deps.now())))?.processing ?? null
   } catch (err) {
     console.warn('[AgentBooking] deposit account read failed for the collection statement:', (err as Error).name)
     return null

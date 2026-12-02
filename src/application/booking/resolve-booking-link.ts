@@ -31,6 +31,7 @@ import { hongKongTime, hongKongToday } from '@/domain/services/booking-submissio
 import { slotsFor, windowEnd, type BookingClock } from '@/domain/services/booking-hours'
 import { largestParty, roomApplies, type RoomState } from '@/domain/services/booking-room'
 import { addDays } from '@/domain/services/booking-calendar'
+import { maxPartySizeOn } from '@/domain/services/special-date-settings'
 import { activeSchedule, bookingHoursInEffect, type BookingHours } from '@/domain/value-objects/booking-hours'
 import type { BookingTokenState } from '@/domain/services/booking-token'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
@@ -117,9 +118,11 @@ function anyBookableTime(hours: BookingHours, clock: { today: string; nowTime: s
 
 type FormView = Extract<BookingLinkView, { kind: 'form' }>
 
-function slotRoomOf(hours: BookingHours, state: RoomState, clock: BookingClock, maxParty: number): SlotRoom {
+function slotRoomOf(hours: BookingHours, state: RoomState, clock: BookingClock, normalMax: number): SlotRoom {
   const room: SlotRoom = {}
   for (let d = clock.today; d <= windowEnd(hours, clock.today); d = addDays(d, 1)) {
+    // BOOK-020: up to the date's own largest party.
+    const maxParty = maxPartySizeOn({ bookingHours: hours, maxPartySize: normalMax }, d)
     for (const { time } of slotsFor(hours, d, clock)) {
       const max = largestParty(hours, state, d, time, maxParty)
       if (max < maxParty) (room[d] ??= {})[time] = max

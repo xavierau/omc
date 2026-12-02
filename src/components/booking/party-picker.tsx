@@ -12,9 +12,11 @@ export interface PartyPickerProps {
   onChange: (n: number) => void
   retryUrl: string | null
   error?: string
+  /** BOOK-020: the chosen date's largest party, named in a too_large error (default `max`). */
+  errorMax?: number
 }
 
-export function PartyPicker({ max, value, onChange, retryUrl, error }: PartyPickerProps) {
+export function PartyPicker({ max, value, onChange, retryUrl, error, errorMax = max }: PartyPickerProps) {
   const t = useTranslations('booking')
   return (
     <section className="space-y-2" aria-labelledby="booking-party-title">
@@ -37,7 +39,7 @@ export function PartyPicker({ max, value, onChange, retryUrl, error }: PartyPick
       ) : (
         <p data-testid="booking-large-party" className="text-sm text-muted-foreground">{t('picker.largeParty', { max })}</p>
       )}
-      {error ? <p data-testid="booking-field-error-partySize" className="text-xs text-destructive">{t(`errors.${error}`, { max })}</p> : null}
+      {error ? <p data-testid="booking-field-error-partySize" className="text-xs text-destructive">{t(`errors.${error}`, { max: errorMax })}</p> : null}
     </section>
   )
 }

@@ -28,11 +28,13 @@ import type { StaffCreateArgs } from '@/domain/ports/staff-booking'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
 import type { Money } from '@/domain/value-objects/money'
 import { plannedDeposit, startDeposit } from '@/application/payments/start-deposit'
+import { depositRuleOn } from '@/domain/services/special-date-settings'
 import {
   bookingIsOff,
   clockAt,
   messageDiner,
   rulesFor,
+  staffPartyCap,
   withOutcome,
   type StaffBookingDeps,
   type StaffBookingResult,
@@ -55,7 +57,8 @@ interface DepositPlan {
 async function depositPlan(deps: StaffBookingDeps, restaurantId: string, config: BookingConfig, form: StaffBookingInput): Promise<DepositPlan | null> {
   if (!deps.deposit || form.phone === null) return null
   const account = await deps.deposit.accounts.findForRestaurant(restaurantId)
-  const amount = plannedDeposit(config.deposit, account, form.partySize)
+  // BOOK-020 (R80): the rule of the booking's own date.
+  const amount = plannedDeposit(depositRuleOn(config, form.date), account, form.partySize)
   return amount && account ? { deposit: deps.deposit, account, amount } : null
 }
 
@@ -75,7 +78,7 @@ async function createAwaitingDeposit(deps: StaffBookingDeps, args: StaffCreateAr
   const restaurant = await deps.settings.getRestaurant(args.restaurantId)
   const started = await startDeposit(plan.deposit.start, {
     restaurantId: args.restaurantId,
-    rule: config.deposit,
+    rule: depositRuleOn(config, args.input.date),
     account: plan.account,
     partySize: args.input.partySize,
     holder: 'staff',
@@ -103,7 +106,7 @@ export async function createStaffBooking(deps: StaffBookingDeps, input: CreateSt
   const config = await deps.settings.getConfig(input.restaurantId)
   if (bookingIsOff(config)) return { ok: false, reason: 'booking_off' }
   const parsed = parseStaffBookingInput(input.body, {
-    maxPartySize: config.maxPartySize,
+    maxPartySize: staffPartyCap(config, deps.now()),
     clock: clockAt(deps.now()),
     normalizePhone: deps.normalizePhone,
   })

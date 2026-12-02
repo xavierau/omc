@@ -36,6 +36,8 @@ export interface BookingHoursBlocksProps {
   onLimit: (field: LimitField, value: string) => void
   summary: BookingHoursSummaryText | null
   dirty: boolean
+  /** BOOK-020 (R84): deposits can be taken now; a special date's deposit field shows only then. */
+  depositsAvailable?: boolean
 }
 
 function HoursStatus({ form, errors }: Pick<BookingHoursBlocksProps, 'form' | 'errors'>) {
@@ -57,7 +59,7 @@ function HoursStatus({ form, errors }: Pick<BookingHoursBlocksProps, 'form' | 'e
   )
 }
 
-export function BookingHoursBlocks({ form, errors, onEdit, onMaxPartySize, onLimit, summary, dirty }: BookingHoursBlocksProps) {
+export function BookingHoursBlocks({ form, errors, onEdit, onMaxPartySize, onLimit, summary, dirty, depositsAvailable = false }: BookingHoursBlocksProps) {
   const t = useTranslations('bookingSettings.bookingHours')
   const edit = { hours: form.bookingHours, errors, onEdit }
   const on = form.bookingHours.scheduleEnabled
@@ -71,7 +73,7 @@ export function BookingHoursBlocks({ form, errors, onEdit, onMaxPartySize, onLim
       {on ? (
         <>
           <SettingsBlock title={t('windowTitle')}><WindowFields hours={form.bookingHours} onEdit={onEdit} /></SettingsBlock>
-          <SettingsBlock title={t('specialTitle')} hint={t('specialHint')}><SpecialDates {...edit} /></SettingsBlock>
+          <SettingsBlock title={t('specialTitle')} hint={t('specialHint')}><SpecialDates {...edit} depositsAvailable={depositsAvailable} /></SettingsBlock>
         </>
       ) : null}
       <SettingsBlock title={t('partyTitle')}>

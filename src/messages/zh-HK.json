@@ -1475,7 +1475,9 @@
       "legendFull": "已滿",
       "fullHint": "已滿的時段不夠 {party} 位入座，可試其他時間或減少人數。",
       "fullTitle": "這個時段剛剛滿了",
-      "fullBody": "{time} 已滿，請選擇其他時間。你填寫的人數、姓名及備註已保留。"
+      "fullBody": "{time} 已滿，請選擇其他時間。你填寫的人數、姓名及備註已保留。",
+      "dateNoteTitle": "當日須知",
+      "dateMaxParty": "這天每枱最多 {max} 位。"
     }
   },
   "bookings": {
@@ -1686,6 +1688,7 @@
         "stopped_slot": "此時段已暫停接受訂座",
         "slot_full": "超出 {time} 時段上限",
         "meal_full": "超出{period}上限",
+        "party_too_large": "這天每枱最多 {limit} 位",
         "fullDetail": "已有 {guests} 位 + {party} = {total}，上限 {limit}"
       },
       "stale": "你修改期間此訂座已被更改，未有儲存。",
@@ -2078,6 +2081,59 @@
         "errors": {
           "invalid": "請輸入 1 至 999 的整數，或留空。",
           "above_meal": "不能多於每餐最多的人數。"
+        }
+      },
+      "override": {
+        "more": "更多設定",
+        "moreHint": "入座時間、人數、須知、訂金",
+        "usual": "同平日",
+        "seatings": "固定入座時間",
+        "seatingsHint": "設定後，當天只可訂這些時間；每個時間要在當天的時段內。留空即按時段間隔。",
+        "seatingN": "第 {n} 個入座時間",
+        "seatingRemove": "刪除第 {n} 個入座時間",
+        "seatingAdd": "加入座時間",
+        "tableTime": "每枱用餐時間",
+        "perSlot": "每個時段最多",
+        "perMeal": "每餐最多",
+        "maxParty": "每枱最多人數",
+        "guests": "位",
+        "note": "給客人的須知",
+        "noteLang": {
+          "zh_hk": "繁體中文",
+          "en": "English"
+        },
+        "noteHint": "會顯示在訂座頁的時間上面，AI 助手及個人代理亦會告訴客人。純文字，每種語言最多 500 字。不會加入 WhatsApp 確認訊息。",
+        "deposit": "訂金",
+        "depositKind": {
+          "normal": "同平日",
+          "off": "不收訂金",
+          "on": "收訂金"
+        },
+        "depositMode": "金額計算",
+        "depositModes": {
+          "per_guest": "每位",
+          "per_booking": "每張訂座"
+        },
+        "depositAmount": "金額（整數）",
+        "depositFrom": "適用人數由",
+        "summary": {
+          "hours": "{n} 小時",
+          "minutes": "{n} 分鐘",
+          "party": "最多 {n} 位",
+          "deposit": "訂金 ${amount}/{mode, select, per_guest {位} other {張}}",
+          "noDeposit": "不收訂金",
+          "note": "有須知"
+        },
+        "errors": {
+          "invalid": "請檢查此欄。",
+          "invalid_time": "請輸入 00:00 至 23:45 之間的時間。",
+          "outside_periods": "入座時間要在當天的時段內。",
+          "too_many": "每天最多 12 個入座時間。",
+          "above_meal": "不能多於每餐最多的人數。",
+          "invalid_party_size": "請輸入 1 至 100 的整數，或留空。",
+          "too_long": "最多 500 字。",
+          "depositAmount": "請輸入 {min} 至 {max} 的整數金額。",
+          "depositFrom": "請輸入 1 至 1000 的人數。"
         }
       }
     },

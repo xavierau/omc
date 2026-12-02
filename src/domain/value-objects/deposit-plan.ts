@@ -35,3 +35,23 @@ export function depositForPlan(plan: DepositPlan | null | undefined, partySize: 
   const rule: DepositRule = { enabled: true, mode: plan.mode, amount: plan.amount, fromPartySize: plan.fromPartySize, refundNote: { zh_hk: '', en: '' } }
   return depositFor(rule, partySize, plan.currency)
 }
+
+/**
+ * BOOK-020 (spec AC-6): the /b page's deposit per date: the normal plan, and
+ * the plan of each special date that sets its own rule (null there = no
+ * deposit that day). Built on the server from the stored config (R80).
+ */
+export interface DepositPlans {
+  normal: DepositPlan | null
+  dates: Record<string, DepositPlan | null>
+}
+
+/** The plan for a booking on `date` ('' = no date picked yet: the normal plan). */
+export function depositPlanOn(plans: DepositPlans | null | undefined, date: string): DepositPlan | null {
+  if (!plans) return null
+  return date in plans.dates ? plans.dates[date] : plans.normal
+}
+
+/** Whether any date can owe a deposit (the collection statement names the processor then, R61). */
+export const anyDepositPlan = (plans: DepositPlans | null | undefined): boolean =>
+  !!plans && (plans.normal !== null || Object.values(plans.dates).some((p) => p !== null))
