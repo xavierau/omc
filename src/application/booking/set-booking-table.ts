@@ -17,6 +17,7 @@ import type { BookingRequest } from '@/domain/entities/booking-request'
 import type { BookingSettingsReader } from '@/domain/ports/booking'
 import type { BookingTableStore } from '@/domain/ports/staff-booking'
 import { DEFAULT_SLOT_MINUTES, parseTableLabel, tableClash, type TableBooking, type TableLabelError } from '@/domain/services/booking-table'
+import { hoursOn } from '@/domain/value-objects/booking-hours'
 import { UUID } from './staff-booking-shared'
 
 export interface SetBookingTableDeps {
@@ -62,7 +63,8 @@ export async function setBookingTable(deps: SetBookingTableDeps, input: SetBooki
   const booking = await deps.store.find(input.bookingId, input.restaurantId)
   if (!booking) return { ok: false, reason: 'not_found' }
   if (parsed.value !== null && body.confirmClash !== true) {
-    const hours = config.bookingHours
+    // BOOK-020: a special date's own dining time applies on that date.
+    const hours = config.bookingHours ? hoursOn(config.bookingHours, booking.bookingDate) : null
     const rules = { tableMinutes: hours?.tableMinutes ?? null, slotMinutes: hours?.intervalMinutes ?? DEFAULT_SLOT_MINUTES }
     const others = await deps.store.listTablesOn(input.restaurantId, booking.bookingDate)
     const clashes = tableClash(others, booking, parsed.value, rules)

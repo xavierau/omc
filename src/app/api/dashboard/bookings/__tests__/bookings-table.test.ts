@@ -155,6 +155,15 @@ describe('PATCH table: the clash warning (AC-3)', () => {
     expect(await (await patch(late.id, { table: 'T3' })).json()).toMatchObject({ saved: false })
   })
 
+  it('BOOK-020: a special date’s own dining time decides the overlap on that date', async () => {
+    seed({ bookingTime: '18:00', tableLabel: 'T3' })
+    const row = seed({ bookingTime: '19:00' })
+    expect(await (await patch(row.id, { table: 'T3' })).json()).toMatchObject({ saved: false })
+    const special = { date: DATE, periods: [{ label: '晚市', first: '18:00', last: '21:00' }], tableMinutes: 60 }
+    config = { ...config, bookingHours: { ...config.bookingHours!, special: [special] } as typeof config.bookingHours }
+    expect(await (await patch(row.id, { table: 'T3' })).json()).toMatchObject({ saved: true })
+  })
+
   it('another restaurant’s tables never clash (the read is scoped)', async () => {
     seed({ restaurantId: B, bookingTime: '19:00', tableLabel: 'T3' })
     const row = seed()

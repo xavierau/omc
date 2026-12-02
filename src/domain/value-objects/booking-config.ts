@@ -27,12 +27,13 @@
  */
 import type { LanguageCode } from './language'
 import { isSafeHttpsUrl } from './safe-https-url'
-import { resolveBookingHours, type BookingHours } from './booking-hours'
+import { isPartyMax, MAX_PARTY_SIZE_LIMIT, resolveBookingHours, type BookingHours } from './booking-hours'
 import { parseBookingHoursSettings, type BookingHoursErrors } from './booking-hours-settings'
 import { hongKongToday } from '@/domain/services/booking-submission'
 import { DEPOSIT_RULE_OFF, resolveDepositRule, validateDepositRule, type DepositRule, type DepositRuleField } from './deposit-rule'
 
 export { EXTERNAL_URL_MAX, isSafeHttpsUrl } from './safe-https-url'
+export { isPartyMax, MAX_PARTY_SIZE_LIMIT }
 
 export type BookingMode = 'off' | 'simple' | 'external'
 /**
@@ -87,7 +88,6 @@ export const TEMPLATE_KINDS: readonly BookingTemplateKind[] = ['received', 'conf
 export const EDITABLE_TEMPLATE_KINDS: readonly BookingTemplateKind[] = TEMPLATE_KINDS.filter((k) => k !== 'deposit_request')
 export const TEMPLATE_LANGUAGES: readonly LanguageCode[] = ['zh_hk', 'en']
 export const MAX_TTL_HOURS = 8760
-export const MAX_PARTY_SIZE_LIMIT = 100
 export const BOOKING_RULES_MAX_CHARS = 2000
 
 export const DEFAULT_BOOKING_CONFIG: BookingConfig = {
@@ -149,8 +149,6 @@ function resolveAgentBooking(raw: unknown): AgentBookingConfig {
 }
 
 export const isTtl = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_TTL_HOURS
-export const isPartyMax = (v: unknown): v is number =>
-  Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_PARTY_SIZE_LIMIT
 
 function resolveTtl(raw: unknown, fallback: number): number | null {
   if (raw === null) return null

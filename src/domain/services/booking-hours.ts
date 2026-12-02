@@ -9,7 +9,7 @@
  * within today … today + aheadDays, and it is later than now and at least
  * `noticeHours` ahead (both measured across midnight).
  */
-import { isBookingTime, type BookingHours, type BookingPeriod } from '@/domain/value-objects/booking-hours'
+import { isBookingTime, seatingsOn, type BookingHours, type BookingPeriod } from '@/domain/value-objects/booking-hours'
 import { absoluteMinutes, addDays, fromMinutes, toMinutes, weekdayOf } from './booking-calendar'
 
 export { summarize } from './booking-hours-summary'
@@ -45,10 +45,18 @@ export function windowEnd(hours: BookingHours, today: string): string {
   return addDays(today, hours.aheadDays)
 }
 
-/** Every grid slot of the date, ignoring notice and window, by time. */
+/**
+ * Every grid slot of the date, ignoring notice and window, by time.
+ * BOOK-020 (spec AC-2): an open special date's fixed seatings replace the grid.
+ */
 function gridSlots(hours: BookingHours, date: string): BookingSlot[] {
+  const periods = periodsOn(hours, date)
+  const seatings = seatingsOn(hours, date)
+  if (seatings) {
+    return seatings.map((time) => ({ time, label: periods.find((p) => p.first <= time && time <= p.last)?.label ?? null }))
+  }
   const byTime = new Map<number, BookingSlot>()
-  for (const p of periodsOn(hours, date)) {
+  for (const p of periods) {
     const label = p.label ?? null
     for (let m = toMinutes(p.first); m <= toMinutes(p.last); m += hours.intervalMinutes) {
       if (!byTime.has(m)) byTime.set(m, { time: fromMinutes(m), label })

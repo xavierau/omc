@@ -130,7 +130,11 @@ const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringi
 export function hoursPayload(form: BookingSettingsForm): BookingHours | undefined {
   if (form.mode !== 'simple') return undefined
   if (!form.hoursConfigured && sameValue(form.bookingHours, UNSET_BOOKING_HOURS)) return undefined
-  return form.bookingHours
+  // BOOK-020: a seating row added but not filled in is left out of the save.
+  const special = form.bookingHours.special.map((d) =>
+    d.seatings ? { ...d, seatings: d.seatings.filter((t) => t !== '') } : d
+  )
+  return { ...form.bookingHours, special }
 }
 
 /** BOOK-010: the booking-hours schedule switch is on (stored, or being set up); the guest limits apply only then. */

@@ -32,6 +32,7 @@ type Translate = ReturnType<typeof useTranslations<'bookings.staff'>>
 
 function ruleText(t: Translate, rule: BrokenRule): { title: string; detail: string | null } {
   if (rule.code === 'stopped') return { title: t(`rule.stopped_${rule.scope}`), detail: null }
+  if (rule.code === 'party_too_large') return { title: t('rule.party_too_large', { limit: rule.limit }), detail: null }
   if (rule.code === 'slot_full' || rule.code === 'meal_full') {
     const title = rule.code === 'slot_full' ? t('rule.slot_full', { time: rule.time }) : t('rule.meal_full', { period: rule.period })
     return { title, detail: null }

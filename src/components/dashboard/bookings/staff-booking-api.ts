@@ -239,9 +239,10 @@ export interface StaffDepositRule {
   currency: string
 }
 
-export async function fetchStaffDepositRule(): Promise<StaffDepositRule | null> {
+/** BOOK-020: `date` (YYYY-MM-DD, optional) = the rule of that date (a special date may set its own). */
+export async function fetchStaffDepositRule(date = ''): Promise<StaffDepositRule | null> {
   try {
-    const { status, json } = await call(`${BASE}/deposit-rule`, 'GET')
+    const { status, json } = await call(`${BASE}/deposit-rule${date ? `?date=${encodeURIComponent(date)}` : ''}`, 'GET')
     const d = status === 200 && json && typeof json === 'object' ? (json as { deposit?: StaffDepositRule | null }).deposit : null
     return d && typeof d.amount === 'number' && typeof d.fromPartySize === 'number' && typeof d.currency === 'string' ? d : null
   } catch {

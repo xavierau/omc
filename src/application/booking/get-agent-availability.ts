@@ -26,6 +26,7 @@ import type { RateLimiterPort } from '@/domain/ports/rate-limiter'
 import { resolveAgentBookingTenant } from './resolve-agent-booking-tenant'
 import { IP_RETRY_AFTER_SEC, withinAgentAvailabilityIpLimit } from './create-agent-booking'
 import { availableTimes, roomApplies, type SlotFits } from '@/domain/services/booking-room'
+import { settingsOn, widestPartyMax, type DateSettings } from '@/domain/services/special-date-settings'
 import type { BookingRoomReader } from '@/domain/ports/booking'
 import { fitsInRange } from './booking-room-check'
 
@@ -49,6 +50,13 @@ export interface AvailabilityDate {
   open: boolean
   /** The bookable times; null = any time (no booking hours set). */
   times: string[] | null
+  /**
+   * BOOK-020 (spec AC-1, AC-5): only on an open special date that sets them: its own
+   * largest party and dining time, and the restaurant's note for diners (plain text, R83).
+   */
+  max_party_size?: number
+  table_minutes?: number | null
+  note?: { 'zh-HK': string; en: string }
 }
 
 export interface AvailabilityBody {
@@ -87,16 +95,28 @@ export function parseAvailabilityQuery(
   else if (query.from > addDays(limits.today, availabilityFromReach(schedule))) errors.from = 'too_far'
   const days = query.days === null || query.days === '' ? 'required' : wholeNumber(query.days, 1, availabilityMaxDays(schedule))
   if (typeof days === 'string') errors.days = days
-  const party = query.partySize === null ? 1 : wholeNumber(query.partySize, 1, limits.config.maxPartySize)
+  // BOOK-020: any date's largest party passes here; a date that cannot take it lists no times.
+  const party = query.partySize === null ? 1 : wholeNumber(query.partySize, 1, widestPartyMax(limits.config, limits.today, { window: true }))
   if (typeof party === 'string') errors.party_size = party
   if (Object.keys(errors).length > 0 || typeof days === 'string' || typeof party === 'string') return { ok: false, errors }
   return { ok: true, from: query.from as string, days, partySize: party }
 }
 
 /** Every date from `from` for `days` days, with its bookable times now (BOOK-010: only those `fits` allows). */
+/** BOOK-020: what an open special date sets for itself, in the API's field names. */
+function dateExtras(settings: DateSettings): Partial<AvailabilityDate> {
+  const { special, note } = settings
+  if (!special) return {}
+  return {
+    ...(special.maxPartySize !== undefined ? { max_party_size: special.maxPartySize } : {}),
+    ...(special.tableMinutes !== undefined ? { table_minutes: special.tableMinutes } : {}),
+    ...(note ? { note: { 'zh-HK': note.zh_hk, en: note.en } } : {}),
+  }
+}
+
 export function availabilityBody(
   config: AvailabilityConfig,
-  range: { from: string; days: number },
+  range: { from: string; days: number; partySize?: number },
   clock: BookingClock,
   fits?: SlotFits
 ): AvailabilityBody {
@@ -104,8 +124,10 @@ export function availabilityBody(
   const schedule = activeSchedule(hours)
   const dates = Array.from({ length: range.days }, (_, i) => addDays(range.from, i)).map((date): AvailabilityDate => {
     if (!schedule) return { date, open: true, times: null }
-    const times = fits ? availableTimes(schedule, date, clock, fits) : slotsFor(schedule, date, clock).map((slot) => slot.time)
-    return { date, open: times.length > 0, times }
+    const settings = settingsOn(config, date)
+    const tooLarge = (range.partySize ?? 1) > settings.maxPartySize
+    const times = tooLarge ? [] : fits ? availableTimes(schedule, date, clock, fits) : slotsFor(schedule, date, clock).map((slot) => slot.time)
+    return { date, open: times.length > 0, times, ...dateExtras(settings) }
   })
   return {
     dates,

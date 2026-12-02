@@ -16,6 +16,7 @@
  */
 import type { BookingHours } from '@/domain/value-objects/booking-hours'
 import { checkSlot } from './booking-hours'
+import { maxPartySizeOn } from './special-date-settings'
 
 export interface BookingSubmission {
   /** YYYY-MM-DD, today or later in Asia/Hong_Kong. */
@@ -151,10 +152,13 @@ export function parseBookingSubmission(
   for (const key of Object.keys(b)) {
     if (!FORM_FIELDS.includes(key) && !IGNORED_IDENTITY_FIELDS.includes(key)) errors[key] = 'unknown_field'
   }
+  const date = parseDate(b.date, rules.today, errors)
+  // BOOK-020 (spec AC-4): a special date's largest party replaces the normal one that day.
+  const maxParty = date && rules.hours ? maxPartySizeOn({ bookingHours: rules.hours, maxPartySize: rules.maxPartySize }, date) : rules.maxPartySize
   const submission: BookingSubmission = {
-    date: parseDate(b.date, rules.today, errors),
+    date,
     time: parseTime(b.time, errors),
-    partySize: parsePartySize(b.partySize, rules.maxPartySize, errors),
+    partySize: parsePartySize(b.partySize, maxParty, errors),
     name: parseName(b.name, errors),
     notes: parseNotes(b.notes, errors),
   }

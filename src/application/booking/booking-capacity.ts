@@ -19,7 +19,7 @@ import { capacityBadge, capacityDay, type CapacityBadge, type CapacityDay } from
 import { periodsOn } from '@/domain/services/booking-hours'
 import { EMPTY_ROOM, periodKey, periodSlotTimes, roomApplies, type StopScope, type StopTarget } from '@/domain/services/booking-room'
 import { hongKongTime, hongKongToday, type BookingFieldErrors } from '@/domain/services/booking-submission'
-import { isBookingTime, isCalendarDate, type BookingHours } from '@/domain/value-objects/booking-hours'
+import { hoursOn, isBookingTime, isCalendarDate, type BookingHours } from '@/domain/value-objects/booking-hours'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
 import { DEFAULT_SLOT_MINUTES } from '@/domain/services/booking-table'
 
@@ -75,7 +75,8 @@ export async function getBookingCapacity(deps: BookingCapacityDeps, input: { res
   const hours = (await deps.getConfig(input.restaurantId)).bookingHours
   const room = roomApplies(hours) ? await deps.room.readRoom(input.restaurantId, range.from, range.to) : EMPTY_ROOM
   if (input.query.date !== null) {
-    const stay = { tableMinutes: hours?.tableMinutes ?? null, slotMinutes: hours?.intervalMinutes ?? DEFAULT_SLOT_MINUTES }
+    // BOOK-020: the date's own dining time (a special date's override).
+    const stay = { tableMinutes: hours ? hoursOn(hours, range.from).tableMinutes : null, slotMinutes: hours?.intervalMinutes ?? DEFAULT_SLOT_MINUTES }
     if (roomApplies(hours)) return { ok: true, body: { ...capacityDay(hours, range.from, room, clock), hoursSet: true, ...stay } }
     return { ok: true, body: hours ? { ...NO_CAPACITY(range.from), hoursSet: true, hoursOff: true, ...stay } : { ...NO_CAPACITY(range.from), ...stay } }
   }
@@ -98,7 +99,7 @@ function targetOn(hours: BookingHours, date: string, b: Record<string, unknown>)
     return known ? valid({ date, scope, periodLabel: label, time: null }) : invalid({ periodLabel: 'unknown_period' })
   }
   const time = isBookingTime(b.time) ? b.time : ''
-  const known = periods.some((p) => periodSlotTimes(hours, p).includes(time))
+  const known = periods.some((p) => periodSlotTimes(hours, p, date).includes(time))
   return known ? valid({ date, scope, periodLabel: null, time }) : invalid({ time: 'unknown_slot' })
 }
 
