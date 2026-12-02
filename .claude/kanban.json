@@ -2042,7 +2042,7 @@
         {
           "id": "BOOK-021",
           "title": "Deposits release switch: DEPOSITS_ENABLED (off | all | restaurant ids)",
-          "description": "POC (owner 2026-12-02: 'a .env toggle to control the deposit feature release'; 1y build it, 2a per-restaurant list allowed). One server-only env var, fail closed, read once at start-up (restart to change). Off for a restaurant = today's production booking on every channel (no Payments/Deposit blocks, no deposit line or redirect on /b, AI agent and PAP documents say nothing of deposits, staff create without Require deposit, no deposit request template); payments settings routes 404; settings PUT keeps the stored rule. /p and the Stripe webhook 404 only while off everywhere and no deposit in flight. Money in flight ignores the switch. No migration. Based on the BOOK-016 branch: merges after #250 or is retargeted.",
+          "description": "POC (owner 2026-12-02: 'a .env toggle to control the deposit feature release'; 1y build it, 2a per-restaurant list allowed). One server-only env var, fail closed, read once at start-up (restart to change). Off for a restaurant = today's production booking on every channel (no Payments/Deposit blocks, no deposit line or redirect on /b, AI agent and PAP documents say nothing of deposits, staff create without Require deposit, no deposit request template); payments settings routes 404; settings PUT keeps the stored rule. /p and the Stripe webhook 404 only while off everywhere and no deposit in flight. Money in flight ignores the switch. No migration.",
           "priority": "high",
           "labels": [
             "booking",

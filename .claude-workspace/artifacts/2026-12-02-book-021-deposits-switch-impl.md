@@ -11,8 +11,8 @@ related: [kanban:BOOK-021, specs/2026-12-02-book-021-deposits-release-switch, th
 # BOOK-021 implementation: DEPOSITS_ENABLED release switch
 
 - **Stage:** POC.
-- **Branch:** `feature/book-021-deposits-switch`, base 72a92774 (BOOK-016 head).
-- **PR:** https://github.com/xavierau/omc/pull/254 into develop. It merges after #250 or is retargeted.
+- **Branch:** `feature/book-021-deposits-switch`, started on 72a92774 (BOOK-016 head). origin/develop (BOOK-016 #250, BOOK-018 #251, BOOK-019 #252/#253, each squashed) is merged in at d7931a0c (main ruling 2026-12-02), so the PR diff against develop is BOOK-021 only.
+- **PR:** https://github.com/xavierau/omc/pull/254 into develop.
 
 ## Design (decide_yourself)
 - **Resolver.** The pure parse is `src/domain/value-objects/deposits-switch.ts` (`parseDepositsSwitch`, `switchAllows`, `switchAllowsAny`). The env read is `src/infrastructure/config/deposits-switch.ts`, which runs at module load. Its exports are `depositsEnabledFor(id)` and `depositsEnabledAnywhere()`.
@@ -55,6 +55,7 @@ related: [kanban:BOOK-021, specs/2026-12-02-book-021-deposits-release-switch, th
 - **AC-4:**
   - The webhook processes `checkout.session.completed` and `charge.refunded` with the switch off and a deposit in flight, and `/p` serves.
   - Staff Refund / Keep / Retry / Copy link work after the switch-off (`bookings-deposit.test.ts`), as does Refunded another way (`bookings-deposit-refunded-elsewhere.test.ts`).
+  - BOOK-018's "Deposits to refund by hand" list still lists a late payment and closes it after the switch-off (`bookings-hand-refunds.test.ts`, BOOK-021 block). `handRefundDeps` never reads the gated reader (wiring test).
   - The late-payment sweep and the expiry use `expireDepositsDeps` / `redriveRefundsDeps`, which never read the gated reader (wiring test). The cron route test is unchanged and green.
 - **AC-5:** `artifacts/evidence/2026-12-02-book-021/walk-log.md`, 23/23 checks at 1280 and 390 for unset, the id and all.
 - **AC-6:**
@@ -62,7 +63,7 @@ related: [kanban:BOOK-021, specs/2026-12-02-book-021-deposits-release-switch, th
   - `deploy/README.md` has its row in the env table.
   - The kanban has a BOOK-021 entry in Review with workspace_artifacts and PR #254.
 - **AC-7:** `reviews/2026-12-02-book-021-code-review.md`.
-- **Gate:** `tsc --noEmit` exit 0; full vitest 790 files / 9389 tests passed. Both ran once under the heavy lock after the review fixes.
+- **Gate:** `tsc --noEmit` exit 0; full vitest 790 files / 9389 tests passed. Both ran once under the heavy lock after the review fixes. After the develop merge: touched test files 22/22 (263 tests) and `tsc --noEmit` exit 0 (`evidence/.../tsc-merge.log`).
 
 ## Decisions for the owner
 1. **What "in flight" means for the 404 on `/p` and the webhook.** It is everything except kept and refunded_elsewhere, so after a pilot these routes stay reachable. Alternative: count paid, lapsed and refunded only for N days after their last change. That allows a 404 after a pilot ends, at the risk of missing a late Stripe event (a dashboard refund or a refund failure). Recommendation: keep it as is.
@@ -72,4 +73,4 @@ related: [kanban:BOOK-021, specs/2026-12-02-book-021-deposits-release-switch, th
 - **Deposit badges with a final status** (refunded, kept) still show on an off restaurant's old bookings. They are data-driven and unchanged; the spec only requires in-flight badges to stay.
 - **A proposal stored by the AI agent before a restart that turned the switch off.** It is re-proposed with "no deposit is needed now: tell the diner" (existing W6-fix F5 path). The agent mentions the deposit once, only in that cross-restart window.
 - **R59 tool guard.** If the model sends a payment-named argument, the refusal note still says "Deposits and payments are set by the restaurant". That is a security refusal, not an offer, so it is kept.
-- **Not touched:** BOOK-018's hand-refund list (another branch).
+- **BOOK-018's hand-refund code:** not changed. It reads deposits directly (no account reader), so it ignores the switch; tested after the develop merge.
