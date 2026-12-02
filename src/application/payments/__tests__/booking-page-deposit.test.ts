@@ -64,6 +64,7 @@ describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (rule on, accou
   it('/b shows no deposit line: null; on for this restaurant only -> the plan again', async () => {
     expect(await bookingPageDepositPlan({ ...deps, accounts: depositGatedAccounts(accounts, () => false) }, TOKEN)).toBeNull()
     const onlyA = depositGatedAccounts(accounts, (id) => id === A)
-    expect(await bookingPageDepositPlan({ ...deps, accounts: onlyA }, TOKEN)).toMatchObject({ mode: 'per_guest', amount: 100 })
+    // BOOK-020: the plan is per date ({ normal, dates }).
+    expect(await bookingPageDepositPlan({ ...deps, accounts: onlyA }, TOKEN)).toMatchObject({ normal: { mode: 'per_guest', amount: 100 }, dates: {} })
   })
 })
