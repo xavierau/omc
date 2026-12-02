@@ -22,7 +22,7 @@ import type { CapacityDayView } from '../use-booking-capacity'
 const DATE = '2026-11-21'
 type Slot = CapacityDayView['periods'][number]['slots'][number]
 const slot = (time: string, guests: number, extra: Partial<Slot> = {}): Slot => ({
-  time, guests, limit: 30, full: false, stopped: false, stoppedBy: null, stoppedAt: null, ...extra,
+  time, guests, limit: 30, full: false, slotFull: guests >= 30, stopped: false, stoppedBy: null, stoppedAt: null, ...extra,
 })
 /** Dinner: 30 at 18:00 + 30 at 19:00 = the 60 meal limit; 20:00 has 0; 19:30 stopped. */
 const DAY: CapacityDayView = {

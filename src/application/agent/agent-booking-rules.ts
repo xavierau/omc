@@ -147,7 +147,7 @@ export async function insertRequest(
 }
 
 /** No guest limits: the deposit insert then checks only the per-phone cap (as the booking page, W3). */
-const NO_ROOM_LIMITS: RoomCheck = { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null }
+const NO_ROOM_LIMITS: RoomCheck = { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null }
 
 /**
  * BOOK-014 W5 (spec AC-9): what the atomic booking + deposit insert checks for

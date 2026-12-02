@@ -14,13 +14,13 @@ import {
   periodAt,
   periodGuests,
   periodKey,
-  slotGuests,
   stopOf,
   type GuestCounts,
   type RoomRequest,
   type RoomState,
   type StopScope,
 } from './booking-room'
+import { slotLoad } from './seated-guests'
 
 export type BrokenRule =
   | { code: SlotRefusal }
@@ -33,7 +33,7 @@ export interface OwnSlot {
   date: string
   time: string
   partySize: number
-  /** Only pending and confirmed bookings are in the guest counts. */
+  /** Only pending, confirmed and awaiting_deposit bookings are in the guest counts. */
   counted: boolean
 }
 
@@ -56,7 +56,7 @@ function stopRule(hours: BookingHours, req: RoomRequest, room: RoomState): Broke
 function limitRules(hours: BookingHours, req: RoomRequest, counts: GuestCounts): BrokenRule[] {
   const { perSlot, perMeal } = limitsOf(hours)
   const out: BrokenRule[] = []
-  const atSlot = slotGuests(counts, req.date, req.time)
+  const atSlot = slotLoad(counts[req.date] ?? {}, req.time, hours.tableMinutes)
   if (perSlot !== null && atSlot + req.partySize > perSlot) out.push({ code: 'slot_full', time: req.time, guests: atSlot, limit: perSlot })
   const period = periodAt(hours, req.date, req.time)
   const atMeal = period ? periodGuests(counts, req.date, period) : 0

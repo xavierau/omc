@@ -16,6 +16,18 @@ interface CountedRow {
   status: string
 }
 
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+
+/** BOOK-019 (099): the most guests seated at any minute of [time, time + d), capped at 24:00 — a plain minute scan. */
+function seatedPeak(rows: CountedRow[], time: string, d: number): number {
+  let peak = 0
+  for (let m = minutesOf(time); m < Math.min(minutesOf(time) + d, 24 * 60); m++) {
+    const seated = rows.filter((r) => minutesOf(r.bookingTime) <= m && m < minutesOf(r.bookingTime) + d).reduce((n, r) => n + r.partySize, 0)
+    peak = Math.max(peak, seated)
+  }
+  return peak
+}
+
 export class FakeBookingRoom implements BookingRoomStore, BookingStopStore {
   readonly stops: Array<BookingStop & { restaurantId: string }> = []
   readonly calls: string[] = []
@@ -54,7 +66,9 @@ export class FakeBookingRoom implements BookingRoomStore, BookingStopStore {
     if (mine.some((s) => s.scope === 'slot' && s.time === slot.time)) return { kind: 'stopped', scope: 'slot' }
     const sameDay = this.counted(restaurantId).filter((r) => r.bookingDate === slot.date)
     const sum = (rows: CountedRow[]) => rows.reduce((n, r) => n + r.partySize, 0)
-    const atSlot = sum(sameDay.filter((r) => r.bookingTime === slot.time))
+    const atSlot = check.tableMinutes === null
+      ? sum(sameDay.filter((r) => r.bookingTime === slot.time))
+      : seatedPeak(sameDay, slot.time, check.tableMinutes)
     if (check.perSlot !== null && atSlot + slot.partySize > check.perSlot) {
       return { kind: 'full', scope: 'slot', guests: atSlot, limit: check.perSlot }
     }
