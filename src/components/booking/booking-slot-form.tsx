@@ -124,7 +124,7 @@ export function BookingSlotForm({ token, maskedPhone, maxPartySize, retryUrl, to
       {termsRequired ? <TermsBlock terms={hours.terms} accepted={values.accepted} onChange={(a) => set('accepted', a)} error={errors.acceptTerms} /> : null}
       <BookingFormNotice outcome={outcome} placed={termsRequired ? [...SLOT_FIELDS, 'acceptTerms'] : SLOT_FIELDS} />
       <DepositTerms plan={plan} />
-      <DepositLine plan={plan} partySize={values.partySize} />
+      <DepositLine plan={tooLarge ? null : plan} partySize={values.partySize} />
       <SummaryBar values={values} missing={form.missing} submitting={form.submitting} preview={preview} deposit={plan} />
     </form>
   )

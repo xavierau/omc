@@ -75,6 +75,7 @@ describe('/b on a special date', () => {
     expect(html).toContain('data-testid="booking-date-too-large"')
     expect(html).toContain('booking.picker.largeParty:{&quot;max&quot;:6}')
     expect(html).not.toContain('data-testid="booking-slot-1800"')
+    expect(html).not.toContain('data-testid="booking-deposit-line"')
   })
 
   it('a normal day shows no note and the normal grid', () => {

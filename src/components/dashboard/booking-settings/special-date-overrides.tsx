@@ -8,6 +8,7 @@
  * the summary line; each field shows the server's error for it (R82). The
  * deposit field is hidden while deposits are unavailable (R84).
  */
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -166,9 +167,14 @@ export function SpecialDateOverrides({ special, stem, errors, depositsAvailable,
   const tHours = useTranslations('bookingSettings.bookingHours')
   const at = (field: OverrideField | 'limits' | 'note') => overrideError(errors, special.date, field)
   const anyError = Object.keys(errors).some((k) => k.startsWith(`bookingHours.special.${special.date}.`))
+  // Stays open while the admin edits (an edit clears the errors); a save with errors opens it.
+  const [open, setOpen] = useState(anyError)
+  useEffect(() => {
+    if (anyError) setOpen(true)
+  }, [anyError])
   const tableOptions: Array<TableMinutes | null> = [null, ...TABLE_MINUTES_OPTIONS]
   return (
-    <details className="group rounded-lg border border-border" open={anyError || undefined} data-testid={`${stem}-more`}>
+    <details className="group rounded-lg border border-border" open={open} onToggle={(e) => setOpen(e.currentTarget.open)} data-testid={`${stem}-more`}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
         <span>{t('more')}</span>
         <span className="text-xs text-muted-foreground group-open:hidden">{t('moreHint')}</span>
