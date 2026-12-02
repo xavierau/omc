@@ -39,9 +39,9 @@
       "detail": "{\"status\":400,\"body\":{\"error\":\"invalid_request\",\"error_description\":\"A field is missing or invalid.\",\"fields\":{\"time\":\"full\"},\"suggested_times\":[{\"date\":\"2026-12-05\",\"time\":\"13:30\"},{\"date\":\"2026-12-05\",\"time\":\"14:00\"},{\"date\":\"2026-12-05\",\"time\":\"14:30\"}]}}"
     },
     {
-      "check": "staff calendar (d=90): 12:30 shows 8 / 8 Full, 13:00 8 / 8 Full, 13:30 4 / 8",
+      "check": "staff calendar (d=90, number = load): 12:00, 12:30, 13:00 show 8 / 8 Full, 13:30 4 / 8, 14:00 0 / 8",
       "ok": true,
-      "detail": "{\"12:00\":{\"row\":\"12:00 4 / 8 Full\",\"full\":true},\"12:30\":{\"row\":\"12:30 8 / 8 Full\",\"full\":true},\"13:00\":{\"row\":\"13:00 8 / 8 Full\",\"full\":true},\"13:30\":{\"row\":\"13:30 4 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
+      "detail": "{\"12:00\":{\"row\":\"12:00 8 / 8 Full\",\"full\":true},\"12:30\":{\"row\":\"12:30 8 / 8 Full\",\"full\":true},\"13:00\":{\"row\":\"13:00 8 / 8 Full\",\"full\":true},\"13:30\":{\"row\":\"13:30 4 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
     },
     {
       "check": "staff calendar agrees with /b on which slots are Full",
@@ -63,8 +63,8 @@
         "column-indent: div.flex.min-w-0 \"Seated Twelve Confirmed +85291000001 Lin\" @893,741 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "column-indent: div.flex.min-w-0 \"Seated Half Past Confirmed +85291000002 \" @893,862 202x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "row-misaligned: header.flex.items-start \"Saturday, December 5 2 bookings · 8 gues\" @809,233 358x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
-        "row-misaligned: li[data-testid=\"booking-row-705183e0-ae82-4f4f-aaf0-48c1d323285d\"].flex.gap-4 \"12:00 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
-        "row-misaligned: li[data-testid=\"booking-row-e8d3f84b-6277-4bf6-ae0b-d0ffa9c31f83\"].flex.gap-4 \"12:30 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
+        "row-misaligned: li[data-testid=\"booking-row-ada24d96-0b78-41d3-a1a4-42b2e891d148\"].flex.gap-4 \"12:00 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-bb9e0c73-cd51-4efe-af34-d4f35c46c4b2\"].flex.gap-4 \"12:30 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
         "text-truncated: span.truncate.text-xs \"8 guests\" @743,276 38x16 | ellipsis truncation, 11px hidden (no tooltip); full text: \"8 guests\""
       ]
     },
@@ -123,8 +123,8 @@
         "column-indent: div.flex.min-w-0 \"Seated Twelve Confirmed +85291000001 Lin\" @893,741 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "column-indent: div.flex.min-w-0 \"Seated Half Past Confirmed +85291000002 \" @893,862 202x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
         "row-misaligned: header.flex.items-start \"Saturday, December 5 2 bookings · 8 gues\" @809,233 358x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
-        "row-misaligned: li[data-testid=\"booking-row-705183e0-ae82-4f4f-aaf0-48c1d323285d\"].flex.gap-4 \"12:00 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
-        "row-misaligned: li[data-testid=\"booking-row-e8d3f84b-6277-4bf6-ae0b-d0ffa9c31f83\"].flex.gap-4 \"12:30 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
+        "row-misaligned: li[data-testid=\"booking-row-ada24d96-0b78-41d3-a1a4-42b2e891d148\"].flex.gap-4 \"12:00 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-bb9e0c73-cd51-4efe-af34-d4f35c46c4b2\"].flex.gap-4 \"12:30 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
         "text-truncated: span.truncate.text-xs \"8 guests\" @743,276 38x16 | ellipsis truncation, 11px hidden (no tooltip); full text: \"8 guests\""
       ]
     },

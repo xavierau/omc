@@ -22,7 +22,7 @@ import {
   type RoomState,
   type StopTarget,
 } from './booking-room'
-import { slotLoad, slotSeated } from './seated-guests'
+import { slotLoad } from './seated-guests'
 
 export interface StopInfo {
   stopped: boolean
@@ -33,15 +33,13 @@ export interface StopInfo {
 
 export interface CapacitySlot extends StopInfo {
   time: string
-  /** BOOK-019: guests seated at this time when a dining time is set, else guests arriving at it. */
+  /**
+   * BOOK-019: the guests a new booking here is checked against (`slotLoad`): with a dining time,
+   * the most guests seated during its stay; without one, the guests arriving at this time.
+   */
   guests: number
   limit: number | null
   full: boolean
-  /**
-   * BOOK-019: the guests a new booking here is checked against (`slotLoad`): the most guests seated
-   * during its stay with a dining time, the arrivals at this time without one (then = `guests`).
-   */
-  load: number
 }
 
 export interface CapacityPeriod extends StopInfo {
@@ -60,6 +58,36 @@ export interface CapacityDay extends StopInfo {
   date: string
   full: boolean
   periods: CapacityPeriod[]
+  /** BOOK-019: what the staff form needs to give an edited booking's own guests back over its whole stay. */
+  seating: DaySeating
+}
+
+/** BOOK-019: one date's guests by exact booking time (pending, confirmed, awaiting_deposit) and the dining time. */
+export interface DaySeating {
+  tableMinutes: number | null
+  arrivals: Record<string, number>
+}
+
+/** The booking being edited: it is in the counts, so its own guests go back into "left". */
+export interface OwnBooking {
+  date: string
+  time: string
+  partySize: number
+}
+
+/**
+ * BOOK-019: seats left for one more booking at `time` under the slot's limit (null = no limit), with
+ * the edited booking's own guests taken off over its whole stay, so it never counts against itself.
+ * Same rule as `roomFor` (`slotLoad`).
+ */
+export function seatsLeft(seating: DaySeating, date: string, slot: { time: string; limit: number | null }, own?: OwnBooking): number | null {
+  if (slot.limit === null) return null
+  const arrivals = { ...seating.arrivals }
+  if (own && own.date === date) {
+    const t = own.time.slice(0, 5)
+    arrivals[t] = Math.max(0, (arrivals[t] ?? 0) - own.partySize)
+  }
+  return slot.limit - slotLoad(arrivals, slot.time, seating.tableMinutes)
 }
 
 export interface CapacityBadge {
@@ -76,11 +104,10 @@ const target = (date: string, scope: StopTarget['scope'], periodLabel: string | 
 })
 
 function capacitySlot(hours: BookingHours, date: string, time: string, room: RoomState, mealFull: boolean): CapacitySlot {
-  const day = room.counts[date] ?? {}
-  const guests = slotSeated(day, time, hours.tableMinutes)
+  const guests = slotLoad(room.counts[date] ?? {}, time, hours.tableMinutes)
   const limit = limitsOf(hours).perSlot
-  const load = slotLoad(day, time, hours.tableMinutes)
-  return { time, guests, limit, full: mealFull || (limit !== null && load >= limit), load, ...stopInfo(stopOf(room.stops, target(date, 'slot', null, time))) }
+  const full = mealFull || (limit !== null && guests >= limit)
+  return { time, guests, limit, full, ...stopInfo(stopOf(room.stops, target(date, 'slot', null, time))) }
 }
 
 function capacityPeriod(hours: BookingHours, date: string, p: BookingPeriod, room: RoomState): CapacityPeriod {
@@ -103,6 +130,7 @@ export function capacityDay(hours: BookingHours, date: string, room: RoomState, 
     date,
     full: capacityBadge(hours, date, room, clock).full,
     periods: periodsOn(hours, date).map((p) => capacityPeriod(hours, date, p, room)),
+    seating: { tableMinutes: hours.tableMinutes, arrivals: { ...(room.counts[date] ?? {}) } },
     ...stopInfo(stopOf(room.stops, target(date, 'day', null, null))),
   }
 }
@@ -120,7 +148,7 @@ export type SlotBadge = 'full' | 'meal_full' | null
  * reached, so "0 / 30" never reads as a full slot.
  */
 export function slotBadge(period: Pick<CapacityPeriod, 'guests' | 'limit'>, slot: CapacitySlot): SlotBadge {
-  if (slot.stopped || (slot.limit !== null && slot.load >= slot.limit)) return 'full'
+  if (slot.stopped || (slot.limit !== null && slot.guests >= slot.limit)) return 'full'
   return mealReached(period) ? 'meal_full' : null
 }
 

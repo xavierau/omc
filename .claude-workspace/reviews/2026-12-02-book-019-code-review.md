@@ -24,3 +24,18 @@ Target: branch `feature/book-019-seated-slot-limit` at ce758a8c vs `origin/devel
 | 8 | Evidence folder untracked; BOOK-018/020 kanban lines "not in scope" (nit) | partly | The evidence folder is committed with the PR. The BOOK-018/020 kanban entries and the BOOK-020 spec are in the brief's `fixed` list. |
 
 After the fixes: parity 12/12, PostgREST 4/4, existing DB suites 102 passed (scratch DB rebuilt with the new 099), gate typecheck + 9264 tests green (`gate-r2.log`), and the walk re-run on the final code in zh-HK 1200/390 and en 1200 (14/14 each).
+
+## Round 2: team-lead rulings on the same 8 findings (2026-12-02)
+The team-lead asked for every finding to be fixed except #8's kanban point. What changed beyond round 1:
+
+| # | ruling | done |
+|---|---|---|
+| 1 | Exclude the replaced booking in TS and SQL; test confirmed 18:00 × 10 → 18:30 × 12, limit 20, d = 120 fits | Round 1's exclusion kept (only with a dining time, so 不限 stays byte-for-byte). Added the exact test in `agent-booking-room.test.ts`: propose + confirm the change succeed, a new 12 at 18:30 is full. |
+| 2 | Staff "left" uses the load and gives the own booking back over its whole stay | `CapacityDay.seating` = `{tableMinutes, arrivals}` for the date; `seatsLeft` (booking-capacity.ts) takes the own booking off the arrivals and computes `limit − slotLoad`, so it is exact over the whole stay. `slotLeft` delegates. Tests in `staff-booking-ui.test.tsx` (d = 120: 18:00 × 10 edited → 18:30 shows 10 left). |
+| 3 | The calendar number must be the load that drives Full | `CapacitySlot.guests` = `slotLoad`; the round-1 `load` field and `slotSeated` are removed, `slotBadge` is back to its base form. The owner-walk calendar now reads 8 / 8 at 12:00, 12:30 and 13:00, 4 / 8 at 13:30. |
+| 4, 5 | fake seated peak; stale comment | as round 1 |
+| 6 | Compute the load once per (date, time) in resolve-booking-link | `largestParty` (booking-room.ts) replaces the binary search; it shares `slotState` with `roomFor`, and a property test checks it equals the brute-force largest party `roomFor` admits. Bench: 32 ms with d = 180, 25 ms 不限. |
+| 7 | withoutOriginal subtracts awaiting_deposit originals too | Done, with a test (an awaiting_deposit original of a change gives no false warning). |
+| 8 | Commit the evidence folder; keep BOOK-018/020 | Evidence committed in round 1 (incl. `scratch-db.sh`); kanban unchanged. |
+
+After round 2: walk re-run on the final code (zh-HK 1200/390, en 1200: 14/14 each), gate typecheck + 9268 tests green (`gate-r3.log`). The SQL in 099 did not change in round 2, so parity (12/12) stands.

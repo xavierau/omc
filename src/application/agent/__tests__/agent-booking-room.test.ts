@@ -168,6 +168,22 @@ describe('BOOK-019: a change request does not count against its own original (di
   })
 })
 
+describe('BOOK-019 review finding 1: confirmed 18:00 × 10 moved to 18:30 × 12, limit 20, dining time 120', () => {
+  it('fits: the original is not counted against its own move (a new 12 at 18:30 is full)', async () => {
+    const t = setup({ maxPartySize: 20, bookingHours: { ...HOURS, tableMinutes: 120, limits: { perSlot: 20, perMeal: null } } })
+    const mine = await t.world.requests.insert({
+      restaurantId: R, memberId: null, phone: PHONE, name: '陳生', partySize: 10, bookingDate: DAY, bookingTime: '18:00',
+      notes: null, source: 'chat', campaignId: null, token: 'tok-mine',
+    })
+    mine.status = 'confirmed'
+    const ref = ((await (await t.job())('list_my_bookings', {})).bookings as Array<{ ref: string }>)[0].ref
+    expect(await (await t.job())('propose_booking', { ...GOOD, time: '18:30', partySize: 12 })).toMatchObject({ error: 'invalid', fields: { time: 'full' } })
+    expect(await (await t.job())('propose_booking_change', { bookingRef: ref, time: '18:30', partySize: 12 })).toMatchObject({ proposed: true })
+    expect(await (await t.job())('confirm_booking_change', {})).toMatchObject({ changeRequested: true })
+    expect(t.world.requests.rows.filter((r) => r.replacesBookingId === mine.id)).toMatchObject([{ bookingTime: '18:30', partySize: 12, status: 'pending' }])
+  })
+})
+
 describe('AC-15 BOOKING RULES', () => {
   const ctx = (hours: BookingHours | null) => ({
     offeredTools: [...AGENT_TOOL_NAMES],

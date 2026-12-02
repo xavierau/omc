@@ -98,7 +98,7 @@ describe('GET capacity for a day (spec S3)', () => {
     const dinner = body.periods.find((p: { key: string }) => p.key === '晚市')
     expect(dinner).toMatchObject({ label: '晚市', first: '18:00', last: '21:30', guests: 36, limit: 60, stopped: false })
     expect(dinner.slots.find((s: { time: string }) => s.time === '19:00')).toEqual({
-      time: '19:00', guests: 30, limit: 30, full: true, load: 30, stopped: false, stoppedBy: null, stoppedAt: null,
+      time: '19:00', guests: 30, limit: 30, full: true, stopped: false, stoppedBy: null, stoppedAt: null,
     })
     expect(body.periods.find((p: { key: string }) => p.key === '午市').guests).toBe(0)
   })
