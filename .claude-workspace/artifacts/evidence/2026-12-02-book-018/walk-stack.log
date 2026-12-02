@@ -1,0 +1,13 @@
+=== 2026-12-02T06:22:30Z local walk stack whatsapp-crm-b18 (127.0.0.1:56522): 101 re-applied after the review round (the index name is unchanged, so the r0 index is dropped first). Local only.
+BEGIN
+DROP INDEX
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE INDEX
+COMMIT
+PSQL_EXIT=0
+5

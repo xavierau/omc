@@ -1751,7 +1751,9 @@
           "workspace_artifacts": [
             "specs/2026-12-02-book-018-lapsed-deposit-refund-failed",
             "threats/2026-11-29-book-017-refunded-another-way",
-            "artifacts/evidence/2026-12-02-book-018"
+            "artifacts/evidence/2026-12-02-book-018",
+            "reviews/2026-12-02-book-018-code-review",
+            "artifacts/evidence/2026-12-02-book-018/walk.md"
           ],
           "status_note": "2026-12-02: PR into develop; migration 101 must be applied after 099 and 100 before deploy; real Stripe test-mode walk on a local stack."
         },
