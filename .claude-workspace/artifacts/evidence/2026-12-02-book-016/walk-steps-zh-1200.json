@@ -1,0 +1,231 @@
+{
+  "tag": "zh-1200",
+  "steps": [
+    {
+      "check": "AC-1 no account: Create + Link both shown",
+      "ok": true,
+      "detail": "{\"create\":\"建立 Stripe 帳戶\",\"link\":\"連結現有的 Stripe 帳戶\",\"status\":\"未連接\"}"
+    },
+    {
+      "step": "01-payments-create-and-link",
+      "note": "No account: Create a Stripe account + Link my existing Stripe account",
+      "file": "01-payments-create-and-link-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3404 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "Link → 502: inline \"Stripe is unavailable\", nothing changes",
+      "ok": true,
+      "detail": "{\"kind\":\"unavailable\",\"text\":\"Stripe 暫時未能使用，請稍後再試。\"}"
+    },
+    {
+      "step": "02-link-unavailable",
+      "note": "Link pressed, provider unavailable (simulated 502 from POST /link)",
+      "file": "02-link-unavailable-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3432 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "authorize URL: response_type=code, client id, scope read_write, 43-char state, redirect_uri = our return route",
+      "ok": true,
+      "detail": "{\"response_type\":\"code\",\"client_id\":\"ca_walkfake0000000000\",\"scope\":\"read_write\",\"state\":\"<43 chars>\",\"redirect_uri\":\"http://localhost:3161/api/dashboard/settings/payments/link/return\"}"
+    },
+    {
+      "check": "AC-3 cancelled → \"Not linked, try again\", both actions still offered, nothing stored",
+      "ok": true,
+      "detail": "{\"text\":\"未能連結，請再試一次。\",\"url\":\"/dashboard/setup/bookings\"}"
+    },
+    {
+      "step": "03-link-cancelled",
+      "note": "Cancelled on Stripe: Not linked, try again",
+      "file": "03-link-cancelled-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3432 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "R71 unknown state → \"This link has expired, start again\", no token exchange, nothing stored",
+      "ok": true,
+      "detail": "{\"text\":\"此連結已過期，請重新開始。\"}"
+    },
+    {
+      "step": "04-link-expired",
+      "note": "Return with a state we did not issue: This link has expired, start again",
+      "file": "04-link-expired-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3432 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "R75 USD account → \"doesn't use HKD\", nothing stored, link revoked (oauth/deauthorize)",
+      "ok": true,
+      "detail": "{\"text\":\"此 Stripe 帳戶不是使用港幣（HKD）。\"}"
+    },
+    {
+      "step": "05-link-currency",
+      "note": "A USD Stripe account: refused, nothing stored",
+      "file": "05-link-currency-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3432 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "R75 account held by another restaurant → \"already connected to another restaurant\", nothing stored, NOT revoked",
+      "ok": true,
+      "detail": "{\"text\":\"此 Stripe 帳戶已連接到另一間餐廳。\"}"
+    },
+    {
+      "step": "06-link-taken",
+      "note": "An account another restaurant already holds: refused",
+      "file": "06-link-taken-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3432 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "AC-2 restricted account linked → chip Action needed + Stripe reason + \"Stripe account linked\"; Continue + Link still offered",
+      "ok": true,
+      "detail": "{\"status\":\"需要處理\",\"reason\":\"Stripe 需要你補充資料，帳戶才可以收款。\"}"
+    },
+    {
+      "step": "07-linked-restricted",
+      "note": "Linked a restricted account: Action needed with the reason",
+      "file": "07-linked-restricted-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3460 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "AC-2 active account linked → chip Active, \"Stripe account linked\", Link and Create hidden; row active acct_1WalkActive",
+      "ok": true,
+      "detail": "{\"status\":\"已啟用\",\"notice\":\"已連結 Stripe 帳戶\"}"
+    },
+    {
+      "check": "R73 audit rows: one per link, actor = the admin, provider account ids",
+      "ok": true,
+      "detail": "2 rows, users 0c55a48f-b097-4e4b-bceb-b03754e18dd7"
+    },
+    {
+      "check": "R71/R74: states stored by hash only; every state whose return came back is used (6 started, 1 unused = the forged-return one)",
+      "ok": true,
+      "detail": "6|1|true"
+    },
+    {
+      "step": "08-linked-active",
+      "note": "Linked an active HKD account: Active + Stripe account linked; actions hidden",
+      "file": "08-linked-active-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3392 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "R71 replaying the same return (state + code) → \"link has expired\", code not traded again, account unchanged",
+      "ok": true,
+      "detail": "{\"text\":\"此連結已過期，請重新開始。\",\"tokenCalls\":1}"
+    },
+    {
+      "step": "09-replay-expired",
+      "note": "The same return URL again: refused, nothing traded",
+      "file": "09-replay-expired-zh-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Link Kit\" @0,0 1200x3392 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 633px / bottom 1233px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"推廣活動 新 受眾質素、喚回顧客\" @272,326 232x6 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 23px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"加入 QR 碼及歡迎訊息 歡迎訊息、QR 碼\" @272,396 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 10px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "R74 app log ([Payments] lines) has no OAuth code, state or token",
+      "ok": true,
+      "detail": "13 [Payments] lines"
+    },
+    {
+      "check": "0 console errors (the simulated 502 of step 02 excepted)",
+      "ok": true,
+      "detail": "{\"real\":[],\"expected502\":1}"
+    }
+  ],
+  "consoleErrors": [
+    "log: Failed to load resource: the server responded with a status of 502 (Bad Gateway) http://localhost:3161/api/dashboard/settings/payments/link"
+  ]
+}

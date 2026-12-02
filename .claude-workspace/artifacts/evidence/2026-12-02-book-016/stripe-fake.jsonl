@@ -1,0 +1,12 @@
+{"at":"2026-12-02T06:10:13.840Z","method":"POST","host":"connect.stripe.com","path":"/oauth/token","keys":["grant_type","code"],"code":"ac_walk_usd_7820650a"}
+{"at":"2026-12-02T06:10:13.857Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkUsd","keys":[],"code":null}
+{"at":"2026-12-02T06:10:13.893Z","method":"POST","host":"connect.stripe.com","path":"/oauth/deauthorize","keys":["client_id","stripe_user_id"],"code":null}
+{"at":"2026-12-02T06:10:18.612Z","method":"POST","host":"connect.stripe.com","path":"/oauth/token","keys":["grant_type","code"],"code":"ac_walk_taken_7820650a"}
+{"at":"2026-12-02T06:10:23.608Z","method":"POST","host":"connect.stripe.com","path":"/oauth/token","keys":["grant_type","code"],"code":"ac_walk_restricted_7820650a"}
+{"at":"2026-12-02T06:10:23.618Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkRestricted","keys":[],"code":null}
+{"at":"2026-12-02T06:10:24.485Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkRestricted","keys":[],"code":null}
+{"at":"2026-12-02T06:10:24.573Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkRestricted","keys":[],"code":null}
+{"at":"2026-12-02T06:10:28.217Z","method":"POST","host":"connect.stripe.com","path":"/oauth/token","keys":["grant_type","code"],"code":"ac_walk_active_7820650a"}
+{"at":"2026-12-02T06:10:28.225Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkActive","keys":[],"code":null}
+{"at":"2026-12-02T06:10:28.823Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkActive","keys":[],"code":null}
+{"at":"2026-12-02T06:10:28.923Z","method":"GET","host":"api.stripe.com","path":"/v1/accounts/acct_1WalkActive","keys":[],"code":null}
