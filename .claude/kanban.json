@@ -1763,9 +1763,11 @@
           "workspace_artifacts": [
             "specs/2026-12-02-book-019-seated-slot-limit",
             "plans/2026-12-02-book-019-seated-slot-limit",
-            "artifacts/evidence/2026-12-02-book-019"
+            "artifacts/evidence/2026-12-02-book-019",
+            "artifacts/2026-12-02-book-019-handoff",
+            "reviews/2026-12-02-book-019-code-review"
           ],
-          "status_note": "2026-12-02: PR into develop (branch feature/book-019-seated-slot-limit); apply migration 099 after 098, before the app deploy."
+          "status_note": "2026-12-02: PR #252 into develop (branch feature/book-019-seated-slot-limit); apply migration 099 after 098, before the app deploy. Local walk + SQL/TS parity green."
         },
         {
           "id": "BOOK-017",
