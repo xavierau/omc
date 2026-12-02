@@ -1,0 +1,3 @@
+# DEPOSITS_ENABLED=<Walk Switch Kitchen id> (on somewhere)
+GET /p/<unknown 43-char token> -> 404 (the neutral not-valid page, the route answers again)
+POST /api/webhooks/payments/stripe (no signature) -> 400 (reaches the signature check)

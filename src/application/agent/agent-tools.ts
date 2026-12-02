@@ -23,6 +23,7 @@ import type { AgentConversationKey, AgentSilenceStore, AgentToolData } from '@/d
 import type { BookingMode } from '@/domain/value-objects/booking-config'
 import {
   AGENT_BOOKING_TOOL_DECLARATIONS,
+  CREATE_REQUEST_WITHOUT_DEPOSITS,
   bookingToolsForMode,
   isAgentBookingTool,
   runBookingTool,
@@ -77,12 +78,16 @@ export function agentOffersBookingTools(
   return offeredTools(config.enabledTools, bookingMode, 'auto').some(isAgentBookingTool)
 }
 
+/** BOOK-021: `deposits` false = the tenant's DEPOSITS_ENABLED switch is off, so no tool description mentions a deposit. */
 export function declarationsFor(
   enabled: readonly AgentToolName[],
   bookingMode: BookingMode | null = null,
-  agentMode: AgentRunMode = 'auto'
+  agentMode: AgentRunMode = 'auto',
+  deposits = true
 ): AgentToolDeclaration[] {
-  return offeredTools(enabled, bookingMode, agentMode).map((name) => AGENT_TOOL_DECLARATIONS[name])
+  return offeredTools(enabled, bookingMode, agentMode).map((name) =>
+    !deposits && name === 'create_booking_request' ? CREATE_REQUEST_WITHOUT_DEPOSITS : AGENT_TOOL_DECLARATIONS[name]
+  )
 }
 
 export interface AgentToolContext {

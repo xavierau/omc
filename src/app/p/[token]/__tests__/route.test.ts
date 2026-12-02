@@ -6,14 +6,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { paymentWorld } from '@/test-utils/payment-world'
 
-const holder = vi.hoisted(() => ({ deps: null as unknown }))
-vi.mock('@/application/payments/payment-deps', () => ({ paymentLinkDeps: () => holder.deps }))
+const holder = vi.hoisted(() => ({ deps: null as unknown, open: true }))
+vi.mock('@/application/payments/payment-deps', () => ({ paymentLinkDeps: () => holder.deps, paymentsSurfaceOpen: async () => holder.open }))
 
 import { GET } from '../route'
 
 let w: ReturnType<typeof paymentWorld>
 
 beforeEach(() => {
+  holder.open = true
   w = paymentWorld()
   holder.deps = w.linkDeps
 })
@@ -86,5 +87,25 @@ describe('R62: /p/<token>', () => {
     const res = await get(token)
     expect(res.headers.get('location')).toBeNull()
     expect(await expectNeutral(res, 200)).toContain('Deposit paid, request sent')
+  })
+})
+
+describe('BOOK-021 (spec AC-3, AC-4; threat R78): DEPOSITS_ENABLED', () => {
+  it('AC-3 off everywhere and no deposit in flight -> 404 with the security headers; the link is not even looked up', async () => {
+    const { token } = await startedToken()
+    holder.open = false
+    const find = vi.spyOn(w.ledger, 'findByLinkTokenHash')
+    const res = await get(token)
+    expect(res.status).toBe(404)
+    expectSecurityHeaders(res)
+    expect(await res.text()).toBe('')
+    expect(find).not.toHaveBeenCalled()
+  })
+
+  it('AC-4 a deposit still in flight (surface open) -> /p serves the open hold as before', async () => {
+    const { s, token } = await startedToken()
+    const res = await get(token)
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe(s.deposit.sessionUrl)
   })
 })

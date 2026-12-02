@@ -10,6 +10,7 @@ import { FakeRateLimiter } from '@/test-utils/fake-rate-limiter'
 import { FakeClock } from '@/test-utils/fake-clock'
 import { APP_URL, PER_GUEST_100, RESTAURANT, paymentWorld } from '@/test-utils/payment-world'
 import { DEPOSIT_RULE_OFF } from '@/domain/value-objects/deposit-rule'
+import { depositGatedAccounts } from '@/application/payments/deposits-release'
 
 const PHONE = '+85291234567'
 const TOKEN = 'A'.repeat(43)
@@ -148,5 +149,17 @@ describe('W3 R53: no amount from the client', () => {
   it('the amount comes only from the stored rule (per guest 100 x 4 = HK$400)', async () => {
     await submit({ ...BODY, partySize: 4 })
     expect([...w.ledger.deposits.values()][0].amount).toEqual({ amountMinor: 40000, currency: 'HKD' })
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (rule on, account Active)', () => {
+  it('/b submit lands pending with the "received" message and no redirect; nothing reaches the provider', async () => {
+    deps = { ...deps, deposit: { ...deps.deposit!, accounts: depositGatedAccounts(w.accounts, () => false) } }
+    const result = await submit()
+    expect(result).toEqual({ ok: true, bookingId: requests.rows[0].id, delivered: true })
+    expect(requests.rows[0].status).toBe('pending')
+    expect(sender.sent.map((m) => m.kind)).toEqual(['received'])
+    expect(w.ledger.deposits.size).toBe(0)
+    expect(w.gateway.calls.createHostedPayment).toBe(0)
   })
 })

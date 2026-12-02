@@ -15,7 +15,15 @@ const store = vi.hoisted(() => ({
 }))
 const idem = vi.hoisted(() => ({ tryMarkProcessed: vi.fn(), releaseIdempotencyKey: vi.fn() }))
 
-vi.mock('@/infrastructure/supabase/repositories/booking-deposit-repository', () => ({ bookingDepositStore: store, depositBookingWriter: {} }))
+// BOOK-021: the switch (on unless a case turns it off) and the one non-final deposit query.
+const deposits = vi.hoisted(() => ({ on: true, hasNonFinal: vi.fn() }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: () => deposits.on,
+  depositsEnabledAnywhere: () => deposits.on,
+}))
+vi.mock('@/infrastructure/supabase/repositories/booking-deposit-repository', () => ({
+  bookingDepositStore: store, depositBookingWriter: {}, depositActivityReader: { hasNonFinal: deposits.hasNonFinal },
+}))
 vi.mock('@/infrastructure/supabase/repositories/merchant-payment-account-repository', () => ({ merchantPaymentAccountReader: {} }))
 vi.mock('@/infrastructure/supabase/idempotency', () => idem)
 
@@ -37,6 +45,8 @@ const signedPost = (body: string, secret = WHSEC) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  deposits.on = true
+  deposits.hasNonFinal.mockResolvedValue(false)
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.spyOn(console, 'info').mockImplementation(() => {})
@@ -124,5 +134,48 @@ describe('R48: oversize bodies are refused before any verification', () => {
     expect(res.status).toBe(413)
     expect(idem.tryMarkProcessed).not.toHaveBeenCalled()
     expect(store.findBySession).not.toHaveBeenCalled()
+  })
+})
+
+const charge = (id: string) =>
+  JSON.stringify({
+    id, object: 'event', api_version: Stripe.API_VERSION, created: 1, livemode: false, type: 'charge.refunded', account: 'acct_1R',
+    data: { object: { id: 'ch_1', object: 'charge', payment_intent: 'pi_1', amount_refunded: 40000, refunds: { object: 'list', data: [] } } },
+  })
+
+describe('BOOK-021: DEPOSITS_ENABLED (spec AC-3, AC-4; threat R78)', () => {
+  it('AC-3 off everywhere and no deposit in flight -> 404 before anything else (even with the secret unset)', async () => {
+    deposits.on = false
+    const res = await POST(signedPost(event('evt_21a')))
+    expect(res.status).toBe(404)
+    vi.stubEnv('STRIPE_WEBHOOK_SECRET', '')
+    expect((await POST(signedPost(event('evt_21b')))).status).toBe(404)
+    for (const fn of Object.values(store)) expect(fn).not.toHaveBeenCalled()
+    expect(idem.tryMarkProcessed).not.toHaveBeenCalled()
+    expect(deposits.hasNonFinal).toHaveBeenCalledTimes(2)
+  })
+
+  it('AC-4 off everywhere with a deposit in flight -> checkout.session.completed and charge.refunded are processed as before', async () => {
+    deposits.on = false
+    deposits.hasNonFinal.mockResolvedValue(true)
+    const paid = await POST(signedPost(event('evt_21c')))
+    expect(paid.status).toBe(200)
+    expect(store.findBySession).toHaveBeenCalledWith('stripe', 'cs_1')
+    store.findByPaymentRef.mockResolvedValue(null)
+    const refunded = await POST(signedPost(charge('evt_21d')))
+    expect(refunded.status).toBe(200)
+    expect(store.findByPaymentRef).toHaveBeenCalledWith('stripe', 'pi_1')
+    expect(idem.tryMarkProcessed).toHaveBeenCalledWith('stripe:evt_21d', expect.any(Function))
+  })
+
+  it('on for some restaurant -> the in-flight query is not even run', async () => {
+    expect((await POST(signedPost(event('evt_21e')))).status).toBe(200)
+    expect(deposits.hasNonFinal).not.toHaveBeenCalled()
+  })
+
+  it('the in-flight read fails -> the route stays open (a 404 could strand money)', async () => {
+    deposits.on = false
+    deposits.hasNonFinal.mockRejectedValue(new Error('db down'))
+    expect((await POST(signedPost(event('evt_21f')))).status).toBe(200)
   })
 })

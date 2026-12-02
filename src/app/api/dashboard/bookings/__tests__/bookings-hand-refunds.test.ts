@@ -13,6 +13,12 @@ import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 const world: { pw: ReturnType<typeof paymentWorld> | null } = { pw: null }
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch; on unless a BOOK-021 case turns it off.
+const depositsSwitch = vi.hoisted(() => ({ on: true }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: () => depositsSwitch.on,
+  depositsEnabledAnywhere: () => depositsSwitch.on,
+}))
 vi.mock('@/application/payments/payment-deps', () => ({
   depositDecisionDeps: () => world.pw!.decisionDeps,
   handRefundDeps: () => ({ deposits: world.pw!.ledger }),
@@ -30,6 +36,7 @@ function as(restaurantId = RESTAURANT, role = 'staff') {
 }
 
 beforeEach(() => {
+  depositsSwitch.on = true
   vi.clearAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -139,5 +146,18 @@ describe('POST /[id]/deposit/refunded-elsewhere on a lapsed booking (AC-2, AC-3,
     const res = await close(bookingId)
     expect(res.status).toBe(409)
     expect(pw.ledger.deposit(depositId)!.status).toBe('refund_failed')
+  })
+})
+
+describe('BOOK-021 AC-4 R78: DEPOSITS_ENABLED switched off with a hand refund owed', () => {
+  it('the list still shows it and Refunded another way still closes it', async () => {
+    const { bookingId, depositId } = await lateRefundFailed('card_unavailable')
+    depositsSwitch.on = false
+    const listed = await listRoute()
+    expect(listed.status).toBe(200)
+    expect((await listed.json()).deposits).toEqual([expect.objectContaining({ depositId, bookingId, reason: 'card_unavailable' })])
+    expect((await close(bookingId)).status).toBe(200)
+    expect(pw.ledger.deposit(depositId)!.status).toBe('refunded_elsewhere')
+    expect(await (await listRoute()).json()).toEqual({ deposits: [] })
   })
 })

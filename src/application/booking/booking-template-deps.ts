@@ -3,12 +3,17 @@
  * reads. The settings route calls these; tests mock this module or pass fakes
  * to provisionBookingTemplates directly. BOOK-002 adds the message editor's
  * read (overview) and write (edit).
+ * BOOK-021 (spec AC-2): for a restaurant DEPOSITS_ENABLED leaves off, the
+ * deposit request is neither submitted to Meta nor listed in Settings →
+ * Booking (statuses, overview); its stored template ids are kept.
  */
 import { randomBytes } from 'crypto'
 import { createWhatsAppTemplate } from '@/application/create-whatsapp-template'
 import { updateWhatsAppTemplate } from '@/application/update-whatsapp-template'
 import { ensureWabaId } from '@/application/ensure-waba-id'
 import { appBaseUrl } from '@/infrastructure/config/app-url'
+import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
+import { withoutDepositTemplate } from '@/application/payments/deposits-release'
 import { findManyByIdsForRestaurant } from '@/infrastructure/supabase/repositories/whatsapp-template-repository'
 import {
   getBookingConfig,
@@ -24,8 +29,14 @@ import type { BookingConfig } from '@/domain/value-objects/booking-config'
 /** 6 hex chars: a fresh, valid template-name suffix per attempt. */
 const suffix = () => randomBytes(3).toString('hex')
 
-export function provisionBookingTemplatesFor(restaurantId: string): Promise<BookingTemplateStatuses> {
-  return provisionBookingTemplates(restaurantId, {
+/** BOOK-021: the deposit request is listed only for a restaurant the switch has on. */
+function listed<T extends BookingTemplateStatuses | BookingTemplateOverview['slots']>(restaurantId: string, byKind: T): T {
+  return depositsEnabledFor(restaurantId) ? byKind : withoutDepositTemplate(byKind)
+}
+
+export async function provisionBookingTemplatesFor(restaurantId: string): Promise<BookingTemplateStatuses> {
+  const deposits = depositsEnabledFor(restaurantId)
+  const statuses = await provisionBookingTemplates(restaurantId, {
     getConfig: getBookingConfig,
     findTemplates: findManyByIdsForRestaurant,
     createTemplate: createWhatsAppTemplate,
@@ -33,18 +44,20 @@ export function provisionBookingTemplatesFor(restaurantId: string): Promise<Book
     saveProvisioned: saveProvisionedBookingTemplates,
     ensureWabaId,
     suffix,
-    // BOOK-014 W4: the deposit request's /p button.
-    appBaseUrl: appBaseUrl(),
+    // BOOK-014 W4: the deposit request's /p button. BOOK-021: none while the switch is off, so it is not submitted.
+    appBaseUrl: deposits ? appBaseUrl() : undefined,
   })
+  return listed(restaurantId, statuses)
 }
 
-export function bookingTemplateStatusesFor(restaurantId: string): Promise<BookingTemplateStatuses> {
-  return bookingTemplateStatuses(restaurantId, { getConfig: getBookingConfig, findTemplates: findManyByIdsForRestaurant })
+export async function bookingTemplateStatusesFor(restaurantId: string): Promise<BookingTemplateStatuses> {
+  return listed(restaurantId, await bookingTemplateStatuses(restaurantId, { getConfig: getBookingConfig, findTemplates: findManyByIdsForRestaurant }))
 }
 
 /** `config` = the booking config the caller already read (one read per request). */
-export function bookingTemplateOverviewFor(restaurantId: string, config?: BookingConfig): Promise<BookingTemplateOverview> {
-  return bookingTemplateOverview(restaurantId, { getConfig: getBookingConfig, findTemplates: findManyByIdsForRestaurant }, config)
+export async function bookingTemplateOverviewFor(restaurantId: string, config?: BookingConfig): Promise<BookingTemplateOverview> {
+  const overview = await bookingTemplateOverview(restaurantId, { getConfig: getBookingConfig, findTemplates: findManyByIdsForRestaurant }, config)
+  return { templates: listed(restaurantId, overview.templates), slots: listed(restaurantId, overview.slots) }
 }
 
 export function editBookingTemplateFor(input: EditBookingTemplateInput): Promise<EditBookingTemplateResult> {

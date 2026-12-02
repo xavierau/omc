@@ -1,0 +1,13 @@
+PASS Settings → Booking 1280: Payments/Deposit blocks absent deposit testids=0
+PASS Settings → Booking 1280: deposit request message not listed rows=0
+PASS Settings → Booking 1280: no deposit / Stripe wording, nothing says "disabled" 
+01-settings-booking-unset-1280.jpeg  blocking=0 warning=3
+PASS /b 1280: deposit line/terms absent deposit testids=0 party4=false
+02-booking-page-unset-1280.jpeg  blocking=0 warning=0
+PASS Settings → Booking 390: Payments/Deposit blocks absent deposit testids=0
+PASS Settings → Booking 390: deposit request message not listed rows=0
+PASS Settings → Booking 390: no deposit / Stripe wording, nothing says "disabled" 
+01-settings-booking-unset-390.jpeg  blocking=0 warning=11
+PASS /b 390: deposit line/terms absent deposit testids=0 party4=false
+02-booking-page-unset-390.jpeg  blocking=0 warning=0
+PASS 0 console errors []
