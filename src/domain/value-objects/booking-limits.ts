@@ -2,7 +2,9 @@
  * BOOK-010 (plan D4, spec S1): a restaurant's guest limits,
  * `booking_config.bookingHours.limits = {perSlot, perMeal}`. Counted in
  * guests (party sizes), per date: `perSlot` = guests arriving at one slot
- * time, `perMeal` = guests across one period's slots. `null` (or the field
+ * time, or (BOOK-019) with a dining time set the guests still seated during
+ * a booking's stay (`slotLoad`, services/seated-guests.ts); `perMeal` =
+ * guests across one period's slots. `null` (or the field
  * absent) = no limit, so a restaurant without limits behaves as BOOK-009
  * (spec AC-3). Whole numbers 1–999; when both are set, perSlot ≤ perMeal.
  */

@@ -1,0 +1,178 @@
+{
+  "tag": "zh-390",
+  "steps": [
+    {
+      "check": "/b party 2 (d=90): 12:00, 12:30, 13:00 full; 13:30, 14:00, 14:30 open",
+      "ok": true,
+      "detail": "{\"12:00\":\"full\",\"12:30\":\"full\",\"13:00\":\"full\",\"13:30\":\"open\",\"14:00\":\"open\",\"14:30\":\"open\"}"
+    },
+    {
+      "step": "01-diner-seated-party2",
+      "note": "/b, Sat 5 Dec, party 2: 13:00 已滿 (12:00 and 12:30 tables still seated), 13:30 open",
+      "file": "01-diner-seated-party2-zh-390.jpeg",
+      "url": "/b/walkbook019diner0000000000000000000000000000001",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "check": "/b POST 13:00 for 2 → 400 time full, first suggestion 13:30",
+      "ok": true,
+      "detail": "{\"status\":400,\"body\":{\"error\":\"invalid\",\"fields\":{\"time\":\"full\"},\"suggestedTimes\":[{\"date\":\"2026-12-05\",\"time\":\"13:30\"},{\"date\":\"2026-12-05\",\"time\":\"14:00\"},{\"date\":\"2026-12-05\",\"time\":\"14:30\"}]}}"
+    },
+    {
+      "check": "/b POST refused: no row stored",
+      "ok": true
+    },
+    {
+      "check": "PAP availability party 2 agrees with /b (lunch: 13:30, 14:00, 14:30)",
+      "ok": true,
+      "detail": "{\"status\":200,\"day\":{\"date\":\"2026-12-05\",\"open\":true,\"times\":[\"13:30\",\"14:00\",\"14:30\",\"18:00\",\"18:30\",\"19:00\",\"19:30\",\"20:00\",\"20:30\",\"21:00\"]},\"times\":[\"13:30\",\"14:00\",\"14:30\"]}"
+    },
+    {
+      "check": "PAP POST 13:00 for 2 → 400 full + suggestions starting 13:30",
+      "ok": true,
+      "detail": "{\"status\":400,\"body\":{\"error\":\"invalid_request\",\"error_description\":\"A field is missing or invalid.\",\"fields\":{\"time\":\"full\"},\"suggested_times\":[{\"date\":\"2026-12-05\",\"time\":\"13:30\"},{\"date\":\"2026-12-05\",\"time\":\"14:00\"},{\"date\":\"2026-12-05\",\"time\":\"14:30\"}]}}"
+    },
+    {
+      "check": "staff calendar (d=90): 12:30 shows 8 / 8 Full, 13:00 8 / 8 Full, 13:30 4 / 8",
+      "ok": true,
+      "detail": "{\"12:00\":{\"row\":\"12:00 4 / 8 已滿\",\"full\":true},\"12:30\":{\"row\":\"12:30 8 / 8 已滿\",\"full\":true},\"13:00\":{\"row\":\"13:00 8 / 8 已滿\",\"full\":true},\"13:30\":{\"row\":\"13:30 4 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
+    },
+    {
+      "check": "staff calendar agrees with /b on which slots are Full",
+      "ok": true,
+      "detail": "{\"12:00\":[true,\"full\"],\"12:30\":[true,\"full\"],\"13:00\":[true,\"full\"],\"13:30\":[false,\"open\"],\"14:00\":[false,\"open\"],\"14:30\":[false,\"open\"]}"
+    },
+    {
+      "step": "02-staff-seated",
+      "note": "Staff calendar, Sat 5 Dec, Lunch: seated guests per slot (8 at 12:30 and 13:00)",
+      "file": "02-staff-seated-zh-390.jpeg",
+      "url": "/dashboard/bookings?view=calendar",
+      "audit": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Seated Twelve 已確認 +85291000001 連結會員\" @145,849 152x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Seated Half Past 已確認 +85291000002 連結會員\" @145,998 152x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: header.flex.items-start \"12月5日星期六 2 個訂座 · 8 位客人 新增\" @65,281 300x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
+        "row-misaligned: li[data-testid=\"booking-row-3abc1e7e-6336-4b29-b9f5-780bc75fa03f\"].flex.gap-4 \"12:00 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
+        "row-misaligned: li[data-testid=\"booking-row-91f633cb-ac7b-44c1-91b7-4ba45fb806ca\"].flex.gap-4 \"12:30 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)"
+      ]
+    },
+    {
+      "check": "settings hints (AC-6) rewritten",
+      "ok": true,
+      "detail": "{\"table\":\"有設定「每個時段最多」時，每枱客人會在這段時間內計作佔用座位\",\"slot\":\"有設定每枱用餐時間：計算該時間仍在座的客人；不限：計算同一時間入座的客人\"}"
+    },
+    {
+      "step": "03-settings",
+      "note": "Settings (訂座): the two rewritten hints beside 每枱用餐時間 and 每個時段最多",
+      "file": "03-settings-zh-390.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 25,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "content-spill: div[data-testid=\"booking-settings-hours-mon-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-mon-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-tue-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-tue-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-wed-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-wed-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-thu-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-thu-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-fri-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-fri-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-sat-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-sat-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-sun-period-0\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "content-spill: div[data-testid=\"booking-settings-hours-sun-period-1\"].flex.flex-wrap \"00:00 00:15 00:30 0 | extends past its parent's right edge by 13px (parent: div.flex.flex-wrap \"00:00 00:15 00:30 00:45 01:00 01:15 01:3\" @260",
+        "touch-target-small: a[data-testid=\"settings-back\"].inline-flex.items-center \"設定\" @64,24 48x20 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"booking-settings-mode-off\"].mt-1 \"off\" @80,246 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"booking-settings-mode-simple\"].mt-1 \"simple\" @80,274 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"booking-settings-mode-external\"].mt-1 \"external\" @80,322 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"booking-settings-chat-no-expiry\"] \"on\" @244,6690 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"booking-settings-campaign-no-expiry\"] \"on\" @244,6762 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"booking-agent-toggle\"] \"on\" @80,7673 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"agent-settings-mode-off\"].mt-1 \"off\" @80,8094 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"agent-settings-mode-shadow\"].mt-1 \"shadow\" @80,8122 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: input[data-testid=\"agent-settings-mode-auto\"].mt-1 \"auto\" @80,8170 13x13 | interactive target below 24x24px (WCAG 2.5.8 minimum)",
+        "touch-target-small: null | …and 1 more interactive targets below 24x24px"
+      ]
+    },
+    {
+      "check": "saved 不限 (tableMinutes null)",
+      "ok": true,
+      "detail": "stored=\"\""
+    },
+    {
+      "check": "staff calendar (不限): 12:00 4 / 8, 12:30 4 / 8, 13:00 0 / 8, none Full",
+      "ok": true,
+      "detail": "{\"12:00\":{\"row\":\"12:00 4 / 8\",\"full\":false},\"12:30\":{\"row\":\"12:30 4 / 8\",\"full\":false},\"13:00\":{\"row\":\"13:00 0 / 8\",\"full\":false},\"13:30\":{\"row\":\"13:30 0 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
+    },
+    {
+      "step": "04-staff-no-table-time",
+      "note": "Staff calendar with 不限: arrivals per slot, as before BOOK-019",
+      "file": "04-staff-no-table-time-zh-390.jpeg",
+      "url": "/dashboard/bookings?view=calendar",
+      "audit": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Seated Twelve 已確認 +85291000001 連結會員\" @145,789 152x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Seated Half Past 已確認 +85291000002 連結會員\" @145,938 152x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: header.flex.items-start \"12月5日星期六 2 個訂座 · 8 位客人 新增\" @65,281 300x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
+        "row-misaligned: li[data-testid=\"booking-row-3abc1e7e-6336-4b29-b9f5-780bc75fa03f\"].flex.gap-4 \"12:00 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
+        "row-misaligned: li[data-testid=\"booking-row-91f633cb-ac7b-44c1-91b7-4ba45fb806ca\"].flex.gap-4 \"12:30 4 位 S | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)"
+      ]
+    },
+    {
+      "check": "/b party 2 (不限): every lunch slot open",
+      "ok": true,
+      "detail": "{\"12:00\":\"open\",\"12:30\":\"open\",\"13:00\":\"open\",\"13:30\":\"open\",\"14:00\":\"open\",\"14:30\":\"open\"}"
+    },
+    {
+      "check": "/b party 5 (不限): 12:00 and 12:30 full (4 + 5 > 8), others open",
+      "ok": true,
+      "detail": "{\"12:00\":\"full\",\"12:30\":\"full\",\"13:00\":\"open\",\"13:30\":\"open\",\"14:00\":\"open\",\"14:30\":\"open\"}"
+    },
+    {
+      "step": "05-diner-no-table-time-party5",
+      "note": "/b with 不限, party 5: only the exact-time slots 12:00 and 12:30 are full",
+      "file": "05-diner-no-table-time-party5-zh-390.jpeg",
+      "url": "/b/walkbook019diner0000000000000000000000000000001",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "check": "PAP availability party 2 (不限) includes 12:00..14:30",
+      "ok": true,
+      "detail": "[\"12:00\",\"12:30\",\"13:00\",\"13:30\",\"14:00\",\"14:30\"]"
+    },
+    {
+      "check": "0 console errors",
+      "ok": true,
+      "detail": "{\"real\":[],\"expected400\":0}"
+    }
+  ],
+  "consoleErrors": []
+}

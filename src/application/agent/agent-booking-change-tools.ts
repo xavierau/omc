@@ -169,7 +169,7 @@ async function proposeChange(call: BookingCall, args: Record<string, unknown>): 
   const parsed = await changedSubmission(call, target, args)
   if (!parsed.ok) return parsed.output
   if (sameSlot(parsed.submission, target)) return { error: 'nothing_to_change', note: 'Ask the diner what they want to change.' }
-  const full = await proposalFull(call, parsed.submission)
+  const full = await proposalFull(call, parsed.submission, slotOf(target))
   if (full) return full
   const { terms, note } = termsForReadBack(call)
   const action = { kind: 'change' as const, bookingId: target.id, booking: parsed.submission, ...(terms ? { termsText: terms } : {}) }
@@ -213,7 +213,7 @@ async function confirmChange(call: BookingCall): Promise<AgentToolOutput> {
       token: null,
       replacesBookingId: target.id,
       ...acceptedTerms(call, s),
-    })
+    }, slotOf(target))
   } catch (err) {
     // R23: one open change request per booking (unique index).
     if (/one_pending_change|duplicate key/.test((err as Error).message)) {

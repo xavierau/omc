@@ -7,8 +7,10 @@
 import type { BookingRequest, NewBookingRequest } from '@/domain/entities/booking-request'
 import type { BookingRoomStore, BookingStopStore, InsertIfRoomResult } from '@/domain/ports/booking'
 import type { BookingStop, GuestCounts, RoomCheck, RoomRefusal, StopTarget } from '@/domain/services/booking-room'
+import { seatedPeak } from '@/test-utils/seated-peak'
 
 interface CountedRow {
+  id?: string
   restaurantId: string
   bookingDate: string
   bookingTime: string
@@ -46,15 +48,17 @@ export class FakeBookingRoom implements BookingRoomStore, BookingStopStore {
     return { counts, stops }
   }
 
-  /** Mirrors booking_room_refusal (092). */
-  refusal(restaurantId: string, slot: { date: string; time: string; partySize: number }, check: RoomCheck): RoomRefusal | null {
+  /** Mirrors booking_room_refusal (092; 099: seated with a dining time, the replaced booking left out of it). */
+  refusal(restaurantId: string, slot: { date: string; time: string; partySize: number }, check: RoomCheck, excludeId?: string | null): RoomRefusal | null {
     const mine = this.stops.filter((s) => s.restaurantId === restaurantId && s.date === slot.date)
     if (mine.some((s) => s.scope === 'day')) return { kind: 'stopped', scope: 'day' }
     if (mine.some((s) => s.scope === 'period' && s.periodLabel === check.periodKey)) return { kind: 'stopped', scope: 'period' }
     if (mine.some((s) => s.scope === 'slot' && s.time === slot.time)) return { kind: 'stopped', scope: 'slot' }
     const sameDay = this.counted(restaurantId).filter((r) => r.bookingDate === slot.date)
     const sum = (rows: CountedRow[]) => rows.reduce((n, r) => n + r.partySize, 0)
-    const atSlot = sum(sameDay.filter((r) => r.bookingTime === slot.time))
+    const atSlot = check.tableMinutes === null
+      ? sum(sameDay.filter((r) => r.bookingTime === slot.time))
+      : seatedPeak(sameDay.filter((r) => !excludeId || r.id !== excludeId), slot.time, check.tableMinutes)
     if (check.perSlot !== null && atSlot + slot.partySize > check.perSlot) {
       return { kind: 'full', scope: 'slot', guests: atSlot, limit: check.perSlot }
     }
@@ -78,7 +82,8 @@ export class FakeBookingRoom implements BookingRoomStore, BookingStopStore {
 
   private async checkAndInsert(request: NewBookingRequest, check: RoomCheck): Promise<InsertIfRoomResult> {
     if (!this.insertRow) throw new Error('FakeBookingRoom: no insert')
-    const refusal = this.refusal(request.restaurantId, { date: request.bookingDate, time: request.bookingTime, partySize: request.partySize }, check)
+    const slot = { date: request.bookingDate, time: request.bookingTime, partySize: request.partySize }
+    const refusal = this.refusal(request.restaurantId, slot, check, request.replacesBookingId)
     if (refusal) return { ok: false, refusal }
     return { ok: true, booking: await this.insertRow(request) }
   }

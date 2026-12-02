@@ -25,7 +25,7 @@ export const ACCOUNT_REF = 'acct_test_A'
 export const WEBHOOK_SECRET = 'test-provider-secret'
 export const APP_URL = 'https://app.example.test'
 export const PER_GUEST_100: DepositRule = { enabled: true, mode: 'per_guest', amount: 100, fromPartySize: 1, refundNote: { zh_hk: '', en: '' } }
-export const ROOM = { periodKey: null, periodFirst: null, periodLast: null, perSlot: 10, perMeal: null }
+export const ROOM = { periodKey: null, periodFirst: null, periodLast: null, perSlot: 10, perMeal: null, tableMinutes: null }
 
 export function paymentWorld(start = new Date('2026-12-01T10:00:00Z')) {
   let clock = start.getTime()

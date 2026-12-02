@@ -118,7 +118,7 @@ describe('W3: the insert refuses (existing error mapping)', () => {
     for (let i = 0; i < 3; i++) {
       await w.ledger.insertWithDeposit(
         { ...w.request(), phone: PHONE, bookingTime: `1${i}:00` },
-        { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null },
+        { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null },
         { id: `d${i}`, providerCode: 'test', accountId: w.account.id, providerAccountId: w.account.providerAccountId!, amount: { amountMinor: 100, currency: 'HKD' }, holdExpiresAt: '2026-12-01T03:00:00Z', linkTokenHash: `h${i}` },
         null
       )

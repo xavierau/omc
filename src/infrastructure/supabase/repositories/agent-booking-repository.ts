@@ -163,7 +163,7 @@ async function promoteWithRoom(args: PromoteAgentBookingArgs, room: NonNullable<
       const check = room({ date: c.booking_date, time: c.booking_time.slice(0, 5) })
       return [c.id, {
         period_key: check.periodKey, period_first: check.periodFirst, period_last: check.periodLast,
-        slot_limit: check.perSlot, meal_limit: check.perMeal,
+        slot_limit: check.perSlot, meal_limit: check.perMeal, table_minutes: check.tableMinutes,
       }]
     })
   )
@@ -298,7 +298,7 @@ interface PromoteToDepositRow {
 export async function promoteAgentBookingToDeposit(args: PromoteToDepositArgs): Promise<PromoteToDepositResult> {
   const room = args.room && {
     period_key: args.room.periodKey, period_first: args.room.periodFirst, period_last: args.room.periodLast,
-    slot_limit: args.room.perSlot, meal_limit: args.room.perMeal,
+    slot_limit: args.room.perSlot, meal_limit: args.room.perMeal, table_minutes: args.room.tableMinutes,
   }
   const { data, error } = await createServerSupabaseClient().rpc('promote_agent_booking_to_deposit', {
     p_restaurant_id: args.restaurantId,

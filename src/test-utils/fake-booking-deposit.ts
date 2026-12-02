@@ -33,6 +33,7 @@ import type {
 } from '@/domain/ports/booking-deposit'
 import type { PaymentProviderCode, ProviderRefund, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { RoomCheck } from '@/domain/services/booking-room'
+import { seatedPeak } from './seated-peak'
 
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve))
 
@@ -167,7 +168,10 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
       return { ok: false, refusal: { kind: 'pending_cap' } }
     }
     const limit = check.perSlot ?? this.defaultSlotLimit
-    const guests = this.guests(request.bookingDate, request.bookingTime, request.restaurantId)
+    // BOOK-019 (099): with a dining time, the most guests seated during the stay.
+    const guests = check.tableMinutes === null
+      ? this.guests(request.bookingDate, request.bookingTime, request.restaurantId)
+      : seatedPeak([...this.bookings.values()].filter((b) => b.restaurantId === request.restaurantId && b.bookingDate === request.bookingDate && SEAT_STATUSES.includes(b.status)), request.bookingTime, check.tableMinutes)
     if (limit !== null && guests + request.partySize > limit) {
       return { ok: false, refusal: { kind: 'full', scope: 'slot', guests, limit } }
     }

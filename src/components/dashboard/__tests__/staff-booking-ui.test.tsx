@@ -110,7 +110,7 @@ describe('menu rules (AC-10, S3)', () => {
 })
 
 describe('slot guests left in the form (AC-8 display)', () => {
-  const slot = { time: '19:00', guests: 20, limit: 20 }
+  const slot = { time: '19:00', load: 20, limit: 20 }
   it('an edit gives the booking its own guests back in its own slot, not in others or on other days', () => {
     const own = { date: '2026-11-28', time: '19:00:00', partySize: 4 }
     expect(slotLeft(slot, '2026-11-28', own)).toBe(4)
