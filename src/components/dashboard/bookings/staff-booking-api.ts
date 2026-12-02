@@ -4,9 +4,10 @@
  * the outcomes are testable without a browser.
  */
 import type { BookingItem } from '@/hooks/use-bookings'
-import type { BookingDepositView } from '@/domain/entities/booking-request'
+import type { BookingDepositView, BookingStatus } from '@/domain/entities/booking-request'
 import type { BrokenRule } from '@/domain/services/staff-booking-rules'
 import type { HandRefundDeposit } from '@/domain/ports/booking-deposit'
+import type { HandRefundReason } from '@/domain/entities/booking-deposit'
 
 const BASE = '/api/dashboard/bookings'
 
@@ -209,12 +210,41 @@ export async function fetchStaffDepositRule(): Promise<StaffDepositRule | null> 
   }
 }
 
-/** BOOK-018: the deposits to refund by hand (spec AC-1), or null when the list could not be read. */
+// Records, so a new status or reason fails the type check here until it is listed.
+const BOOKING_STATUS: Record<BookingStatus, true> = {
+  pending: true, confirmed: true, declined: true, cancelled: true, unverified: true, no_show: true, awaiting_deposit: true, lapsed: true,
+}
+const HAND_REFUND_REASON: Record<HandRefundReason, true> = { card_unavailable: true, gave_up: true }
+const isKey = <K extends string>(set: Record<K, true>, v: unknown): v is K => typeof v === 'string' && Object.hasOwn(set, v)
+const str = (v: unknown): v is string => typeof v === 'string'
+const strOrNull = (v: unknown): v is string | null => v === null || typeof v === 'string'
+
+/** BOOK-018 (review F5): one list element as the server sent it, or null when its shape is wrong. */
+export function parseHandRefund(raw: unknown): HandRefundDeposit | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  const amount = (r.amount && typeof r.amount === 'object' ? r.amount : {}) as Record<string, unknown>
+  if (!str(r.depositId) || !str(r.bookingId) || !str(r.bookingDate) || !str(r.bookingTime)) return null
+  if (!strOrNull(r.name) || !strOrNull(r.phone) || !strOrNull(r.paidAt)) return null
+  if (!isKey(BOOKING_STATUS, r.bookingStatus) || !isKey(HAND_REFUND_REASON, r.reason)) return null
+  if (!Number.isSafeInteger(amount.amountMinor) || !str(amount.currency)) return null
+  return {
+    depositId: r.depositId, bookingId: r.bookingId, bookingStatus: r.bookingStatus, name: r.name, phone: r.phone,
+    amount: { amountMinor: amount.amountMinor as number, currency: amount.currency }, bookingDate: r.bookingDate, bookingTime: r.bookingTime,
+    paidAt: r.paidAt, reason: r.reason,
+  }
+}
+
+/** BOOK-018: the deposits to refund by hand (spec AC-1; malformed elements dropped), or null when the list could not be read. */
 export async function fetchHandRefunds(): Promise<HandRefundDeposit[] | null> {
   try {
     const { status, json } = await call(`${BASE}/hand-refunds`, 'GET')
     const list = status === 200 && json && typeof json === 'object' ? (json as { deposits?: unknown }).deposits : null
-    return Array.isArray(list) ? (list as HandRefundDeposit[]) : null
+    if (!Array.isArray(list)) return null
+    return list.flatMap((item) => {
+      const parsed = parseHandRefund(item)
+      return parsed ? [parsed] : []
+    })
   } catch {
     return null
   }

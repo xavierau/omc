@@ -3,8 +3,9 @@
  * the new entry point). A late payment whose refund failed on a closed card,
  * built with 097/098's own RPCs on a real Postgres (001..098 + 101), then:
  * the move closes it; a late payment that failed for another reason stays
- * refused; another restaurant changes nothing; concurrent presses write one
- * event. The second block runs the repository's list query and the move
+ * refused while the sweep retries it and moves once the sweep gave up (main
+ * 2026-12-02), and the sweep and the move never take the same row; another
+ * restaurant changes nothing; concurrent presses write one event. The second block runs the repository's list query and the move
  * unmocked through supabase-js and a real PostgREST (memory: fakes hid schema
  * mismatch).
  *
@@ -22,6 +23,7 @@ import type { AddressInfo } from 'node:net'
 import { promisify } from 'node:util'
 import { describe, it, expect, afterEach, afterAll, beforeAll } from 'vitest'
 import { bookingDepositStore, listHandRefundDeposits } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
+import { LATE_REFUND_MAX_ATTEMPTS } from '@/domain/entities/booking-deposit'
 
 const RUN = process.env.RUN_DB_TESTS === '1'
 const REST = process.env.BOOK018_POSTGREST_URL
@@ -88,6 +90,25 @@ const elsewhereEvents = (id: string) =>
 const mark = (depositId: string, rid: string) =>
   psql(asService(`SELECT coalesce(string_agg(status, ','), '') FROM public.mark_booking_deposit_refunded_elsewhere('${depositId}', '${rid}', '${STAFF}')`))
 
+
+/** The sweep's claim (as the app calls it: cap LATE_REFUND_MAX_ATTEMPTS, 15 min x4 backoff), for this restaurant's rows. */
+const claim = (rid: string) =>
+  psql(asService(`SELECT coalesce(string_agg(id::text, ','), '') FROM public.claim_late_booking_deposit_refund_retries(50, ${LATE_REFUND_MAX_ATTEMPTS}, 900, 4) WHERE restaurant_id = '${rid}'`))
+
+/** The sweep retries a late refund until `attempts` attempts all failed with 'other' (claim -> ref -> provider read failed). */
+function sweepTo(rid: string, depositId: string, attempts: number) {
+  const from = Number(psql(`SELECT refund_attempts FROM booking_deposits WHERE id = '${depositId}'`)) + 1
+  for (let n = from; n <= attempts; n++) {
+    psql(`UPDATE booking_deposit_refund_attempts SET created_at = now() - interval '30 days' WHERE deposit_id = '${depositId}'`)
+    expect(claim(rid)).toBe(depositId)
+    const ref = `re_${depositId.slice(0, 8)}_${n}`
+    psql(asService(`SELECT public.record_booking_deposit_refund_ref('${depositId}', ${n}, '${ref}')`))
+    psql(asService(`SELECT count(*) FROM public.finish_booking_deposit_refund_with_failure('${depositId}', NULL, '${ref}', 'provider', 'other')`))
+    expect(psql(`SELECT status || '|' || refund_attempts FROM booking_deposits WHERE id = '${depositId}'`)).toBe(`refund_failed|${n}`)
+  }
+  psql(`UPDATE booking_deposit_refund_attempts SET created_at = now() - interval '30 days' WHERE deposit_id = '${depositId}'`)
+}
+
 d('BOOK-018 migration 101 on real Postgres', () => {
   afterEach(cleanup)
 
@@ -106,6 +127,40 @@ d('BOOK-018 migration 101 on real Postgres', () => {
     expect(mark(depositId, rid)).toBe('')
     expect(depositStatus(depositId)).toBe('refund_failed')
     expect(elsewhereEvents(depositId)).toBe('')
+  })
+
+  it('101 holds the same cap as the app: booking_deposit_late_refund_max_attempts() = LATE_REFUND_MAX_ATTEMPTS', () => {
+    expect(psql(asService('SELECT public.booking_deposit_late_refund_max_attempts()'))).toBe(String(LATE_REFUND_MAX_ATTEMPTS))
+  })
+
+  it("AC-4 (main 2026-12-02): 'other' below the cap is refused and the sweep claims it; at the cap it moves and the sweep never claims it", () => {
+    const rid = restaurant()
+    const { depositId } = lateRefundFailed(rid, 'other')
+    sweepTo(rid, depositId, LATE_REFUND_MAX_ATTEMPTS - 1)
+    expect(mark(depositId, rid)).toBe('')
+    expect(depositStatus(depositId)).toBe('refund_failed')
+
+    sweepTo(rid, depositId, LATE_REFUND_MAX_ATTEMPTS)
+    // The sweep is done with it: nothing is claimed however long it waits.
+    expect(claim(rid)).toBe('')
+    expect(psql(`SELECT refund_attempts FROM booking_deposits WHERE id = '${depositId}'`)).toBe(String(LATE_REFUND_MAX_ATTEMPTS))
+    expect(mark(depositId, rid)).toBe('refunded_elsewhere')
+    expect(elsewhereEvents(depositId)).toBe(`user:${STAFF}`)
+    expect(claim(rid)).toBe('')
+  })
+
+  it('the sweep and the move never select the same row: for every attempt count, exactly one of them can take a late other-failure', () => {
+    const rid = restaurant()
+    for (let attempts = 1; attempts <= LATE_REFUND_MAX_ATTEMPTS + 1; attempts++) {
+      const { depositId } = lateRefundFailed(rid, 'other', `+8529123${String(attempts).padStart(4, '0')}`)
+      // Only the count moves (no attempt row for it), so the claim's clock is the row's updated_at: backdate it too.
+      psql(`UPDATE booking_deposits SET refund_attempts = ${attempts}, updated_at = now() - interval '30 days' WHERE id = '${depositId}'`)
+      psql(`UPDATE booking_deposit_refund_attempts SET created_at = now() - interval '30 days' WHERE deposit_id = '${depositId}'`)
+      const sweepTakes = claim(rid) === depositId
+      const moveTakes = sweepTakes ? false : mark(depositId, rid) === 'refunded_elsewhere'
+      if (sweepTakes) expect(mark(depositId, rid)).toBe('') // now refund_pending: the move cannot take it either
+      expect([attempts, sweepTakes, moveTakes]).toEqual([attempts, attempts < LATE_REFUND_MAX_ATTEMPTS, attempts >= LATE_REFUND_MAX_ATTEMPTS])
+    }
   })
 
   it("R67: another restaurant's id changes nothing", () => {
@@ -187,13 +242,15 @@ dRest('BOOK-018: the list and the move through a real PostgREST', () => {
     const other = restaurant()
     const card = lateRefundFailed(rid, 'card_unavailable', '+85291230811', 'Chan Tai Man')
     lateRefundFailed(rid, 'other', '+85291230812')
+    const gaveUp = lateRefundFailed(rid, 'other', '+85291230814')
+    sweepTo(rid, gaveUp.depositId, LATE_REFUND_MAX_ATTEMPTS)
     lateRefundFailed(other, 'card_unavailable', '+85291230813')
     const paidAt = psql(`SELECT to_json(paid_at) #>> '{}' FROM booking_deposits WHERE id = '${card.depositId}'`)
 
     const list = await listHandRefundDeposits(rid)
-    expect(list).toHaveLength(1)
+    expect(list.map((x) => [x.depositId, x.reason])).toEqual([[card.depositId, 'card_unavailable'], [gaveUp.depositId, 'gave_up']])
     expect(list[0]).toEqual({
-      depositId: card.depositId, bookingId: card.bookingId, name: 'Chan Tai Man', phone: '+85291230811',
+      depositId: card.depositId, bookingId: card.bookingId, bookingStatus: 'lapsed', name: 'Chan Tai Man', phone: '+85291230811',
       amount: { amountMinor: 40000, currency: 'HKD' }, bookingDate: '2026-12-24', bookingTime: '19:00', paidAt: expect.any(String), reason: 'card_unavailable',
     })
     expect(new Date(list[0].paidAt!).getTime()).toBe(new Date(paidAt).getTime())
@@ -204,7 +261,11 @@ dRest('BOOK-018: the list and the move through a real PostgREST', () => {
     expect(await bookingDepositStore.findByBookingForRestaurant(other, card.bookingId)).toBeNull()
     const moved = await bookingDepositStore.markRefundedElsewhere({ depositId: card.depositId, restaurantId: rid, actorUserId: STAFF })
     expect(moved).toMatchObject({ id: card.depositId, status: 'refunded_elsewhere' })
-    expect(await listHandRefundDeposits(rid)).toEqual([])
+    expect((await listHandRefundDeposits(rid)).map((x) => x.depositId)).toEqual([gaveUp.depositId])
     expect(elsewhereEvents(card.depositId)).toBe(`user:${STAFF}`)
+
+    // A cancelled booking's late payment is listed with that status (owner ruling 2026-12-02).
+    psql(`UPDATE booking_requests SET status = 'cancelled', cancelled_at = now(), cancelled_by = 'staff' WHERE id = '${gaveUp.bookingId}'`)
+    expect(await listHandRefundDeposits(rid)).toEqual([expect.objectContaining({ depositId: gaveUp.depositId, bookingStatus: 'cancelled', reason: 'gave_up' })])
   })
 })

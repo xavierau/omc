@@ -65,7 +65,7 @@ describe('GET /hand-refunds (AC-1, AC-3, AC-4, R67)', () => {
     expect(await res.json()).toEqual({
       deposits: [
         {
-          depositId, bookingId, name: 'Chan Tai Man', phone: '+85291230018', amount: { amountMinor: 40000, currency: 'HKD' },
+          depositId, bookingId, bookingStatus: 'lapsed', name: 'Chan Tai Man', phone: '+85291230018', amount: { amountMinor: 40000, currency: 'HKD' },
           bookingDate: '2026-12-24', bookingTime: '19:00', paidAt: pw.ledger.deposit(depositId)!.paidAt, reason: 'card_unavailable',
         },
       ],

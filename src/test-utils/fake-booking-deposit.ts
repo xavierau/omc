@@ -12,11 +12,12 @@
 // the deposit; refund_failed -> refunded_elsewhere by staff (CAS, one event).
 // R1: a finish with `failure` stores it in the same write; the late claim skips
 // a deposit whose card is unavailable.
-// BOOK-018 (101): a late-payment refund_failed deposit whose card is unavailable
-// can be closed refunded_elsewhere too, and is listed for staff (listHandRefunds).
+// BOOK-018 (101): a late-payment refund_failed deposit whose card is unavailable,
+// or whose sweep used its last attempt, can be closed refunded_elsewhere too, and
+// is listed for staff (listHandRefunds).
 import { randomUUID } from 'crypto'
 import type { BookingRequest, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
-import { refundFailureOf, type BookingDeposit, type DepositActor, type DepositStatus, type NewDepositHold } from '@/domain/entities/booking-deposit'
+import { handRefundReasonOf, refundFailureOf, type BookingDeposit, type DepositActor, type DepositStatus, type NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
 import type {
   AttemptProviderStatus,
@@ -585,23 +586,28 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     await tick()
     const d = this.deposits.get(args.depositId)
     if (!d || d.restaurantId !== args.restaurantId || d.status !== 'refund_failed') return null
-    if (d.refundReason === 'late_payment' && !this.cardUnavailable.has(d.id)) return null
+    if (d.refundReason === 'late_payment' && !this.handRefundReason(d)) return null
     d.status = 'refunded_elsewhere'
     this.event(d, 'refunded_elsewhere', 'user', args.actorUserId)
     return this.copy(d)
   }
 
+  private handRefundReason(d: StoredDeposit) {
+    return handRefundReasonOf({ ...d, cardUnavailable: this.cardUnavailable.has(d.id) })
+  }
+
   async listHandRefunds(restaurantId: string): Promise<HandRefundDeposit[]> {
     await tick()
     return [...this.deposits.values()]
-      .filter((d) => d.restaurantId === restaurantId && d.status === 'refund_failed' && d.refundReason === 'late_payment' && this.cardUnavailable.has(d.id))
+      .filter((d) => d.restaurantId === restaurantId && this.handRefundReason(d) !== null)
       .sort((a, b) => (a.paidAt ?? '').localeCompare(b.paidAt ?? ''))
       .flatMap((d) => {
         const b = this.bookings.get(d.bookingId)
-        if (!b) return []
+        const reason = this.handRefundReason(d)
+        if (!b || !reason) return []
         return [{
-          depositId: d.id, bookingId: d.bookingId, name: b.name, phone: b.phone, amount: { ...d.amount },
-          bookingDate: b.bookingDate, bookingTime: b.bookingTime, paidAt: d.paidAt, reason: 'card_unavailable' as const,
+          depositId: d.id, bookingId: d.bookingId, bookingStatus: b.status, name: b.name, phone: b.phone, amount: { ...d.amount },
+          bookingDate: b.bookingDate, bookingTime: b.bookingTime, paidAt: d.paidAt, reason,
         }]
       })
   }

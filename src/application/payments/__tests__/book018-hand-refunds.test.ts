@@ -2,9 +2,12 @@
 // payment (the hold lapsed first) whose automatic refund failed on a closed
 // card is listed for staff and closed with BOOK-017's "Refunded another way".
 // Run over the in-memory ledger (it mirrors 098 + 101) and the test provider adapter.
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { listHandRefunds, markDepositRefundedElsewhere, refundDeposit } from '../deposit-decisions'
 import { expireDeposits } from '../expire-deposits'
+import { LATE_REFUND_BACKOFF_BASE_MS, LATE_REFUND_BACKOFF_FACTOR, LATE_REFUND_MAX_ATTEMPTS, redriveStalledRefunds } from '../redrive-stalled-refunds'
 import { OTHER_RESTAURANT, RESTAURANT, paymentWorld } from '@/test-utils/payment-world'
 
 const STAFF = 'staff-user-18'
@@ -43,7 +46,7 @@ describe('BOOK-018 AC-1: a lapsed booking whose late payment could not be refund
     expect(paidAt).not.toBeNull()
     expect(await list(w)).toEqual([
       {
-        depositId: s.deposit.id, bookingId: s.booking.id, name: 'Chan Tai Man', phone: '+85291230018',
+        depositId: s.deposit.id, bookingId: s.booking.id, bookingStatus: 'lapsed', name: 'Chan Tai Man', phone: '+85291230018',
         amount: { amountMinor: 40000, currency: 'HKD' }, bookingDate: '2026-12-24', bookingTime: '19:00', paidAt, reason: 'card_unavailable',
       },
     ])
@@ -108,7 +111,7 @@ describe('BOOK-018 AC-4: only closed-card late payments; none -> nothing listed'
     expect(await list(w)).toEqual([])
   })
 
-  it("a late payment that failed for another reason stays with the sweep: not listed and not staff's to close", async () => {
+  it("a late payment that failed for another reason, below the sweep's cap, stays with the sweep: not listed and not staff's to close", async () => {
     const w = paymentWorld()
     const s = await lateRefundFailed(w, 'other')
     expect(await list(w)).toEqual([])
@@ -136,5 +139,56 @@ describe('BOOK-018 AC-4: only closed-card late payments; none -> nothing listed'
     await w.deliver(w.gateway.completeSession(s.deposit.providerSessionId!))
     expect(row(w, s.deposit.id).status).toBe('refunded')
     expect(await list(w)).toEqual([])
+  })
+})
+
+/** Runs the sweep until the late refund has used every attempt (each one fails with 'other'). */
+async function sweepUntilGaveUp(w: World, depositId: string) {
+  w.gateway.refundOutcome = 'failed'
+  w.gateway.refundFailure = 'other'
+  for (let attempt = 2; attempt <= LATE_REFUND_MAX_ATTEMPTS; attempt++) {
+    w.advance(LATE_REFUND_BACKOFF_BASE_MS * LATE_REFUND_BACKOFF_FACTOR ** (attempt - 2) + 1_000)
+    await redriveStalledRefunds(w.redriveDeps)
+    expect(row(w, depositId)).toMatchObject({ status: 'refund_failed', refundAttempts: attempt })
+  }
+  w.gateway.refundOutcome = 'succeeded'
+}
+
+describe('BOOK-018 AC-4 (main 2026-12-02): the sweep gave up -> listed and closable', () => {
+  it("below the cap: not listed, refused (conflict), and the sweep claims it; at the cap: listed 'gave_up', closable, and the sweep never claims it", async () => {
+    const w = paymentWorld()
+    const s = await lateRefundFailed(w, 'other')
+    expect(await list(w)).toEqual([])
+    expect((await markDepositRefundedElsewhere(w.decisionDeps, input(s.booking.id))).ok).toBe(false)
+
+    await sweepUntilGaveUp(w, s.deposit.id)
+    expect(row(w, s.deposit.id).refundAttempts).toBe(LATE_REFUND_MAX_ATTEMPTS)
+    expect(await list(w)).toEqual([expect.objectContaining({ depositId: s.deposit.id, reason: 'gave_up', bookingStatus: 'lapsed' })])
+
+    // The sweep and the list never select the same row: a further sweep claims nothing.
+    const calls = { ...w.gateway.calls }
+    w.advance(7 * 24 * 60 * 60_000)
+    expect((await redriveStalledRefunds(w.redriveDeps)).lateRefundsRetried).toBe(0)
+    expect(w.gateway.calls).toEqual(calls)
+
+    const res = await markDepositRefundedElsewhere(w.decisionDeps, input(s.booking.id))
+    expect(res).toMatchObject({ ok: true, deposit: { status: 'refunded_elsewhere' } })
+    expect(w.ledger.eventsOf(s.deposit.id).filter((e) => e === 'refunded_elsewhere:user')).toHaveLength(1)
+    expect(await list(w)).toEqual([])
+  })
+
+  it('a late payment whose booking was not lapsed (left awaiting_deposit another way) is listed with its booking status', async () => {
+    const w = paymentWorld()
+    const s = await lateRefundFailed(w, 'card_unavailable')
+    w.ledger.setBookingStatus(s.booking.id, 'cancelled')
+    expect(await list(w)).toEqual([expect.objectContaining({ depositId: s.deposit.id, bookingStatus: 'cancelled', reason: 'card_unavailable' })])
+  })
+})
+
+describe('BOOK-018: migration 101 and the app agree on the sweep cap', () => {
+  it('booking_deposit_late_refund_max_attempts() returns LATE_REFUND_MAX_ATTEMPTS (the number the sweep passes as p_max_attempts)', () => {
+    const sql = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/101_booking_deposit_hand_refund.sql'), 'utf8')
+    const body = /FUNCTION public\.booking_deposit_late_refund_max_attempts\(\)\s*RETURNS int AS \$\$\s*SELECT (\d+)\s*\$\$/.exec(sql)
+    expect(Number(body?.[1])).toBe(LATE_REFUND_MAX_ATTEMPTS)
   })
 })

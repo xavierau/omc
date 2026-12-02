@@ -1735,6 +1735,27 @@
           "status_note": "2026-11-29: PR into develop (branch feature/book-017-refunded-elsewhere); migration 098 must be applied after 097 before deploy; real Stripe test-mode walk passed."
         },
         {
+          "id": "BOOK-018",
+          "title": "Deposits to refund by hand: late payments nothing will refund automatically",
+          "description": "Owner 2026-12-02 ('complete everything about deposit payment'). A diner who pays after the hold lapsed is refunded automatically; when that refund fails on a closed card, or the late-refund sweep used its last attempt, nothing retries it and the lapsed booking is hidden from staff. The Bookings page (every view, also when bookings are off) shows 'N guests' deposits need refunding by hand'; the list shows guest, phone, amount, booking date/time, paid at, booking status and reason, and each row closes with BOOK-017's Refunded another way (who and when on deposit_events). Migration 101 lets that move close those late payments only.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "branch": "feature/book-018-lapsed-deposit-refunds",
+          "related": [
+            "kanban:BOOK-017",
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-018-lapsed-deposit-refund-failed",
+            "threats/2026-11-29-book-017-refunded-another-way",
+            "artifacts/evidence/2026-12-02-book-018"
+          ],
+          "status_note": "2026-12-02: PR into develop; migration 101 must be applied after 099 and 100 before deploy; real Stripe test-mode walk on a local stack."
+        },
+        {
           "id": "BOOK-004",
           "title": "Bookings page: Calendar view (default) + Table view",
           "description": "POC: /dashboard/bookings gets a month Calendar (weeks start Sunday, covers per day, status chips, day panel with Confirm/Decline) as the default view and a Table view (Upcoming soonest first grouped by day; Past = 90 days newest first), phone layouts (week strip + day list; cards). ?view= wins over the remembered choice. GET /api/dashboard/bookings gains from/to (inclusive, capped 1000 + truncated) and pendingCount; no params keeps the BOOK-001 list. No migration.",

@@ -34,6 +34,9 @@ and close it.
   - Then the Bookings page shows a "Deposits to refund by hand" notice with a count.
   - It opens a list with, per deposit: guest name, phone, amount, booking date and time, when they
     paid, and the reason ("the guest's card is closed").
+  - Note (main 2026-12-02): the list selects by deposit (refund_failed late payment), whatever the
+    booking status: lapsed, or e.g. cancelled when the booking left awaiting_deposit another way
+    before the payment came. Each row shows the booking status.
 - **AC-2:**
   - From that list, staff can press **Refunded another way** with the same confirm step and the same
     result as BOOK-017: the status becomes `refunded_elsewhere`, a deposit_events row records who and
@@ -44,8 +47,11 @@ and close it.
   - A lapsed deposit of another restaurant can't be listed or closed.
 - **AC-4:**
   - When there are none, the notice is not shown.
-  - Lapsed deposits in `refund_failed` with reason `other` are not listed, because the sweep still
-    retries them.
+  - Late-payment deposits in `refund_failed` with reason `other` are not listed while the sweep
+    still retries them.
+  - Once the sweep has given up (attempts ≥ LATE_REFUND_MAX_ATTEMPTS), they are listed with the
+    reason "automatic refund gave up" and can be closed the same way (main 2026-12-02, after
+    code review).
 
 ## UI Feedback States
 

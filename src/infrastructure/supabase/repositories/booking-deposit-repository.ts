@@ -10,8 +10,15 @@
  * BOOK-018: the "Deposits to refund by hand" list (101 lets the move close those).
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import { refundFailureOf, type BookingDeposit, type DepositActor, type NewDepositHold } from '@/domain/entities/booking-deposit'
-import type { NewBookingRequest } from '@/domain/entities/booking-request'
+import {
+  LATE_REFUND_MAX_ATTEMPTS,
+  handRefundReasonOf,
+  refundFailureOf,
+  type BookingDeposit,
+  type DepositActor,
+  type NewDepositHold,
+} from '@/domain/entities/booking-deposit'
+import type { BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
 import type {
   BeginRefundArgs,
   BookingDepositStore,
@@ -308,22 +315,27 @@ export async function markDepositRefundedElsewhere(args: MarkRefundedElsewhereAr
   )
 }
 
-const HAND_REFUND_COLUMNS = 'id, booking_id, amount_minor, currency, paid_at, booking_requests(name, phone, booking_date, booking_time)'
+const HAND_REFUND_COLUMNS =
+  'id, booking_id, status, refund_reason, refund_attempts, refund_card_unavailable, amount_minor, currency, paid_at, booking_requests(status, name, phone, booking_date, booking_time)'
 
 interface HandRefundRow {
   id: string
   booking_id: string
+  status: BookingDeposit['status']
+  refund_reason: BookingDeposit['refundReason']
+  refund_attempts: number
+  refund_card_unavailable: boolean
   amount_minor: number
   currency: string
   paid_at: string | null
   /** To-one (booking_id is NOT NULL and references booking_requests). */
-  booking_requests: { name: string | null; phone: string | null; booking_date: string; booking_time: string }
+  booking_requests: { status: BookingStatus; name: string | null; phone: string | null; booking_date: string; booking_time: string }
 }
 
 /**
- * BOOK-018 (spec AC-1, AC-3, AC-4): late-payment deposits whose refund failed on a closed card, of
- * ONE restaurant (a filter of the query, R67); a late payment that failed for another reason stays
- * with the sweep and is not listed.
+ * BOOK-018 (spec AC-1, AC-3, AC-4): late-payment deposits nothing will refund automatically (card
+ * unavailable, or the sweep's last attempt failed), of ONE restaurant (a filter of the query, R67),
+ * whatever the booking status. A late payment the sweep still retries is not listed.
  */
 export async function listHandRefundDeposits(restaurantId: string): Promise<HandRefundDeposit[]> {
   const { data, error } = await createServerSupabaseClient()
@@ -332,20 +344,27 @@ export async function listHandRefundDeposits(restaurantId: string): Promise<Hand
     .eq('restaurant_id', restaurantId)
     .eq('status', 'refund_failed')
     .eq('refund_reason', 'late_payment')
-    .eq('refund_card_unavailable', true)
+    .or(`refund_card_unavailable.eq.true,refund_attempts.gte.${LATE_REFUND_MAX_ATTEMPTS}`)
     .order('paid_at', { ascending: true })
   if (error) throw new Error(`listHandRefundDeposits: ${error.message}`)
-  return ((data ?? []) as unknown as HandRefundRow[]).map((r) => ({
-    depositId: r.id,
-    bookingId: r.booking_id,
-    name: r.booking_requests.name,
-    phone: r.booking_requests.phone,
-    amount: { amountMinor: r.amount_minor, currency: r.currency },
-    bookingDate: r.booking_requests.booking_date,
-    bookingTime: r.booking_requests.booking_time.slice(0, 5),
-    paidAt: r.paid_at,
-    reason: 'card_unavailable',
-  }))
+  return ((data ?? []) as unknown as HandRefundRow[]).flatMap((r) => {
+    const reason = handRefundReasonOf({
+      status: r.status, refundReason: r.refund_reason, refundAttempts: r.refund_attempts, cardUnavailable: r.refund_card_unavailable,
+    })
+    if (!reason) return []
+    return [{
+      depositId: r.id,
+      bookingId: r.booking_id,
+      bookingStatus: r.booking_requests.status,
+      name: r.booking_requests.name,
+      phone: r.booking_requests.phone,
+      amount: { amountMinor: r.amount_minor, currency: r.currency },
+      bookingDate: r.booking_requests.booking_date,
+      bookingTime: r.booking_requests.booking_time.slice(0, 5),
+      paidAt: r.paid_at,
+      reason,
+    }]
+  })
 }
 
 export const handRefundDepositReader: HandRefundDepositReader = { listHandRefunds: listHandRefundDeposits }
