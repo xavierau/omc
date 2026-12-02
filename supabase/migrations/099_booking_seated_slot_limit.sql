@@ -17,14 +17,21 @@
 -- awaiting_deposit) and booking_room_lock (097/092) are unchanged.
 --
 -- Additive on top of 097/098 (never edited):
--- 1. booking_room_refusal gains p_table_minutes (default NULL). The 9-arg
---    form is dropped so calls cannot become ambiguous.
+-- 1. booking_room_refusal gains p_table_minutes and p_exclude_booking_id
+--    (both default NULL). The 9-arg form is dropped so calls cannot become
+--    ambiguous. p_exclude_booking_id: the booking a change request replaces.
+--    With a dining time it is left out of the seated count (it would count
+--    against its own move across its whole stay); with NULL dining time it
+--    is ignored, so 097's exact-time result is unchanged. The TS twin is
+--    `roomWithoutReplaced` (booking-room.ts).
 -- 2. insert_booking_request_if_room gains a trailing p_table_minutes (default
---    NULL); the 9-arg form is dropped. An app without BOOK-019 still calls it
+--    NULL) and passes the row's replaces_booking_id as p_exclude_booking_id;
+--    the 9-arg form is dropped. An app without BOOK-019 still calls it
 --    by name without the argument and gets 097's behaviour, so 099 can be
 --    applied before the app is deployed (apply 099 after 098).
 -- 3. promote_agent_booking_with_room / promote_agent_booking_to_deposit read
---    'table_minutes' from their per-candidate room JSON (same signatures).
+--    'table_minutes' from their per-candidate room JSON and pass the
+--    candidate's replaces_booking_id (same signatures).
 -- booking_guest_counts is unchanged: the app derives seated counts from the
 -- exact-time counts it already returns.
 
@@ -41,7 +48,8 @@ CREATE OR REPLACE FUNCTION public.booking_room_refusal(
   p_period_last time,
   p_slot_limit int,
   p_meal_limit int,
-  p_table_minutes int DEFAULT NULL
+  p_table_minutes int DEFAULT NULL,
+  p_exclude_booking_id uuid DEFAULT NULL
 ) RETURNS jsonb AS $$
 DECLARE
   v_scope text;
@@ -82,6 +90,7 @@ BEGIN
         FROM booking_requests b
         WHERE b.restaurant_id = p_restaurant_id AND b.booking_date = p_date
           AND b.status IN ('pending', 'confirmed', 'awaiting_deposit')
+          AND b.id IS DISTINCT FROM p_exclude_booking_id
       ), points AS (
         SELECT v_start AS at
         UNION
@@ -115,8 +124,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-REVOKE ALL ON FUNCTION public.booking_room_refusal(uuid, date, time, int, text, time, time, int, int, int) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.booking_room_refusal(uuid, date, time, int, text, time, time, int, int, int) TO service_role;
+REVOKE ALL ON FUNCTION public.booking_room_refusal(uuid, date, time, int, text, time, time, int, int, int, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.booking_room_refusal(uuid, date, time, int, text, time, time, int, int, int, uuid) TO service_role;
 
 -- ---------------------------------------------------------------------------
 -- 2. Check-and-insert: 097's body, passing p_table_minutes to the room check.
@@ -191,7 +200,7 @@ BEGIN
   PERFORM public.booking_room_lock(v_restaurant, v_date);
   v_refusal := public.booking_room_refusal(
     v_restaurant, v_date, v_time, v_party, p_period_key, p_period_first, p_period_last, p_slot_limit, p_meal_limit,
-    p_table_minutes
+    p_table_minutes, (p_row ->> 'replaces_booking_id')::uuid
   );
   IF v_refusal IS NOT NULL THEN
     RETURN jsonb_build_object('ok', false, 'refusal', v_refusal);
@@ -269,7 +278,8 @@ BEGIN
     v_refusal := public.booking_room_refusal(
       p_restaurant_id, v_candidate.booking_date, v_candidate.booking_time, v_candidate.party_size,
       v_check ->> 'period_key', (v_check ->> 'period_first')::time, (v_check ->> 'period_last')::time,
-      (v_check ->> 'slot_limit')::int, (v_check ->> 'meal_limit')::int, (v_check ->> 'table_minutes')::int
+      (v_check ->> 'slot_limit')::int, (v_check ->> 'meal_limit')::int, (v_check ->> 'table_minutes')::int,
+      v_candidate.replaces_booking_id
     );
     IF v_refusal IS NOT NULL THEN
       UPDATE booking_requests
@@ -349,7 +359,8 @@ BEGIN
     v_refusal := public.booking_room_refusal(
       p_restaurant_id, v_candidate.booking_date, v_candidate.booking_time, v_candidate.party_size,
       p_room ->> 'period_key', (p_room ->> 'period_first')::time, (p_room ->> 'period_last')::time,
-      (p_room ->> 'slot_limit')::int, (p_room ->> 'meal_limit')::int, (p_room ->> 'table_minutes')::int
+      (p_room ->> 'slot_limit')::int, (p_room ->> 'meal_limit')::int, (p_room ->> 'table_minutes')::int,
+      v_candidate.replaces_booking_id
     );
     IF v_refusal IS NOT NULL THEN
       UPDATE booking_requests

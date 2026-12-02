@@ -37,8 +37,11 @@ export interface CapacitySlot extends StopInfo {
   guests: number
   limit: number | null
   full: boolean
-  /** BOOK-019: the slot's own limit leaves no seat for one more guest (over the whole stay with a dining time). */
-  slotFull: boolean
+  /**
+   * BOOK-019: the guests a new booking here is checked against (`slotLoad`): the most guests seated
+   * during its stay with a dining time, the arrivals at this time without one (then = `guests`).
+   */
+  load: number
 }
 
 export interface CapacityPeriod extends StopInfo {
@@ -76,8 +79,8 @@ function capacitySlot(hours: BookingHours, date: string, time: string, room: Roo
   const day = room.counts[date] ?? {}
   const guests = slotSeated(day, time, hours.tableMinutes)
   const limit = limitsOf(hours).perSlot
-  const slotFull = limit !== null && slotLoad(day, time, hours.tableMinutes) >= limit
-  return { time, guests, limit, full: mealFull || slotFull, slotFull, ...stopInfo(stopOf(room.stops, target(date, 'slot', null, time))) }
+  const load = slotLoad(day, time, hours.tableMinutes)
+  return { time, guests, limit, full: mealFull || (limit !== null && load >= limit), load, ...stopInfo(stopOf(room.stops, target(date, 'slot', null, time))) }
 }
 
 function capacityPeriod(hours: BookingHours, date: string, p: BookingPeriod, room: RoomState): CapacityPeriod {
@@ -117,7 +120,7 @@ export type SlotBadge = 'full' | 'meal_full' | null
  * reached, so "0 / 30" never reads as a full slot.
  */
 export function slotBadge(period: Pick<CapacityPeriod, 'guests' | 'limit'>, slot: CapacitySlot): SlotBadge {
-  if (slot.stopped || slot.slotFull) return 'full'
+  if (slot.stopped || (slot.limit !== null && slot.load >= slot.limit)) return 'full'
   return mealReached(period) ? 'meal_full' : null
 }
 

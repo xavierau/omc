@@ -1,0 +1,117 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-019
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ❯ src/app/api/dashboard/bookings/__tests__/bookings-capacity.test.ts (27 tests | 1 failed) 63ms
+     × per period guests / limit / slots and the day, with no-store 34ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ❯ src/infrastructure/supabase/repositories/__tests__/booking-deposit-schema-contract.test.ts (9 tests | 1 failed) 193ms
+     × every RPC the deposit repository calls exists in 097 / 098 with every argument name it passes 7ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+Warning: best-effort deprecate of previous flow flow-old failed: deprecate boom
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/booking-deposit-schema-contract.test.ts > BOOK-014 schema contract: deposit repositories match migration 097 > every RPC the deposit repository calls exists in 097 / 098 with every argument name it passes
+AssertionError: insert_booking_request_if_room.p_table_minutes: expected '\n  p_row jsonb,\n  p_period_key text…' to contain 'p_table_minutes'
+
+- Expected
++ Received
+
+- p_table_minutes
++
++   p_row jsonb,
++   p_period_key text,
++   p_period_first time,
++   p_period_last time,
++   p_slot_limit int,
++   p_meal_limit int,
++   p_status text DEFAULT 'pending',
++   p_deposit jsonb DEFAULT NULL,
++   p_max_pending int DEFAULT NULL
++
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/booking-deposit-schema-contract.test.ts:68:116
+     66|       const signature = new RegExp(`FUNCTION public\\.${fn}\\(([\\s\\S…
+     67|       expect(signature, fn).toBeDefined()
+     68|       for (const arg of [...body.matchAll(/(p_[a-z_]+)\s*:/g)].map((m)…
+       |                                                                                                                    ^
+     69|     }
+     70|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/api/dashboard/bookings/__tests__/bookings-capacity.test.ts > GET capacity for a day (spec S3) > per period guests / limit / slots and the day, with no-store
+AssertionError: expected { time: '19:00', guests: 30, …(6) } to deeply equal { time: '19:00', guests: 30, …(5) }
+
+- Expected
++ Received
+
+  {
+    "full": true,
+    "guests": 30,
+    "limit": 30,
++   "slotFull": true,
+    "stopped": false,
+    "stoppedAt": null,
+    "stoppedBy": null,
+    "time": "19:00",
+  }
+
+ ❯ src/app/api/dashboard/bookings/__tests__/bookings-capacity.test.ts:100:76
+     98|     const dinner = body.periods.find((p: { key: string }) => p.key ===…
+     99|     expect(dinner).toMatchObject({ label: '晚市', first: '18:00', last: …
+    100|     expect(dinner.slots.find((s: { time: string }) => s.time === '19:0…
+       |                                                                            ^
+    101|       time: '19:00', guests: 30, limit: 30, full: true, stopped: false…
+    102|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 782 passed | 24 skipped (808)
+      Tests  2 failed | 9261 passed | 236 skipped | 2 todo (9501)
+   Start at  13:58:46
+   Duration  42.36s (transform 32.03s, setup 0ms, import 126.85s, tests 37.00s, environment 57ms)
+

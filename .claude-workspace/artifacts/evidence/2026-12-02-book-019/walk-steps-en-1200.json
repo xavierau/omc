@@ -1,0 +1,166 @@
+{
+  "tag": "en-1200",
+  "steps": [
+    {
+      "check": "/b party 2 (d=90): 12:00, 12:30, 13:00 full; 13:30, 14:00, 14:30 open",
+      "ok": true,
+      "detail": "{\"12:00\":\"full\",\"12:30\":\"full\",\"13:00\":\"full\",\"13:30\":\"open\",\"14:00\":\"open\",\"14:30\":\"open\"}"
+    },
+    {
+      "step": "01-diner-seated-party2",
+      "note": "/b, Sat 5 Dec, party 2: 13:00 已滿 (12:00 and 12:30 tables still seated), 13:30 open",
+      "file": "01-diner-seated-party2-en-1200.jpeg",
+      "url": "/b/walkbook019diner0000000000000000000000000000001",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "check": "/b POST 13:00 for 2 → 400 time full, first suggestion 13:30",
+      "ok": true,
+      "detail": "{\"status\":400,\"body\":{\"error\":\"invalid\",\"fields\":{\"time\":\"full\"},\"suggestedTimes\":[{\"date\":\"2026-12-05\",\"time\":\"13:30\"},{\"date\":\"2026-12-05\",\"time\":\"14:00\"},{\"date\":\"2026-12-05\",\"time\":\"14:30\"}]}}"
+    },
+    {
+      "check": "/b POST refused: no row stored",
+      "ok": true
+    },
+    {
+      "check": "PAP availability party 2 agrees with /b (lunch: 13:30, 14:00, 14:30)",
+      "ok": true,
+      "detail": "{\"status\":200,\"day\":{\"date\":\"2026-12-05\",\"open\":true,\"times\":[\"13:30\",\"14:00\",\"14:30\",\"18:00\",\"18:30\",\"19:00\",\"19:30\",\"20:00\",\"20:30\",\"21:00\"]},\"times\":[\"13:30\",\"14:00\",\"14:30\"]}"
+    },
+    {
+      "check": "PAP POST 13:00 for 2 → 400 full + suggestions starting 13:30",
+      "ok": true,
+      "detail": "{\"status\":400,\"body\":{\"error\":\"invalid_request\",\"error_description\":\"A field is missing or invalid.\",\"fields\":{\"time\":\"full\"},\"suggested_times\":[{\"date\":\"2026-12-05\",\"time\":\"13:30\"},{\"date\":\"2026-12-05\",\"time\":\"14:00\"},{\"date\":\"2026-12-05\",\"time\":\"14:30\"}]}}"
+    },
+    {
+      "check": "staff calendar (d=90): 12:30 shows 8 / 8 Full, 13:00 8 / 8 Full, 13:30 4 / 8",
+      "ok": true,
+      "detail": "{\"12:00\":{\"row\":\"12:00 4 / 8 Full\",\"full\":true},\"12:30\":{\"row\":\"12:30 8 / 8 Full\",\"full\":true},\"13:00\":{\"row\":\"13:00 8 / 8 Full\",\"full\":true},\"13:30\":{\"row\":\"13:30 4 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
+    },
+    {
+      "check": "staff calendar agrees with /b on which slots are Full",
+      "ok": true,
+      "detail": "{\"12:00\":[true,\"full\"],\"12:30\":[true,\"full\"],\"13:00\":[true,\"full\"],\"13:30\":[false,\"open\"],\"14:00\":[false,\"open\"],\"14:30\":[false,\"open\"]}"
+    },
+    {
+      "step": "02-staff-seated",
+      "note": "Staff calendar, Sat 5 Dec, Lunch: seated guests per slot (8 at 12:30 and 13:00)",
+      "file": "02-staff-seated-en-1200.jpeg",
+      "url": "/dashboard/bookings?view=calendar",
+      "audit": {
+        "blocking": 0,
+        "warning": 6,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Seated Twelve Confirmed +85291000001 Lin\" @893,741 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Seated Half Past Confirmed +85291000002 \" @893,862 202x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: header.flex.items-start \"Saturday, December 5 2 bookings · 8 gues\" @809,233 358x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
+        "row-misaligned: li[data-testid=\"booking-row-705183e0-ae82-4f4f-aaf0-48c1d323285d\"].flex.gap-4 \"12:00 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-e8d3f84b-6277-4bf6-ae0b-d0ffa9c31f83\"].flex.gap-4 \"12:30 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
+        "text-truncated: span.truncate.text-xs \"8 guests\" @743,276 38x16 | ellipsis truncation, 11px hidden (no tooltip); full text: \"8 guests\""
+      ]
+    },
+    {
+      "check": "settings hints (AC-6) rewritten",
+      "ok": true,
+      "detail": "{\"table\":\"With a guests-per-time-slot limit, a table counts as taken for this long\",\"slot\":\"With a table time: guests still seated at that time. With None: guests arriving at that time\"}"
+    },
+    {
+      "step": "03-settings",
+      "note": "Settings (訂座): the two rewritten hints beside 每枱用餐時間 and 每個時段最多",
+      "file": "03-settings-en-1200.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 11,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,590 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,586 80x24)",
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,747 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,743 80x24)",
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,904 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,900 80x24)",
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,1061 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,1057 80x24)",
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,1218 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,1214 80x24)",
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,1375 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,1371 80x24)",
+        "content-spill: span.text-xs.text-muted-foreground \"Open\" @700,1532 31x16 | extends past its parent's right edge by 3px (parent: div.flex.w-20 \"Open\" @648,1528 80x24)",
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient Powered by WhatsApp Walk Seat\" @0,0 1200x5330 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 691px / bottom 1349px)",
+        "row-misaligned: a[data-testid=\"settings-nav-campaigns\"].flex.items-start \"Campaigns New Audience quality,  | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 20px / bottom 43px)",
+        "row-misaligned: a[data-testid=\"settings-nav-welcome\"].flex.items-start \"Join QR & welcome Welcome message, | children in one row are neither top-, bottom- nor center-aligned (spread top 4px / center 20px / bottom 44px)",
+        "text-spill: span.w-16.text-sm \"Wednesday\" @572,902 64x20 | text is 16px wider than its box (long unbroken string / nowrap?) and overflow is visible"
+      ]
+    },
+    {
+      "check": "saved 不限 (tableMinutes null)",
+      "ok": true,
+      "detail": "stored=\"\""
+    },
+    {
+      "check": "staff calendar (不限): 12:00 4 / 8, 12:30 4 / 8, 13:00 0 / 8, none Full",
+      "ok": true,
+      "detail": "{\"12:00\":{\"row\":\"12:00 4 / 8\",\"full\":false},\"12:30\":{\"row\":\"12:30 4 / 8\",\"full\":false},\"13:00\":{\"row\":\"13:00 0 / 8\",\"full\":false},\"13:30\":{\"row\":\"13:30 0 / 8\",\"full\":false},\"14:00\":{\"row\":\"14:00 0 / 8\",\"full\":false},\"14:30\":{\"row\":\"14:30 0 / 8\",\"full\":false}}"
+    },
+    {
+      "step": "04-staff-no-table-time",
+      "note": "Staff calendar with 不限: arrivals per slot, as before BOOK-019",
+      "file": "04-staff-no-table-time-en-1200.jpeg",
+      "url": "/dashboard/bookings?view=calendar",
+      "audit": {
+        "blocking": 0,
+        "warning": 6,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Seated Twelve Confirmed +85291000001 Lin\" @893,741 202x88 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Seated Half Past Confirmed +85291000002 \" @893,862 202x116 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: header.flex.items-start \"Saturday, December 5 2 bookings · 8 gues\" @809,233 358x83 | children in one row are neither top-, bottom- nor center-aligned (spread top 9px / center 8px / bottom 24px)",
+        "row-misaligned: li[data-testid=\"booking-row-705183e0-ae82-4f4f-aaf0-48c1d323285d\"].flex.gap-4 \"12:00 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 26px / bottom 62px)",
+        "row-misaligned: li[data-testid=\"booking-row-e8d3f84b-6277-4bf6-ae0b-d0ffa9c31f83\"].flex.gap-4 \"12:30 4 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 40px / bottom 90px)",
+        "text-truncated: span.truncate.text-xs \"8 guests\" @743,276 38x16 | ellipsis truncation, 11px hidden (no tooltip); full text: \"8 guests\""
+      ]
+    },
+    {
+      "check": "/b party 2 (不限): every lunch slot open",
+      "ok": true,
+      "detail": "{\"12:00\":\"open\",\"12:30\":\"open\",\"13:00\":\"open\",\"13:30\":\"open\",\"14:00\":\"open\",\"14:30\":\"open\"}"
+    },
+    {
+      "check": "/b party 5 (不限): 12:00 and 12:30 full (4 + 5 > 8), others open",
+      "ok": true,
+      "detail": "{\"12:00\":\"full\",\"12:30\":\"full\",\"13:00\":\"open\",\"13:30\":\"open\",\"14:00\":\"open\",\"14:30\":\"open\"}"
+    },
+    {
+      "step": "05-diner-no-table-time-party5",
+      "note": "/b with 不限, party 5: only the exact-time slots 12:00 and 12:30 are full",
+      "file": "05-diner-no-table-time-party5-en-1200.jpeg",
+      "url": "/b/walkbook019diner0000000000000000000000000000001",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "check": "PAP availability party 2 (不限) includes 12:00..14:30",
+      "ok": true,
+      "detail": "[\"12:00\",\"12:30\",\"13:00\",\"13:30\",\"14:00\",\"14:30\"]"
+    },
+    {
+      "check": "0 console errors",
+      "ok": true,
+      "detail": "{\"real\":[],\"expected400\":0}"
+    }
+  ],
+  "consoleErrors": []
+}

@@ -24,12 +24,7 @@ export const DAY_END_MINUTES = 24 * 60
 
 /** Guests seated at minute `at` of the date: bookings with t ≤ at < t + d. */
 export function seatedAt(day: DayGuests, at: number, tableMinutes: number): number {
-  let seated = 0
-  for (const [time, guests] of Object.entries(day)) {
-    const start = toMinutes(time)
-    if (start <= at && at < start + tableMinutes) seated += guests
-  }
-  return seated
+  return seatedIn(indexOf(day), at, tableMinutes)
 }
 
 /**
@@ -39,12 +34,12 @@ export function seatedAt(day: DayGuests, at: number, tableMinutes: number): numb
  */
 export function slotLoad(day: DayGuests, time: string, tableMinutes: number | null): number {
   if (tableMinutes === null) return day[time] ?? 0
+  const ix = indexOf(day)
   const start = toMinutes(time)
   const end = Math.min(start + tableMinutes, DAY_END_MINUTES)
-  let peak = seatedAt(day, start, tableMinutes)
-  for (const t of Object.keys(day)) {
-    const m = toMinutes(t)
-    if (m > start && m < end) peak = Math.max(peak, seatedAt(day, m, tableMinutes))
+  let peak = seatedIn(ix, start, tableMinutes)
+  for (let i = firstAfter(ix.starts, start); i < ix.starts.length && ix.starts[i] < end; i++) {
+    peak = Math.max(peak, seatedIn(ix, ix.starts[i], tableMinutes))
   }
   return peak
 }
@@ -55,4 +50,42 @@ export function slotLoad(day: DayGuests, time: string, tableMinutes: number | nu
  */
 export function slotSeated(day: DayGuests, time: string, tableMinutes: number | null): number {
   return tableMinutes === null ? (day[time] ?? 0) : seatedAt(day, toMinutes(time), tableMinutes)
+}
+
+/** A date's booking starts in minutes, ascending, with running guest totals (`prefix[i]` = guests of starts[0..i-1]). */
+interface DayIndex {
+  starts: number[]
+  prefix: number[]
+}
+
+// The /b page asks every slot of a 90-day window for several party sizes; a day's counts are read-only
+// once loaded (callers copy a day before taking a booking off it), so its index is built once.
+const INDEXES = new WeakMap<DayGuests, DayIndex>()
+
+function indexOf(day: DayGuests): DayIndex {
+  const cached = INDEXES.get(day)
+  if (cached) return cached
+  const rows = Object.entries(day).map(([time, guests]) => [toMinutes(time), guests] as const).sort((a, b) => a[0] - b[0])
+  const prefix = [0]
+  for (const [, guests] of rows) prefix.push(prefix[prefix.length - 1] + guests)
+  const ix = { starts: rows.map(([m]) => m), prefix }
+  INDEXES.set(day, ix)
+  return ix
+}
+
+/** The first index whose start is > `minute` (binary search). */
+function firstAfter(starts: readonly number[], minute: number): number {
+  let lo = 0
+  let hi = starts.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (starts[mid] <= minute) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+/** Guests with at − d < t ≤ at, i.e. t ≤ at < t + d. */
+function seatedIn(ix: DayIndex, at: number, tableMinutes: number): number {
+  return ix.prefix[firstAfter(ix.starts, at)] - ix.prefix[firstAfter(ix.starts, at - tableMinutes)]
 }

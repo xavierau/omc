@@ -131,6 +131,28 @@ export function roomFor(hours: BookingHours, request: RoomRequest, room: RoomSta
   return null
 }
 
+/** BOOK-019: the booking a change request would replace (pending or confirmed, so it is in the counts). */
+export interface ReplacedSlot {
+  date: string
+  time: string
+  partySize: number
+}
+
+/**
+ * BOOK-019: the room a change request is checked in. With a dining time set,
+ * the booking it replaces comes off the counts: it is seated over its whole
+ * stay and would otherwise count against its own move (migration 099 leaves
+ * `replaces_booking_id` out the same way). With 不限 the counts stay as they
+ * were before BOOK-019 (the original counts at its own time).
+ */
+export function roomWithoutReplaced(hours: BookingHours, room: RoomState, replaced: ReplacedSlot | null | undefined): RoomState {
+  if (!replaced || hours.tableMinutes === null) return room
+  const time = replaced.time.slice(0, 5)
+  const day = { ...(room.counts[replaced.date] ?? {}) }
+  day[time] = Math.max(0, (day[time] ?? 0) - replaced.partySize)
+  return { ...room, counts: { ...room.counts, [replaced.date]: day } }
+}
+
 /** What `insert_booking_request_if_room` needs for this slot. */
 export function roomCheckFor(hours: BookingHours, date: string, time: string): RoomCheck {
   const period = periodAt(hours, date, time)

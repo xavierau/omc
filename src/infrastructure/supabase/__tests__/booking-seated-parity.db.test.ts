@@ -22,7 +22,7 @@ import { randomUUID } from 'node:crypto'
 import { describe, it, expect, afterEach } from 'vitest'
 import fc from 'fast-check'
 import { EMPTY_BOOKING_HOURS, type BookingHours, type TableMinutes } from '@/domain/value-objects/booking-hours'
-import { roomCheckFor, roomFor, type GuestCounts, type RoomRefusal } from '@/domain/services/booking-room'
+import { roomCheckFor, roomFor, roomWithoutReplaced, type GuestCounts, type ReplacedSlot, type RoomRefusal } from '@/domain/services/booking-room'
 
 const RUN = process.env.RUN_DB_TESTS === '1'
 const d = RUN ? describe : describe.skip
@@ -90,8 +90,8 @@ const hoursWith = (perSlot: number | null, perMeal: number | null, tableMinutes:
 
 interface Ask { time: string; party: number }
 
-/** Every request through 099's booking_room_refusal in ONE query, in order. */
-function sqlRefusals(rid: string, hours: BookingHours, asks: Ask[]): Array<RoomRefusal | null> {
+/** Every request through 099's booking_room_refusal in ONE query, in order (`exclude` = a replaced booking's id). */
+function sqlRefusals(rid: string, hours: BookingHours, asks: Ask[], exclude: string | null = null): Array<RoomRefusal | null> {
   const rows = asks.map(({ time, party }, i) => {
     const c = roomCheckFor(hours, DAY, time)
     const q = (v: string | number | null) => (v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${v}'`)
@@ -100,7 +100,8 @@ function sqlRefusals(rid: string, hours: BookingHours, asks: Ask[]): Array<RoomR
   })
   const out = psql(
     asService(
-      `SELECT coalesce(jsonb_agg(public.booking_room_refusal('${rid}', '${DAY}', a.t, a.p, a.k, a.f, a.l, a.s, a.m, a.d) ORDER BY a.i), '[]') ` +
+      `SELECT coalesce(jsonb_agg(public.booking_room_refusal('${rid}', '${DAY}', a.t, a.p, a.k, a.f, a.l, a.s, a.m, a.d, ` +
+        `${exclude ? `'${exclude}'::uuid` : 'NULL::uuid'}) ORDER BY a.i), '[]') ` +
         `FROM (VALUES ${rows.join(', ')}) AS a(i, t, p, k, f, l, s, m, d)`
     )
   )
@@ -108,9 +109,10 @@ function sqlRefusals(rid: string, hours: BookingHours, asks: Ask[]): Array<RoomR
 }
 
 /** The same requests through the TS rule, on counts read by the real booking_guest_counts. */
-function tsRefusals(rid: string, hours: BookingHours, asks: Ask[]): Array<RoomRefusal | null> {
+function tsRefusals(rid: string, hours: BookingHours, asks: Ask[], replaced: ReplacedSlot | null = null): Array<RoomRefusal | null> {
   const counts = JSON.parse(psql(asService(`SELECT public.booking_guest_counts('${rid}', '${DAY}', '${DAY}')`))) as GuestCounts
-  return asks.map(({ time, party }) => roomFor(hours, { date: DAY, time, partySize: party }, { counts, stops: [] }))
+  const room = roomWithoutReplaced(hours, { counts, stops: [] }, replaced)
+  return asks.map(({ time, party }) => roomFor(hours, { date: DAY, time, partySize: party }, room))
 }
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
@@ -125,9 +127,11 @@ const asksAt = (times: string[], parties: number[]): Ask[] => times.flatMap((tim
 /** Key-order independent (jsonb orders keys by length, then bytes). */
 const canon = (r: RoomRefusal | null) => (r === null ? 'null' : JSON.stringify(Object.fromEntries(Object.entries(r).sort())))
 
-function expectParity(rid: string, hours: BookingHours, asks: Ask[]): Array<RoomRefusal | null> {
-  const sql = sqlRefusals(rid, hours, asks)
-  const ts = tsRefusals(rid, hours, asks)
+function expectParity(
+  rid: string, hours: BookingHours, asks: Ask[], replaced: { id: string; slot: ReplacedSlot } | null = null
+): Array<RoomRefusal | null> {
+  const sql = sqlRefusals(rid, hours, asks, replaced?.id ?? null)
+  const ts = tsRefusals(rid, hours, asks, replaced?.slot ?? null)
   const diff = asks.map((a, i) => ({ ...a, sql: sql[i], ts: ts[i] })).filter((r) => canon(r.sql) !== canon(r.ts))
   expect(diff).toEqual([])
   return sql
@@ -186,6 +190,24 @@ d('BOOK-019 migration 099: SQL/TS parity of the seated slot limit', () => {
     expect(refusals[asks.findIndex((a) => a.time === '23:45' && a.party === 1)]).toEqual({ kind: 'full', scope: 'slot', guests: 9, limit: 8 })
   })
 
+  it('a change request: with a dining time its original is off the count (SQL id = TS slot); with 不限 it still counts', () => {
+    const rid = restaurant()
+    seed(rid, [{ time: '12:00', party: 4 }])
+    const original = psql(
+      `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, decided_at)
+       VALUES ('${rid}', '+85290000009', 'original', 4, '${DAY}', '12:30', 'chat', 'confirmed', now()) RETURNING id`
+    ).split('\n')[0]
+    const replaced = { id: original, slot: { date: DAY, time: '12:30', partySize: 4 } }
+    const asks = asksAt(ALL_DAY, [1, 4, 5])
+    const seated = expectParity(rid, hoursWith(8, null, 90), asks, replaced)
+    // Moving the 12:30 table of 4 to 13:00 for 4: only 12:00×4 is still seated → fits (without the exclusion: 8 + 4 > 8).
+    expect(seated[asks.findIndex((a) => a.time === '13:00' && a.party === 4)]).toBeNull()
+    expect(sqlRefusals(rid, hoursWith(8, null, 90), [{ time: '13:00', party: 4 }])[0]).toEqual({ kind: 'full', scope: 'slot', guests: 8, limit: 8 })
+    // 不限: the exclusion is ignored, so a same-time change still counts its original (097 unchanged).
+    const exact = expectParity(rid, hoursWith(8, null, null), asks, replaced)
+    expect(exact[asks.findIndex((a) => a.time === '12:30' && a.party === 5)]).toEqual({ kind: 'full', scope: 'slot', guests: 4, limit: 8 })
+  })
+
   it('random days: SQL and TS agree on every slot and party size, every dining time and none', () => {
     const minute = fc.integer({ min: 0, max: 24 * 60 - 1 })
     const day = fc.array(
@@ -229,6 +251,21 @@ d('BOOK-019 migration 099: the callers pass the dining time, atomically', () => 
     expect(JSON.parse(psql(asService(call('c', '13:00', '')))).ok).toBe(true)
   })
 
+  it('insert_booking_request_if_room leaves the row\'s replaces_booking_id out of the seated count', () => {
+    const rid = restaurant()
+    seed(rid, [{ time: '12:00', party: 4 }])
+    const original = psql(
+      `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, decided_at)
+       VALUES ('${rid}', '+85291234567', 'original', 4, '${DAY}', '12:30', 'agent', 'confirmed', now()) RETURNING id`
+    ).split('\n')[0]
+    const change = JSON.stringify({ ...JSON.parse(row(rid, 'change', '13:00', 4)), replaces_booking_id: original })
+    const call = (r: string) =>
+      `SELECT public.insert_booking_request_if_room(p_row => '${r}'::jsonb, p_period_key => '午市', p_period_first => '11:00', ` +
+      `p_period_last => '15:00', p_slot_limit => 8, p_meal_limit => NULL, p_table_minutes => 90)`
+    expect(JSON.parse(psql(asService(call(row(rid, 'new', '13:00', 4))))).refusal).toEqual({ kind: 'full', scope: 'slot', guests: 8, limit: 8 })
+    expect(JSON.parse(psql(asService(call(change)))).ok).toBe(true)
+  })
+
   it('promote_agent_booking_with_room reads table_minutes from the candidate room JSON', () => {
     const rid = restaurant()
     seed(rid, [{ time: '12:00', party: 4 }, { time: '12:30', party: 4 }])
@@ -269,7 +306,7 @@ d('BOOK-019 migration 099: the callers pass the dining time, atomically', () => 
   it('grants: only service_role executes the redefined functions; the 9-arg forms are gone', () => {
     const rid = randomUUID()
     const fns = [
-      `SELECT public.booking_room_refusal('${rid}', '${DAY}', '19:00', 1, NULL, NULL, NULL, 8, NULL, 90)`,
+      `SELECT public.booking_room_refusal('${rid}', '${DAY}', '19:00', 1, NULL, NULL, NULL, 8, NULL, 90, NULL)`,
       `SELECT public.insert_booking_request_if_room('${row(rid, 'x', '19:00', 1)}'::jsonb, NULL, NULL, NULL, 8, NULL, 'pending', NULL, NULL, 90)`,
     ]
     for (const role of ['anon', 'authenticated']) for (const fn of fns) expect(error(`SET ROLE ${role}; ${fn}`)).toContain('permission denied for function')
@@ -277,8 +314,8 @@ d('BOOK-019 migration 099: the callers pass the dining time, atomically', () => 
       `SELECT string_agg(p.proname || '/' || p.pronargs, ',' ORDER BY p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
        WHERE n.nspname = 'public' AND p.proname IN ('booking_room_refusal', 'insert_booking_request_if_room')`
     )
-    expect(forms).toBe('booking_room_refusal/10,insert_booking_request_if_room/10')
-    expect(error(asService(`SELECT public.booking_room_refusal('${rid}', '${DAY}', '19:00', 1, NULL, NULL, NULL, 8, NULL, 0)`))).toContain(
+    expect(forms).toBe('booking_room_refusal/11,insert_booking_request_if_room/10')
+    expect(error(asService(`SELECT public.booking_room_refusal('${rid}', '${DAY}', '19:00', 1, NULL, NULL, NULL, 8, NULL, 0, NULL)`))).toContain(
       'table minutes must be positive'
     )
   })

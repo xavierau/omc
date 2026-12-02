@@ -28,7 +28,7 @@ import type { AgentToolOutput } from '@/domain/ports/agent-model'
 import { bookingRulesAt } from '@/application/booking/submit-booking-request'
 import type { BookingCall } from './agent-booking-gate'
 import type { BookingRequest, NewBookingRequest } from '@/domain/entities/booking-request'
-import { roomApplies, roomCheckFor, type RoomCheck, type RoomRefusal, type SlotFits } from '@/domain/services/booking-room'
+import { roomApplies, roomCheckFor, type ReplacedSlot, type RoomCheck, type RoomRefusal, type SlotFits } from '@/domain/services/booking-room'
 import { hongKongTime, hongKongToday } from '@/domain/services/booking-submission'
 import type { BookingRoomStore } from '@/domain/ports/booking'
 import {
@@ -128,21 +128,25 @@ function roomContext(call: BookingCall): (RoomContext & { store: BookingRoomStor
   return { restaurantId: call.key.restaurantId, hours, clock: { today: hongKongToday(now), nowTime: hongKongTime(now) }, store: call.booking.room }
 }
 
-/** BOOK-010 (spec AC-4): a propose tool's early room check; null when the party fits (or no room rules). */
-export async function proposalFull(call: BookingCall, s: BookingSubmission): Promise<AgentToolOutput | null> {
+/**
+ * BOOK-010 (spec AC-4): a propose tool's early room check; null when the party fits (or no room rules).
+ * BOOK-019: `replaced` = the booking a change would replace (off the counts with a dining time).
+ */
+export async function proposalFull(call: BookingCall, s: BookingSubmission, replaced?: ReplacedSlot): Promise<AgentToolOutput | null> {
   const ctx = roomContext(call)
-  const full = ctx ? await earlyFull(ctx.store, ctx, { date: s.date, time: s.time, partySize: s.partySize }) : null
+  const full = ctx ? await earlyFull(ctx.store, ctx, { date: s.date, time: s.time, partySize: s.partySize }, replaced) : null
   return full ? fullOutput(full) : null
 }
 
 /** BOOK-010 (spec AC-5, AC-7): create / confirm-change write; through the atomic check-and-insert when room rules apply. */
 export async function insertRequest(
   call: BookingCall,
-  request: NewBookingRequest
+  request: NewBookingRequest,
+  replaced?: ReplacedSlot
 ): Promise<{ ok: true; booking: BookingRequest } | { ok: false; output: AgentToolOutput }> {
   const ctx = roomContext(call)
   if (!ctx) return { ok: true, booking: await call.booking.requests.insert(request) }
-  const inserted = await insertWithRoom(ctx.store, ctx, request)
+  const inserted = await insertWithRoom(ctx.store, ctx, request, replaced)
   return inserted.ok ? inserted : { ok: false, output: fullOutput(inserted.full) }
 }
 

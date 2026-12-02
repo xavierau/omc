@@ -27,7 +27,7 @@ import type { BookingItem } from '@/hooks/use-bookings'
 
 const DATE = '2026-11-21'
 const slot = (time: string, guests: number, extra: Partial<CapacityDayView['periods'][number]['slots'][number]> = {}) => ({
-  time, guests, limit: 30, full: guests >= 30, slotFull: guests >= 30, stopped: false, stoppedBy: null, stoppedAt: null, ...extra,
+  time, guests, limit: 30, full: guests >= 30, load: guests, stopped: false, stoppedBy: null, stoppedAt: null, ...extra,
 })
 const DAY: CapacityDayView = {
   date: DATE, hoursSet: true, full: false, stopped: false, stoppedBy: null, stoppedAt: null,
