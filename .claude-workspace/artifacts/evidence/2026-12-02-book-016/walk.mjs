@@ -244,7 +244,7 @@ try {
 
   // `next dev` prints each request line with its query string (` GET /api/...?code=...`); that is the dev server's own
   // request log, not the app's. The app's own lines ([Payments] ...) must carry no code, state or token.
-  const appLines = fs.readFileSync(path.join(OUT, `dev-server-${locale === 'en' ? 'en' : 'zh'}.log`), 'utf8').split('\n').filter((l) => !/^\s*(GET|POST|PUT|PATCH|DELETE) \//.test(l))
+  const appLines = fs.readFileSync(path.join(OUT, process.env.DEV_LOG ?? `dev-server-${locale === "en" ? "en" : "zh"}.log`), 'utf8').split('\n').filter((l) => !/^\s*(GET|POST|PUT|PATCH|DELETE) \//.test(l))
   const paymentLines = appLines.filter((l) => l.includes('[Payments]'))
   check('R74 app log ([Payments] lines) has no OAuth code, state or token',
     paymentLines.length > 0 && !appLines.some((l) => /ac_walk_|rt_walk|sk_test_walkFAKE/.test(l) || (lastAuthorize?.state && l.includes(lastAuthorize.state))),

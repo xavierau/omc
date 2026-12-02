@@ -140,6 +140,7 @@ export function usePaymentAccount() {
   async function connect() {
     setConnecting(true)
     setConnectError(null)
+    setLinkNotice(null)
     try {
       const res = await fetch('/api/dashboard/settings/payments/connect', { method: 'POST' })
       const body = (await res.json().catch(() => null)) as { url?: unknown; error?: unknown } | null

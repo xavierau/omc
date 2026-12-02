@@ -204,21 +204,14 @@ describe('AC-2: linked, stored on the restaurant’s payment account with the cr
     expect(await w.accounts.findForRestaurant(RID)).toMatchObject({ providerAccountId: 'acct_restricted', status: 'restricted', restrictionReason: 'requirements.past_due' })
   })
 
-  it('an account still being set up (no currency yet) → pending, like a created one', async () => {
-    const w = world()
-    const state = await w.start()
-    const code = w.gateway.approveLink('acct_new', { chargesEnabled: false, detailsSubmitted: false, currency: null })
-    expect((await w.complete({ state, code })).outcome).toBe('linked')
-    expect(await w.accounts.findForRestaurant(RID)).toMatchObject({ providerAccountId: 'acct_new', status: 'pending' })
-  })
-
-  it('replaces this restaurant’s unfinished created account (pending) on the same row', async () => {
+  it('replaces this restaurant’s unfinished created account (pending) on the same row; the replaced id is logged for clean-up', async () => {
     const w = world()
     const created = w.accounts.seed({ restaurantId: RID, providerAccountId: 'acct_created', status: 'pending' })
     const state = await w.start()
     expect((await w.complete({ state, code: w.gateway.approveLink('acct_existing') })).outcome).toBe('linked')
     expect(w.accounts.rows.size).toBe(1)
     expect(await w.accounts.findForRestaurant(RID)).toMatchObject({ id: created.id, providerAccountId: 'acct_existing', status: 'active' })
+    expect(w.lines).toContainEqual(expect.objectContaining({ event: 'payment_link.replaced', data: expect.objectContaining({ previousProviderAccountId: 'acct_created' }) }))
   })
 
   it('replaces a disconnected account', async () => {
@@ -347,6 +340,53 @@ describe('R74: the code and anything token-like never reach the log or the store
   })
 })
 
+describe('review fixes: a traded account we do not keep is disconnected again', () => {
+  it('the account status cannot be read after the trade → link_failed, revoked', async () => {
+    const w = world()
+    const state = await w.start()
+    const code = w.gateway.approveLink('acct_existing')
+    w.gateway.getAccountStatus = async () => {
+      throw new Error('provider down')
+    }
+    expect(await w.complete({ state, code })).toEqual({ outcome: 'link_failed' })
+    expect(w.accounts.rows.size).toBe(0)
+    expect(w.gateway.revokedLinks.has('acct_existing')).toBe(true)
+  })
+
+  it('the store loses a race (a concurrent Create stored another account first) → link_failed, revoked, no audit', async () => {
+    const w = world()
+    const state = await w.start()
+    const code = w.gateway.approveLink('acct_existing')
+    const link = w.accounts.link.bind(w.accounts)
+    w.accounts.link = async (input) => {
+      w.accounts.seed({ restaurantId: RID, providerAccountId: 'acct_created_concurrently' })
+      return link(input)
+    }
+    expect(await w.complete({ state, code })).toEqual({ outcome: 'link_failed' })
+    expect(await w.accounts.findForRestaurant(RID)).toMatchObject({ providerAccountId: 'acct_created_concurrently' })
+    expect(w.gateway.revokedLinks.has('acct_existing')).toBe(true)
+    expect(w.audit.entries).toEqual([])
+  })
+
+  it('the row stops holding the account before its status is written → link_failed, no audit, revoked', async () => {
+    const w = world()
+    const state = await w.start()
+    const code = w.gateway.approveLink('acct_existing')
+    w.accounts.applyStatus = async () => null
+    expect(await w.complete({ state, code })).toEqual({ outcome: 'link_failed' })
+    expect(w.audit.entries).toEqual([])
+    expect(w.lines.some((l) => l.event === 'payment_link.linked')).toBe(false)
+  })
+
+  it('a refused account this restaurant’s own DISCONNECTED row still names is revoked (no live holder)', async () => {
+    const w = world()
+    w.accounts.seed({ restaurantId: RID, providerAccountId: 'acct_usd_old', status: 'disabled', restrictionReason: 'deauthorized' })
+    const state = await w.start()
+    expect((await w.complete({ state, code: w.gateway.approveLink('acct_usd_old', { currency: 'USD' }) })).outcome).toBe('link_currency')
+    expect(w.gateway.revokedLinks.has('acct_usd_old')).toBe(true)
+  })
+})
+
 describe('R75: the linked account is checked before it is stored', () => {
   it('a non-HKD account → link_currency, nothing stored, the link revoked at the provider', async () => {
     const w = world()
@@ -366,6 +406,15 @@ describe('R75: the linked account is checked before it is stored', () => {
     expect(await w.accounts.findForRestaurant(RID)).toBeNull()
     expect(w.gateway.calls.revokeLink).toBe(0)
     expect(await w.accounts.findForRestaurant(OTHER_RID)).toMatchObject({ providerAccountId: 'acct_shared', status: 'active' })
+  })
+
+  it('an account with no currency yet (still being set up) → link_currency: a currency set later is never re-checked', async () => {
+    const w = world()
+    const state = await w.start()
+    const code = w.gateway.approveLink('acct_new', { chargesEnabled: false, detailsSubmitted: false, currency: null })
+    expect(await w.complete({ state, code })).toEqual({ outcome: 'link_currency' })
+    expect(w.accounts.rows.size).toBe(0)
+    expect(w.gateway.revokedLinks.has('acct_new')).toBe(true)
   })
 
   it('a non-HKD account another restaurant holds is not revoked either', async () => {

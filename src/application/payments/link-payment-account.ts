@@ -19,7 +19,7 @@
  * nothing here reads a restaurant or account id from the query.
  */
 import { accountUpdateFrom, type MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
-import { PaymentGatewayError, type PaymentGatewayPort, type ProviderAccountStatus } from '@/domain/ports/payment-gateway'
+import { PaymentGatewayError, type PaymentGatewayPort } from '@/domain/ports/payment-gateway'
 import type { PaymentLinkAudit, PaymentLinkStateStore } from '@/domain/ports/payment-link'
 import { LINK_STATE_TTL_MS, hashLinkState, isLinkStateShape } from '@/domain/services/payment-link-state'
 import { PAYMENTS_RETURN_PATH, type PaymentAccountDeps } from './payment-account'
@@ -113,11 +113,16 @@ export async function startPaymentLink(
 /** The provider's error code, if it is one (never its description). */
 const providerErrorCode = (error: string | null) => (error && /^[a-z_]{1,40}$/.test(error) ? error : 'other')
 
-/** Disconnect a refused account, unless any restaurant's row holds it (never cut another restaurant off). */
+/**
+ * Disconnect a just-linked account we did not keep, unless a live row (any restaurant's, not disconnected)
+ * holds it: never cut a restaurant off. A failure is logged; the outcome stands.
+ */
 async function revokeUnheld(deps: LinkPaymentAccountDeps, gateway: PaymentGatewayPort, accountRef: string, restaurantId: string) {
   try {
-    if (await deps.accounts.findByProviderAccount(gateway.code, accountRef)) return
+    const holder = await deps.accounts.findByProviderAccount(gateway.code, accountRef)
+    if (holder && holder.status !== 'disabled') return
     await gateway.revokeLink({ accountRef })
+    deps.log('info', 'payment_link.revoked', { restaurantId, provider: gateway.code })
   } catch (err) {
     deps.log('warn', 'payment_link.revoke_failed', { restaurantId, provider: gateway.code, error: (err as Error).message })
   }
@@ -135,7 +140,51 @@ async function storeLinked(
   const row = existing
     ? await deps.accounts.replaceUnlessActive({ restaurantId, accountId: existing.id, providerAccountId: accountRef })
     : await deps.accounts.link({ restaurantId, providerCode: gateway.code, providerAccountId: accountRef })
-  return row?.providerAccountId === accountRef ? row : null
+  if (row?.providerAccountId !== accountRef) return null
+  // The replaced (unfinished, restricted or disconnected) account stays at the provider; logged for clean-up.
+  if (existing?.providerAccountId && existing.providerAccountId !== accountRef) {
+    deps.log('info', 'payment_link.replaced', { restaurantId, accountId: row.id, previousProviderAccountId: existing.providerAccountId, previousStatus: existing.status })
+  }
+  return row
+}
+
+/** After the trade: check the account (R75), store it, read its status, audit (R73). Never throws a refusal. */
+async function keepLinked(
+  deps: LinkPaymentAccountDeps,
+  gateway: PaymentGatewayPort,
+  input: CompletePaymentLinkInput,
+  existing: MerchantPaymentAccount | null,
+  accountRef: string
+): Promise<CompletePaymentLinkResult> {
+  const { userId, restaurantId } = input
+  // R75: one restaurant per provider account (threat A4, migration 097).
+  const holder = await deps.accounts.findByProviderAccount(gateway.code, accountRef)
+  if (holder && holder.restaurantId !== restaurantId) {
+    deps.log('warn', 'payment_link.account_taken', { restaurantId, provider: gateway.code })
+    return { outcome: 'link_taken' }
+  }
+  const status = await gateway.getAccountStatus(accountRef)
+  // R75: checked before storing. Anything but HKD, unknown included (a currency set later is never re-checked), is refused.
+  if (status.currency !== LINKED_ACCOUNT_CURRENCY) {
+    deps.log('warn', 'payment_link.currency_refused', { restaurantId, provider: gateway.code, currency: status.currency })
+    return { outcome: 'link_currency' }
+  }
+  const row = await storeLinked(deps, gateway, restaurantId, existing, accountRef)
+  const account = row
+    ? await deps.accounts.applyStatus({ accountId: row.id, providerAccountId: accountRef, update: accountUpdateFrom(status), at: deps.now() })
+    : null
+  if (!account) {
+    deps.log('warn', 'payment_link.store_raced', { restaurantId, provider: gateway.code })
+    return { outcome: 'link_failed' }
+  }
+  // R73: who linked which account, when. The link stands if the audit write fails; the failure is logged.
+  try {
+    await deps.audit.record({ userId, restaurantId, accountId: account.id, providerCode: gateway.code, providerAccountId: accountRef, at: deps.now() })
+  } catch (err) {
+    deps.log('error', 'payment_link.audit_failed', { restaurantId, accountId: account.id, error: (err as Error).message })
+  }
+  deps.log('info', 'payment_link.linked', { restaurantId, userId, accountId: account.id, status: account.status })
+  return { outcome: 'linked', account }
 }
 
 export type CompletePaymentLinkResult = { outcome: PaymentLinkOutcome; account?: MerchantPaymentAccount }
@@ -170,53 +219,20 @@ export async function completePaymentLink(deps: LinkPaymentAccountDeps, input: C
 
   const gateway = gatewayOf(deps, restaurantId, bound.providerCode)
   if (!gateway) return { outcome: 'link_failed' }
+  let traded: string | null = null
   try {
     const existing = await deps.accounts.findForRestaurantByProvider(restaurantId, gateway.code)
     // Spec Out: never switch an active restaurant's account; the code is not traded.
     if (isActive(existing)) return { outcome: 'link_active' }
-
-    const { accountRef } = await gateway.completeLink({ code: input.code })
-
-    // R75: one restaurant per provider account (threat A4, migration 097).
-    const holder = await deps.accounts.findByProviderAccount(gateway.code, accountRef)
-    if (holder && holder.restaurantId !== restaurantId) {
-      deps.log('warn', 'payment_link.account_taken', { restaurantId, provider: gateway.code })
-      return { outcome: 'link_taken' }
-    }
-
-    let status: ProviderAccountStatus
-    try {
-      status = await gateway.getAccountStatus(accountRef)
-    } catch (err) {
-      await revokeUnheld(deps, gateway, accountRef, restaurantId)
-      throw err
-    }
-    // R75: a known currency other than HKD would charge the wrong amount. Unknown (unfinished account) stays pending.
-    if (status.currency !== null && status.currency !== LINKED_ACCOUNT_CURRENCY) {
-      await revokeUnheld(deps, gateway, accountRef, restaurantId)
-      deps.log('warn', 'payment_link.currency_refused', { restaurantId, provider: gateway.code, currency: status.currency })
-      return { outcome: 'link_currency' }
-    }
-
-    const row = await storeLinked(deps, gateway, restaurantId, existing, accountRef)
-    if (!row) {
-      deps.log('warn', 'payment_link.store_raced', { restaurantId, provider: gateway.code })
-      return { outcome: 'link_failed' }
-    }
-    const account =
-      (await deps.accounts.applyStatus({ accountId: row.id, providerAccountId: accountRef, update: accountUpdateFrom(status), at: deps.now() })) ?? row
-
-    // R73: who linked which account, when. The link stands if the audit write fails; the failure is logged.
-    try {
-      await deps.audit.record({ userId, restaurantId, accountId: account.id, providerCode: gateway.code, providerAccountId: accountRef, at: deps.now() })
-    } catch (err) {
-      deps.log('error', 'payment_link.audit_failed', { restaurantId, accountId: account.id, error: (err as Error).message })
-    }
-    deps.log('info', 'payment_link.linked', { restaurantId, userId, accountId: account.id, status: account.status })
-    return { outcome: 'linked', account }
+    traded = (await gateway.completeLink({ code: input.code })).accountRef
+    const result = await keepLinked(deps, gateway, input, existing, traded)
+    // Every traded account we did not keep is disconnected again (unless a live row holds it).
+    if (result.outcome !== 'linked') await revokeUnheld(deps, gateway, traded, restaurantId)
+    return result
   } catch (err) {
     const code = err instanceof PaymentGatewayError ? err.code : 'error'
     deps.log('error', 'payment_link.complete_failed', { restaurantId, provider: gateway.code, code, error: (err as Error).message })
+    if (traded) await revokeUnheld(deps, gateway, traded, restaurantId)
     return { outcome: 'link_failed' }
   }
 }

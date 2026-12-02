@@ -217,7 +217,7 @@
     {
       "check": "R74 app log ([Payments] lines) has no OAuth code, state or token",
       "ok": true,
-      "detail": "13 [Payments] lines"
+      "detail": "15 [Payments] lines"
     },
     {
       "check": "0 console errors (the simulated 502 of step 02 excepted)",
