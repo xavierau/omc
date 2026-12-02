@@ -77,8 +77,8 @@ describe('BOOK-021: the worker passes the DEPOSITS_ENABLED switch to the tool de
     expect(prompt).not.toMatch(/deposit|訂金/i)
   })
 
-  it('on for the tenant (and when not wired): the develop description', async () => {
+  it('on for the tenant: the develop description; not wired: off (fail closed, R76)', async () => {
     expect((await toolsFor(true)).tools).toContain('When the restaurant asks a deposit')
-    expect((await toolsFor(undefined)).tools).toContain('When the restaurant asks a deposit')
+    expect((await toolsFor(undefined)).tools).not.toMatch(/deposit/i)
   })
 })

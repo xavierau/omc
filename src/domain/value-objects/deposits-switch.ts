@@ -18,7 +18,7 @@ export const DEPOSITS_ENABLED_VAR = 'DEPOSITS_ENABLED'
 
 const RESTAURANT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const MALFORMED_WARNING = `[Deposits] ${DEPOSITS_ENABLED_VAR} has entries that are not restaurant ids; they are ignored`
+const MALFORMED_WARNING = `[Deposits] ${DEPOSITS_ENABLED_VAR} is not off, all (lower case) or a list of restaurant ids; entries that are not restaurant ids are ignored`
 
 export function parseDepositsSwitch(raw: string | undefined, warn: (message: string) => void): DepositsSwitch {
   const value = (raw ?? '').trim()

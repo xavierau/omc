@@ -48,7 +48,6 @@ function parseHoursSummary(raw: unknown): BookingHoursSummaryText | null {
 
 const STATUSES: readonly BookingTemplateStatus[] = ['approved', 'pending', 'rejected', 'failed', 'not_submitted']
 
-/** Validates the template statuses a response carries; anything malformed → null. */
 /**
  * BOOK-021: the deposit request is listed only while DEPOSITS_ENABLED has the
  * restaurant on, so a response may leave that one kind out; every other kind is required.
@@ -56,6 +55,7 @@ const STATUSES: readonly BookingTemplateStatus[] = ['approved', 'pending', 'reje
 const listedKinds = (source: Record<string, unknown>): readonly BookingTemplateKind[] =>
   TEMPLATE_KINDS.filter((kind) => EDITABLE_TEMPLATE_KINDS.includes(kind) || source[kind] !== undefined)
 
+/** Validates the template statuses a response carries; anything malformed → null. */
 export function parseTemplateStatuses(raw: unknown): BookingTemplateStatuses | null {
   if (!raw || typeof raw !== 'object') return null
   const source = raw as Record<string, Record<string, unknown> | undefined>

@@ -61,13 +61,23 @@ describe('R76: fail closed', () => {
   })
 
   it('unrecognised values warn once by name only; unset, empty and off say nothing', () => {
-    for (const raw of ['ON', 'yes', ' , ', 'all,x']) {
+    const seen = new Set<string>()
+    for (const raw of ['ON', 'yes', ' , ', 'all,x', `pilot-cafe,${A}`]) {
       const { warnings } = parse(raw)
       expect(warnings).toHaveLength(1)
       expect(warnings[0]).toContain('DEPOSITS_ENABLED')
-      expect(warnings[0]).not.toContain(raw.trim())
+      seen.add(warnings[0])
     }
+    // One fixed text whatever the value: nothing of the value can leak into the log.
+    expect(seen.size).toBe(1)
+    expect([...seen][0]).not.toMatch(/ON|yes|pilot-cafe|a1b2c3d4/)
     for (const raw of [undefined, '', 'off']) expect(parse(raw).warnings).toEqual([])
+  })
+
+  it("'ALL' fails closed and the warning names the accepted values (review nit)", () => {
+    const { sw, warnings } = parse('ALL')
+    expect(sw).toEqual({ kind: 'off' })
+    expect(warnings[0]).toContain('off, all (lower case) or a list of restaurant ids')
   })
 })
 
