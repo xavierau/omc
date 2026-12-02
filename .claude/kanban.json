@@ -1556,19 +1556,6 @@
             "booking",
             "frontend"
           ]
-        },
-        {
-          "id": "BOOK-016",
-          "title": "Stripe Connect: link an existing Stripe account (Standard OAuth)",
-          "description": "Owner 2026-11-28: future item after BOOK-014. Today 'Connect Stripe' always creates a new Standard account; let restaurants that already use Stripe link that account instead. Spec ruling in specs/2026-11-27-book-014-booking-deposits (Owner rulings 2026-11-28).",
-          "priority": "low",
-          "labels": [
-            "booking",
-            "payments"
-          ],
-          "related": [
-            "kanban:BOOK-014"
-          ]
         }
       ]
     },
@@ -1960,6 +1947,34 @@
           "status": "review",
           "updated": "2026-11-26",
           "pr": "https://github.com/xavierau/omc/pull/235"
+        },
+        {
+          "id": "BOOK-016",
+          "title": "Stripe Connect: link an existing Stripe account (Standard OAuth)",
+          "description": "POC (owner 2026-11-28 / 2026-12-02): Settings → Booking → Payments offers 'Link my existing Stripe account' next to 'Create a Stripe account' while no account is active. Stripe Connect OAuth for Standard accounts; server-side single-use state (migration 100 payment_link_states), admin guard, admin_audit_logs row, HKD only, one restaurant per account (097 unique key kept: an account another restaurant holds is refused). Owner setup before it works against Stripe: enable OAuth onboarding + register redirect URI <APP_URL>/api/dashboard/settings/payments/link/return, set STRIPE_CONNECT_CLIENT_ID, give the restricted key Connect OAuth: Write; apply 100 before deploy. Real test-mode walk blocked on the client id.",
+          "priority": "low",
+          "labels": [
+            "booking",
+            "payments",
+            "fullstack",
+            "migration",
+            "poc"
+          ],
+          "related": [
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-016-link-existing-stripe",
+            "threats/2026-12-02-book-016-link-existing-stripe",
+            "artifacts/2026-12-02-book-016-link-existing-stripe-impl",
+            "reviews/2026-12-02-book-016-code-review",
+            "artifacts/evidence/2026-12-02-book-016/walk-log",
+            "artifacts/2026-12-02-book-016-handoff"
+          ],
+          "branch": "feature/book-016-link-existing-stripe",
+          "status": "review",
+          "updated": "2026-12-02",
+          "pr": "https://github.com/xavierau/omc/pull/250"
         }
       ]
     },
