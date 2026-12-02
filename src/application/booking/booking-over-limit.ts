@@ -27,7 +27,7 @@ type Slot = Pick<BookingRequest, 'bookingDate' | 'bookingTime' | 'partySize' | '
 
 /** The counts with the replaced original taken off (it is cancelled by the confirm). */
 function withoutOriginal(counts: GuestCounts, date: string, original: Slot | null): GuestCounts {
-  if (!original || original.bookingDate !== date || !['pending', 'confirmed'].includes(original.status)) return counts
+  if (!original || original.bookingDate !== date || !['pending', 'confirmed', 'awaiting_deposit'].includes(original.status)) return counts
   const day = { ...(counts[date] ?? {}) }
   day[original.bookingTime] = (day[original.bookingTime] ?? 0) - original.partySize
   return { ...counts, [date]: day }

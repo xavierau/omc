@@ -119,16 +119,37 @@ function stoppedBy(stops: readonly BookingStop[], date: string, time: string, pe
 
 /** Spec S2: why `request` does not fit, or null when it does. */
 export function roomFor(hours: BookingHours, request: RoomRequest, room: RoomState): RoomRefusal | null {
-  const { date, time, partySize } = request
-  const period = periodAt(hours, date, time)
-  const stopped = stoppedBy(room.stops, date, time, period)
-  if (stopped) return { kind: 'stopped', scope: stopped }
-  const { perSlot, perMeal } = limitsOf(hours)
-  const atSlot = slotLoad(room.counts[date] ?? {}, time, hours.tableMinutes)
-  if (perSlot !== null && atSlot + partySize > perSlot) return { kind: 'full', scope: 'slot', guests: atSlot, limit: perSlot }
-  const atMeal = period ? periodGuests(room.counts, date, period) : 0
-  if (period && perMeal !== null && atMeal + partySize > perMeal) return { kind: 'full', scope: 'meal', guests: atMeal, limit: perMeal }
+  const at = slotState(hours, request.date, request.time, room)
+  if (at.stopped) return { kind: 'stopped', scope: at.stopped }
+  const { partySize } = request
+  if (at.perSlot !== null && at.atSlot + partySize > at.perSlot) return { kind: 'full', scope: 'slot', guests: at.atSlot, limit: at.perSlot }
+  if (at.perMeal !== null && at.atMeal + partySize > at.perMeal) return { kind: 'full', scope: 'meal', guests: at.atMeal, limit: at.perMeal }
   return null
+}
+
+/**
+ * The largest party in 0..max that `roomFor` lets in at `date` + `time` (0 when stopped or full).
+ * BOOK-019 (review finding 6): the slot's load is computed once, not once per party size tried.
+ */
+export function largestParty(hours: BookingHours, room: RoomState, date: string, time: string, max: number): number {
+  const at = slotState(hours, date, time, room)
+  if (at.stopped) return 0
+  const slotRoom = at.perSlot === null ? max : at.perSlot - at.atSlot
+  const mealRoom = at.perMeal === null ? max : at.perMeal - at.atMeal
+  return Math.max(0, Math.min(max, slotRoom, mealRoom))
+}
+
+/** The stop, the limits and the guests they count for one date + time (`perMeal` null outside a period). */
+function slotState(hours: BookingHours, date: string, time: string, room: RoomState) {
+  const period = periodAt(hours, date, time)
+  const { perSlot, perMeal } = limitsOf(hours)
+  return {
+    stopped: stoppedBy(room.stops, date, time, period),
+    perSlot,
+    atSlot: slotLoad(room.counts[date] ?? {}, time, hours.tableMinutes),
+    perMeal: period ? perMeal : null,
+    atMeal: period ? periodGuests(room.counts, date, period) : 0,
+  }
 }
 
 /** BOOK-019: the booking a change request would replace (pending or confirmed, so it is in the counts). */

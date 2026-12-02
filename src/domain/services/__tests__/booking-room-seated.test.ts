@@ -3,9 +3,10 @@
 // with dining time 不限. The owner's walk: d=90, perSlot 8, 12:00×4, 12:30×4.
 // Clock: Wed 2026-12-02 10:00 HK; 2026-12-05 is a Saturday.
 import { describe, it, expect } from 'vitest'
+import fc from 'fast-check'
 import { EMPTY_BOOKING_HOURS, type BookingHours } from '@/domain/value-objects/booking-hours'
 import { suggestTimes } from '@/domain/services/booking-hours'
-import { availableTimes, fitsFor, roomCheckFor, roomFor, type RoomState } from '@/domain/services/booking-room'
+import { availableTimes, fitsFor, largestParty, roomCheckFor, roomFor, type RoomState } from '@/domain/services/booking-room'
 import { capacityBadge, capacityDay, slotBadge } from '@/domain/services/booking-capacity'
 import { brokenRules } from '@/domain/services/staff-booking-rules'
 import { overLimitFor } from '@/application/booking/booking-over-limit'
@@ -43,16 +44,39 @@ describe('BOOK-019 seated slot limit through the TS callers', () => {
     expect(availableTimes(BASE, DAY, CLOCK, fitsFor(BASE, ROOM, 4))).toEqual(['12:00', '12:30', '13:00', '13:30', '14:00', '14:30'])
   })
 
+  it('review finding 6: largestParty == the largest party roomFor lets in (brute force), any dining time, limits and stops', () => {
+    const time = fc.constantFrom('11:45', '12:00', '12:10', '12:30', '13:00', '13:30', '14:00', '14:30')
+    fc.assert(
+      fc.property(
+        fc.dictionary(time, fc.integer({ min: 0, max: 12 }), { maxKeys: 8 }),
+        fc.constantFrom<BookingHours['tableMinutes']>(null, 90, 120, 180),
+        fc.option(fc.integer({ min: 1, max: 20 })),
+        fc.option(fc.integer({ min: 1, max: 40 })),
+        fc.boolean(),
+        time,
+        (counts, tableMinutes, perSlot, perMeal, stopped, at) => {
+          const hours: BookingHours = { ...BASE, tableMinutes, limits: { perSlot, perMeal } }
+          const stops = stopped ? [{ date: DAY, scope: 'slot' as const, periodLabel: null, time: at, stoppedById: null, stoppedByName: null, stoppedAt: '2026-12-02T00:00:00Z' }] : []
+          const room = { counts: { [DAY]: counts }, stops }
+          let brute = 0
+          for (let p = 1; p <= 12; p++) if (roomFor(hours, { date: DAY, time: at, partySize: p }, room) === null) brute = p
+          expect(largestParty(hours, room, DAY, at, 12)).toBe(brute)
+        }
+      ),
+      { numRuns: 500 }
+    )
+  })
+
   it('roomCheckFor carries the dining time to the database check', () => {
     expect(roomCheckFor(SEATED, DAY, '13:00').tableMinutes).toBe(90)
     expect(roomCheckFor(BASE, DAY, '13:00').tableMinutes).toBeNull()
   })
 
-  it('AC-5: the staff calendar shows seated guests per slot (8 at 12:30) and Full where /b is full', () => {
+  it('AC-5: the staff calendar shows the load each slot is checked against (8 at 12:30) and Full where /b is full', () => {
     const p = capacityDay(SEATED, DAY, ROOM).periods[0]
     const view = p.slots.map((s) => [s.time, s.guests, slotBadge(p, s)])
     expect(view).toEqual([
-      ['12:00', 4, 'full'], ['12:30', 8, 'full'], ['13:00', 8, 'full'], ['13:30', 4, null], ['14:00', 0, null], ['14:30', 0, null],
+      ['12:00', 8, 'full'], ['12:30', 8, 'full'], ['13:00', 8, 'full'], ['13:30', 4, null], ['14:00', 0, null], ['14:30', 0, null],
     ])
     expect(capacityBadge(SEATED, DAY, ROOM).full).toBe(false)
   })
@@ -85,5 +109,17 @@ describe('BOOK-019 seated slot limit through the TS callers', () => {
     const pending = { restaurantId: 'r1', bookingDate: DAY, bookingTime: '13:00', partySize: 2, status: 'pending' } as BookingRequest
     expect(await overLimitFor(deps(SEATED), pending, null)).toEqual({ scope: 'slot', time: '13:00', guests: 10, limit: 8 })
     expect(await overLimitFor(deps(BASE), pending, null)).toBeNull()
+  })
+
+  it('review finding 7: confirming a change takes its awaiting_deposit original off (no false warning)', async () => {
+    const counts = { [DAY]: { '12:00': 6, '12:30': 4 } }
+    const deps = {
+      getConfig: async () => ({ ...DEFAULT_BOOKING_CONFIG, bookingHours: SEATED }),
+      room: { readRoom: async () => ({ counts, stops: [] }) },
+    }
+    const change = { restaurantId: 'r1', bookingDate: DAY, bookingTime: '12:30', partySize: 4, status: 'pending' } as BookingRequest
+    const original = { bookingDate: DAY, bookingTime: '12:00', partySize: 6, status: 'awaiting_deposit' as const }
+    expect(await overLimitFor(deps, change, original)).toBeNull()
+    expect(await overLimitFor(deps, change, { ...original, status: 'declined' })).toEqual({ scope: 'slot', time: '12:30', guests: 10, limit: 8 })
   })
 })
