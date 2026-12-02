@@ -1,0 +1,43 @@
+== deposit 043a5cc2-96e4-45cf-b412-68550a6485b5
+deposit: refunded_elsewhere reason=late_payment card_unavailable=true attempts=1 amount=20000 HKD | booking 91490e6a-e2bd-47ad-bf9f-e32986449fe9 BOOK-018 Walk Chan lapsed
+attempt 1: re_3Ui6hCBsmWz9nN6A2cqyJJ7I failed failure_reason=card_unavailable
+created             user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                             05:58:31Z
+session_created     system    -                                     cs_test_…:58:32Z
+lapsed              cron      -                                     -                             05:58:38Z
+late_payment        provider  -                                     pi_3Ui6hCBsmWz9nN6A2AdicVUZ   06:07:16Z
+refund_requested    system    -                                     -                             06:07:16Z
+refund_succeeded    provider  -                                     re_3Ui6hCBsmWz9nN6A2cqyJJ7I   06:07:18Z
+refund_failed       provider  -                                     re_3Ui6hCBsmWz9nN6A2cqyJJ7I   06:09:24Z
+refunded_elsewhere  user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                             06:12:10Z
+== deposit 1667d2c8-7140-4ff5-8fa0-98c80bb0f88a
+deposit: refunded_elsewhere reason=late_payment card_unavailable=true attempts=1 amount=20000 HKD | booking f83f4f2a-e275-411f-9c89-aa38eff1999f BOOK-018 Walk Wong lapsed
+attempt 1: re_3Ui6jBBsmWz9nN6A3YZ885UF failed failure_reason=card_unavailable
+created             user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                             06:08:36Z
+session_created     system    -                                     cs_test_…:08:37Z
+lapsed              cron      -                                     -                             06:09:07Z
+late_payment        provider  -                                     pi_3Ui6jBBsmWz9nN6A37Tbj6Re   06:09:18Z
+refund_requested    system    -                                     -                             06:09:18Z
+refund_succeeded    provider  -                                     re_3Ui6jBBsmWz9nN6A3YZ885UF   06:09:20Z
+refund_failed       provider  -                                     re_3Ui6jBBsmWz9nN6A3YZ885UF   06:11:27Z
+refunded_elsewhere  user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                             06:15:01Z
+== deposit 87258676-218b-4043-abe3-275b3d5aba79
+deposit: refunded_elsewhere reason=late_payment card_unavailable=true attempts=1 amount=20000 HKD | booking e4f2b894-1739-4d35-84b8-37ca37e1ba23 BOOK-018 Walk Lee lapsed
+attempt 1: re_3Ui6nYBsmWz9nN6A2xu98u0N failed failure_reason=card_unavailable
+created             user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                               06:13:33Z
+session_created     system    -                                     cs_test_…  06:13:33Z
+lapsed              cron      -                                     -                               06:13:38Z
+late_payment        provider  -                                     pi_3Ui6nYBsmWz9nN6A26Xoz5tl     06:13:49Z
+refund_requested    system    -                                     -                               06:13:49Z
+refund_succeeded    provider  -                                     re_3Ui6nYBsmWz9nN6A2xu98u0N     06:13:51Z
+refund_failed       provider  -                                     re_3Ui6nYBsmWz9nN6A2xu98u0N     06:15:58Z
+refunded_elsewhere  user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                               06:23:19Z
+== deposit 8aa29159-8feb-45ab-8f72-fe7392038559
+deposit: refunded_elsewhere reason=late_payment card_unavailable=false attempts=5 amount=30000 HKD | booking 1ed5b54f-eac6-40a5-9be0-2a942c261c48 BOOK-018 Seeded Ho lapsed
+attempt 1: re_seeded_b018_ho_1 failed failure_reason=other
+created             system    -                                     -                               06:22:42Z
+lapsed              cron      -                                     -                               06:22:42Z
+late_payment        provider  -                                     pi_seeded_b018_ho               06:22:42Z
+refund_requested    system    -                                     -                               06:22:42Z
+refund_failed       provider  -                                     re_seeded_b018_ho_1             06:22:42Z
+refunded_elsewhere  user      07b65d15-0e0d-4863-a1fd-12c57844685c  -                               06:24:15Z
+staff user walk-admin@example.test = 07b65d15-0e0d-4863-a1fd-12c57844685c

@@ -1558,21 +1558,6 @@
           ]
         },
         {
-          "id": "BOOK-018",
-          "title": "Close a late-payment deposit whose refund failed on a closed card (staff never see lapsed bookings)",
-          "description": "A deposit paid after its hold lapsed is refunded automatically (BOOK-014); when that refund fails on a closed card, the booking is lapsed and staff never see it, so BOOK-017's 'Refunded another way' cannot be reached. Give staff a way to see and close these deposits.",
-          "priority": "low",
-          "status": "planned",
-          "labels": [
-            "booking",
-            "payments"
-          ],
-          "related": [
-            "kanban:BOOK-014",
-            "kanban:BOOK-017"
-          ]
-        },
-        {
           "id": "BOOK-020",
           "title": "Special dates with their own booking settings",
           "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
@@ -1775,6 +1760,29 @@
             "artifacts/evidence/2026-11-29-book-017"
           ],
           "status_note": "2026-11-29: PR into develop (branch feature/book-017-refunded-elsewhere); migration 098 must be applied after 097 before deploy; real Stripe test-mode walk passed."
+        },
+        {
+          "id": "BOOK-018",
+          "title": "Deposits to refund by hand: late payments nothing will refund automatically",
+          "description": "Owner 2026-12-02 ('complete everything about deposit payment'). A diner who pays after the hold lapsed is refunded automatically; when that refund fails on a closed card, or the late-refund sweep used its last attempt, nothing retries it and the lapsed booking is hidden from staff. The Bookings page (every view, also when bookings are off) shows 'N guests' deposits need refunding by hand'; the list shows guest, phone, amount, booking date/time, paid at, booking status and reason, and each row closes with BOOK-017's Refunded another way (who and when on deposit_events). Migration 101 lets that move close those late payments only.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "branch": "feature/book-018-lapsed-deposit-refunds",
+          "related": [
+            "kanban:BOOK-017",
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-018-lapsed-deposit-refund-failed",
+            "threats/2026-11-29-book-017-refunded-another-way",
+            "artifacts/evidence/2026-12-02-book-018",
+            "reviews/2026-12-02-book-018-code-review",
+            "artifacts/evidence/2026-12-02-book-018/walk.md"
+          ],
+          "status_note": "2026-12-02: PR into develop; migration 101 must be applied after 099 and 100 before deploy; real Stripe test-mode walk on a local stack."
         },
         {
           "id": "BOOK-004",

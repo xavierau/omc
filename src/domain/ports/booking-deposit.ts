@@ -10,10 +10,11 @@
  * ref, the link token hash; never provider metadata.
  */
 import type { BookingRequest, BookingSource, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
-import type { BookingDeposit, DepositActor, NewDepositHold, RefundReason } from '@/domain/entities/booking-deposit'
+import type { BookingDeposit, DepositActor, HandRefundReason, NewDepositHold, RefundReason } from '@/domain/entities/booking-deposit'
 import type { MerchantAccountUpdate, MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
 import type { PaymentProviderCode, ProviderRefund, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { RoomCheck, RoomRefusal } from '@/domain/services/booking-room'
+import type { Money } from '@/domain/value-objects/money'
 
 export type MarkDepositPaidResult =
   | { outcome: 'paid'; deposit: BookingDeposit; booking: BookingRequest }
@@ -164,9 +165,40 @@ export interface BookingDepositStore {
   /**
    * BOOK-017 (R67, R68, R69): refund_failed -> refunded_elsewhere (terminal), scoped by restaurant in
    * the query, one CAS (the loser gets null) and one deposit_events row naming the staff user. A
-   * late-payment refund is not staff's to close (null). No provider call.
+   * late-payment refund is not staff's to close (null; the sweep re-drives it), except when its card
+   * is unavailable or the sweep gave up (BOOK-018, migration 101: the sweep never claims those). No
+   * provider call.
    */
   markRefundedElsewhere(args: MarkRefundedElsewhereArgs): Promise<BookingDeposit | null>
+}
+
+/**
+ * BOOK-018 (spec AC-1, AC-4): a late-payment deposit (the hold lapsed before the guest paid) whose
+ * automatic refund failed and that nothing will retry: the card is closed, or the sweep gave up
+ * (LATE_REFUND_MAX_ATTEMPTS). Its booking is hidden from staff (lapsed) or not why the money is owed
+ * (owner ruling 2026-12-02: listed whatever the booking status, which each row shows).
+ */
+export interface HandRefundDeposit {
+  depositId: string
+  bookingId: string
+  bookingStatus: BookingStatus
+  name: string | null
+  phone: string | null
+  amount: Money
+  bookingDate: string
+  /** HH:MM */
+  bookingTime: string
+  paidAt: string | null
+  reason: HandRefundReason
+}
+
+export interface HandRefundDepositReader {
+  /**
+   * R67 / spec AC-3: scoped by restaurant in the query. Only refund_failed late payments with the
+   * card unavailable or past the sweep's last attempt (handRefundReasonOf); a late payment the sweep
+   * still retries is not listed (AC-4). Oldest payment first.
+   */
+  listHandRefunds(restaurantId: string): Promise<HandRefundDeposit[]>
 }
 
 export type InsertWithDepositResult =

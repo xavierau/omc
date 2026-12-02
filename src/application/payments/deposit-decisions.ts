@@ -13,6 +13,10 @@
  * BOOK-017 (R67, R68, R69): "Refunded another way" closes a refund the
  * provider failed (refund_failed -> refunded_elsewhere) once staff refunded
  * the guest themselves; no provider call and no diner message.
+ *
+ * BOOK-018 (spec AC-1..AC-4): the late-payment deposits whose refund failed on
+ * a closed card, listed for staff (their bookings lapsed, so no row shows
+ * them); each is closed with the same move.
  */
 import {
   KEEPABLE_BOOKING_STATUSES,
@@ -20,7 +24,7 @@ import {
   type BookingDeposit,
   type DepositStatus,
 } from '@/domain/entities/booking-deposit'
-import type { BookingDepositStore } from '@/domain/ports/booking-deposit'
+import type { BookingDepositStore, HandRefundDeposit, HandRefundDepositReader } from '@/domain/ports/booking-deposit'
 import { issueRefund, issueRefundOnce, type IssueRefundDeps } from './issue-refund'
 import { isAllowedRedirect } from './resolve-payment-link'
 
@@ -135,6 +139,11 @@ export async function markDepositRefundedElsewhere(deps: DepositDecisionDeps, in
   return withDeposit(deps, input, (deposit) =>
     deps.deposits.markRefundedElsewhere({ depositId: deposit.id, restaurantId: input.restaurantId, actorUserId: input.actorUserId })
   )
+}
+
+/** BOOK-018: what staff owe back by hand, for the session's restaurant only (R67, spec AC-3). */
+export function listHandRefunds(deps: { deposits: HandRefundDepositReader }, input: { restaurantId: string }): Promise<HandRefundDeposit[]> {
+  return deps.deposits.listHandRefunds(input.restaurantId)
 }
 
 export interface StaffDepositLinkDeps {

@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto'
 import { productionPaymentRegistry } from '@/infrastructure/payments/registry'
 import { paymentLog } from '@/infrastructure/payments/payment-logger'
-import { bookingDepositStore, depositBookingWriter } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
+import { bookingDepositStore, depositBookingWriter, handRefundDepositReader } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { merchantPaymentAccountReader } from '@/infrastructure/supabase/repositories/merchant-payment-account-repository'
 import { merchantPaymentAccountStore } from '@/infrastructure/supabase/repositories/merchant-payment-account-store'
 import { releaseIdempotencyKey, tryMarkProcessed } from '@/infrastructure/supabase/idempotency'
@@ -18,7 +18,7 @@ import { bookingTokenStore } from '@/infrastructure/supabase/repositories/bookin
 import { paymentLinkDetailsReader } from '@/infrastructure/supabase/repositories/payment-link-details-repository'
 import { mintPaymentLinkToken } from '@/domain/services/payment-link-token'
 import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
-import type { WebhookClaimStore } from '@/domain/ports/booking-deposit'
+import type { HandRefundDepositReader, WebhookClaimStore } from '@/domain/ports/booking-deposit'
 import type { StartDepositDeps } from './start-deposit'
 import type { ProcessPaymentWebhookDeps } from './process-payment-webhook'
 import type { DepositPaid } from './handle-payment-event'
@@ -129,6 +129,11 @@ export function redriveRefundsDeps(): RedriveRefundsDeps {
 /** Refund / Retry / Keep (W4's /deposit routes and the decline refund). */
 export function depositDecisionDeps(): DepositDecisionDeps {
   return { deposits: bookingDepositStore, registry: productionPaymentRegistry(), log: paymentLog, now }
+}
+
+/** BOOK-018: the "Deposits to refund by hand" list. */
+export function handRefundDeps(): { deposits: HandRefundDepositReader } {
+  return { deposits: handRefundDepositReader }
 }
 
 /** W4: Copy link on a staff booking awaiting its deposit. */
