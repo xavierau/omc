@@ -1556,24 +1556,6 @@
             "booking",
             "frontend"
           ]
-        },
-        {
-          "id": "BOOK-020",
-          "title": "Special dates with their own booking settings",
-          "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
-          "priority": "medium",
-          "status": "planned",
-          "labels": [
-            "booking"
-          ],
-          "related": [
-            "kanban:BOOK-019",
-            "kanban:BOOK-009",
-            "kanban:BOOK-010"
-          ],
-          "workspace_artifacts": [
-            "specs/2026-12-02-book-020-special-date-overrides"
-          ]
         }
       ]
     },
@@ -1719,6 +1701,28 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "BOOK-020",
+          "title": "Special dates with their own booking settings",
+          "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
+          "priority": "medium",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-009",
+            "kanban:BOOK-010"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-020-special-date-overrides",
+            "artifacts/2026-12-02-book-020-special-date-overrides-impl",
+            "artifacts/evidence/2026-12-02-book-020",
+            "reviews/2026-12-02-book-020-code-review",
+            "artifacts/2026-12-02-book-020-handoff"
+          ],
+          "status_note": "2026-12-02: PR into develop (branch feature/book-020-special-date-overrides, rebased on develop after BOOK-019 #252/#253); no migration. Local walk zh-HK + en, 1280 + 390 green."
+        },
         {
           "id": "BOOK-019",
           "title": "Per-time-slot limit counts guests still seated when a dining time is set",

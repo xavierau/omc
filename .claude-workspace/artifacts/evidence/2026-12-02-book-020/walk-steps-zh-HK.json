@@ -2,62 +2,6 @@
   "run": "zh-HK",
   "steps": [
     {
-      "check": "settings: seating outside periods → inline error",
-      "ok": true,
-      "detail": "入座時間要在當天的時段內。"
-    },
-    {
-      "check": "settings: limit out of range → inline error",
-      "ok": true,
-      "detail": "請檢查此欄。"
-    },
-    {
-      "check": "settings: deposit outside limits → inline error",
-      "ok": true,
-      "detail": "請輸入 4 至 10000 的整數金額。"
-    },
-    {
-      "check": "settings: nothing saved with errors",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "step": "01-settings-errors-a",
-      "width": 1280,
-      "note": "seating 21:30, limit 1000, deposit HK$3 → inline errors",
-      "file": "01-settings-errors-a-zh-HK-1280.jpeg",
-      "url": "/dashboard/setup/bookings",
-      "audit": {
-        "blocking": 0,
-        "warning": 3,
-        "info": 0
-      },
-      "blocking": []
-    },
-    {
-      "check": "settings: per-slot above per-meal → inline error",
-      "ok": true,
-      "detail": "不能多於每餐最多的人數。"
-    },
-    {
-      "step": "02-settings-errors-b",
-      "width": 1280,
-      "note": "per slot 30 > per meal 20 → inline error",
-      "file": "02-settings-errors-b-zh-HK-1280.jpeg",
-      "url": "/dashboard/setup/bookings",
-      "audit": {
-        "blocking": 0,
-        "warning": 3,
-        "info": 0
-      },
-      "blocking": []
-    },
-    {
-      "check": "settings: Christmas date saved",
-      "ok": true,
-      "detail": null
-    },
-    {
       "check": "settings 1280: row summary",
       "ok": true,
       "detail": "18:00 / 20:30 · 2 小時 · 最多 6 位 · 訂金 $200/位 · 有須知"
@@ -129,7 +73,7 @@
       "url": "/b/b020walkXmasAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       "audit": {
         "blocking": 0,
-        "warning": 1,
+        "warning": 0,
         "info": 0
       },
       "blocking": []
@@ -231,7 +175,7 @@
       "url": "/b/b020walkXmasAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       "audit": {
         "blocking": 1,
-        "warning": 1,
+        "warning": 0,
         "info": 1
       },
       "blocking": [
@@ -257,7 +201,7 @@
       "audit": {
         "blocking": 0,
         "warning": 2,
-        "info": 2
+        "info": 1
       },
       "blocking": []
     },
@@ -272,8 +216,5 @@
       "detail": "[]"
     }
   ],
-  "consoleErrors": [
-    "log: Failed to load resource: the server responded with a status of 400 (Bad Request) http://localhost:3205/api/dashboard/settings/booking",
-    "log: Failed to load resource: the server responded with a status of 400 (Bad Request) http://localhost:3205/api/dashboard/settings/booking"
-  ]
+  "consoleErrors": []
 }

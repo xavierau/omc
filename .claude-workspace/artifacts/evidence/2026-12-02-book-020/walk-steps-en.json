@@ -92,7 +92,7 @@
       "audit": {
         "blocking": 0,
         "warning": 3,
-        "info": 2
+        "info": 1
       },
       "blocking": []
     },

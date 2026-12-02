@@ -6,7 +6,7 @@ created: 2026-12-02
 status: active
 item: BOOK-020
 stage: poc
-base: c2e6907c
+base: c2e6907c (BOOK-019 #252 head); rebased onto develop b7d55add after #252 was squash-merged and #253 landed
 branch: feature/book-020-special-date-overrides
 refs: [specs/2026-12-02-book-020-special-date-overrides, reviews/2026-12-02-book-020-code-review, artifacts/evidence/2026-12-02-book-020, artifacts/2026-12-02-book-020-handoff]
 ---
@@ -108,7 +108,9 @@ Shown in three places:
   - `special-date-pap.test.ts`, `special-date-bpage-staff.test.ts`, `agent-booking-special-date.test.ts` (one per channel, R80, R81, R83, R84)
   - `booking-special-date.test.tsx` (/b)
   - `booking-settings-special-date-ui.test.tsx` (settings)
-- Local walk: `artifacts/evidence/2026-12-02-book-020/`, per run `walk-steps-<zh-HK|en>.json` plus screenshots `01`–`07`.
+- Local walk: `artifacts/evidence/2026-12-02-book-020/`.
+  - The configure run (zh-HK, before the rebase) is in `walk-steps-zh-HK-configure.json`, with screenshots `01`/`02` for the inline errors.
+  - The re-walks on the rebased head, zh-HK and en at 1280 and 390, are in `walk-steps-<zh-HK|en>.json` with screenshots `03`–`07`. Migrations 100/101 from develop were applied to the stack first.
   - Stack: isolated Supabase `whatsapp-crm-b20` (ports 557xx) and `next dev` on :3205. Never the owner's :3170 or another dev's stack.
   - Christmas was configured through the real settings UI: 18:00 / 20:30, 120 min, per slot 6, largest party 6, a note in both languages, deposit $200/guest.
   - Each inline error was shown and nothing was saved while any existed:
@@ -118,7 +120,7 @@ Shown in three places:
     - per slot 30 above per meal 20
 
     Screenshots `01`/`02`, zh-HK 1280.
-  - Then /b at 1280 and 390 in zh-HK and en:
+  - /b at 1280 and 390 in zh-HK and en:
     - the note shown literally
     - only 18:00 (已滿, a party of 6 already seated) and 20:30
     - deposit HK$800 for 4
@@ -128,7 +130,8 @@ Shown in three places:
   - 0 unexpected console errors.
 - Audit:
   - Blocking findings appear only where the Next dev overlay (`nextjs-portal`) covers an element. That overlay is dev only and not in the app.
-  - The walk found one real defect: the More settings section collapsed mid-edit. It was fixed in 897704aa and re-walked.
+  - The walk found one real defect: the More settings section collapsed mid-edit. It was fixed in the first `fix:` commit and re-walked.
+  - The review fixes (F1–F9, `reviews/2026-12-02-book-020-code-review`) are covered by unit tests. The /b too-large state and the summary were re-walked after them; the settings error changes (F4, F8) were not.
 - Payments in the walk: an active fake Stripe account row (`acct_1WalkXmas020`). No deposit was submitted, so neither a Stripe test-mode account nor the test adapter was used in the walk. The charge path is covered by unit tests on the in-repo test payment adapter (`paymentWorld`).
 
 ## Out of scope (as briefed)
