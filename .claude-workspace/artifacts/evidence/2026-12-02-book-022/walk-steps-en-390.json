@@ -1,0 +1,250 @@
+{
+  "tag": "en-390",
+  "steps": [
+    {
+      "check": "month day → Day view on that date (?view=day, its bookings drawn)",
+      "ok": true,
+      "detail": "/dashboard/bookings?view=day"
+    },
+    {
+      "check": "period bands 午市/晚市 show the capacity view’s numbers (meal guests / limit; every slot guests / limit)",
+      "ok": true,
+      "detail": "{\"periodTexts\":{\"午市\":\"12 / 60 guests\",\"晚市\":\"14 / 60 guests\"},\"api\":[[\"午市\",12,60,\"12:00:4/20 12:30:6/20 13:00:12/20 13:30:12/20 14:00:8/20 14:30:6/20\"],[\"晚市\",14,60,\"18:00:3/20 18:30:0/20 19:00:6/20 19:30:11/20 20:00:11/20 20:30:14/20 21:00:8/20\"]]}"
+    },
+    {
+      "check": "overlapping 19:00 bookings sit side by side (same top, different left, each under half the width)",
+      "ok": true,
+      "detail": "{\"b19\":{\"top\":1011,\"left\":123,\"width\":68,\"height\":190},\"h19\":{\"top\":1011,\"left\":195,\"width\":68,\"height\":190}}"
+    },
+    {
+      "check": "off-grid 16:10 staff booking keeps its hours open between lunch and dinner; one collapsed gap",
+      "ok": true,
+      "detail": "{\"lunch\":{\"top\":366,\"left\":121,\"width\":288,\"height\":32},\"lau\":{\"top\":707,\"left\":123,\"width\":284,\"height\":222},\"dinner\":{\"top\":882,\"left\":121,\"width\":288,\"height\":32}}"
+    },
+    {
+      "check": "block shows name, party, status and table",
+      "ok": true,
+      "detail": "\"19:00\\n陳生\\n4 pax\\nConfirmed\\nTable T3\""
+    },
+    {
+      "step": "02-day-show-cancelled",
+      "note": "Day view with Show cancelled on",
+      "file": "02-day-show-cancelled-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 11
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
+      ]
+    },
+    {
+      "check": "cancelled booking hidden by default, shown with Show cancelled, hidden again",
+      "ok": true
+    },
+    {
+      "step": "02-day-view",
+      "note": "Day view: 午市 and 晚市 bands, totals, overlapping 19:00 blocks, off-grid 16:10",
+      "file": "02-day-view-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 11
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
+      ]
+    },
+    {
+      "check": "clicking a block opens the booking detail with its actions",
+      "ok": true
+    },
+    {
+      "step": "03-table-too-long",
+      "note": "Table input: 21 characters, inline error, Save disabled",
+      "file": "03-table-too-long-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 1,
+        "warning": 3,
+        "info": 11
+      },
+      "blocking": [
+        {
+          "check": "clipped-content",
+          "sev": "blocking",
+          "el": "input[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48-table-input\"].rounded-lg.border \"Table\" @139,1509 92x36",
+          "detail": "overflow hidden clips 159px horizontally"
+        }
+      ],
+      "warnings": [
+        "column-misaligned: div.flex.min-w-0 \"黃小姐 Confirmed +85291000007 Save Cancel U\" @145,1449 152x204 | stacked children share no common left/right/center edge (spread left 8px / center 6px / right 6px)",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 84px / bottom 178px)"
+      ]
+    },
+    {
+      "check": "21 characters: inline 20-character error, Save disabled, nothing saved",
+      "ok": true,
+      "detail": "Up to 20 characters (21 now)"
+    },
+    {
+      "step": "04-table-clash",
+      "note": "Clash warning: T3 is also booked 19:00 for 陳生 (4)",
+      "file": "04-table-clash-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 11
+      },
+      "blocking": [],
+      "warnings": [
+        "column-misaligned: div.flex.min-w-0 \"黃小姐 Confirmed +85291000007 T3 is also bo\" @145,1449 152x248 | stacked children share no common left/right/center edge (spread left 8px / center 6px / right 6px)",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 106px / bottom 222px)"
+      ]
+    },
+    {
+      "check": "clash warning names T3, 19:00, 陳生 and 4; nothing saved yet",
+      "ok": true,
+      "detail": "\"T3 is also booked 19:00 for 陳生 (4)\\n\\nSave anyway\\nCancel\""
+    },
+    {
+      "check": "Save anyway saves (trimmed \"t3\"), toast \"Table saved\", block shows it",
+      "ok": true,
+      "detail": "{\"db\":\"t3\",\"toast\":\"Table saved\"}"
+    },
+    {
+      "step": "05-table-saved",
+      "note": "Saved anyway: block shows the table; toast",
+      "file": "05-table-saved-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 15
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"黃小姐 Confirmed +85291000007 Table t3 Link\" @145,1449 152x122 | 2 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 43px / bottom 96px)"
+      ]
+    },
+    {
+      "check": "clearing T1 (empty) stores no table",
+      "ok": true,
+      "detail": "<null>"
+    },
+    {
+      "check": "no WhatsApp message for any table save",
+      "ok": true,
+      "detail": "0 -> 0"
+    },
+    {
+      "check": "next day → Sat 5 Dec; 300 blocks drawn; last response → 300 blocks in the DOM under 200 ms",
+      "ok": true,
+      "detail": "{\"start\":18732.700000001118,\"done\":19016.700000001118,\"lastResponseEnd\":18897.300000000745,\"requests\":2,\"renderMs\":119}"
+    },
+    {
+      "step": "06-day-300",
+      "note": "Sat 5 Dec: 300 bookings",
+      "file": "06-day-300-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 32
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 83 / 20 12:30 167 / 20 13:00 249 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 36px / bottom 88px)"
+      ]
+    },
+    {
+      "check": "prev → Fri 4 Dec; Today → Wed 2 Dec",
+      "ok": true
+    },
+    {
+      "check": "closed special date: \"Closed today\" and the staff booking still drawn, no bands",
+      "ok": true,
+      "detail": "Closed today"
+    },
+    {
+      "step": "07-day-closed",
+      "note": "Mon 7 Dec (special date, closed): Closed today + one staff booking",
+      "file": "07-day-closed-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"13:00 14:00 13:00 Closed-day Staff 8 p | children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 48px / bottom 88px)"
+      ]
+    },
+    {
+      "check": "Today: table set inline, shown on the row, saved",
+      "ok": true,
+      "detail": "Bar 2"
+    },
+    {
+      "step": "08-today-table",
+      "note": "Today view: table Bar 2 on Today Tam",
+      "file": "08-today-table-en-390.jpeg",
+      "url": "/dashboard/bookings?view=today",
+      "audit": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Today Tam Waiting +85291000011 Table Bar\" @145,516 204x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Today Yip Waiting +85291000012 Table\" @145,657 204x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)"
+      ]
+    },
+    {
+      "check": "Table view row shows the table",
+      "ok": true
+    },
+    {
+      "step": "09-table-view",
+      "note": "Table view: the table under the party size",
+      "file": "09-table-view-en-390.jpeg",
+      "url": "/dashboard/bookings?view=table",
+      "audit": {
+        "blocking": 0,
+        "warning": 10,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: li[data-testid=\"booking-row-3f6a0543-e112-4162-8e00-24afcfbfffc1\"].flex.flex-col \"19:00Tod | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-d0819fe8-5a7a-4a31-9363-330040f9b5a8\"].flex.flex-col \"20:00Tod | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-d5da6236-c89d-4f7e-b64d-984bcc3cbcdd\"].flex.flex-col \"12:00陳生  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-999e464a-c6c8-42ef-8536-b5119fe4445b\"].flex.flex-col \"12:30Ms  | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-7ba78e20-30be-4154-b496-9f09028955a8\"].flex.flex-col \"13:00李太  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-f1b411fc-85ab-4211-b1b4-66cdf4bc71d8\"].flex.flex-col \"19:00陳生  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-ce087567-729d-446b-8379-29f619ed784c\"].flex.flex-col \"19:00Mr  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-1906c6f9-1848-4c38-9d37-a4ef32b1afb7\"].flex.flex-col \"19:00Can | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.flex-col \"19:30黃小姐 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-935fa2af-b298-4ebf-b224-8c343afbe0e6\"].flex.flex-col \"20:30Kim | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)"
+      ]
+    },
+    {
+      "check": "no WhatsApp message at all during the walk",
+      "ok": true,
+      "detail": "0 -> 0"
+    }
+  ],
+  "consoleErrors": []
+}

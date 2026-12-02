@@ -59,7 +59,7 @@ function PeriodHeader({ period, top }: { period: CapacityPeriod; top: number }) 
     >
       <span className="truncate font-semibold text-foreground">{name}</span>
       {range ? <span className="hidden whitespace-nowrap text-xs tabular-nums text-muted-foreground sm:inline">{range}</span> : null}
-      <span data-testid={`bookings-day-period-${capacityTestKey(period.key)}-guests`} className="ml-auto whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
+      <span data-testid={`bookings-day-period-${capacityTestKey(period.key)}-guests`} className="whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
         {period.limit === null ? t('guests', { guests: period.guests }) : t('guestsOf', { guests: period.guests, limit: period.limit })}
       </span>
     </div>
@@ -94,8 +94,8 @@ function Block({ booking, box, selected, onOpen }: { booking: BookingItem; box: 
           <span className="truncate font-semibold">{booking.name}</span>
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 opacity-90">
-          <span className="whitespace-nowrap">{party}</span>
-          <span className="whitespace-nowrap">{status}</span>
+          <span className="max-w-full truncate">{party}</span>
+          <span className="max-w-full truncate">{status}</span>
           {booking.tableLabel ? (
             <span data-testid={`bookings-day-block-${booking.id}-table`} className="max-w-full truncate rounded bg-card/80 px-1 font-semibold text-foreground">
               {tt('label')} {booking.tableLabel}
@@ -136,7 +136,7 @@ function Axis({ layout, periods }: { layout: DayLayout; periods: CapacityPeriod[
 }
 
 /** A block is never narrower than this; more side-by-side blocks than fit scroll sideways (the axis stays). */
-const MIN_BLOCK_PX = 80
+const MIN_BLOCK_PX = 72
 
 function Timeline({ layout, periods, bookings, selectedId, onOpen }: {
   layout: DayLayout

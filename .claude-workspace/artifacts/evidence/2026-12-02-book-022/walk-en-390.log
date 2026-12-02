@@ -1,0 +1,28 @@
+PASS month day → Day view on that date (?view=day, its bookings drawn) /dashboard/bookings?view=day
+PASS period bands 午市/晚市 show the capacity view’s numbers (meal guests / limit; every slot guests / limit) {"periodTexts":{"午市":"12 / 60 guests","晚市":"14 / 60 guests"},"api":[["午市",12,60,"12:00:4/20 12:30:6/20 13:00:12/20 13:30:12/20 14:00:8/20 14:30:6/20"],["晚市",14,60,"18:00:3/20 18:30:0/20 19:00:6/20 19:30:11/20 20:00:11/20 20:30:14/20 21:00:8/20"]]}
+PASS overlapping 19:00 bookings sit side by side (same top, different left, each under half the width) {"b19":{"top":1011,"left":123,"width":68,"height":190},"h19":{"top":1011,"left":195,"width":68,"height":190}}
+PASS off-grid 16:10 staff booking keeps its hours open between lunch and dinner; one collapsed gap {"lunch":{"top":366,"left":121,"width":288,"height":32},"lau":{"top":707,"left":123,"width":284,"height":222},"dinner":{"top":882,"left":121,"width":288,"height":32}}
+PASS block shows name, party, status and table "19:00\n陳生\n4 pax\nConfirmed\nTable T3"
+02-day-show-cancelled-en-390.jpeg  blocking=0 warning=1
+PASS cancelled booking hidden by default, shown with Show cancelled, hidden again 
+02-day-view-en-390.jpeg  blocking=0 warning=1
+PASS clicking a block opens the booking detail with its actions 
+03-table-too-long-en-390.jpeg  blocking=1 warning=3
+PASS 21 characters: inline 20-character error, Save disabled, nothing saved Up to 20 characters (21 now)
+04-table-clash-en-390.jpeg  blocking=0 warning=3
+PASS clash warning names T3, 19:00, 陳生 and 4; nothing saved yet "T3 is also booked 19:00 for 陳生 (4)\n\nSave anyway\nCancel"
+PASS Save anyway saves (trimmed "t3"), toast "Table saved", block shows it {"db":"t3","toast":"Table saved"}
+05-table-saved-en-390.jpeg  blocking=0 warning=3
+PASS clearing T1 (empty) stores no table <null>
+PASS no WhatsApp message for any table save 0 -> 0
+PASS next day → Sat 5 Dec; 300 blocks drawn; last response → 300 blocks in the DOM under 200 ms {"start":18732.700000001118,"done":19016.700000001118,"lastResponseEnd":18897.300000000745,"requests":2,"renderMs":119}
+06-day-300-en-390.jpeg  blocking=0 warning=1
+PASS prev → Fri 4 Dec; Today → Wed 2 Dec 
+PASS closed special date: "Closed today" and the staff booking still drawn, no bands Closed today
+07-day-closed-en-390.jpeg  blocking=0 warning=1
+PASS Today: table set inline, shown on the row, saved Bar 2
+08-today-table-en-390.jpeg  blocking=0 warning=2
+PASS Table view row shows the table 
+09-table-view-en-390.jpeg  blocking=0 warning=10
+PASS no WhatsApp message at all during the walk 0 -> 0
+en-390: 18/18 checks, console errors 0
