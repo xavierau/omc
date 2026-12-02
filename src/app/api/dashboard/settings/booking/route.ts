@@ -44,7 +44,7 @@ import {
 import type { BookingTemplateStatuses } from '@/domain/services/booking-templates'
 import { hongKongToday } from '@/domain/services/booking-submission'
 import { summarizeInWindow } from '@/domain/services/agent-booking'
-import { activeSchedule, withoutPastSpecialDates } from '@/domain/value-objects/booking-hours'
+import { activeSchedule, keepDateDeposits, withoutDateDeposits, withoutPastSpecialDates } from '@/domain/value-objects/booking-hours'
 import { findPaymentAccountForRestaurant } from '@/infrastructure/supabase/repositories/merchant-payment-account-repository'
 import { isChargeable } from '@/domain/entities/merchant-payment-account'
 import { DEPOSIT_RULE_OFF } from '@/domain/value-objects/deposit-rule'
@@ -66,17 +66,41 @@ function hoursView(config: BookingConfig) {
   return { bookingHours: hours, summary }
 }
 
-/** BOOK-021: an off restaurant's saved settings come back with the deposit rule shown as off (the stored one is kept). */
+/**
+ * BOOK-021: an off restaurant's saved settings come back with the deposit rule shown as off (the stored one is kept).
+ * BOOK-020: so do its special dates' own deposit rules.
+ */
 function shownConfig(config: BookingConfig, deposits: boolean): BookingConfig {
-  return deposits ? config : { ...config, deposit: DEPOSIT_RULE_OFF }
+  if (deposits) return config
+  return { ...config, deposit: DEPOSIT_RULE_OFF, bookingHours: config.bookingHours ? withoutDateDeposits(config.bookingHours) : config.bookingHours }
 }
 
-/** BOOK-021 (R79): an off restaurant's PUT carries no deposit fields to the parser, so the stored rule is kept. */
-function withoutDepositFields(body: unknown, deposits: boolean): unknown {
-  if (deposits || !body || typeof body !== 'object' || Array.isArray(body)) return body
-  const rest = { ...(body as Record<string, unknown>) }
-  delete rest.deposit
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/** BOOK-020: a special date as sent, without its own deposit field. */
+function specialWithoutDeposit(s: unknown): unknown {
+  if (!isObject(s)) return s
+  const { deposit: _deposit, ...rest } = s
   return rest
+}
+
+/**
+ * BOOK-021 (R79): an off restaurant's PUT carries no deposit fields to the parser, so the stored rule is kept.
+ * BOOK-020: nor any special date's own deposit field (restored from the stored dates by `keptDateDeposits`).
+ */
+function withoutDepositFields(body: unknown, deposits: boolean): unknown {
+  if (deposits || !isObject(body)) return body
+  const rest = { ...body }
+  delete rest.deposit
+  const hours = rest.bookingHours
+  if (isObject(hours) && Array.isArray(hours.special)) rest.bookingHours = { ...hours, special: hours.special.map(specialWithoutDeposit) }
+  return rest
+}
+
+/** BOOK-020 × BOOK-021 (R79): with deposits off, each date keeps the deposit rule it had stored. */
+function keptDateDeposits(config: BookingConfig, current: BookingConfig, deposits: boolean): BookingConfig {
+  if (deposits || !config.bookingHours) return config
+  return { ...config, bookingHours: keepDateDeposits(config.bookingHours, current.bookingHours) }
 }
 
 function authError(error: unknown) {
@@ -96,7 +120,8 @@ export async function GET() {
       templates,
       canEditBookingUrl: admin,
       templateEditor: { canEdit: admin, slots },
-      ...hoursView(config),
+      // BOOK-020 × BOOK-021: an off restaurant's special dates show no deposit rule.
+      ...hoursView(shownConfig(config, depositsEnabledFor(restaurantId))),
     })
   } catch (error) {
     const denied = authError(error)
@@ -142,12 +167,13 @@ export async function PUT(request: NextRequest) {
     const current = await getBookingConfig(ctx.restaurantId)
     const result = parseBookingSettings(withoutDepositFields(body, deposits), current, hongKongToday(new Date()))
     if (!result.ok) return NextResponse.json({ error: 'invalid', fields: result.errors }, { status: 400 })
-    if (await depositNeedsAccount(ctx.restaurantId, current, result.config)) {
+    const config = keptDateDeposits(result.config, current, deposits)
+    if (await depositNeedsAccount(ctx.restaurantId, current, config)) {
       return NextResponse.json({ error: 'payment_account_not_active' }, { status: 409 })
     }
-    await saveBookingSettings(ctx.restaurantId, result.config)
-    const templates = await templatesAfterSave(ctx.restaurantId, result.config)
-    return NextResponse.json({ success: true, config: shownConfig(result.config, deposits), templates })
+    await saveBookingSettings(ctx.restaurantId, config)
+    const templates = await templatesAfterSave(ctx.restaurantId, config)
+    return NextResponse.json({ success: true, config: shownConfig(config, deposits), templates })
   } catch (error) {
     const denied = authError(error)
     if (denied) return denied

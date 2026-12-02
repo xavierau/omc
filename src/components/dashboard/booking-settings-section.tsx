@@ -120,6 +120,8 @@ export function BookingSettingsSection({ initialConfig, deposits = false }: { in
   const { loading, summary } = useBookingSettingsSummaryState(summaryVersion)
   const saved = outcome?.kind === 'saved'
   const messages = useBookingTemplateOverview(summary, outcome)
+  // BOOK-020: special dates offer their own deposit only while the account is active (reported by DepositSettings).
+  const [depositsActive, setDepositsActive] = useState(false)
   return (
     <Card data-testid="booking-settings-section">
       <CardHeader>
@@ -140,10 +142,11 @@ export function BookingSettingsSection({ initialConfig, deposits = false }: { in
         {form.mode === 'simple' ? (
           <BookingHoursBlocks form={form} errors={errors} onEdit={(edit) => update('bookingHours', edit(form.bookingHours))} onMaxPartySize={(v) => update('maxPartySize', v)}
             onLimit={(field, v) => update(field, v)}
-            summary={summary?.hoursSummary ?? null} dirty={dirty} depositsAvailable={!payments.loading && paymentsActive(payments.account)} />
+            summary={summary?.hoursSummary ?? null} dirty={dirty} depositsAvailable={deposits && depositsActive} />
         ) : null}
         {form.mode === 'simple' && deposits ? (
-          <DepositSettings deposit={form.deposit} onChange={(d) => update('deposit', d)} errors={errors} blocked={outcome?.kind === 'deposit_blocked'} />
+          <DepositSettings deposit={form.deposit} onChange={(d) => update('deposit', d)} errors={errors} blocked={outcome?.kind === 'deposit_blocked'}
+            onActive={setDepositsActive} />
         ) : null}
         {form.mode !== 'off' ? <BookingRulesField form={form} update={update} error={errors.bookingRules} /> : null}
         {form.mode === 'simple' ? (

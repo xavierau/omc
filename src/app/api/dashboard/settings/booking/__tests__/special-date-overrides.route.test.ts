@@ -7,6 +7,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch (on unless a case turns it off).
+const depositsSwitch = vi.hoisted(() => ({ on: true }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: () => depositsSwitch.on,
+  depositsEnabledAnywhere: () => depositsSwitch.on,
+}))
 vi.mock('@/infrastructure/supabase/repositories/booking-config-repository')
 vi.mock('@/infrastructure/supabase/repositories/merchant-payment-account-repository')
 vi.mock('@/application/booking/booking-template-deps', () => ({
@@ -54,6 +60,7 @@ const req = (bookingHours: unknown) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  depositsSwitch.on = true
   vi.mocked(getTenantContext).mockResolvedValue({ userId: 'u-1', restaurantId: RID, role: 'admin', tenantStatus: 'active' })
   vi.mocked(getBookingConfig).mockResolvedValue(stored())
   vi.mocked(saveBookingSettings).mockResolvedValue()
@@ -134,5 +141,29 @@ describe('R52/R84: a date deposit needs an active account to be switched on', ()
     vi.mocked(getBookingConfig).mockResolvedValue(before)
     vi.mocked(findPaymentAccountForRestaurant).mockResolvedValue(null)
     expect((await PUT(req(hours({ deposit: OVERRIDES.deposit, label: 'Xmas' })))).status).toBe(200)
+  })
+})
+
+describe('BOOK-021 × BOOK-020 (R79): DEPOSITS_ENABLED leaves the restaurant off', () => {
+  beforeEach(() => {
+    depositsSwitch.on = false
+  })
+
+  it('a date deposit sent in the PUT is not stored; the stored date rule is kept and the response shows none', async () => {
+    const before = stored()
+    before.bookingHours = resolveBookingHours(hours({ deposit: OVERRIDES.deposit }))
+    vi.mocked(getBookingConfig).mockResolvedValue(before)
+    const res = await PUT(req(hours({ deposit: { enabled: true, mode: 'per_booking', amount: 999, fromPartySize: 1 }, label: 'Xmas' })))
+    expect(res.status).toBe(200)
+    expect(savedSpecial()).toMatchObject({ label: 'Xmas', deposit: OVERRIDES.deposit })
+    const body = (await res.json()) as { config: BookingConfig }
+    expect(body.config.bookingHours!.special[0]).not.toHaveProperty('deposit')
+  })
+
+  it('a new date deposit never reaches the store and never asks for an account (no 409)', async () => {
+    vi.mocked(findPaymentAccountForRestaurant).mockResolvedValue(null)
+    const res = await PUT(req(hours({ deposit: OVERRIDES.deposit })))
+    expect(res.status).toBe(200)
+    expect(savedSpecial()).not.toHaveProperty('deposit')
   })
 })

@@ -14,7 +14,7 @@ import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
 import { resolveReplyConfig } from '@/domain/services/reply-config'
 import { resolveContactConfig } from '@/domain/services/contact-config'
 import { getBookingConfig } from '@/infrastructure/supabase/repositories/booking-config-repository'
-import { withoutPastSpecialDates } from '@/domain/value-objects/booking-hours'
+import { withoutDateDeposits, withoutPastSpecialDates } from '@/domain/value-objects/booking-hours'
 import { hongKongToday } from '@/domain/services/booking-submission'
 import { getAgentSettings } from '@/infrastructure/supabase/repositories/agent-config-repository'
 import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
@@ -78,11 +78,13 @@ export async function MessagesGroup({ restaurantId }: GroupProps) {
 
 /**
  * BOOK-009 (spec S1.4): special dates already past drop out of the form, so a re-save never fails on them.
- * BOOK-021: while DEPOSITS_ENABLED leaves the restaurant off, the form gets the deposit rule as off (the stored one is kept).
+ * BOOK-021: while DEPOSITS_ENABLED leaves the restaurant off, the form gets the deposit rule as off (the stored one is kept);
+ * BOOK-020: and its special dates without their own deposit rules.
  */
 async function bookingSettingsFormConfig(restaurantId: string, deposits: boolean) {
   const config = await getBookingConfig(restaurantId)
-  const hours = config.bookingHours ? withoutPastSpecialDates(config.bookingHours, hongKongToday(new Date())) : null
+  const current = config.bookingHours ? withoutPastSpecialDates(config.bookingHours, hongKongToday(new Date())) : null
+  const hours = current && !deposits ? withoutDateDeposits(current) : current
   return { ...config, bookingHours: hours, ...(deposits ? {} : { deposit: DEPOSIT_RULE_OFF }) }
 }
 

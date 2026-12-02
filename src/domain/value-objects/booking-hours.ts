@@ -314,6 +314,26 @@ export function specialDateOf(hours: Pick<BookingHours, 'special'>, date: string
   return hours.special.find((s) => s.date === date) ?? null
 }
 
+/** BOOK-020 × BOOK-021 (R79): the hours with no special date's own deposit (what a restaurant with deposits off sees). */
+export function withoutDateDeposits(hours: BookingHours): BookingHours {
+  return { ...hours, special: hours.special.map(({ deposit: _deposit, ...rest }) => rest) }
+}
+
+/**
+ * BOOK-020 × BOOK-021 (R79): each open date in `next` gets back the deposit
+ * `stored` held for the same date, so a save while deposits are off never
+ * changes a date's stored rule (it returns when the switch is on again).
+ */
+export function keepDateDeposits(next: BookingHours, stored: BookingHours | null | undefined): BookingHours {
+  return {
+    ...next,
+    special: next.special.map(({ deposit: _deposit, ...rest }) => {
+      const kept = rest.periods.length > 0 && stored ? specialDateOf(stored, rest.date)?.deposit : undefined
+      return kept ? { ...rest, deposit: kept } : rest
+    }),
+  }
+}
+
 /** BOOK-020: an open special date's fixed seatings, or null (the period grid applies). */
 export function seatingsOn(hours: Pick<BookingHours, 'special'>, date: string): string[] | null {
   const special = specialDateOf(hours, date)
