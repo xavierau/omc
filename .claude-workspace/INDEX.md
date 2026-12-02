@@ -134,7 +134,7 @@ no artifact files were lost._
 
 ### Artifacts
 - [2026-12-02-book-016-link-existing-stripe-impl](artifacts/2026-12-02-book-016-link-existing-stripe-impl.md) — BOOK-016 impl, PR #250 (dev)
-- [2026-12-02-book-016-handoff](artifacts/2026-12-02-book-016-handoff.md) — BOOK-016 handoff; real Stripe walk blocked on client id (dev)
+- [2026-12-02-book-016-handoff](artifacts/2026-12-02-book-016-handoff.md) — BOOK-016 handoff; real Stripe walk deferred by owner (dev)
 - [2026-11-27-book-013-phone-optional-impl](artifacts/2026-11-27-book-013-phone-optional-impl.md) — BOOK-013 decision 9: phone optional for staff bookings (096) + N1, PR #236 (dev)
 - [2026-11-27-book-013-phone-optional-handoff](artifacts/2026-11-27-book-013-phone-optional-handoff.md) — BOOK-013 decision 9 handoff: AC-1..AC-4 pass, PR #236 open (dev)
 - [2026-11-27-book-013-phone-optional-r2-handoff](artifacts/2026-11-27-book-013-phone-optional-r2-handoff.md) — BOOK-013 AC-26: no manual member link without a phone, PR #236 (dev)

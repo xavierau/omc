@@ -1951,7 +1951,7 @@
         {
           "id": "BOOK-016",
           "title": "Stripe Connect: link an existing Stripe account (Standard OAuth)",
-          "description": "POC (owner 2026-11-28 / 2026-12-02): Settings → Booking → Payments offers 'Link my existing Stripe account' next to 'Create a Stripe account' while no account is active. Stripe Connect OAuth for Standard accounts; server-side single-use state (migration 100 payment_link_states), admin guard, admin_audit_logs row, HKD only, one restaurant per account (097 unique key kept: an account another restaurant holds is refused). Owner setup before it works against Stripe: enable OAuth onboarding + register redirect URI <APP_URL>/api/dashboard/settings/payments/link/return, set STRIPE_CONNECT_CLIENT_ID, give the restricted key Connect OAuth: Write; apply 100 before deploy. Real test-mode walk blocked on the client id.",
+          "description": "POC (owner 2026-11-28 / 2026-12-02): Settings → Booking → Payments offers 'Link my existing Stripe account' next to 'Create a Stripe account' while no account is active. Stripe Connect OAuth for Standard accounts; server-side single-use state (migration 100 payment_link_states), admin guard, admin_audit_logs row, HKD only, one restaurant per account (097 unique key kept: an account another restaurant holds is refused). Owner setup before it works against Stripe: enable OAuth onboarding + register redirect URI <APP_URL>/api/dashboard/settings/payments/link/return, set STRIPE_CONNECT_CLIENT_ID, give the restricted key Connect OAuth: Write; apply 100 before deploy. Real test-mode walk deferred by owner 2026-12-02.",
           "priority": "low",
           "labels": [
             "booking",
