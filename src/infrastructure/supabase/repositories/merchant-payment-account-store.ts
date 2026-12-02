@@ -72,6 +72,19 @@ async function relink(input: { restaurantId: string; accountId: string; provider
   return oneAccount('relinkPaymentAccount', result)
 }
 
+/** BOOK-016: any non-active row of this restaurant takes the linked account; a unique violation (held elsewhere) throws. */
+async function replaceUnlessActive(input: { restaurantId: string; accountId: string; providerAccountId: string }) {
+  const result = await createServerSupabaseClient()
+    .from('merchant_payment_accounts')
+    .update({ ...RESET, provider_account_id: input.providerAccountId, last_webhook_at: null, updated_at: new Date().toISOString() })
+    .eq('id', input.accountId)
+    .eq('restaurant_id', input.restaurantId)
+    .neq('status', 'active')
+    .select(ACCOUNT_COLUMNS)
+    .maybeSingle()
+  return oneAccount('replaceUnlessActivePaymentAccount', result)
+}
+
 function statusColumns(update: MerchantAccountUpdate, at: Date) {
   const stamp = at.toISOString()
   return {
@@ -107,5 +120,6 @@ export const merchantPaymentAccountStore: MerchantPaymentAccountStore = {
   findByProviderAccount,
   link,
   relink,
+  replaceUnlessActive,
   applyStatus,
 }

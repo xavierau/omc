@@ -140,7 +140,7 @@ type StoreOutcome =
 type StoreClaim = { token: string; owner: BookingTokenOwner; claimedAt: Date; config: BookingConfig }
 
 /** No guest limits: the atomic insert then checks only the per-phone cap (no booking hours set). */
-const NO_ROOM_LIMITS: RoomCheck = { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null }
+const NO_ROOM_LIMITS: RoomCheck = { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null }
 
 /** BOOK-014: whether the rule could apply to this party at all (skips the account read when it cannot). */
 const depositMayApply = (rule: DepositRule, partySize: number) => rule.enabled && partySize >= rule.fromPartySize

@@ -27,6 +27,9 @@ import type { RedriveRefundsDeps } from './redrive-stalled-refunds'
 import type { DepositDecisionDeps, StaffDepositLinkDeps } from './deposit-decisions'
 import type { ResolvePaymentLinkDeps } from './resolve-payment-link'
 import type { PaymentAccountDeps } from './payment-account'
+import type { LinkPaymentAccountDeps } from './link-payment-account'
+import { paymentLinkAudit, paymentLinkStateStore } from '@/infrastructure/supabase/repositories/payment-link-repository'
+import { mintLinkState } from '@/domain/services/payment-link-state'
 import type { BookingPageDepositDeps } from './booking-page-deposit'
 import { recordDecisionMessage } from '@/infrastructure/supabase/repositories/booking-request-repository'
 import { depositPaidHook } from './deposit-paid-hook'
@@ -165,4 +168,9 @@ export function paymentAccountDeps(): PaymentAccountDeps {
     now,
     log: paymentLog,
   }
+}
+
+/** BOOK-016: Settings → Booking → Payments → "Link my existing Stripe account" (start and the provider's return). */
+export function linkPaymentAccountDeps(): LinkPaymentAccountDeps {
+  return { ...paymentAccountDeps(), states: paymentLinkStateStore, audit: paymentLinkAudit, newState: mintLinkState }
 }

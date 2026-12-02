@@ -124,11 +124,16 @@ function SlotButton({ time, note, tone, selected, onPick }: { time: string; note
 /** The booking being edited: its own guests are counted in its slot, so they go back into "left" there. */
 export interface OwnSlot { date: string; time: string; partySize: number }
 
-/** Guests left in a slot, with the edited booking's own guests given back in its own slot (null = no limit). */
-export function slotLeft(slot: { time: string; guests: number; limit: number | null }, date: string, own?: OwnSlot): number | null {
+/**
+ * Guests left in a slot, with the edited booking's own guests given back in its own slot (null = no limit).
+ * BOOK-019: measured against the slot's load (the most guests seated during a stay there when a dining
+ * time is set). In other slots its stay overlaps, the booking's guests are not given back, so "left" can
+ * read low there; the server's rule check on save counts it exactly.
+ */
+export function slotLeft(slot: { time: string; load: number; limit: number | null }, date: string, own?: OwnSlot): number | null {
   if (slot.limit === null) return null
   const mine = own && own.date === date && own.time.slice(0, 5) === slot.time ? own.partySize : 0
-  return slot.limit - slot.guests + mine
+  return slot.limit - slot.load + mine
 }
 
 function TimeSlots({ date, time, partySize, own, onTime }: { date: string; time: string; partySize: number; own?: OwnSlot; onTime: (time: string) => void }) {

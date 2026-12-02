@@ -390,6 +390,7 @@ export async function insertBookingWithDeposit(
     p_period_last: check.periodLast,
     p_slot_limit: check.perSlot,
     p_meal_limit: check.perMeal,
+    p_table_minutes: check.tableMinutes,
     p_status: 'awaiting_deposit',
     p_deposit: depositInsertRow(hold),
     p_max_pending: maxPending,

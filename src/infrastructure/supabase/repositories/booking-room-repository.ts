@@ -61,6 +61,7 @@ export async function insertBookingRequestIfRoom(request: NewBookingRequest, che
     p_period_last: check.periodLast,
     p_slot_limit: check.perSlot,
     p_meal_limit: check.perMeal,
+    p_table_minutes: check.tableMinutes,
   })
   // The unique-index message (one open change per booking, token) is kept for the callers' checks.
   if (error || !data) throw new Error(`insertBookingRequestIfRoom: ${error?.message ?? 'no result'}`)

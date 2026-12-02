@@ -163,6 +163,21 @@ export interface PaymentGatewayPort {
   createOnboardingLink(input: { accountRef: string; returnUrl: string; refreshUrl: string }): Promise<{ url: string }>
   getAccountStatus(accountRef: string): Promise<ProviderAccountStatus>
 
+  /**
+   * BOOK-016 (threat R71, R74): link an account the restaurant already has at the provider. The URL
+   * sends the admin to the provider's sign-in and approve page; the provider sends them back to
+   * `redirectUrl` with `state` and a one-time code. Throws PaymentGatewayError('unavailable') when the
+   * provider is not set up for linking.
+   */
+  linkAuthorizationUrl(input: { state: string; redirectUrl: string }): Promise<{ url: string }>
+  /**
+   * Trades the one-time code for the linked account's id. Nothing else of the provider's answer leaves
+   * the adapter (no tokens, R74). A code is used at most once: a second use may revoke the link (Stripe).
+   */
+  completeLink(input: { code: string }): Promise<{ accountRef: string }>
+  /** Disconnects a just-linked account we refused (R75) so the platform keeps no access to it. */
+  revokeLink(input: { accountRef: string }): Promise<void>
+
   createHostedPayment(request: HostedPaymentRequest): Promise<HostedPayment>
   /** Closes an open session. `expired: false` = it was already completed or closed (not an error, R57). */
   expireHostedPayment(input: { accountRef: string; sessionRef: string }): Promise<{ expired: boolean }>

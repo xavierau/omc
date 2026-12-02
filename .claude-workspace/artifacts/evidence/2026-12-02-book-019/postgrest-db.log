@@ -1,0 +1,13 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-019
+
+ ✓ src/infrastructure/supabase/__tests__/booking-room-postgrest.db.test.ts > BOOK-010 repositories through a real PostgREST > insertIfRoom writes the row (terms included) while it fits, then refuses full 108ms
+ ✓ src/infrastructure/supabase/__tests__/booking-room-postgrest.db.test.ts > BOOK-010 repositories through a real PostgREST > readRoom returns grouped counts and the stops; add is idempotent; remove deletes 109ms
+ ✓ src/infrastructure/supabase/__tests__/booking-room-postgrest.db.test.ts > BOOK-010 repositories through a real PostgREST > promote with room through the repository: a full candidate comes back declined "full" 70ms
+ ✓ src/infrastructure/supabase/__tests__/booking-room-postgrest.db.test.ts > BOOK-010 repositories through a real PostgREST > BOOK-019 (099): the dining time reaches the RPCs by name: 19:00 tables still seated refuse 20:00, unseated it fits 82ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:08:28
+   Duration  1.04s (transform 153ms, setup 0ms, import 291ms, tests 524ms, environment 0ms)
+

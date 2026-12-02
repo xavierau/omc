@@ -13,7 +13,7 @@ import type { PaymentProviderCode } from '@/domain/ports/payment-gateway'
 
 export class MemoryMerchantAccountStore implements MerchantPaymentAccountStore {
   readonly rows = new Map<string, MerchantPaymentAccount>()
-  /** Observes writes, in order ('link_account' | 'relink_account' | 'apply_status'). */
+  /** Observes writes, in order ('link_account' | 'relink_account' | 'replace_account' | 'apply_status'). */
   onWrite: ((op: string) => void) | null = null
 
   seed(account: Partial<MerchantPaymentAccount> & { restaurantId: string }): MerchantPaymentAccount {
@@ -58,6 +58,17 @@ export class MemoryMerchantAccountStore implements MerchantPaymentAccountStore {
     const row = this.rows.get(input.accountId)
     if (!row || row.restaurantId !== input.restaurantId || (row.status !== 'disabled' && row.providerAccountId !== null)) return null
     Object.assign(row, { providerAccountId: input.providerAccountId, status: 'pending', chargesEnabled: false, currency: null, restrictionReason: null })
+    return { ...row }
+  }
+
+  async replaceUnlessActive(input: { restaurantId: string; accountId: string; providerAccountId: string }) {
+    this.onWrite?.('replace_account')
+    const row = this.rows.get(input.accountId)
+    if (!row || row.restaurantId !== input.restaurantId || row.status === 'active') return null
+    const holder = await this.findByProviderAccount(row.providerCode, input.providerAccountId)
+    if (holder && holder.id !== row.id) throw new Error('provider account already linked')
+    Object.assign(row, { providerAccountId: input.providerAccountId, status: 'pending', chargesEnabled: false, currency: null, restrictionReason: null })
+    this.lastWebhookAt.delete(row.id)
     return { ...row }
   }
 
