@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto'
 import { productionPaymentRegistry } from '@/infrastructure/payments/registry'
 import { paymentLog } from '@/infrastructure/payments/payment-logger'
-import { bookingDepositStore, depositBookingWriter, handRefundDepositReader } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
+import { bookingDepositStore, depositActivityReader, depositBookingWriter, handRefundDepositReader } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { merchantPaymentAccountReader } from '@/infrastructure/supabase/repositories/merchant-payment-account-repository'
 import { merchantPaymentAccountStore } from '@/infrastructure/supabase/repositories/merchant-payment-account-store'
 import { releaseIdempotencyKey, tryMarkProcessed } from '@/infrastructure/supabase/idempotency'
@@ -40,6 +40,8 @@ import { getRestaurantPhoneNumberId } from '@/infrastructure/supabase/repositori
 import { getAgentConfig } from '@/infrastructure/supabase/repositories/agent-config-repository'
 import { sendTextMessage } from '@/infrastructure/whatsapp/messaging'
 import { languageOf } from '@/application/booking/send-booking-message'
+import { depositsEnabledAnywhere, depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
+import { depositGatedAccounts, depositSurfaceOpen } from './deposits-release'
 
 const now = () => new Date()
 
@@ -48,8 +50,19 @@ const webhookClaims: WebhookClaimStore = {
   release: releaseIdempotencyKey,
 }
 
-/** For the channels (W3 /b, W5 agents): the account and the atomic booking + deposit writer. */
-export const depositChannelPorts = { accounts: merchantPaymentAccountReader, writer: depositBookingWriter }
+/**
+ * BOOK-021: the account every channel's "deposit or not" decision reads, behind the
+ * DEPOSITS_ENABLED switch (a restaurant left off reads as having no account).
+ */
+const channelAccounts = depositGatedAccounts(merchantPaymentAccountReader, depositsEnabledFor)
+
+/** For the channels (W3 /b, W5 agents, W4 staff create): the account and the atomic booking + deposit writer. */
+export const depositChannelPorts = { accounts: channelAccounts, writer: depositBookingWriter }
+
+/** BOOK-021 (R78): /p and the provider webhook answer only while the switch is on somewhere or a deposit is not final. */
+export function paymentsSurfaceOpen(): Promise<boolean> {
+  return depositSurfaceOpen({ enabledAnywhere: depositsEnabledAnywhere, activity: depositActivityReader, log: paymentLog })
+}
 
 export function startDepositDeps(): StartDepositDeps {
   return {
@@ -155,7 +168,7 @@ export function paymentLinkDeps(): ResolvePaymentLinkDeps {
 
 /** W3: the deposit line on the /b page. */
 export function bookingPageDepositDeps(): BookingPageDepositDeps {
-  return { tokens: bookingTokenStore, settings: bookingSettingsReader, accounts: merchantPaymentAccountReader, now }
+  return { tokens: bookingTokenStore, settings: bookingSettingsReader, accounts: channelAccounts, now }
 }
 
 /** W2: Settings → Booking → Payments (connect, status). New accounts open with Stripe. */

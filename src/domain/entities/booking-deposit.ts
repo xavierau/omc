@@ -35,6 +35,16 @@ export const DEPOSIT_TRANSITIONS: Readonly<Record<DepositStatus, readonly Deposi
   refunded_elsewhere: [],
 }
 
+/**
+ * BOOK-021 (threat R78): a deposit is final when no move can leave its status
+ * (kept, refunded_elsewhere). Every other status can still move money or get
+ * a provider event (a late payment after a lapse, a refund that later fails),
+ * so the webhook and /p stay reachable while one exists.
+ */
+export const NON_FINAL_DEPOSIT_STATUSES: readonly DepositStatus[] = (Object.keys(DEPOSIT_TRANSITIONS) as DepositStatus[]).filter(
+  (status) => DEPOSIT_TRANSITIONS[status].length > 0
+)
+
 export function canTransition(from: DepositStatus, to: DepositStatus): boolean {
   return DEPOSIT_TRANSITIONS[from].includes(to)
 }

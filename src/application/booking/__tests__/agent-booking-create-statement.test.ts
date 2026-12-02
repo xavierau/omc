@@ -13,6 +13,7 @@ import { depositProcessingSentence } from '@/domain/value-objects/deposit-messag
 import type { DepositRule } from '@/domain/value-objects/deposit-rule'
 import { createAgentBooking, type CreateAgentBookingDeps } from '../create-agent-booking'
 import { FakeAgentBookingStore, FakeAgentDirectory, scriptedSecrets } from './fake-agent-booking'
+import { depositGatedAccounts } from '@/application/payments/deposits-release'
 
 const R = 'rest-a'
 const PID = 'A'.repeat(32)
@@ -77,6 +78,15 @@ describe('W6a PAP create collection_statement (R61)', () => {
     expect(await statement()).toEqual(BASE)
     setup(RULE)
     deps = { ...deps, accounts: undefined }
+    expect(await statement()).toEqual(BASE)
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant', () => {
+  it('rule on + active account, switch off -> the pre-BOOK-014 statement (no Stripe sentence)', async () => {
+    setup(RULE)
+    accounts.set({ restaurantId: R })
+    deps = { ...deps, accounts: depositGatedAccounts(accounts, () => false) }
     expect(await statement()).toEqual(BASE)
   })
 })

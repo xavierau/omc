@@ -13,6 +13,8 @@ import { processPaymentWebhook } from '@/application/payments/process-payment-we
 import { expireDeposits } from '@/application/payments/expire-deposits'
 import { FakeAgentStore, FakeClock, fakeBookingWorld, fakeToolData } from '@/application/__tests__/agent-fakes'
 import { APP_URL, paymentWorld } from '@/test-utils/payment-world'
+import { depositGatedAccounts } from '@/application/payments/deposits-release'
+import { declarationsFor } from '@/application/agent/agent-tools'
 
 const R = 'rest-a'
 const PHONE = '+85291234567'
@@ -24,7 +26,8 @@ const RULE: DepositRule = {
   refundNote: { zh_hk: '取消須提前24小時通知。', en: 'Cancel 24 hours ahead for a refund.' },
 }
 
-function setup(patch: Partial<BookingConfig> = { deposit: RULE }) {
+/** BOOK-021: `depositsOn` false = DEPOSITS_ENABLED leaves this restaurant off (the gated account reader). */
+function setup(patch: Partial<BookingConfig> = { deposit: RULE }, depositsOn = true) {
   const clock = new FakeClock()
   const store = new FakeAgentStore(clock)
   const world = fakeBookingWorld(clock)
@@ -43,7 +46,7 @@ function setup(patch: Partial<BookingConfig> = { deposit: RULE }) {
       booking: {
         ...ports, config: await getConfig(R), inboundCreatedAt: () => store.userMessageCreatedAt(KEY, row.id),
         proposalOwner: `run-${row.id}`, disclosureText: DEFAULT_DISCLOSURE_TEXT,
-        deposit: { accounts: pay.accounts, writer: pay.ledger, start: pay.startDeps, deposits: pay.ledger },
+        deposit: { accounts: depositsOn ? pay.accounts : depositGatedAccounts(pay.accounts, () => false), writer: pay.ledger, start: pay.startDeps, deposits: pay.ledger },
       },
     })
   }
@@ -323,5 +326,33 @@ describe('W6-fix F5: the deposit terms changed between propose and create', () =
     delete (entries[0].proposal as { plannedDeposit?: unknown }).plannedDeposit
     expect(await (await job())('create_booking_request', {})).toMatchObject({ booked: true, status: 'awaiting_deposit' })
     expect(agentHolds()).toHaveLength(1)
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (rule on, account Active)', () => {
+  it('propose and create say nothing of a deposit: a pending request and the "received" message, as today', async () => {
+    const { world, proposeAndCreate, agentHolds, pay } = setup({ deposit: RULE }, false)
+    const { proposed, created } = await proposeAndCreate()
+    expect(proposed).not.toHaveProperty('deposit')
+    expect(JSON.stringify(proposed)).not.toMatch(/deposit|訂金|Stripe/i)
+    expect(created).toMatchObject({ booked: true, status: 'pending' })
+    expect(JSON.stringify(created)).not.toMatch(/deposit|訂金|Stripe|payment/i)
+    expect(agentHolds()).toHaveLength(0)
+    expect(pay.gateway.calls.createHostedPayment).toBe(0)
+    expect(world.requests.rows.filter((r) => r.source === 'agent' && r.status === 'pending')).toHaveLength(1)
+    expect(world.texts.map((t) => t.text).join('\n')).not.toMatch(/deposit|訂金|Stripe/i)
+  })
+
+  it('the tool descriptions the model gets carry no deposit sentence; on, they keep it', () => {
+    const off = JSON.stringify(declarationsFor([...AGENT_TOOL_NAMES], 'simple', 'auto', false))
+    expect(off).not.toMatch(/deposit|payment link/i)
+    expect(off).toContain('create_booking_request')
+    expect(JSON.stringify(declarationsFor([...AGENT_TOOL_NAMES], 'simple', 'auto', true))).toContain('When the restaurant asks a deposit')
+  })
+
+  it('R78: a booking whose deposit is in flight is still refused a chat change while off', async () => {
+    const { job, bookingWithDeposit } = setup({ deposit: RULE }, false)
+    const booking = await bookingWithDeposit('paid')
+    expect(await (await job())('propose_booking_change', { bookingRef: booking.id.slice(0, 8), time: '20:00' })).toMatchObject({ error: 'deposit_booking' })
   })
 })

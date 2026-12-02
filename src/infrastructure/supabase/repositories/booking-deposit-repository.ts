@@ -12,6 +12,7 @@
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
 import {
   LATE_REFUND_MAX_ATTEMPTS,
+  NON_FINAL_DEPOSIT_STATUSES,
   handRefundReasonOf,
   refundFailureOf,
   type BookingDeposit,
@@ -22,6 +23,7 @@ import type { BookingStatus, NewBookingRequest } from '@/domain/entities/booking
 import type {
   BeginRefundArgs,
   BookingDepositStore,
+  DepositActivityReader,
   DepositBookingWriter,
   FinishRefundArgs,
   HandRefundDeposit,
@@ -425,3 +427,19 @@ export const bookingDepositStore: BookingDepositStore = {
 }
 
 export const depositBookingWriter: DepositBookingWriter = { insertWithDeposit: insertBookingWithDeposit }
+
+/**
+ * BOOK-021 (R78): one query, stopped at the first row: is any deposit, of any
+ * restaurant, still in a status a provider event or a staff action can move?
+ */
+export async function hasNonFinalDeposit(): Promise<boolean> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('booking_deposits')
+    .select('id')
+    .in('status', [...NON_FINAL_DEPOSIT_STATUSES])
+    .limit(1)
+  if (error) throw new Error(`hasNonFinalDeposit: ${error.message}`)
+  return (data ?? []).length > 0
+}
+
+export const depositActivityReader: DepositActivityReader = { hasNonFinal: hasNonFinalDeposit }

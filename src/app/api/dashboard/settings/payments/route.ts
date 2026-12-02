@@ -8,11 +8,13 @@
  * refresh redirect, admins only) re-reads the STORED account from the
  * provider and saves the result. Nothing else in the URL is read: an
  * `?account=…` on the return URL changes nothing (R52).
+ * BOOK-021 (R79): 404 for a restaurant DEPOSITS_ENABLED leaves off.
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { isTenantAdmin } from '@/infrastructure/supabase/guards/require-tenant-admin'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
+import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
 import { paymentAccountDeps } from '@/application/payments/payment-deps'
 import { paymentAccountView, refreshPaymentAccount } from '@/application/payments/payment-account'
 
@@ -21,6 +23,8 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest) {
   try {
     const ctx = await getTenantContext()
+    // BOOK-021 (R79): no payments settings for a restaurant DEPOSITS_ENABLED leaves off.
+    if (!depositsEnabledFor(ctx.restaurantId)) return NextResponse.json({ error: 'not_found' }, { status: 404 })
     const admin = isTenantAdmin(ctx)
     const deps = paymentAccountDeps()
     const refresh = admin && request.nextUrl.searchParams.get('refresh') === '1'
