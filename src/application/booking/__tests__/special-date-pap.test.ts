@@ -156,7 +156,7 @@ describe('poppy.json and openapi.json state the date deposit', () => {
     })
     expect(doc.info.description).toContain(`Deposit: Deposit HK$100 per guest for 2 or more. No refunds.. On ${D}: Deposit HK$200 per guest`)
     expect(doc.paths['/bookings'].post.requestBody.content['application/json'].schema.properties.party_size.maximum).toBe(6)
-    expect(doc.components.schemas.Availability.properties.dates.items.properties.note).toBeDefined()
+    expect(doc.components.schemas.Availability?.properties.dates.items.properties.note).toBeDefined()
   })
 
   it('R84: no active account → no deposit in the documents at all', async () => {

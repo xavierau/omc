@@ -1,0 +1,220 @@
+{
+  "run": "en",
+  "steps": [
+    {
+      "check": "settings 1280: row summary",
+      "ok": true,
+      "detail": "18:00 / 20:30 · 2 hours · up to 6 · deposit $200/guest · note"
+    },
+    {
+      "step": "03-settings-row",
+      "width": 1280,
+      "note": "special date row with its summary line",
+      "file": "03-settings-row-en-1280.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 11,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "step": "04-settings-more",
+      "width": 1280,
+      "note": "More settings opened",
+      "file": "04-settings-more-en-1280.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 11,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 1280: note above the times, literal",
+      "ok": true,
+      "detail": "About this date\n\n聖誕夜只供應聖誕套餐（$888/位），兩輪入座：18:00 及 20:30。<b>請準時</b>\n\nChristmas Eve: set menu only ($888 per guest), two seatings: 18:00 and 20:30. See https://example.test/xmas"
+    },
+    {
+      "check": "/b 1280: only the two seatings, 18:00 已滿",
+      "ok": true,
+      "detail": "[\"booking-slot-1800:full\",\"booking-slot-2030:open\"]"
+    },
+    {
+      "check": "/b 1280: the date deposit line (HK$800 for 4)",
+      "ok": true,
+      "detail": "Deposit HK$800. You pay it online next; your request is sent once it is paid."
+    },
+    {
+      "step": "05-b-xmas",
+      "width": 1280,
+      "note": "/b 2026-12-24, party 4",
+      "file": "05-b-xmas-en-1280.jpeg",
+      "url": "/b/b020walkXmasAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 1280: party 8 → too-large with 6",
+      "ok": true,
+      "detail": "This date takes up to 6 people per table.\n\nMore than 6? Message us on WhatsApp"
+    },
+    {
+      "step": "06-b-too-large",
+      "width": 1280,
+      "note": "/b 2026-12-24, party 8",
+      "file": "06-b-too-large-en-1280.jpeg",
+      "url": "/b/b020walkXmasAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "staff 1280: deposit default from the date rule (party 2 → HK$400)",
+      "ok": true,
+      "detail": "Require deposit HK$400\nThe diner gets a payment link on WhatsApp and has 24 hours to pay. Paying confirms the booking."
+    },
+    {
+      "step": "07-staff-new",
+      "width": 1280,
+      "note": "staff New booking on 2026-12-24",
+      "file": "07-staff-new-en-1280.jpeg",
+      "url": "/dashboard/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 2
+      },
+      "blocking": []
+    },
+    {
+      "check": "settings 390: row summary",
+      "ok": true,
+      "detail": "18:00 / 20:30 · 2 hours · up to 6 · deposit $200/guest · note"
+    },
+    {
+      "step": "03-settings-row",
+      "width": 390,
+      "note": "special date row with its summary line",
+      "file": "03-settings-row-en-390.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 26,
+        "info": 1
+      },
+      "blocking": []
+    },
+    {
+      "step": "04-settings-more",
+      "width": 390,
+      "note": "More settings opened",
+      "file": "04-settings-more-en-390.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 26,
+        "info": 1
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 390: note above the times, literal",
+      "ok": true,
+      "detail": "About this date\n\n聖誕夜只供應聖誕套餐（$888/位），兩輪入座：18:00 及 20:30。<b>請準時</b>\n\nChristmas Eve: set menu only ($888 per guest), two seatings: 18:00 and 20:30. See https://example.test/xmas"
+    },
+    {
+      "check": "/b 390: only the two seatings, 18:00 已滿",
+      "ok": true,
+      "detail": "[\"booking-slot-1800:full\",\"booking-slot-2030:open\"]"
+    },
+    {
+      "check": "/b 390: the date deposit line (HK$800 for 4)",
+      "ok": true,
+      "detail": "Deposit HK$800. You pay it online next; your request is sent once it is paid."
+    },
+    {
+      "step": "05-b-xmas",
+      "width": 390,
+      "note": "/b 2026-12-24, party 4",
+      "file": "05-b-xmas-en-390.jpeg",
+      "url": "/b/b020walkXmasAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 1,
+        "warning": 1,
+        "info": 1
+      },
+      "blocking": [
+        {
+          "check": "occluded",
+          "sev": "blocking",
+          "el": "button[data-testid=\"booking-day-2026-12-20\"].inline-flex.items-center \"20\" @32,788 43x48",
+          "detail": "center point is covered by nextjs-portal @0,0 0x0 — not clickable at page top"
+        }
+      ]
+    },
+    {
+      "check": "/b 390: party 8 → too-large with 6",
+      "ok": true,
+      "detail": "This date takes up to 6 people per table.\n\nMore than 6? Message us on WhatsApp"
+    },
+    {
+      "step": "06-b-too-large",
+      "width": 390,
+      "note": "/b 2026-12-24, party 8",
+      "file": "06-b-too-large-en-390.jpeg",
+      "url": "/b/b020walkXmasAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 1,
+        "warning": 0,
+        "info": 1
+      },
+      "blocking": [
+        {
+          "check": "occluded",
+          "sev": "blocking",
+          "el": "button[data-testid=\"booking-day-2026-12-20\"].inline-flex.items-center \"20\" @32,788 43x48",
+          "detail": "center point is covered by nextjs-portal @0,0 0x0 — not clickable at page top"
+        }
+      ]
+    },
+    {
+      "check": "staff 390: deposit default from the date rule (party 2 → HK$400)",
+      "ok": true,
+      "detail": "Require deposit HK$400\nThe diner gets a payment link on WhatsApp and has 24 hours to pay. Paying confirms the booking."
+    },
+    {
+      "step": "07-staff-new",
+      "width": 390,
+      "note": "staff New booking on 2026-12-24",
+      "file": "07-staff-new-en-390.jpeg",
+      "url": "/dashboard/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 2
+      },
+      "blocking": []
+    },
+    {
+      "check": "PAP availability: note, seatings, largest party",
+      "ok": true,
+      "detail": "{\"date\":\"2026-12-24\",\"open\":true,\"times\":[\"20:30\"],\"max_party_size\":6,\"table_minutes\":120,\"note\":{\"zh-HK\":\"聖誕夜只供應聖誕套餐（$888/位），兩輪入座：18:00 及 20:30。<b>請準時</b>\",\"en\":\"Christmas Eve: set menu only ($888 per guest), two seatings: 18:00 and 20:30. See https://example.test/xmas\"}}"
+    },
+    {
+      "check": "0 unexpected console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "consoleErrors": []
+}

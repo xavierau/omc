@@ -182,13 +182,15 @@ export async function agentOpenApiFor(
   // F1 (P2-1, AC-5): hours with no effect (schedule off, no terms/info/table time) give the pre-BOOK-009 document.
   const hours = bookingHoursInEffect(tenant.bookingHours)
   const name = (await deps.settings.getRestaurant(tenant.restaurantId))?.name ?? ''
+  // BOOK-020: today bounds the special dates read (the clock is read only when there are any, as before).
+  const today = tenant.bookingHours?.special.length ? hongKongToday(deps.now()) : ''
   return buildAgentBookingOpenApi({
     restaurantName: name,
     apiBaseUrl,
     // BOOK-020: the schema bound takes any date's largest party; the per-date check stays the authority.
-    maxPartySize: widestPartyMax(tenant, hongKongToday(deps.now())),
+    maxPartySize: widestPartyMax(tenant, today),
     statement: buildCollectionStatement(name, deps.privacyUrl),
     booking: hours ? { hours, today: hongKongToday(deps.now()) } : null,
-    deposit: await documentDeposit(deps.accounts, tenant.restaurantId, tenant, name, hongKongToday(deps.now())),
+    deposit: await documentDeposit(deps.accounts, tenant.restaurantId, tenant, name, today),
   })
 }
