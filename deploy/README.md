@@ -191,9 +191,10 @@ Set in the Forge UI under **Site → Environment**. Restart daemons after editin
 | `WAQ_TRACK_MESSAGES` | Opt-out since #131 — set to `0` to disable outbound message tracking; unset = tracking ON (default) |
 | `WAQ_BATCH_DELAY_MS` | Optional — delay between campaign send chunks (default 1000) |
 | `KAPSO_DEFAULT_OPTIN_TEMPLATE_ID` | Optional — platform-default UTILITY template for opt-in prompts (WONB-007) |
-| `STRIPE_SECRET_KEY` | BOOK-014 deposits. Platform **restricted** key (`rk_test_…`/`rk_live_…`), scoped to Connect accounts + account links (write), Checkout Sessions (write), Refunds (write), Events (read). Server only, never `NEXT_PUBLIC_`. Its prefix must match `STRIPE_MODE` or the adapter refuses to start |
+| `STRIPE_SECRET_KEY` | BOOK-014 deposits. Platform **restricted** key (`rk_test_…`/`rk_live_…`), scoped to Connect accounts + account links (write), Checkout Sessions (write), Refunds (write), Events (read); BOOK-016: Connect OAuth (write). Server only, never `NEXT_PUBLIC_`. Its prefix must match `STRIPE_MODE` or the adapter refuses to start |
 | `STRIPE_WEBHOOK_SECRET` | BOOK-014. Signing secret (`whsec_…`) of the Stripe **Connect** ("connected accounts") endpoint `https://<app>/api/webhooks/payments/stripe` (events: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `refund.updated`, `refund.failed`, `account.updated`, `account.application.deauthorized`). Unset = the webhook answers 500 and processes nothing |
 | `STRIPE_MODE` | BOOK-014. `test` or `live`. Events in the other mode are ignored. **No live key before the `next` RCE patch (R66, SEC-NEXT) is in production** |
+| `STRIPE_CONNECT_CLIENT_ID` | BOOK-016 "Link my existing Stripe account" (Connect OAuth, Standard accounts). The platform's OAuth client id (`ca_…`, test or live to match `STRIPE_MODE`) from Dashboard → Connect settings → Onboarding options → OAuth, where OAuth onboarding must be enabled and the redirect URI `https://<app>/api/dashboard/settings/payments/link/return` registered. `STRIPE_SECRET_KEY` (restricted) also needs **Connect OAuth: Write**. Unset or malformed = the Link action answers "Stripe is unavailable"; deposits and Create are unaffected |
 
 ## Forge Daemons
 
