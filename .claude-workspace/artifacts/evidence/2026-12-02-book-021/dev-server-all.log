@@ -1,0 +1,43 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3211
+- Network:       http://192.168.15.133:3211
+- Environments: .env.local
+✓ Ready in 769ms
+✓ Running next.config.ts took 173ms
+
+ GET /login 200 in 552ms (next.js: 201ms, application-code: 351ms)
+ GET /api/me/tenants 200 in 218ms (next.js: 78ms, application-code: 140ms)
+ GET /dashboard 200 in 284ms (next.js: 84ms, proxy.ts: 181ms, application-code: 19ms)
+ GET /api/me/tenants 200 in 368ms (next.js: 2ms, application-code: 365ms)
+ GET /api/dashboard/settings/booking 200 in 353ms (next.js: 98ms, application-code: 256ms)
+ GET /api/dashboard/overview 200 in 429ms (next.js: 26ms, application-code: 403ms)
+ GET /api/me/tenants 200 in 239ms (next.js: 5ms, application-code: 234ms)
+ GET /api/dashboard/settings/booking 200 in 275ms (next.js: 2ms, application-code: 272ms)
+ GET /api/dashboard/overview 200 in 282ms (next.js: 3ms, application-code: 279ms)
+ GET /dashboard/setup/bookings 200 in 2.2s (next.js: 1150ms, proxy.ts: 227ms, application-code: 794ms)
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ GET /api/me/tenants 200 in 201ms (next.js: 1.6ms, application-code: 199ms)
+ GET /api/dashboard/settings/booking 200 in 239ms (next.js: 1.2ms, application-code: 238ms)
+ GET /api/dashboard/receipts/flagged/count 200 in 365ms (next.js: 23ms, application-code: 342ms)
+ GET /api/me/tenants 200 in 208ms (next.js: 3ms, application-code: 204ms)
+ GET /api/dashboard/settings/payments 200 in 348ms (next.js: 49ms, application-code: 299ms)
+ GET /api/dashboard/settings/booking 200 in 273ms (next.js: 39ms, application-code: 234ms)
+ GET /api/dashboard/settings/payments 200 in 197ms (next.js: 1.2ms, application-code: 196ms)
+ GET /api/dashboard/settings/booking 200 in 171ms (next.js: 5ms, application-code: 167ms)
+ GET /api/dashboard/settings/booking 200 in 159ms (next.js: 2ms, application-code: 156ms)
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ GET /b/b021walkAllAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 200 in 1899ms (next.js: 1448ms, application-code: 451ms)
+ GET /dashboard/setup/bookings 200 in 872ms (next.js: 401ms, proxy.ts: 134ms, application-code: 337ms)
+ GET /api/me/tenants 200 in 141ms (next.js: 1.1ms, application-code: 139ms)
+ GET /api/dashboard/receipts/flagged/count 200 in 289ms (next.js: 9ms, application-code: 280ms)
+ GET /api/dashboard/settings/payments 200 in 266ms (next.js: 8ms, application-code: 258ms)
+ GET /api/dashboard/settings/booking 200 in 321ms (next.js: 21ms, application-code: 300ms)
+ GET /api/me/tenants 200 in 230ms (next.js: 42ms, application-code: 188ms)
+ GET /api/dashboard/settings/booking 200 in 201ms (next.js: 2ms, application-code: 199ms)
+ GET /api/dashboard/settings/payments 200 in 223ms (next.js: 3ms, application-code: 220ms)
+ GET /api/dashboard/settings/booking 200 in 180ms (next.js: 3ms, application-code: 178ms)
+ GET /api/dashboard/settings/booking 200 in 191ms (next.js: 6ms, application-code: 185ms)
+ GET /b/b021walkAllAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 200 in 167ms (next.js: 6ms, application-code: 161ms)
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+[?25h

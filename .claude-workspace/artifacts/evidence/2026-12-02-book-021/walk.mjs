@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 // BOOK-021 local walk driver (fake data only; CDP helpers from BOOK-016's walk.mjs). Headless Chromium over CDP;
-// Settings → Booking and /b for "Walk Deposit Kitchen" (rule ON, Stripe account ACTIVE) at 1280 and 390 px,
+// Settings → Booking and /b for "Walk Switch Kitchen" (rule ON, Stripe account ACTIVE) at 1280 and 390 px,
 // screenshots + the ui-layout-audit script per screen; writes walk-steps-<run>.json.
 //   node walk.mjs <run: unset|listed|all> <expect: off|on> <password-file>   (dev server on 3211 via dev-run.sh)
 
