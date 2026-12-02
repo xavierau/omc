@@ -14,6 +14,9 @@
  * BOOK-013: staff add / edit / cancel (StaffBookingContext: the form, rules
  * prompt, cancel dialog, toast), the Today view with search, sort and
  * Arrived, and "Bookings are off" when the restaurant's booking mode is off.
+ * BOOK-018: "Deposits to refund by hand" (late payments nothing will refund
+ * automatically) above every view and in "Bookings are off" too (money owed
+ * does not depend on the booking mode), and its list; reloaded with the page.
  */
 import { useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -44,6 +47,8 @@ import { useBookingCapacity } from './use-booking-capacity'
 import { DayCapacity } from './capacity-block'
 import { OverLimitFor } from './over-limit-prompt'
 import { gridRange } from './booking-dates'
+import { HandRefundList, HandRefundNotice } from './hand-refunds'
+import { useHandRefunds } from './use-hand-refunds'
 
 export function BookingsLoading() {
   const t = useTranslations('bookings')
@@ -89,12 +94,28 @@ export function BookingsOff() {
 
 export function BookingsScreen() {
   const availability = useBookingAvailability()
-  if (availability === null) return <BookingsLoading />
-  if (availability.mode === 'off') return <BookingsOff />
-  return <BookingsOn />
+  const handRefunds = useHandRefunds()
+  const notice = <HandRefundNotice count={handRefunds.deposits.length} onOpen={handRefunds.openList} />
+  const page =
+    availability === null ? (
+      <BookingsLoading />
+    ) : availability.mode === 'off' ? (
+      <div className="space-y-5">
+        {notice}
+        <BookingsOff />
+      </div>
+    ) : (
+      <BookingsOn notice={notice} reloadHandRefunds={handRefunds.reload} />
+    )
+  return (
+    <>
+      {page}
+      <HandRefundList state={handRefunds} />
+    </>
+  )
 }
 
-function BookingsOn() {
+function BookingsOn({ notice, reloadHandRefunds }: { notice: ReactNode; reloadHandRefunds: () => Promise<void> }) {
   const t = useTranslations('bookings.views')
   const page = useBookingsPage()
   const { data, pendingCount, isLoading, error, refetch } = useBookings(page.range)
@@ -104,9 +125,9 @@ function BookingsOn() {
   const { reload: reloadCapacity } = capacity
   const { refetch: refetchToday } = todayView
   const refetchAll = useCallback(async () => {
-    await Promise.all([refetch(), refetchToday()])
+    await Promise.all([refetch(), refetchToday(), reloadHandRefunds()])
     reloadCapacity()
-  }, [refetch, refetchToday, reloadCapacity])
+  }, [refetch, refetchToday, reloadCapacity, reloadHandRefunds])
   const staff = useStaffBooking(refetchAll)
   const rows = useBookingRowActions(refetchAll)
   const member = useBookingMemberLink(refetch)
@@ -141,6 +162,7 @@ function BookingsOn() {
         <BookingNoticeLine notice={rows.decideNotice} />
         <NoShowNoticeLine notice={rows.noShowNotice} />
         <MemberLinkNoticeLine failed={member.failed} />
+        {notice}
         {data?.truncated ? <p data-testid="bookings-truncated" className="text-sm text-muted-foreground">{t('truncated', { count: all.length })}</p> : null}
         {page.view === 'today' ? (
           <BookingsToday

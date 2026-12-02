@@ -42,7 +42,7 @@ function serviceRoleJwt(secret: string): string {
 }
 
 const DAY = '2026-11-21'
-const DINNER = { periodKey: '晚市', periodFirst: '18:00', periodLast: '21:30', perSlot: 30, perMeal: 60 }
+const DINNER = { periodKey: '晚市', periodFirst: '18:00', periodLast: '21:30', perSlot: 30, perMeal: 60, tableMinutes: null }
 let server: http.Server
 let rid: string
 
@@ -121,5 +121,24 @@ d('BOOK-010 repositories through a real PostgREST', () => {
     })
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ status: 'declined', declineReason: 'full', bookingTime: '19:00' })
+  })
+
+  it('BOOK-019 (099): the dining time reaches the RPCs by name: 19:00 tables still seated refuse 20:00, unseated it fits', async () => {
+    const seated = { ...DINNER, tableMinutes: 90 }
+    const at20 = (name: string, partySize: number) => ({ ...request(name, partySize), bookingTime: '20:00' })
+    expect(await insertBookingRequestIfRoom(at20('rest-seated', 3), seated)).toEqual({
+      ok: false, refusal: { kind: 'full', scope: 'slot', guests: 28, limit: 30 },
+    })
+    const phone = '+85291114444'
+    psql(
+      `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, confirm_code, verify_expires_at)
+       VALUES ('${rid}', '${phone}', 'pap-seated', 3, '${DAY}', '20:00', 'agent', 'unverified', 'Q2W3E4', now() + interval '30 minutes')`
+    )
+    const rows = await promoteAgentBooking({
+      restaurantId: rid, phone, codes: ['Q2W3E4'], wamid: 'wamid.rest2', at: new Date(), maxPending: 3, room: () => seated,
+    })
+    expect(rows[0]).toMatchObject({ status: 'declined', declineReason: 'full', bookingTime: '20:00' })
+    const exact = await insertBookingRequestIfRoom(at20('rest-exact', 3), DINNER)
+    expect(exact.ok).toBe(true)
   })
 })

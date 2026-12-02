@@ -29,7 +29,7 @@ vi.mock('@/infrastructure/supabase/repositories/booking-deposit-repository', asy
 }))
 
 import { depositGatedAccounts, depositSurfaceOpen, withoutDepositTemplate } from '../deposits-release'
-import { bookingPageDepositDeps, depositChannelPorts, paymentsSurfaceOpen, paymentWebhookDeps, depositDecisionDeps } from '../payment-deps'
+import { bookingPageDepositDeps, depositChannelPorts, paymentsSurfaceOpen, paymentWebhookDeps, depositDecisionDeps, handRefundDeps } from '../payment-deps'
 import {
   agentBookingSettingsDeps,
   agentOpenApiDeps,
@@ -85,12 +85,13 @@ describe('the composition roots wire every new-deposit channel through the gate 
     expect(worker.booking.depositsEnabledFor?.(ON)).toBe(true)
   })
 
-  it('R78: money in flight never reads the gated reader (webhook account store, staff decisions)', () => {
+  it('R78: money in flight never reads the gated reader (webhook account store, staff decisions, BOOK-018 hand refunds)', () => {
     vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_51FAKEkeyForWiringTests0000')
     vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_wiring_test_secret_000000')
     vi.stubEnv('STRIPE_MODE', 'test')
     expect(paymentWebhookDeps('stripe').accounts).not.toBe(depositChannelPorts.accounts)
     expect(depositDecisionDeps()).not.toHaveProperty('accounts')
+    expect(handRefundDeps()).not.toHaveProperty('accounts')
     vi.unstubAllEnvs()
   })
 })

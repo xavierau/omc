@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-12-02",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1556,6 +1556,24 @@
             "booking",
             "frontend"
           ]
+        },
+        {
+          "id": "BOOK-020",
+          "title": "Special dates with their own booking settings",
+          "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
+          "priority": "medium",
+          "status": "planned",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-009",
+            "kanban:BOOK-010"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-020-special-date-overrides"
+          ]
         }
       ]
     },
@@ -1702,6 +1720,28 @@
       "label": "Review",
       "tasks": [
         {
+          "id": "BOOK-019",
+          "title": "Per-time-slot limit counts guests still seated when a dining time is set",
+          "description": "Owner 2026-12-02: with 每枱用餐時間 set, 每個時段最多 counts every guest still seated (booking time to booking time + dining time) on /b, the WhatsApp AI agent, PAP availability/create, suggestions, staff warnings and the staff calendar; 不限 keeps exact-time counting. Migration 099 mirrors the TS rule (seated-guests.ts) with a SQL/TS parity test.",
+          "priority": "high",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-010",
+            "kanban:BOOK-009",
+            "kanban:BOOK-020"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-019-seated-slot-limit",
+            "plans/2026-12-02-book-019-seated-slot-limit",
+            "artifacts/evidence/2026-12-02-book-019",
+            "artifacts/2026-12-02-book-019-handoff",
+            "reviews/2026-12-02-book-019-code-review"
+          ],
+          "status_note": "2026-12-02: PR #252 into develop (branch feature/book-019-seated-slot-limit); apply migration 099 after 098, before the app deploy. Local walk + SQL/TS parity green."
+        },
+        {
           "id": "BOOK-017",
           "title": "Deposits: 'Refunded another way' when the provider can't refund a closed card",
           "description": "Owner 2026-11-29 (option A, before go-live): when Stripe refuses a refund because the guest's card is closed (expired_or_canceled_card; Stripe will not re-refund, docs.stripe.com/refunds#failed-refunds), staff see why on the refund_failed deposit, refund the guest another way, then press 'Refunded another way', which records who and when (deposit_events). No provider call. Same ruling: a deposit refunded in several parts in the Stripe dashboard stays refund_failed and staff finish it in Stripe.",
@@ -1720,6 +1760,29 @@
             "artifacts/evidence/2026-11-29-book-017"
           ],
           "status_note": "2026-11-29: PR into develop (branch feature/book-017-refunded-elsewhere); migration 098 must be applied after 097 before deploy; real Stripe test-mode walk passed."
+        },
+        {
+          "id": "BOOK-018",
+          "title": "Deposits to refund by hand: late payments nothing will refund automatically",
+          "description": "Owner 2026-12-02 ('complete everything about deposit payment'). A diner who pays after the hold lapsed is refunded automatically; when that refund fails on a closed card, or the late-refund sweep used its last attempt, nothing retries it and the lapsed booking is hidden from staff. The Bookings page (every view, also when bookings are off) shows 'N guests' deposits need refunding by hand'; the list shows guest, phone, amount, booking date/time, paid at, booking status and reason, and each row closes with BOOK-017's Refunded another way (who and when on deposit_events). Migration 101 lets that move close those late payments only.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "branch": "feature/book-018-lapsed-deposit-refunds",
+          "related": [
+            "kanban:BOOK-017",
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-018-lapsed-deposit-refund-failed",
+            "threats/2026-11-29-book-017-refunded-another-way",
+            "artifacts/evidence/2026-12-02-book-018",
+            "reviews/2026-12-02-book-018-code-review",
+            "artifacts/evidence/2026-12-02-book-018/walk.md"
+          ],
+          "status_note": "2026-12-02: PR into develop; migration 101 must be applied after 099 and 100 before deploy; real Stripe test-mode walk on a local stack."
         },
         {
           "id": "BOOK-004",

@@ -44,6 +44,7 @@ export type CapacityResult =
 
 const NO_CAPACITY = (date: string): DayCapacityBody => ({
   date, hoursSet: false, full: false, stopped: false, stoppedBy: null, stoppedAt: null, periods: [],
+  seating: { tableMinutes: null, arrivals: {} },
 })
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; errors: BookingFieldErrors }

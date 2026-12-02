@@ -61,6 +61,26 @@ export function holdMsFor(holder: DepositHolder): number {
   return holder === 'staff' ? STAFF_HOLD_MS : DINER_HOLD_MS
 }
 
+/**
+ * W6-fix F2: the late-refund sweep makes at most this many attempts in all. BOOK-018: past it a
+ * late-payment refund_failed deposit is staff's to refund by hand. Migration 101's
+ * booking_deposit_late_refund_max_attempts() holds the same number (contract-tested).
+ */
+export const LATE_REFUND_MAX_ATTEMPTS = 5
+
+/**
+ * BOOK-018 (spec AC-1, AC-4): why a late-payment deposit (the hold lapsed before the guest paid) is
+ * owed back by hand, or null while the sweep still owns it: card_unavailable = the provider will not
+ * refund that card again; gave_up = the sweep used all its attempts. Only refund_failed late payments.
+ */
+export type HandRefundReason = 'card_unavailable' | 'gave_up'
+
+export function handRefundReasonOf(d: Pick<BookingDeposit, 'status' | 'refundReason' | 'refundAttempts'> & { cardUnavailable: boolean }): HandRefundReason | null {
+  if (d.status !== 'refund_failed' || d.refundReason !== 'late_payment') return null
+  if (d.cardUnavailable) return 'card_unavailable'
+  return d.refundAttempts >= LATE_REFUND_MAX_ATTEMPTS ? 'gave_up' : null
+}
+
 /** Spec AC-12, AC-13: staff refund a paid deposit only once the booking is not going ahead. */
 export const REFUNDABLE_BOOKING_STATUSES: readonly BookingStatus[] = ['declined', 'cancelled', 'no_show']
 /** Spec AC-13: Keep is offered on a cancelled or no-show booking only. */

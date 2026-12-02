@@ -168,7 +168,7 @@ describe('AC-9 create_booking_request with a deposit', () => {
 
   it('the hold write refuses at the per-phone cap: too_many_pending, nothing charged', async () => {
     const { pay, proposeAndCreate } = setup()
-    for (let i = 0; i < 3; i++) await pay.ledger.insertWithDeposit(pay.request({ restaurantId: R, phone: PHONE, partySize: 2 }), { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null }, { ...(await holdFor(pay, i)) }, null)
+    for (let i = 0; i < 3; i++) await pay.ledger.insertWithDeposit(pay.request({ restaurantId: R, phone: PHONE, partySize: 2 }), { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null }, { ...(await holdFor(pay, i)) }, null)
     const { created } = await proposeAndCreate()
     expect(created).toMatchObject({ error: 'too_many_pending' })
     expect(pay.gateway.calls.createHostedPayment).toBe(0)
