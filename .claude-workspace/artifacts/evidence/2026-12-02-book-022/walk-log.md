@@ -80,6 +80,8 @@ Screenshots: `01-month-*` (desktop), `02-day-view-*`, `02-day-show-cancelled-*`,
 - `gate-r1.log` (typecheck + 9310 tests green, before review), `gate-r2.log` (typecheck + 9313 tests green, after the
   review fixes at cfc108bb). The later walk fixes are class / constant changes only; touched-file tests and eslint
   green on them.
+- `gate-r3.log`: typecheck + 9427 tests green on f26a53ed, the merge of develop (BOOK-019 round 2, BOOK-016,
+  BOOK-018). The walk above ran before that merge and was not repeated.
 - One en-390 run in between hit a transient local Kong/PostgREST "invalid response from upstream" (500) on the
   12-06 capacity read while the machine was under another repo's test load; re-run clean. Not code: the same route
   answered 200 for every other date.
