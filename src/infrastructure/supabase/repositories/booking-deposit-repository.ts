@@ -7,6 +7,7 @@
  * references we stored (R49). 22P02 (not a uuid) is a miss, like an unknown id.
  * BOOK-017: migration 098 adds refund_card_unavailable (read as refundFailure),
  * the failure-reason note and the refunded_elsewhere move.
+ * BOOK-018: the "Deposits to refund by hand" list (101 lets the move close those).
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
 import { refundFailureOf, type BookingDeposit, type DepositActor, type NewDepositHold } from '@/domain/entities/booking-deposit'
@@ -16,6 +17,8 @@ import type {
   BookingDepositStore,
   DepositBookingWriter,
   FinishRefundArgs,
+  HandRefundDeposit,
+  HandRefundDepositReader,
   InsertWithDepositResult,
   KeepDepositArgs,
   MarkDepositPaidResult,
@@ -304,6 +307,48 @@ export async function markDepositRefundedElsewhere(args: MarkRefundedElsewhereAr
     })
   )
 }
+
+const HAND_REFUND_COLUMNS = 'id, booking_id, amount_minor, currency, paid_at, booking_requests(name, phone, booking_date, booking_time)'
+
+interface HandRefundRow {
+  id: string
+  booking_id: string
+  amount_minor: number
+  currency: string
+  paid_at: string | null
+  /** To-one (booking_id is NOT NULL and references booking_requests). */
+  booking_requests: { name: string | null; phone: string | null; booking_date: string; booking_time: string }
+}
+
+/**
+ * BOOK-018 (spec AC-1, AC-3, AC-4): late-payment deposits whose refund failed on a closed card, of
+ * ONE restaurant (a filter of the query, R67); a late payment that failed for another reason stays
+ * with the sweep and is not listed.
+ */
+export async function listHandRefundDeposits(restaurantId: string): Promise<HandRefundDeposit[]> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('booking_deposits')
+    .select(HAND_REFUND_COLUMNS)
+    .eq('restaurant_id', restaurantId)
+    .eq('status', 'refund_failed')
+    .eq('refund_reason', 'late_payment')
+    .eq('refund_card_unavailable', true)
+    .order('paid_at', { ascending: true })
+  if (error) throw new Error(`listHandRefundDeposits: ${error.message}`)
+  return ((data ?? []) as unknown as HandRefundRow[]).map((r) => ({
+    depositId: r.id,
+    bookingId: r.booking_id,
+    name: r.booking_requests.name,
+    phone: r.booking_requests.phone,
+    amount: { amountMinor: r.amount_minor, currency: r.currency },
+    bookingDate: r.booking_requests.booking_date,
+    bookingTime: r.booking_requests.booking_time.slice(0, 5),
+    paidAt: r.paid_at,
+    reason: 'card_unavailable',
+  }))
+}
+
+export const handRefundDepositReader: HandRefundDepositReader = { listHandRefunds: listHandRefundDeposits }
 
 interface InsertWithDepositRow {
   ok: boolean

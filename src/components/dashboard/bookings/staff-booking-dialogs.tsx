@@ -250,11 +250,12 @@ const TOAST_KEY: Record<ToastKind, string> = {
   link_copied: 'deposit.linkCopied', link_copy_failed: 'deposit.linkCopyFailed', refunded: 'deposit.refunded',
   refund_started: 'deposit.refundStarted', refund_failed: 'deposit.refundFailed', kept: 'deposit.kept',
   deposit_conflict: 'deposit.conflict', deposit_failed: 'deposit.actionFailed', refunded_elsewhere: 'deposit.refundedElsewhereDone',
+  hand_refund_done: 'handRefund.done', hand_refund_closed: 'handRefund.closed', hand_refund_failed: 'handRefund.failed',
 }
 
 const WARN: ReadonlySet<ToastKind> = new Set<ToastKind>([
   'failed', 'not_delivered', 'off', 'throttled', 'deposit_not_sent', 'payment_unavailable', 'link_copy_failed', 'refund_failed',
-  'deposit_conflict', 'deposit_failed',
+  'deposit_conflict', 'deposit_failed', 'hand_refund_closed', 'hand_refund_failed',
 ])
 
 export function BookingToast({ toast, onDismiss, onCopyLink }: { toast: Toast | null; onDismiss: () => void; onCopyLink?: (url: string) => void }) {

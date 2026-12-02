@@ -6,6 +6,7 @@
 import type { BookingItem } from '@/hooks/use-bookings'
 import type { BookingDepositView } from '@/domain/entities/booking-request'
 import type { BrokenRule } from '@/domain/services/staff-booking-rules'
+import type { HandRefundDeposit } from '@/domain/ports/booking-deposit'
 
 const BASE = '/api/dashboard/bookings'
 
@@ -203,6 +204,17 @@ export async function fetchStaffDepositRule(): Promise<StaffDepositRule | null> 
     const { status, json } = await call(`${BASE}/deposit-rule`, 'GET')
     const d = status === 200 && json && typeof json === 'object' ? (json as { deposit?: StaffDepositRule | null }).deposit : null
     return d && typeof d.amount === 'number' && typeof d.fromPartySize === 'number' && typeof d.currency === 'string' ? d : null
+  } catch {
+    return null
+  }
+}
+
+/** BOOK-018: the deposits to refund by hand (spec AC-1), or null when the list could not be read. */
+export async function fetchHandRefunds(): Promise<HandRefundDeposit[] | null> {
+  try {
+    const { status, json } = await call(`${BASE}/hand-refunds`, 'GET')
+    const list = status === 200 && json && typeof json === 'object' ? (json as { deposits?: unknown }).deposits : null
+    return Array.isArray(list) ? (list as HandRefundDeposit[]) : null
   } catch {
     return null
   }

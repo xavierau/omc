@@ -53,6 +53,8 @@ export type ToastKind =
   | 'refunded' | 'refund_started' | 'refund_failed' | 'kept' | 'deposit_conflict' | 'deposit_failed'
   // BOOK-017: Refunded another way.
   | 'refunded_elsewhere'
+  // BOOK-018: closing a deposit from the "refund by hand" list.
+  | 'hand_refund_done' | 'hand_refund_closed' | 'hand_refund_failed'
 export interface Toast {
   kind: ToastKind
   /** For "Booking added · Sat 21 Nov, 19:00, 6 pax". */
@@ -312,6 +314,8 @@ export function useStaffBooking(refetch: () => Promise<void>) {
     confirmRefundedElsewhere: deposit.confirmElsewhere,
     toast,
     dismissToast: dismiss,
+    /** BOOK-018: the "refund by hand" list answers on the same toast. */
+    showToast: show,
   }
 }
 

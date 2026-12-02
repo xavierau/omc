@@ -14,6 +14,7 @@ import type { BookingDeposit, DepositActor, NewDepositHold, RefundReason } from 
 import type { MerchantAccountUpdate, MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
 import type { PaymentProviderCode, ProviderRefund, ProviderRefundFailure } from '@/domain/ports/payment-gateway'
 import type { RoomCheck, RoomRefusal } from '@/domain/services/booking-room'
+import type { Money } from '@/domain/value-objects/money'
 
 export type MarkDepositPaidResult =
   | { outcome: 'paid'; deposit: BookingDeposit; booking: BookingRequest }
@@ -164,9 +165,37 @@ export interface BookingDepositStore {
   /**
    * BOOK-017 (R67, R68, R69): refund_failed -> refunded_elsewhere (terminal), scoped by restaurant in
    * the query, one CAS (the loser gets null) and one deposit_events row naming the staff user. A
-   * late-payment refund is not staff's to close (null). No provider call.
+   * late-payment refund is not staff's to close (null; the sweep re-drives it), except when its card
+   * is unavailable (BOOK-018, migration 101: the sweep never retries those). No provider call.
    */
   markRefundedElsewhere(args: MarkRefundedElsewhereArgs): Promise<BookingDeposit | null>
+}
+
+/**
+ * BOOK-018 (spec AC-1, AC-4): a late-payment deposit (the hold lapsed before the guest paid) whose
+ * automatic refund the provider failed on a closed card. Nothing retries it, and its booking is
+ * hidden from staff, so the Bookings page lists it for staff to refund by hand.
+ */
+export interface HandRefundDeposit {
+  depositId: string
+  bookingId: string
+  name: string | null
+  phone: string | null
+  amount: Money
+  bookingDate: string
+  /** HH:MM */
+  bookingTime: string
+  paidAt: string | null
+  reason: Extract<ProviderRefundFailure, 'card_unavailable'>
+}
+
+export interface HandRefundDepositReader {
+  /**
+   * R67 / spec AC-3: scoped by restaurant in the query. Only refund_failed, late_payment and card
+   * unavailable (a late payment failing for another reason stays with the sweep, AC-4); oldest
+   * payment first.
+   */
+  listHandRefunds(restaurantId: string): Promise<HandRefundDeposit[]>
 }
 
 export type InsertWithDepositResult =

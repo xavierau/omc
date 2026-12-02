@@ -14,6 +14,8 @@
  * BOOK-013: staff add / edit / cancel (StaffBookingContext: the form, rules
  * prompt, cancel dialog, toast), the Today view with search, sort and
  * Arrived, and "Bookings are off" when the restaurant's booking mode is off.
+ * BOOK-018: "Deposits to refund by hand" (late payments whose refund failed
+ * on a closed card) above every view, and its list.
  */
 import { useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -44,6 +46,8 @@ import { useBookingCapacity } from './use-booking-capacity'
 import { DayCapacity } from './capacity-block'
 import { OverLimitFor } from './over-limit-prompt'
 import { gridRange } from './booking-dates'
+import { HandRefundList, HandRefundNotice } from './hand-refunds'
+import { useHandRefunds } from './use-hand-refunds'
 
 export function BookingsLoading() {
   const t = useTranslations('bookings')
@@ -108,6 +112,7 @@ function BookingsOn() {
     reloadCapacity()
   }, [refetch, refetchToday, reloadCapacity])
   const staff = useStaffBooking(refetchAll)
+  const handRefunds = useHandRefunds(staff.showToast)
   const rows = useBookingRowActions(refetchAll)
   const member = useBookingMemberLink(refetch)
   const now = useMinuteTick()
@@ -141,6 +146,7 @@ function BookingsOn() {
         <BookingNoticeLine notice={rows.decideNotice} />
         <NoShowNoticeLine notice={rows.noShowNotice} />
         <MemberLinkNoticeLine failed={member.failed} />
+        <HandRefundNotice count={handRefunds.deposits.length} onOpen={handRefunds.openList} />
         {data?.truncated ? <p data-testid="bookings-truncated" className="text-sm text-muted-foreground">{t('truncated', { count: all.length })}</p> : null}
         {page.view === 'today' ? (
           <BookingsToday
@@ -171,6 +177,7 @@ function BookingsOn() {
       <StaffBookingFormDialog staff={staff} />
       <CancelBookingDialog staff={staff} />
       <RefundedElsewhereDialog staff={staff} />
+      <HandRefundList state={handRefunds} />
       <BookingToast toast={staff.toast} onDismiss={staff.dismissToast} onCopyLink={(url) => void staff.copyToastLink(url)} />
       </StaffBookingContext.Provider>
       <MemberDetailPanel memberId={member.openMemberId} open={member.openMemberId !== null} onClose={member.closeMember} onDeleted={refetch} />

@@ -12,6 +12,8 @@
 // the deposit; refund_failed -> refunded_elsewhere by staff (CAS, one event).
 // R1: a finish with `failure` stores it in the same write; the late claim skips
 // a deposit whose card is unavailable.
+// BOOK-018 (101): a late-payment refund_failed deposit whose card is unavailable
+// can be closed refunded_elsewhere too, and is listed for staff (listHandRefunds).
 import { randomUUID } from 'crypto'
 import type { BookingRequest, BookingStatus, NewBookingRequest } from '@/domain/entities/booking-request'
 import { refundFailureOf, type BookingDeposit, type DepositActor, type DepositStatus, type NewDepositHold } from '@/domain/entities/booking-deposit'
@@ -22,6 +24,8 @@ import type {
   BookingDepositStore,
   DepositBookingWriter,
   FinishRefundArgs,
+  HandRefundDeposit,
+  HandRefundDepositReader,
   InsertWithDepositResult,
   KeepDepositArgs,
   MarkDepositPaidResult,
@@ -50,7 +54,7 @@ type StoredDeposit = Omit<BookingDeposit, 'refundFailure'> & { linkTokenHash: st
 const SEAT_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'awaiting_deposit']
 const CAP_STATUSES: readonly BookingStatus[] = ['pending', 'awaiting_deposit']
 
-export class FakeDepositLedger implements BookingDepositStore, DepositBookingWriter {
+export class FakeDepositLedger implements BookingDepositStore, DepositBookingWriter, HandRefundDepositReader {
   readonly bookings = new Map<string, BookingRequest>()
   readonly deposits = new Map<string, StoredDeposit>()
   readonly events: FakeDepositEvent[] = []
@@ -580,10 +584,26 @@ export class FakeDepositLedger implements BookingDepositStore, DepositBookingWri
     this.maybeFail('markRefundedElsewhere')
     await tick()
     const d = this.deposits.get(args.depositId)
-    if (!d || d.restaurantId !== args.restaurantId || d.status !== 'refund_failed' || d.refundReason === 'late_payment') return null
+    if (!d || d.restaurantId !== args.restaurantId || d.status !== 'refund_failed') return null
+    if (d.refundReason === 'late_payment' && !this.cardUnavailable.has(d.id)) return null
     d.status = 'refunded_elsewhere'
     this.event(d, 'refunded_elsewhere', 'user', args.actorUserId)
     return this.copy(d)
+  }
+
+  async listHandRefunds(restaurantId: string): Promise<HandRefundDeposit[]> {
+    await tick()
+    return [...this.deposits.values()]
+      .filter((d) => d.restaurantId === restaurantId && d.status === 'refund_failed' && d.refundReason === 'late_payment' && this.cardUnavailable.has(d.id))
+      .sort((a, b) => (a.paidAt ?? '').localeCompare(b.paidAt ?? ''))
+      .flatMap((d) => {
+        const b = this.bookings.get(d.bookingId)
+        if (!b) return []
+        return [{
+          depositId: d.id, bookingId: d.bookingId, name: b.name, phone: b.phone, amount: { ...d.amount },
+          bookingDate: b.bookingDate, bookingTime: b.bookingTime, paidAt: d.paidAt, reason: 'card_unavailable' as const,
+        }]
+      })
   }
 }
 
