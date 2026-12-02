@@ -59,3 +59,26 @@ describe('AGENT-005 worker → prompt', () => {
     expect(text).not.toContain(RULES)
   })
 })
+
+describe('BOOK-021: the worker passes the DEPOSITS_ENABLED switch to the tool descriptions', () => {
+  async function toolsFor(depositsOn: boolean | undefined) {
+    const model = new FakeAgentModel([okModel('Hi')])
+    const h = workerHarness({ config: { mode: 'auto', enabledTools: [...AGENT_TOOL_NAMES] }, model })
+    h.booking.settings.setConfig(R, { mode: 'simple' })
+    if (depositsOn !== undefined) h.deps.booking.depositsEnabledFor = (id) => id === R && depositsOn
+    await processAgentReply(h.deps, await inbound(h, '我想訂枱'))
+    return { tools: JSON.stringify(model.requests[0].tools), prompt: model.requests[0].systemInstruction }
+  }
+
+  it('off for the tenant: no tool description mentions a deposit, and the prompt neither', async () => {
+    const { tools, prompt } = await toolsFor(false)
+    expect(tools).toContain('create_booking_request')
+    expect(tools).not.toMatch(/deposit/i)
+    expect(prompt).not.toMatch(/deposit|訂金/i)
+  })
+
+  it('on for the tenant (and when not wired): the develop description', async () => {
+    expect((await toolsFor(true)).tools).toContain('When the restaurant asks a deposit')
+    expect((await toolsFor(undefined)).tools).toContain('When the restaurant asks a deposit')
+  })
+})

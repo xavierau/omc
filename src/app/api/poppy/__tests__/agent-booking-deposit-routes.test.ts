@@ -19,6 +19,7 @@ import { generatePoppyJson } from '@/application/booking/agent-booking-settings'
 import type { GetAgentBookingStatusDeps } from '@/application/booking/get-agent-booking-status'
 import type { DepositRule } from '@/domain/value-objects/deposit-rule'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
+import { depositGatedAccounts } from '@/application/payments/deposits-release'
 
 const holder: { status: GetAgentBookingStatusDeps | null; openapi: unknown } = { status: null, openapi: null }
 vi.mock('@/application/booking/booking-deps', () => ({
@@ -120,6 +121,25 @@ describe('AC-10: OpenAPI and poppy.json state the deposit while it is active', (
     expect(await openapi()).toEqual(off)
     expect(JSON.stringify(off)).not.toContain('awaiting_deposit')
     expect(JSON.stringify(off)).not.toContain('Stripe')
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (rule on, account Active)', () => {
+  it('openapi.json and poppy.json are the pre-BOOK-014 documents, byte for byte', async () => {
+    tenant({})
+    const before = await openapi()
+    const beforePoppy = await poppy()
+    tenant({ deposit: RULE })
+    const gated = depositGatedAccounts(accounts, () => false)
+    holder.openapi = { directory, settings, appUrl: APP, privacyUrl: PRIVACY, now: () => clock.now(), accounts: gated }
+    const doc = await openapi()
+    expect(doc).toEqual(before)
+    const gatedPoppy = await generatePoppyJson(
+      { getConfig: (id) => settings.getConfig(id), changeConfig: async () => null, settings, secrets: { publicId: () => PID }, appUrl: APP, accounts: gated },
+      A
+    )
+    expect(gatedPoppy).toEqual(beforePoppy)
+    expect(JSON.stringify(doc)).not.toMatch(/awaiting_deposit|payment_url|Stripe|[Dd]eposit/)
   })
 })
 

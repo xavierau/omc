@@ -9,11 +9,12 @@
  * the failure-reason note and the refunded_elsewhere move.
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import { refundFailureOf, type BookingDeposit, type DepositActor, type NewDepositHold } from '@/domain/entities/booking-deposit'
+import { NON_FINAL_DEPOSIT_STATUSES, refundFailureOf, type BookingDeposit, type DepositActor, type NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { NewBookingRequest } from '@/domain/entities/booking-request'
 import type {
   BeginRefundArgs,
   BookingDepositStore,
+  DepositActivityReader,
   DepositBookingWriter,
   FinishRefundArgs,
   InsertWithDepositResult,
@@ -360,3 +361,19 @@ export const bookingDepositStore: BookingDepositStore = {
 }
 
 export const depositBookingWriter: DepositBookingWriter = { insertWithDeposit: insertBookingWithDeposit }
+
+/**
+ * BOOK-021 (R78): one query, stopped at the first row: is any deposit, of any
+ * restaurant, still in a status a provider event or a staff action can move?
+ */
+export async function hasNonFinalDeposit(): Promise<boolean> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('booking_deposits')
+    .select('id')
+    .in('status', [...NON_FINAL_DEPOSIT_STATUSES])
+    .limit(1)
+  if (error) throw new Error(`hasNonFinalDeposit: ${error.message}`)
+  return (data ?? []).length > 0
+}
+
+export const depositActivityReader: DepositActivityReader = { hasNonFinal: hasNonFinalDeposit }

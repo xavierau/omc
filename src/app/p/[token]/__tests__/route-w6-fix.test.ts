@@ -16,7 +16,7 @@ import { expireDeposits } from '@/application/payments/expire-deposits'
 import type { ResolvePaymentLinkDeps } from '@/application/payments/resolve-payment-link'
 
 const holder = vi.hoisted(() => ({ deps: null as unknown }))
-vi.mock('@/application/payments/payment-deps', () => ({ paymentLinkDeps: () => holder.deps }))
+vi.mock('@/application/payments/payment-deps', () => ({ paymentLinkDeps: () => holder.deps, paymentsSurfaceOpen: async () => true }))
 
 import { GET } from '../route'
 

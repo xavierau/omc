@@ -83,6 +83,8 @@ export const JOB_BUDGET_MS = 20_000
 export interface AgentBookingWorkerDeps
   extends Omit<AgentBookingToolContext, 'config' | 'inboundCreatedAt' | 'proposalOwner' | 'disclosureText'> {
   getConfig(restaurantId: string): Promise<BookingConfig>
+  /** BOOK-021: the DEPOSITS_ENABLED switch for the tenant; off = the tool descriptions say nothing of deposits. Absent = on. */
+  depositsEnabledFor?(restaurantId: string): boolean
 }
 
 export interface AgentWorkerDeps {
@@ -336,7 +338,8 @@ async function callModel(
     },
     booking,
   })
-  const tools = config.maxToolCalls === 0 ? [] : declarationsFor(config.enabledTools, bookingMode, mode)
+  const deposits = deps.booking.depositsEnabledFor?.(key.restaurantId) ?? true
+  const tools = config.maxToolCalls === 0 ? [] : declarationsFor(config.enabledTools, bookingMode, mode, deposits)
   // AGENT-005: the tools the model really gets (none when maxToolCalls is 0) also pick the prompt's skills.
   const offered = tools.length === 0 ? [] : offeredTools(config.enabledTools, bookingMode, mode)
   // F5: any proposing tool (a cancel-only set included) needs the WAITING line on the diner's "yes".

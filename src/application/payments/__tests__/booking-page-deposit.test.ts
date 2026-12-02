@@ -7,6 +7,7 @@ import { bookingPageDepositPlan, type BookingPageDepositDeps } from '../booking-
 import { FakeBookingSettings, FakeBookingTokens } from '@/test-utils/fake-booking'
 import { FakeAccounts } from '@/test-utils/fake-booking-deposit'
 import { PER_GUEST_100 } from '@/test-utils/payment-world'
+import { depositGatedAccounts } from '../deposits-release'
 
 const A = 'rest-a'
 const TOKEN = 'A'.repeat(43)
@@ -52,5 +53,13 @@ describe('bookingPageDepositPlan', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.spyOn(accounts, 'findForRestaurant').mockRejectedValueOnce(new Error('db down'))
     expect(await bookingPageDepositPlan(deps, TOKEN)).toBeNull()
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (rule on, account Active)', () => {
+  it('/b shows no deposit line: null; on for this restaurant only -> the plan again', async () => {
+    expect(await bookingPageDepositPlan({ ...deps, accounts: depositGatedAccounts(accounts, () => false) }, TOKEN)).toBeNull()
+    const onlyA = depositGatedAccounts(accounts, (id) => id === A)
+    expect(await bookingPageDepositPlan({ ...deps, accounts: onlyA }, TOKEN)).toMatchObject({ mode: 'per_guest', amount: 100 })
   })
 })

@@ -6,6 +6,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch: on for every restaurant unless a case lists it as off.
+const depositsSwitch = vi.hoisted(() => ({ off: new Set<string>() }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: (id: string) => !depositsSwitch.off.has(id),
+  depositsEnabledAnywhere: () => true,
+}))
 vi.mock('@/application/payments/payment-deps', () => ({ paymentAccountDeps: vi.fn() }))
 
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
@@ -30,6 +36,7 @@ const connect = () => POST()
 
 beforeEach(() => {
   vi.clearAllMocks()
+  depositsSwitch.off = new Set()
   gateway = new TestPaymentGateway({ secret: 's' })
   accounts = new MemoryMerchantAccountStore()
   vi.mocked(paymentAccountDeps).mockReturnValue({
@@ -139,5 +146,30 @@ describe('GET /api/dashboard/settings/payments', () => {
     const { AuthError } = await import('@/infrastructure/supabase/guards/auth-guard')
     vi.mocked(getTenantContext).mockRejectedValue(new AuthError('Unauthorized', 401))
     expect((await get()).status).toBe(401)
+  })
+})
+
+describe('BOOK-021 (spec AC-3; threat R79): DEPOSITS_ENABLED leaves the restaurant off', () => {
+  it('status (GET, and the ?refresh=1 return landing) and connect -> 404; the stored account is kept, no provider call', async () => {
+    accounts.seed({ restaurantId: RID, providerCode: 'test', providerAccountId: 'acct_A', status: 'active', chargesEnabled: true, currency: 'HKD' })
+    depositsSwitch.off = new Set([RID])
+    as('admin')
+    for (const res of [await get(), await get('?refresh=1'), await connect()]) {
+      expect(res.status).toBe(404)
+      expect(await res.json()).toEqual({ error: 'not_found' })
+    }
+    expect(gateway.calls.createAccount).toBe(0)
+    expect((await accounts.findForRestaurant(RID))?.providerAccountId).toBe('acct_A')
+  })
+
+  it('switched back on: the same stored account is shown again', async () => {
+    accounts.seed({ restaurantId: RID, providerCode: 'test', providerAccountId: 'acct_A', status: 'active', chargesEnabled: true, currency: 'HKD' })
+    depositsSwitch.off = new Set([RID])
+    as('admin')
+    expect((await get()).status).toBe(404)
+    depositsSwitch.off = new Set()
+    const res = await get()
+    expect(res.status).toBe(200)
+    expect((await res.json()).account).toMatchObject({ status: 'active', chargesEnabled: true, currency: 'HKD' })
   })
 })
