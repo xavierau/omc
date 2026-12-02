@@ -233,7 +233,7 @@ async function confirmChange(call: BookingCall): Promise<AgentToolOutput> {
 async function proposeCancel(call: BookingCall, args: Record<string, unknown>): Promise<AgentToolOutput> {
   const found = await resolveRef(call, args.bookingRef)
   if (!found) return NOT_FOUND
-  const deposit = await paidDepositNote(call, found.target.id)
+  const deposit = await paidDepositNote(call, found.target)
   if (!(await saveProposal(call, { kind: 'cancel', bookingId: found.target.id }))) return { error: 'lookup_failed' }
   const note =
     'Nothing is cancelled yet. Read the booking back and ask the diner to confirm the cancellation. Call confirm_booking_cancel only after they agree in their next message.'
@@ -268,7 +268,7 @@ async function confirmCancel(call: BookingCall): Promise<AgentToolOutput> {
   })
   if (!ids.includes(target.id)) return NOT_FOUND
   // Q5: a paid deposit stays with the restaurant's decision (staff Refund / Keep).
-  const deposit = await paidDepositNote(call, target.id)
+  const deposit = await paidDepositNote(call, target)
   // R11 (review F9): an agent-sent text carries the tenant's disclosure, as every other agent reply does.
   const cancelled = deposit ? `${cancelledText(target)}\n${deposit}` : cancelledText(target)
   const text = withDisclosure(cancelled, booking.disclosureText)

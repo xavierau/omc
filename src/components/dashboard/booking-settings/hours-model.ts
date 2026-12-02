@@ -70,7 +70,14 @@ export const removeSpecial = (hours: BookingHours, index: number): BookingHours 
   special: hours.special.filter((_, i) => i !== index),
 })
 
-/** Closed ↔ own periods for a special date. */
+/** BOOK-020: the date as a whole (its overrides can be cleared, which a patch cannot do). */
+export function replaceSpecial(hours: BookingHours, index: number, next: SpecialBookingDate): BookingHours {
+  return { ...hours, special: hours.special.map((s, i) => (i === index ? next : s)) }
+}
+
+/** Closed ↔ own periods for a special date. BOOK-020: a closed date keeps no overrides. */
 export function setSpecialOpen(hours: BookingHours, index: number, open: boolean): BookingHours {
-  return patchSpecial(hours, index, { periods: open ? addPeriodTo([]) : [] })
+  if (open) return patchSpecial(hours, index, { periods: addPeriodTo([]) })
+  const { date, label } = hours.special[index]
+  return replaceSpecial(hours, index, { date, ...(label !== undefined ? { label } : {}), periods: [] })
 }

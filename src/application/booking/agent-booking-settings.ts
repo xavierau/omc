@@ -20,6 +20,7 @@ import {
 import { buildAgentBookingOpenApi, buildCollectionStatement, buildPoppyJson } from '@/domain/services/poppy-documents'
 import { hasConfirmableWhatsAppNumber } from '@/domain/services/agent-booking'
 import { hongKongToday } from '@/domain/services/booking-submission'
+import { datedDepositRules, widestPartyMax } from '@/domain/services/special-date-settings'
 import { bookingHoursInEffect, type BookingHours } from '@/domain/value-objects/booking-hours'
 import type { BookingSettingsReader } from '@/domain/ports/booking'
 import type { MerchantPaymentAccountReader } from '@/domain/ports/booking-deposit'
@@ -41,23 +42,32 @@ export interface AgentBookingSettingsDeps {
   appUrl: string | null
   /** BOOK-014 W5: the restaurant's payment account; absent = the documents never mention a deposit. */
   accounts?: MerchantPaymentAccountReader
+  /** BOOK-020: Hong Kong today bounds the special-date deposits poppy.json states; absent = the system clock. */
+  now?(): Date
 }
 
 /**
- * BOOK-014 W5: the deposit the documents state, or null (no reader, rule off,
- * account not chargeable). W6a: the PAP create response's collection
+ * BOOK-014 W5: the deposit the documents state, or null (no reader, no rule
+ * on, account not chargeable). W6a: the PAP create response's collection
  * statement asks the same question (createAgentBooking).
+ * BOOK-020: special dates from `today` with their own deposit rule are stated
+ * after the normal rule ("On 2026-12-24: …"), so a date-only deposit is documented too.
  */
 export async function documentDeposit(
   accounts: MerchantPaymentAccountReader | undefined,
   restaurantId: string,
-  rule: DepositRule | undefined,
-  restaurantName: string
+  config: { deposit?: DepositRule; bookingHours?: BookingHours | null },
+  restaurantName: string,
+  today: string
 ) {
-  if (!accounts || !rule?.enabled) return null
+  const rule = config.deposit
+  const dated = datedDepositRules(config, today)
+  if (!accounts || (!rule?.enabled && !dated.some((d) => d.rule.enabled))) return null
   const account = await accounts.findForRestaurant(restaurantId)
   if (!isChargeable(account)) return null
-  const terms = depositTermsText(rule, account.currency, 'en')
+  const normal = rule ? depositTermsText(rule, account.currency, 'en') : null
+  const byDate = dated.map((d) => `On ${d.date}: ${depositTermsText(d.rule, account.currency, 'en') ?? 'no deposit'}`)
+  const terms = [normal ?? (byDate.length > 0 ? 'Only on these dates' : null), ...byDate].filter(Boolean).join('. ')
   if (!terms) return null
   return { terms, processing: depositProcessingSentence(sanitizeTemplateParam(restaurantName) || 'the restaurant') }
 }
@@ -132,14 +142,15 @@ export type PoppyJsonResult =
  * (createAgentBooking's contextFor, review G2).
  */
 export async function generatePoppyJson(deps: AgentBookingSettingsDeps, restaurantId: string): Promise<PoppyJsonResult> {
-  const { mode, agentBooking, deposit: rule } = await deps.getConfig(restaurantId)
+  const config = await deps.getConfig(restaurantId)
+  const { mode, agentBooking } = config
   if (mode !== 'simple' || !agentBooking.enabled || !agentBooking.publicId || !agentBooking.websiteHost) {
     return { ok: false, reason: 'not_enabled' }
   }
   const openApiUrl = `${agentApiBaseUrl(deps.appUrl, agentBooking.publicId)}/openapi.json`
   const restaurant = await deps.settings.getRestaurant(restaurantId)
   if (!restaurant || !hasConfirmableWhatsAppNumber(restaurant.whatsappNumber)) return { ok: false, reason: 'no_whatsapp_number' }
-  const deposit = await documentDeposit(deps.accounts, restaurantId, rule, restaurant.name)
+  const deposit = await documentDeposit(deps.accounts, restaurantId, config, restaurant.name, hongKongToday(deps.now?.() ?? new Date()))
   return {
     ok: true,
     document: buildPoppyJson({
@@ -174,9 +185,10 @@ export async function agentOpenApiFor(
   return buildAgentBookingOpenApi({
     restaurantName: name,
     apiBaseUrl,
-    maxPartySize: tenant.maxPartySize,
+    // BOOK-020: the schema bound takes any date's largest party; the per-date check stays the authority.
+    maxPartySize: widestPartyMax(tenant, hongKongToday(deps.now())),
     statement: buildCollectionStatement(name, deps.privacyUrl),
     booking: hours ? { hours, today: hongKongToday(deps.now()) } : null,
-    deposit: await documentDeposit(deps.accounts, tenant.restaurantId, tenant.deposit, name),
+    deposit: await documentDeposit(deps.accounts, tenant.restaurantId, tenant, name, hongKongToday(deps.now())),
   })
 }

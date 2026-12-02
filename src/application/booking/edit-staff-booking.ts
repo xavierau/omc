@@ -24,6 +24,7 @@ import {
   clockAt,
   messageDiner,
   rulesFor,
+  staffPartyCap,
   UUID,
   type StaffBookingDeps,
   type StaffBookingResult,
@@ -77,7 +78,7 @@ export async function editStaffBooking(deps: StaffBookingDeps, input: EditStaffB
   if (current.openChange) return { ok: false, reason: 'open_change' }
 
   const parsed = parseStaffBookingInput(input.body, {
-    maxPartySize: config.maxPartySize,
+    maxPartySize: staffPartyCap(config, deps.now()),
     clock: clockAt(deps.now()),
     normalizePhone: deps.normalizePhone,
     currentSlot: { date: current.bookingDate, time: current.bookingTime },

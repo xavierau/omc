@@ -53,17 +53,21 @@ function useMemberLine(phone: string) {
   return digits(phone).length >= 8 ? member : null
 }
 
-/** BOOK-014 W4: the restaurant's deposit rule, read once per open form (null: none, or the account cannot charge). */
-function useStaffDepositRule(wanted: boolean) {
+/**
+ * BOOK-014 W4: the restaurant's deposit rule (null: none, or the account cannot charge).
+ * BOOK-020 (spec UI states): read for the chosen date, so a special date's rule is the default.
+ */
+function useStaffDepositRule(wanted: boolean, date: string) {
   const [rule, setRule] = useState<StaffDepositRule | null>(null)
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''
   useEffect(() => {
     if (!wanted) return
     let live = true
-    void fetchStaffDepositRule().then((r) => live && setRule(r))
+    void fetchStaffDepositRule(day).then((r) => live && setRule(r))
     return () => {
       live = false
     }
-  }, [wanted])
+  }, [wanted, day])
   return wanted ? rule : null
 }
 
@@ -210,7 +214,7 @@ export function StaffBookingFields({ mode, values, errors, changed, own, phoneOp
   const member = useMemberLine(values.phone)
   const noPhone = values.phone.trim() === ''
   const tDeposit = useTranslations('bookings.deposit')
-  const deposit = staffDepositAmount(useStaffDepositRule(mode === 'new'), values.partySize)
+  const deposit = staffDepositAmount(useStaffDepositRule(mode === 'new', values.date), values.partySize)
   const set = <K extends keyof StaffBookingForm>(key: K, value: StaffBookingForm[K]) => onChange({ ...values, [key]: value })
   const err = (field: string) => {
     const code = errors[field]

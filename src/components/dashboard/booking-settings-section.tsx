@@ -142,7 +142,7 @@ export function BookingSettingsSection({ initialConfig }: { initialConfig: Booki
         {form.mode === 'simple' ? (
           <BookingHoursBlocks form={form} errors={errors} onEdit={(edit) => update('bookingHours', edit(form.bookingHours))} onMaxPartySize={(v) => update('maxPartySize', v)}
             onLimit={(field, v) => update(field, v)}
-            summary={summary?.hoursSummary ?? null} dirty={dirty} />
+            summary={summary?.hoursSummary ?? null} dirty={dirty} depositsAvailable={!payments.loading && paymentsActive(payments.account)} />
         ) : null}
         {form.mode === 'simple' ? (
           <>

@@ -1475,7 +1475,9 @@
       "legendFull": "Full",
       "fullHint": "Full times cannot seat {party}. Try another time or a smaller party.",
       "fullTitle": "This time just filled up",
-      "fullBody": "{time} is now full. Please choose another time; your party size, name and notes are kept."
+      "fullBody": "{time} is now full. Please choose another time; your party size, name and notes are kept.",
+      "dateNoteTitle": "About this date",
+      "dateMaxParty": "This date takes up to {max} people per table."
     }
   },
   "bookings": {
@@ -1686,6 +1688,7 @@
         "stopped_slot": "Bookings are stopped for this time",
         "slot_full": "Over the {time} slot limit",
         "meal_full": "Over the {period} limit",
+        "party_too_large": "More than {limit} people per table on this date",
         "fullDetail": "{guests} guests booked + {party} = {total}, limit {limit}"
       },
       "stale": "This booking changed while you were editing. Nothing was saved.",
@@ -2078,6 +2081,59 @@
         "errors": {
           "invalid": "Enter a whole number from 1 to 999, or leave it empty.",
           "above_meal": "Can't be more than the guests per meal."
+        }
+      },
+      "override": {
+        "more": "More settings",
+        "moreHint": "Seatings, guests, note, deposit",
+        "usual": "As usual",
+        "seatings": "Fixed seating times",
+        "seatingsHint": "When set, only these times can be booked that day; each must fall inside the date's hours. Leave empty to use the time-slot interval.",
+        "seatingN": "Seating time {n}",
+        "seatingRemove": "Remove seating time {n}",
+        "seatingAdd": "Add seating time",
+        "tableTime": "Dining time",
+        "perSlot": "Max per time slot",
+        "perMeal": "Max per meal",
+        "maxParty": "Largest party",
+        "guests": "guests",
+        "note": "Note for guests",
+        "noteLang": {
+          "zh_hk": "繁體中文",
+          "en": "English"
+        },
+        "noteHint": "Shown above the times on the booking page; the AI assistant and personal agents tell guests too. Plain text, up to 500 characters per language. Not added to WhatsApp confirmations.",
+        "deposit": "Deposit",
+        "depositKind": {
+          "normal": "As usual",
+          "off": "No deposit",
+          "on": "Deposit"
+        },
+        "depositMode": "Amount",
+        "depositModes": {
+          "per_guest": "Per guest",
+          "per_booking": "Per booking"
+        },
+        "depositAmount": "Amount (whole number)",
+        "depositFrom": "From party size",
+        "summary": {
+          "hours": "{n, plural, one {# hour} other {# hours}}",
+          "minutes": "{n} min",
+          "party": "up to {n}",
+          "deposit": "deposit ${amount}/{mode, select, per_guest {guest} other {booking}}",
+          "noDeposit": "no deposit",
+          "note": "note"
+        },
+        "errors": {
+          "invalid": "Check this field.",
+          "invalid_time": "Enter a time between 00:00 and 23:45.",
+          "outside_periods": "Seating times must fall inside the date's hours.",
+          "too_many": "At most 12 seating times a day.",
+          "above_meal": "Can't be more than the max per meal.",
+          "invalid_party_size": "Enter a whole number from 1 to 100, or leave it empty.",
+          "too_long": "At most 500 characters.",
+          "depositAmount": "Enter a whole amount from {min} to {max}.",
+          "depositFrom": "Enter a party size from 1 to 1000."
         }
       }
     },

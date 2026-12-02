@@ -7,7 +7,7 @@
  * On an edit the booking's own guests are taken off its current slot first,
  * so a booking never counts against itself (AC-8).
  */
-import { activeSchedule, type BookingHours } from '@/domain/value-objects/booking-hours'
+import { activeSchedule, hoursOn, type BookingHours } from '@/domain/value-objects/booking-hours'
 import { limitsOf } from '@/domain/value-objects/booking-limits'
 import { checkSlot, type BookingClock, type SlotRefusal } from './booking-hours'
 import {
@@ -27,6 +27,8 @@ export type BrokenRule =
   | { code: 'stopped'; scope: StopScope }
   | { code: 'slot_full'; time: string; guests: number; limit: number }
   | { code: 'meal_full'; period: string; guests: number; limit: number }
+  /** BOOK-020 (spec AC-4): the party is above the date's largest party. */
+  | { code: 'party_too_large'; limit: number }
 
 /** The booking as it stands before an edit (its guests are not counted against itself). */
 export interface OwnSlot {
@@ -53,7 +55,8 @@ function stopRule(hours: BookingHours, req: RoomRequest, room: RoomState): Broke
   return at('slot', null, req.time) ? [{ code: 'stopped', scope: 'slot' }] : []
 }
 
-function limitRules(hours: BookingHours, req: RoomRequest, counts: GuestCounts): BrokenRule[] {
+function limitRules(stored: BookingHours, req: RoomRequest, counts: GuestCounts): BrokenRule[] {
+  const hours = hoursOn(stored, req.date)
   const { perSlot, perMeal } = limitsOf(hours)
   const out: BrokenRule[] = []
   const atSlot = slotLoad(counts[req.date] ?? {}, req.time, hours.tableMinutes)

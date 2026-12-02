@@ -14,6 +14,7 @@ import type { BookingClock } from '@/domain/services/booking-hours'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
 import { activeSchedule } from '@/domain/value-objects/booking-hours'
 import { brokenRules, type BrokenRule, type OwnSlot } from '@/domain/services/staff-booking-rules'
+import { maxPartySizeOn, widestPartyMax } from '@/domain/services/special-date-settings'
 import type { StaffBookingInput } from '@/domain/services/staff-booking-input'
 import { hongKongTime, hongKongToday } from '@/domain/services/booking-submission'
 import { bookingMessageFor } from './booking-message-for'
@@ -78,8 +79,14 @@ export async function rulesFor(deps: StaffBookingDeps, restaurantId: string, con
   const clock = clockAt(deps.now())
   if (!activeSchedule(config.bookingHours)) return []
   const room = await deps.room.readRoom(restaurantId, input.date, input.date)
-  return brokenRules(config.bookingHours, { date: input.date, time: input.time, partySize: input.partySize }, room, clock, own)
+  const rules = brokenRules(config.bookingHours, { date: input.date, time: input.time, partySize: input.partySize }, room, clock, own)
+  // BOOK-020 (spec AC-4): the date's largest party; staff may still book anyway, as with every rule.
+  const max = maxPartySizeOn(config, input.date)
+  return input.partySize > max ? [...rules, { code: 'party_too_large' as const, limit: max }] : rules
 }
+
+/** BOOK-020: the staff form's hard cap: any date's largest party (the date's own is a rule staff may override). */
+export const staffPartyCap = (config: BookingConfig, now: Date) => widestPartyMax(config, hongKongToday(now))
 
 async function record(deps: StaffBookingDeps, booking: BookingRequest, delivered: boolean): Promise<void> {
   try {

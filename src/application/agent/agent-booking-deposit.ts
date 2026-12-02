@@ -30,13 +30,14 @@ import { hongKongTime } from '@/domain/services/booking-submission'
 import { sanitizeTemplateParam } from '@/domain/services/booking-message'
 import { withDisclosure } from '@/domain/services/agent-reply-text'
 import { depositTermsText } from '@/domain/value-objects/deposit-terms'
-import { DEPOSIT_RULE_OFF, type DepositRule } from '@/domain/value-objects/deposit-rule'
+import type { DepositRule } from '@/domain/value-objects/deposit-rule'
+import { depositRuleOn } from '@/domain/services/special-date-settings'
 import { depositDecisionText, depositLinkText } from '@/domain/value-objects/deposit-messages'
 import { formatMoney, sameMoney, type Money } from '@/domain/value-objects/money'
 import { DINER_HOLD_MS } from '@/domain/entities/booking-deposit'
 import { plannedDeposit, startDeposit } from '@/application/payments/start-deposit'
 import { TOO_MANY_PENDING, type BookingCall } from './agent-booking-gate'
-import { depositInsertCheck } from './agent-booking-rules'
+import { depositInsertCheck, guestNoteOutput } from './agent-booking-rules'
 
 /** R59: a tool argument that names money or payment is refused (no tool declares one). */
 const PAYMENT_ARG = /deposit|amount|waiv|refund|pay|paid|price|currency|charge/i
@@ -62,7 +63,8 @@ export const DEPOSIT_NOT_CHANGEABLE: AgentToolOutput = {
   note: 'This booking has a deposit, so it cannot be changed in chat. Tell the diner the restaurant staff will help them change it, and offer handoff_to_staff if you have it.',
 }
 
-const ruleOf = (call: BookingCall): DepositRule => call.booking.config.deposit ?? DEPOSIT_RULE_OFF
+/** BOOK-020 (R80): the rule of the booking's own date, from the stored config only. */
+const ruleOf = (call: BookingCall, date: string): DepositRule => depositRuleOn(call.booking.config, date)
 /** Skips the account read when the rule cannot apply to this party. */
 const mayApply = (rule: DepositRule, partySize: number) => rule.enabled && partySize >= rule.fromPartySize
 
@@ -71,9 +73,9 @@ function termsOf(rule: DepositRule, amount: Money) {
 }
 
 /** The deposit this party would pay now, or null (no deposits wired, rule off or below N, account not chargeable). */
-async function planFor(call: BookingCall, partySize: number): Promise<Money | null> {
+async function planFor(call: BookingCall, date: string, partySize: number): Promise<Money | null> {
   const deposit = call.booking.deposit
-  const rule = ruleOf(call)
+  const rule = ruleOf(call, date)
   if (!deposit || !mayApply(rule, partySize)) return null
   return plannedDeposit(rule, await deposit.accounts.findForRestaurant(call.key.restaurantId), partySize)
 }
@@ -86,9 +88,9 @@ export function samePlan(a: PlannedDeposit, b: Money | null): boolean {
 }
 
 /** The read-back of one planned deposit: the amount and the rule, so the diner agrees knowing a deposit is needed. */
-export function depositReadBack(call: BookingCall, amount: Money | null): { deposit?: AgentToolOutput; note?: string } {
+export function depositReadBack(call: BookingCall, date: string, amount: Money | null): { deposit?: AgentToolOutput; note?: string } {
   if (!amount) return {}
-  const terms = termsOf(ruleOf(call), amount)
+  const terms = termsOf(ruleOf(call, date), amount)
   const minutes = DINER_HOLD_MS / 60_000
   return {
     deposit: { amount: formatMoney(amount), payWithinMinutes: minutes, ...(terms.en ? { terms: terms.en } : {}) },
@@ -99,10 +101,10 @@ export function depositReadBack(call: BookingCall, amount: Money | null): { depo
 /** propose_booking's read-back plus the plan the proposal stores (F5). */
 export async function proposalDeposit(
   call: BookingCall,
-  partySize: number
+  slot: { date: string; partySize: number }
 ): Promise<{ plan: PlannedDeposit; deposit?: AgentToolOutput; note?: string }> {
-  const amount = await planFor(call, partySize)
-  return { plan: amount ? { amountMinor: amount.amountMinor, currency: amount.currency } : null, ...depositReadBack(call, amount) }
+  const amount = await planFor(call, slot.date, slot.partySize)
+  return { plan: amount ? { amountMinor: amount.amountMinor, currency: amount.currency } : null, ...depositReadBack(call, slot.date, amount) }
 }
 
 /** create_booking_request: held with its deposit (`output`), booked the AGENT-003 way (`no_deposit`), or the plan changed (F5). */
@@ -123,7 +125,7 @@ export async function createWithDeposit(
   agreed?: PlannedDeposit
 ): Promise<CreateWithDepositResult> {
   const deposit = call.booking.deposit
-  const rule = ruleOf(call)
+  const rule = ruleOf(call, request.bookingDate)
   const wired = deposit && mayApply(rule, request.partySize) ? deposit : null
   const { key, booking } = call
   const [account, restaurant] = wired
@@ -172,6 +174,7 @@ export async function createWithDeposit(
     booked: true,
     status: 'awaiting_deposit',
     deposit: { amount: formatMoney(started.amount), payBy, paymentUrl: started.paymentUrl },
+    ...guestNoteOutput(call, request.bookingDate),
     note: texted
       ? `The booking is held until ${payBy} and the diner already got the payment link in a text. Reply briefly: they must pay the ${formatMoney(started.amount)} deposit by ${payBy}, then the request goes to the restaurant, which confirms it by WhatsApp.`
       : `The booking is held until ${payBy}. Give the diner the paymentUrl exactly as it is and tell them to pay the ${formatMoney(started.amount)} deposit by ${payBy}; then the request goes to the restaurant, which confirms it by WhatsApp.`,
@@ -192,8 +195,8 @@ export async function depositBlocksChange(call: BookingCall, bookingId: string):
 }
 
 /** Q5: the "restaurant decides" text for a booking whose deposit is paid; null otherwise. */
-export async function paidDepositNote(call: BookingCall, bookingId: string): Promise<string | null> {
-  const deposit = await depositOf(call, bookingId)
+export async function paidDepositNote(call: BookingCall, booking: { id: string; bookingDate: string }): Promise<string | null> {
+  const deposit = await depositOf(call, booking.id)
   if (!deposit || deposit.status !== 'paid') return null
-  return depositDecisionText(deposit.amount, termsOf(ruleOf(call), deposit.amount))
+  return depositDecisionText(deposit.amount, termsOf(ruleOf(call, booking.bookingDate), deposit.amount))
 }

@@ -27,7 +27,8 @@ import { hongKongTime } from '@/domain/services/booking-submission'
 import { sanitizeTemplateParam } from '@/domain/services/booking-message'
 import { buildCollectionStatement, collectionStatementText, termsReplyText } from '@/domain/services/poppy-documents'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
-import { DEPOSIT_RULE_OFF, type DepositRule } from '@/domain/value-objects/deposit-rule'
+import type { DepositRule } from '@/domain/value-objects/deposit-rule'
+import { depositRuleOn } from '@/domain/services/special-date-settings'
 import { depositLinkText } from '@/domain/value-objects/deposit-messages'
 import { depositTermsText } from '@/domain/value-objects/deposit-terms'
 import { MAX_PENDING_PER_PHONE } from '@/domain/entities/booking-request'
@@ -62,11 +63,12 @@ export async function splitByDeposit(
   restaurantId: string,
   rows: AgentBooking[]
 ): Promise<{ plain: string[]; held: AgentBooking[]; account: MerchantPaymentAccount | null }> {
-  const rule = config.deposit ?? DEPOSIT_RULE_OFF
-  const needs = (r: AgentBooking) => !!deposit && rule.enabled && r.partySize >= rule.fromPartySize
+  // BOOK-020 (R80): each row under its own date's rule.
+  const ruleOf = (r: AgentBooking) => depositRuleOn(config, r.bookingDate)
+  const needs = (r: AgentBooking) => !!deposit && ruleOf(r).enabled && r.partySize >= ruleOf(r).fromPartySize
   if (!rows.some(needs)) return { plain: rows.map((r) => r.confirmCode as string), held: [], account: null }
   const account = await (deposit as AgentCodeDepositDeps).accounts.findForRestaurant(restaurantId)
-  const held = rows.filter((r) => needs(r) && plannedDeposit(rule, account, r.partySize) !== null)
+  const held = rows.filter((r) => needs(r) && plannedDeposit(ruleOf(r), account, r.partySize) !== null)
   return { plain: rows.filter((r) => !held.includes(r)).map((r) => r.confirmCode as string), held, account }
 }
 
@@ -106,10 +108,11 @@ export async function holdForDeposit(
   }
 ): Promise<CodeDepositOutcome> {
   const { row, message, config } = input
+  const rule = depositRuleOn(config, row.bookingDate)
   let declined: AgentBooking | null = null
   const started = await startDeposit(deps.deposit.start, {
     restaurantId: message.restaurantId,
-    rule: config.deposit,
+    rule,
     account: input.account,
     partySize: row.partySize,
     holder: 'diner',
@@ -138,7 +141,7 @@ export async function holdForDeposit(
       return {
         kind: 'held',
         booking: started.booking,
-        text: heldText({ restaurantName: input.restaurantName, privacyUrl: deps.privacyUrl, booking: started.booking, rule: config.deposit, started }),
+        text: heldText({ restaurantName: input.restaurantName, privacyUrl: deps.privacyUrl, booking: started.booking, rule, started }),
       }
     case 'payment_unavailable':
       return { kind: 'payment_unavailable' }

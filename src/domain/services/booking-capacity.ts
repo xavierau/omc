@@ -9,7 +9,7 @@
  *   take a party of 1, limits or stops; `stopped` (已停止) when staff stopped
  *   the whole day. A closed day is neither.
  */
-import type { BookingHours, BookingPeriod } from '@/domain/value-objects/booking-hours'
+import { hoursOn, type BookingHours, type BookingPeriod } from '@/domain/value-objects/booking-hours'
 import { limitsOf } from '@/domain/value-objects/booking-limits'
 import { periodsOn, slotsFor, type BookingClock } from './booking-hours'
 import {
@@ -114,7 +114,7 @@ function capacityPeriod(hours: BookingHours, date: string, p: BookingPeriod, roo
   const guests = periodGuests(room.counts, date, p)
   const limit = limitsOf(hours).perMeal
   const mealFull = limit !== null && guests >= limit
-  const slots = periodSlotTimes(hours, p).map((time) => capacitySlot(hours, date, time, room, mealFull))
+  const slots = periodSlotTimes(hours, p, date).map((time) => capacitySlot(hours, date, time, room, mealFull))
   const key = periodKey(p)
   return {
     key, label: p.label ?? null, first: p.first, last: p.last, guests, limit,
@@ -124,8 +124,9 @@ function capacityPeriod(hours: BookingHours, date: string, p: BookingPeriod, roo
   }
 }
 
-/** The day panel's capacity block (spec S3, AC-8). */
-export function capacityDay(hours: BookingHours, date: string, room: RoomState, clock?: BookingClock): CapacityDay {
+/** The day panel's capacity block (spec S3, AC-8); BOOK-020: under the date's own limits and dining time. */
+export function capacityDay(stored: BookingHours, date: string, room: RoomState, clock?: BookingClock): CapacityDay {
+  const hours = hoursOn(stored, date)
   return {
     date,
     full: capacityBadge(hours, date, room, clock).full,
@@ -161,7 +162,7 @@ export function capacityBadge(hours: BookingHours, date: string, room: RoomState
   const fits = fitsFor(hours, room, 1)
   const times = clock && date === clock.today
     ? slotsFor(hours, date, clock).map((s) => s.time)
-    : periodsOn(hours, date).flatMap((p) => periodSlotTimes(hours, p))
+    : periodsOn(hours, date).flatMap((p) => periodSlotTimes(hours, p, date))
   return {
     full: times.length > 0 && !times.some((time) => fits(date, time)),
     stopped: !!stopOf(room.stops, target(date, 'day', null, null)),

@@ -11,6 +11,9 @@
  * BOOK-014 W3: with a deposit plan, the deposit line above the summary bar
  * and "Pay deposit HK$X and send"; a hold goes to /p; a 503 shows the
  * payment-unavailable state.
+ * BOOK-020: a special date's own settings (settingsOn, the same resolver the
+ * server uses): its note above the times, its seatings, its dining time, its
+ * largest party (above it: the WhatsApp line with that date's N) and its deposit plan.
  */
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
@@ -30,7 +33,9 @@ import { SlotTextFields } from './slot-text-fields'
 import { dayLabel } from './booking-date-label'
 import { refitChoice, slotFits } from './slot-picker-model'
 import { DepositLine, DepositRedirect, DepositTerms, DepositUnavailable } from './deposit-line'
-import type { DepositPlan } from '@/domain/value-objects/deposit-plan'
+import { depositPlanOn, type DepositPlans } from '@/domain/value-objects/deposit-plan'
+import { settingsOn, widestPartyMax } from '@/domain/services/special-date-settings'
+import { DateNote, DateTooLarge } from './date-note'
 import type { SlotRoom } from '@/application/booking/resolve-booking-link'
 
 export interface BookingSlotFormProps {
@@ -41,8 +46,8 @@ export interface BookingSlotFormProps {
   today: string
   schedule: { hours: BookingHours; nowTime: string; room?: SlotRoom }
   preview?: boolean
-  /** BOOK-014 W3: the restaurant's deposit terms; absent = no deposit asked. */
-  deposit?: DepositPlan | null
+  /** BOOK-014 W3: the restaurant's deposit terms; absent = no deposit asked. BOOK-020: per date. */
+  deposit?: DepositPlans | null
 }
 
 /** Fields this form places an error next to (date/time refusals show as the times-changed notice). */
@@ -76,6 +81,12 @@ export function BookingSlotForm({ token, maskedPhone, maxPartySize, retryUrl, to
   const form = useBookingSlotForm({ token, termsRequired, preview, refresh: () => router.refresh() })
   const { values, set, outcome } = form
   const errors = outcome?.kind === 'fields' ? outcome.errors : {}
+  // BOOK-020: the picker offers up to any date's largest party; the chosen date's own settings below.
+  const source = { bookingHours: hours, maxPartySize }
+  const partyMax = widestPartyMax(source, today)
+  const day = values.date ? settingsOn(source, values.date) : null
+  const tooLarge = day !== null && values.partySize !== null && values.partySize > day.maxPartySize
+  const plan = depositPlanOn(deposit, values.date)
   // BOOK-010: only with room data (absent = BOOK-009 days and slots).
   const fits = schedule.room ? slotFits(schedule.room, values.partySize) : undefined
   const pickParty = (n: number) => {
@@ -96,7 +107,7 @@ export function BookingSlotForm({ token, maskedPhone, maxPartySize, retryUrl, to
       <p className="text-sm text-muted-foreground">
         {t('phoneLabel')} <span data-testid="booking-masked-phone" className="font-medium text-foreground tabular-nums">{maskedPhone}</span>
       </p>
-      <PartyPicker max={maxPartySize} value={values.partySize} onChange={pickParty} retryUrl={retryUrl} error={errors.partySize} />
+      <PartyPicker max={partyMax} errorMax={day?.maxPartySize} value={values.partySize} onChange={pickParty} retryUrl={retryUrl} error={errors.partySize} />
       <section className="space-y-2">
         <Heading title={t('date')} aside={t('picker.bookableUntil', { date: dayLabel(t, windowEnd(hours, today)) })} />
         <DayCalendar hours={hours} clock={clock} value={values.date} onChange={(d) => set('date', d)} fits={fits} />
@@ -104,15 +115,17 @@ export function BookingSlotForm({ token, maskedPhone, maxPartySize, retryUrl, to
       <section className="space-y-3">
         <Heading title={t('time')} aside={values.date ? dayLabel(t, values.date) : undefined} />
         {form.changedTime ? <TimesChanged time={form.changedTime} full={errors.time === 'full'} /> : null}
-        <SlotList hours={hours} clock={clock} date={values.date} value={values.time} onChange={(time) => set('time', time)} fits={fits} party={values.partySize} />
-        <TableTime minutes={hours.tableMinutes} />
+        <DateNote note={day?.note ?? null} />
+        {tooLarge && day ? <DateTooLarge max={day.maxPartySize} retryUrl={retryUrl} />
+          : <SlotList hours={hours} clock={clock} date={values.date} value={values.time} onChange={(time) => set('time', time)} fits={fits} party={values.partySize} />}
+        <TableTime minutes={day ? day.tableMinutes : hours.tableMinutes} />
       </section>
       <SlotTextFields name={values.name} notes={values.notes} errors={errors} onChange={(k, v) => set(k, v)} />
       {termsRequired ? <TermsBlock terms={hours.terms} accepted={values.accepted} onChange={(a) => set('accepted', a)} error={errors.acceptTerms} /> : null}
       <BookingFormNotice outcome={outcome} placed={termsRequired ? [...SLOT_FIELDS, 'acceptTerms'] : SLOT_FIELDS} />
-      <DepositTerms plan={deposit} />
-      <DepositLine plan={deposit} partySize={values.partySize} />
-      <SummaryBar values={values} missing={form.missing} submitting={form.submitting} preview={preview} deposit={deposit} />
+      <DepositTerms plan={plan} />
+      <DepositLine plan={plan} partySize={values.partySize} />
+      <SummaryBar values={values} missing={form.missing} submitting={form.submitting} preview={preview} deposit={plan} />
     </form>
   )
 }

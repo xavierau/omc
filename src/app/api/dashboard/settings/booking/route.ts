@@ -98,9 +98,14 @@ async function templatesAfterSave(restaurantId: string, config: BookingConfig): 
   }
 }
 
-/** R52: a deposit rule is switched on only onto an account that can take charges. */
+/** BOOK-020: the special dates whose own deposit rule is on. */
+const datesWithDeposit = (config: BookingConfig) => new Set((config.bookingHours?.special ?? []).filter((d) => d.deposit?.enabled).map((d) => d.date))
+
+/** R52: a deposit rule (BOOK-020: or a special date's) is switched on only onto an account that can take charges. */
 async function depositNeedsAccount(restaurantId: string, current: BookingConfig, next: BookingConfig): Promise<boolean> {
-  if (!next.deposit.enabled || current.deposit.enabled) return false
+  const before = datesWithDeposit(current)
+  const newDate = [...datesWithDeposit(next)].some((d) => !before.has(d))
+  if (!newDate && (!next.deposit.enabled || current.deposit.enabled)) return false
   return !isChargeable(await findPaymentAccountForRestaurant(restaurantId))
 }
 
