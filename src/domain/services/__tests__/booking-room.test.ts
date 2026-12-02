@@ -96,8 +96,8 @@ describe('roomFor: staff stops (spec AC-8, AC-9)', () => {
 
 describe('roomCheckFor: what the database function gets', () => {
   it('period key and range plus the limits', () => {
-    expect(roomCheckFor(LIMITED, DAY, '19:00')).toEqual({ periodKey: '晚市', periodFirst: '18:00', periodLast: '21:30', perSlot: 30, perMeal: 60 })
-    expect(roomCheckFor(BASE, DAY, '03:00')).toEqual({ periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null })
+    expect(roomCheckFor(LIMITED, DAY, '19:00')).toEqual({ periodKey: '晚市', periodFirst: '18:00', periodLast: '21:30', perSlot: 30, perMeal: 60, tableMinutes: null })
+    expect(roomCheckFor(BASE, DAY, '03:00')).toEqual({ periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null })
   })
 })
 

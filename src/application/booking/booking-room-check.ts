@@ -13,7 +13,17 @@
 import type { BookingRequest, NewBookingRequest } from '@/domain/entities/booking-request'
 import type { BookingRoomReader, BookingRoomStore } from '@/domain/ports/booking'
 import { suggestTimes, windowEnd, type BookingClock, type SuggestedTime } from '@/domain/services/booking-hours'
-import { fitsFor, roomCheckFor, roomFor, type RoomRefusal, type RoomRequest, type RoomState, type SlotFits } from '@/domain/services/booking-room'
+import {
+  fitsFor,
+  roomCheckFor,
+  roomFor,
+  roomWithoutReplaced,
+  type ReplacedSlot,
+  type RoomRefusal,
+  type RoomRequest,
+  type RoomState,
+  type SlotFits,
+} from '@/domain/services/booking-room'
 import type { BookingHours } from '@/domain/value-objects/booking-hours'
 
 export interface RoomContext {
@@ -42,14 +52,17 @@ function suggestionsIn(ctx: RoomContext, room: RoomState, req: RoomRequest): Sug
   return suggestTimes(ctx.hours, req.date, req.time, ctx.clock, 3, other)
 }
 
-/** Up to 3 times that fit the party now, the requested time excluded (spec AC-4, AC-6). */
-export async function fittingSuggestions(reader: BookingRoomReader, ctx: RoomContext, req: RoomRequest): Promise<SuggestedTime[]> {
-  return suggestionsIn(ctx, await readWindow(reader, ctx, req.date), req)
+/**
+ * Up to 3 times that fit the party now, the requested time excluded (spec AC-4, AC-6).
+ * BOOK-019: `replaced` = the booking a change request replaces (see `roomWithoutReplaced`).
+ */
+export async function fittingSuggestions(reader: BookingRoomReader, ctx: RoomContext, req: RoomRequest, replaced?: ReplacedSlot): Promise<SuggestedTime[]> {
+  return suggestionsIn(ctx, roomWithoutReplaced(ctx.hours, await readWindow(reader, ctx, req.date), replaced), req)
 }
 
 /** Spec AC-4: `full` + suggestions when the request does not fit now; null when it does. One room read (review P3-1). */
-export async function earlyFull(reader: BookingRoomReader, ctx: RoomContext, req: RoomRequest): Promise<FullRefusal | null> {
-  const room = await readWindow(reader, ctx, req.date)
+export async function earlyFull(reader: BookingRoomReader, ctx: RoomContext, req: RoomRequest, replaced?: ReplacedSlot): Promise<FullRefusal | null> {
+  const room = roomWithoutReplaced(ctx.hours, await readWindow(reader, ctx, req.date), replaced)
   const refusal = roomFor(ctx.hours, req, room)
   return refusal ? { errors: { time: 'full' }, suggestedTimes: suggestionsIn(ctx, room, req), refusal } : null
 }
@@ -75,12 +88,17 @@ export const suggestionParty = (raw: unknown): number => {
 export type InsertWithRoomResult = { ok: true; booking: BookingRequest } | { ok: false; full: FullRefusal }
 
 /** Spec AC-5: the atomic check-and-insert; a refusal becomes `full` + suggestions. */
-export async function insertWithRoom(store: BookingRoomStore, ctx: RoomContext, request: NewBookingRequest): Promise<InsertWithRoomResult> {
+export async function insertWithRoom(
+  store: BookingRoomStore,
+  ctx: RoomContext,
+  request: NewBookingRequest,
+  replaced?: ReplacedSlot
+): Promise<InsertWithRoomResult> {
   const check = roomCheckFor(ctx.hours, request.bookingDate, request.bookingTime)
   const result = await store.insertIfRoom(request, check)
   if (result.ok) return result
   const req = { date: request.bookingDate, time: request.bookingTime, partySize: request.partySize }
-  return { ok: false, full: { errors: { time: 'full' }, suggestedTimes: await fittingSuggestions(store, ctx, req), refusal: result.refusal } }
+  return { ok: false, full: { errors: { time: 'full' }, suggestedTimes: await fittingSuggestions(store, ctx, req, replaced), refusal: result.refusal } }
 }
 
 /** A party-size predicate over the window's counts and stops (availability). */

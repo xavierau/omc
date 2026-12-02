@@ -438,7 +438,7 @@ describe('R49 through the Stripe adapter: metadata is never a lookup key', () =>
     const { log, lines } = memoryLog()
     const victim = await ledger.insertWithDeposit(
       { restaurantId: 'rest-victim', memberId: null, phone: '+85291234567', name: 'v', partySize: 2, bookingDate: '2026-12-24', bookingTime: '19:00', notes: null, source: 'chat', campaignId: null, token: null },
-      { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null },
+      { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null },
       { id: 'dep-victim', providerCode: 'stripe', accountId: 'a', providerAccountId: 'acct_1VICTIM', amount: money(20000, 'HKD'), holdExpiresAt: new Date(NOW.getTime() + 1_800_000).toISOString(), linkTokenHash: 'f'.repeat(64) },
       null
     )

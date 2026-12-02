@@ -2,7 +2,8 @@
 
 /**
  * BOOK-009 S1.5–S1.6: the existing party-size max, now with the line diners
- * see above it, and the table time (shown only, never enforced).
+ * see above it, and the table time (BOOK-019: with a per-slot limit, a table
+ * counts as seated for this long).
  */
 import { useTranslations } from 'next-intl'
 import { Eye } from 'lucide-react'

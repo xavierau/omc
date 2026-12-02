@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-12-02",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1556,6 +1556,39 @@
             "booking",
             "frontend"
           ]
+        },
+        {
+          "id": "BOOK-018",
+          "title": "Close a late-payment deposit whose refund failed on a closed card (staff never see lapsed bookings)",
+          "description": "A deposit paid after its hold lapsed is refunded automatically (BOOK-014); when that refund fails on a closed card, the booking is lapsed and staff never see it, so BOOK-017's 'Refunded another way' cannot be reached. Give staff a way to see and close these deposits.",
+          "priority": "low",
+          "status": "planned",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "related": [
+            "kanban:BOOK-014",
+            "kanban:BOOK-017"
+          ]
+        },
+        {
+          "id": "BOOK-020",
+          "title": "Special dates with their own booking settings",
+          "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
+          "priority": "medium",
+          "status": "planned",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-009",
+            "kanban:BOOK-010"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-020-special-date-overrides"
+          ]
         }
       ]
     },
@@ -1701,6 +1734,28 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "BOOK-019",
+          "title": "Per-time-slot limit counts guests still seated when a dining time is set",
+          "description": "Owner 2026-12-02: with 每枱用餐時間 set, 每個時段最多 counts every guest still seated (booking time to booking time + dining time) on /b, the WhatsApp AI agent, PAP availability/create, suggestions, staff warnings and the staff calendar; 不限 keeps exact-time counting. Migration 099 mirrors the TS rule (seated-guests.ts) with a SQL/TS parity test.",
+          "priority": "high",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-010",
+            "kanban:BOOK-009",
+            "kanban:BOOK-020"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-019-seated-slot-limit",
+            "plans/2026-12-02-book-019-seated-slot-limit",
+            "artifacts/evidence/2026-12-02-book-019",
+            "artifacts/2026-12-02-book-019-handoff",
+            "reviews/2026-12-02-book-019-code-review"
+          ],
+          "status_note": "2026-12-02: PR #252 into develop (branch feature/book-019-seated-slot-limit); apply migration 099 after 098, before the app deploy. Local walk + SQL/TS parity green."
+        },
         {
           "id": "BOOK-017",
           "title": "Deposits: 'Refunded another way' when the provider can't refund a closed card",

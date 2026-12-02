@@ -14,7 +14,10 @@ const REPOS_DIR = path.join(process.cwd(), 'src/infrastructure/supabase/reposito
 const MIGRATION = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/097_booking_deposits.sql'), 'utf8')
 const read = (file: string) => fs.readFileSync(path.join(REPOS_DIR, file), 'utf8')
 // BOOK-017: 098 adds the failure-reason note and the refunded_elsewhere move.
-const RPC_MIGRATIONS = MIGRATION + fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/098_booking_deposit_refunded_elsewhere.sql'), 'utf8')
+// BOOK-019: 099 redefines insert_booking_request_if_room (p_table_minutes). Newest first, so a
+// redefined function's signature is read from its latest migration.
+const migration = (file: string) => fs.readFileSync(path.join(process.cwd(), 'supabase/migrations', file), 'utf8')
+const RPC_MIGRATIONS = migration('099_booking_seated_slot_limit.sql') + migration('098_booking_deposit_refunded_elsewhere.sql') + MIGRATION
 
 const CASES = [
   { table: 'booking_deposits', file: 'booking-deposit-repository.ts' },
@@ -58,7 +61,7 @@ describe('BOOK-014 schema contract: deposit repositories match migration 097', (
     expect(Object.keys(dep).filter((c) => !deposits.has(c))).toEqual([])
   })
 
-  it('every RPC the deposit repository calls exists in 097 / 098 with every argument name it passes', () => {
+  it('every RPC the deposit repository calls exists in 097 / 098 / 099 (newest definition) with every argument name it passes', () => {
     const source = read('booking-deposit-repository.ts')
     const calls = [...source.matchAll(/rpc(?:Deposits)?\(\s*'([a-z_]+)',\s*\{([^}]*)\}/g)]
     expect(calls.length).toBeGreaterThanOrEqual(8)
