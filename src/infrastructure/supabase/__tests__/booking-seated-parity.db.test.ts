@@ -7,9 +7,13 @@
  * must be identical: off-grid staff bookings, a stay crossing a meal boundary
  * and a stay reaching midnight included, with and without a dining time.
  *
+ * BOOK-023 (migration 104): a change request's original is off the slot and
+ * meal counts with 不限 too; the cases are at the end.
+ *
  * Gated behind `RUN_DB_TESTS=1`. The scratch database (every migration
- * 001..099, storage stubs; never DEV or prod) comes from
- * .claude-workspace/artifacts/evidence/2026-12-02-book-019/scratch-db.sh:
+ * 001..104, storage stubs; never DEV or prod) comes from
+ * .claude-workspace/artifacts/evidence/2026-12-02-book-019/scratch-db.sh
+ * (or the book-023 copy beside it, own container and port):
  *
  *   .claude-workspace/artifacts/evidence/2026-12-02-book-019/scratch-db.sh up
  *   RUN_DB_TESTS=1 PGPORT=55519 npx vitest run src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts
@@ -111,7 +115,7 @@ function sqlRefusals(rid: string, hours: BookingHours, asks: Ask[], exclude: str
 /** The same requests through the TS rule, on counts read by the real booking_guest_counts. */
 function tsRefusals(rid: string, hours: BookingHours, asks: Ask[], replaced: ReplacedSlot | null = null): Array<RoomRefusal | null> {
   const counts = JSON.parse(psql(asService(`SELECT public.booking_guest_counts('${rid}', '${DAY}', '${DAY}')`))) as GuestCounts
-  const room = roomWithoutReplaced(hours, { counts, stops: [] }, replaced)
+  const room = roomWithoutReplaced({ counts, stops: [] }, replaced)
   return asks.map(({ time, party }) => roomFor(hours, { date: DAY, time, partySize: party }, room))
 }
 
@@ -190,7 +194,7 @@ d('BOOK-019 migration 099: SQL/TS parity of the seated slot limit', () => {
     expect(refusals[asks.findIndex((a) => a.time === '23:45' && a.party === 1)]).toEqual({ kind: 'full', scope: 'slot', guests: 9, limit: 8 })
   })
 
-  it('a change request: with a dining time its original is off the count (SQL id = TS slot); with 不限 it still counts', () => {
+  it('a change request: its original is off the count (SQL id = TS slot), with a dining time and (BOOK-023) with 不限', () => {
     const rid = restaurant()
     seed(rid, [{ time: '12:00', party: 4 }])
     const original = psql(
@@ -203,9 +207,10 @@ d('BOOK-019 migration 099: SQL/TS parity of the seated slot limit', () => {
     // Moving the 12:30 table of 4 to 13:00 for 4: only 12:00×4 is still seated → fits (without the exclusion: 8 + 4 > 8).
     expect(seated[asks.findIndex((a) => a.time === '13:00' && a.party === 4)]).toBeNull()
     expect(sqlRefusals(rid, hoursWith(8, null, 90), [{ time: '13:00', party: 4 }])[0]).toEqual({ kind: 'full', scope: 'slot', guests: 8, limit: 8 })
-    // 不限: the exclusion is ignored, so a same-time change still counts its original (097 unchanged).
+    // 不限 (BOOK-023, migration 104): a same-time change no longer counts its original; a new party still does.
     const exact = expectParity(rid, hoursWith(8, null, null), asks, replaced)
-    expect(exact[asks.findIndex((a) => a.time === '12:30' && a.party === 5)]).toEqual({ kind: 'full', scope: 'slot', guests: 4, limit: 8 })
+    expect(exact[asks.findIndex((a) => a.time === '12:30' && a.party === 5)]).toBeNull()
+    expect(sqlRefusals(rid, hoursWith(8, null, null), [{ time: '12:30', party: 5 }])[0]).toEqual({ kind: 'full', scope: 'slot', guests: 4, limit: 8 })
   })
 
   it('random days: SQL and TS agree on every slot and party size, every dining time and none', () => {
@@ -319,4 +324,113 @@ d('BOOK-019 migration 099: the callers pass the dining time, atomically', () => 
       'table minutes must be positive'
     )
   })
+})
+
+d('BOOK-023 migration 104: a change request does not count its own original (不限 too)', () => {
+  /** A counted booking on DAY, returning its id (the original a change request replaces). */
+  const original = (rid: string, time: string, party: number, status: 'pending' | 'confirmed' = 'confirmed') =>
+    psql(
+      `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, decided_at)
+       VALUES ('${rid}', '+85290000009', 'original', ${party}, '${DAY}', '${time}', 'chat', '${status}', ${status === 'pending' ? 'NULL' : 'now()'}) RETURNING id`
+    ).split('\n')[0]
+  const replacing = (id: string, time: string, party: number) => ({ id, slot: { date: DAY, time, partySize: party } })
+
+  it('不限, slot limit 20: confirmed 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full', () => {
+    const rid = restaurant()
+    const id = original(rid, '18:00', 10)
+    const hours = hoursWith(20, null, null)
+    const change = expectParity(rid, hours, asksAt(ALL_DAY, [1, 10, 12, 20, 21]), replacing(id, '18:00', 10))
+    const asks = asksAt(ALL_DAY, [1, 10, 12, 20, 21])
+    expect(change[asks.findIndex((a) => a.time === '18:00' && a.party === 12)]).toBeNull()
+    expect(change[asks.findIndex((a) => a.time === '18:00' && a.party === 21)]).toEqual({ kind: 'full', scope: 'slot', guests: 0, limit: 20 })
+    const fresh = expectParity(rid, hours, [{ time: '18:00', party: 12 }])
+    expect(fresh[0]).toEqual({ kind: 'full', scope: 'slot', guests: 10, limit: 20 })
+  })
+
+  it('不限, meal limit 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full', () => {
+    const rid = restaurant()
+    const id = original(rid, '18:00', 10)
+    const hours = hoursWith(null, 20, null)
+    const asks = asksAt(['18:00', '19:00'], [12])
+    expect(expectParity(rid, hours, asks, replacing(id, '18:00', 10))).toEqual([null, null])
+    const full = { kind: 'full', scope: 'meal', guests: 10, limit: 20 }
+    expect(expectParity(rid, hours, asks)).toEqual([full, full])
+  })
+
+  it('不限: every other booking still counts (original 18:00×10 + 8 others; slot 20)', () => {
+    const rid = restaurant()
+    seed(rid, [{ time: '18:00', party: 5 }, { time: '18:00', party: 3, status: 'pending' }, { time: '18:00', party: 9, status: 'declined' }])
+    const id = original(rid, '18:00', 10)
+    const refusals = expectParity(rid, hoursWith(20, 30, null), asksAt(['18:00'], [12, 13]), replacing(id, '18:00', 10))
+    expect(refusals).toEqual([null, { kind: 'full', scope: 'slot', guests: 8, limit: 20 }])
+  })
+
+  it('with a dining time and a meal limit, the meal sum leaves the original out too (TS did since 099)', () => {
+    const rid = restaurant()
+    seed(rid, [{ time: '17:00', party: 6 }])
+    const id = original(rid, '18:00', 10)
+    const hours = hoursWith(null, 20, 90)
+    const asks = asksAt(['18:00', '19:30'], [12, 15])
+    // Meal 晚市: 6 others + the change; 6 + 12 fits, 6 + 15 does not.
+    const full = { kind: 'full', scope: 'meal', guests: 6, limit: 20 }
+    expect(expectParity(rid, hours, asks, replacing(id, '18:00', 10))).toEqual([null, full, null, full])
+  })
+
+  it('insert_booking_request_if_room under 不限 leaves the row\'s replaces_booking_id out; a new row is refused', () => {
+    const rid = restaurant()
+    const id = original(rid, '18:00', 10)
+    const row = (extra: Record<string, unknown>) =>
+      JSON.stringify({ restaurant_id: rid, member_id: null, phone: '+85291234567', name: 'x', party_size: 12, booking_date: DAY, booking_time: '18:00', notes: null, source: 'agent', campaign_id: null, token: null, ...extra })
+    const call = (r: string) =>
+      `SELECT public.insert_booking_request_if_room(p_row => '${r}'::jsonb, p_period_key => '晚市', p_period_first => '16:00', ` +
+      `p_period_last => '23:45', p_slot_limit => 20, p_meal_limit => 20)`
+    expect(JSON.parse(psql(asService(call(row({})))))).toEqual({ ok: false, refusal: { kind: 'full', scope: 'slot', guests: 10, limit: 20 } })
+    expect(JSON.parse(psql(asService(call(row({ replaces_booking_id: id }))))).ok).toBe(true)
+  })
+
+  it('promote_agent_booking_with_room under 不限 passes the candidate\'s replaces_booking_id', () => {
+    const rid = restaurant()
+    const id = original(rid, '18:00', 10)
+    const phone = '+85291114444'
+    const add = (code: string, replaces: string | null) =>
+      psql(
+        `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, confirm_code, verify_expires_at, replaces_booking_id)
+         VALUES ('${rid}', '${phone}', 'pap', 12, '${DAY}', '18:00', 'agent', 'unverified', '${code}', now() + interval '30 minutes', ${replaces ? `'${replaces}'` : 'NULL'}) RETURNING id`
+      ).split('\n')[0]
+    const change = add('K7PX3M', id)
+    const room = `{"period_key": "晚市", "period_first": "16:00", "period_last": "23:45", "slot_limit": 20, "meal_limit": null, "table_minutes": null}`
+    const rows = psql(
+      asService(
+        `SELECT status || ':' || coalesce(decline_reason, '') FROM public.promote_agent_booking_with_room(` +
+          `'${rid}', '${phone}', ARRAY['K7PX3M'], 'wamid.3', now(), 3, '{"${change}": ${room}}'::jsonb)`
+      )
+    )
+    expect(rows).toBe('pending:')
+  })
+
+  it('random days with a change request: SQL and TS agree on every slot and party size, every dining time and none', () => {
+    const minute = fc.integer({ min: 0, max: 24 * 60 - 1 })
+    const day = fc.array(
+      fc.record({ m: minute, party: fc.integer({ min: 1, max: 8 }), status: fc.constantFrom<Status>('pending', 'confirmed', 'declined') }),
+      { maxLength: 12 }
+    )
+    fc.assert(
+      fc.property(
+        day,
+        fc.record({ m: minute, party: fc.integer({ min: 1, max: 12 }), status: fc.constantFrom<'pending' | 'confirmed'>('pending', 'confirmed') }),
+        fc.constantFrom<TableMinutes | null>(null, 90, 120, 150, 180),
+        fc.integer({ min: 4, max: 20 }),
+        fc.option(fc.integer({ min: 8, max: 40 })),
+        (rows, orig, tableMinutes, perSlot, perMeal) => {
+          const rid = restaurant()
+          seed(rid, rows.map((r) => ({ time: hhmm(r.m), party: r.party, status: r.status })))
+          const id = original(rid, hhmm(orig.m), orig.party, orig.status)
+          const times = [...ALL_DAY, ...rows.map((r) => hhmm(r.m)), hhmm(orig.m)]
+          expectParity(rid, hoursWith(perSlot, perMeal, tableMinutes), asksAt(times, [1, 3, 6, 12]), replacing(id, hhmm(orig.m), orig.party))
+          psql(`DELETE FROM restaurants WHERE id = '${created.pop()}'`)
+        }
+      ),
+      { numRuns: 40 }
+    )
+  }, 180_000)
 })

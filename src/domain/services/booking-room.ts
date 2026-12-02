@@ -160,14 +160,14 @@ export interface ReplacedSlot {
 }
 
 /**
- * BOOK-019: the room a change request is checked in. With a dining time set,
- * the booking it replaces comes off the counts: it is seated over its whole
- * stay and would otherwise count against its own move (migration 099 leaves
- * `replaces_booking_id` out the same way). With 不限 the counts stay as they
- * were before BOOK-019 (the original counts at its own time).
+ * BOOK-019, BOOK-023: the room a change request is checked in. The booking it
+ * replaces comes off the counts (slot and meal), with a dining time or 不限:
+ * confirming the change cancels it, so it would otherwise count against its
+ * own move (migration 104 leaves `replaces_booking_id` out the same way).
+ * Every other booking still counts.
  */
-export function roomWithoutReplaced(hours: BookingHours, room: RoomState, replaced: ReplacedSlot | null | undefined): RoomState {
-  if (!replaced || hours.tableMinutes === null) return room
+export function roomWithoutReplaced(room: RoomState, replaced: ReplacedSlot | null | undefined): RoomState {
+  if (!replaced) return room
   const time = replaced.time.slice(0, 5)
   const day = { ...(room.counts[replaced.date] ?? {}) }
   day[time] = Math.max(0, (day[time] ?? 0) - replaced.partySize)
