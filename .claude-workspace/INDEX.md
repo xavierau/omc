@@ -13,6 +13,7 @@ no artifact files were lost._
 ### Specs
 - [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
 - [2026-12-02-book-020-special-date-overrides](specs/2026-12-02-book-020-special-date-overrides.md) — BOOK-020 PRD: special dates with their own booking settings (main)
+- [2026-12-02-book-016-link-existing-stripe](specs/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016: link an existing Stripe account, AC-1..AC-5 (main)
 - [2026-11-27-book-014-booking-deposits](specs/2026-11-27-book-014-booking-deposits.md) — BOOK-014 PRD: booking deposits, Stripe Connect Standard behind a provider port (main)
 - [2026-09-10-int-001-member-creation-api](specs/2026-09-10-int-001-member-creation-api.md) — INT-001 member API + webhook PRD rev2 (product-manager)
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
@@ -39,6 +40,7 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-02-book-016-link-existing-stripe](threats/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016 addendum: APPROVED, R71–R75 (main)
 - [2026-11-29-book-017-refunded-another-way](threats/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 addendum: APPROVED, R67–R70 (main)
 - [2026-11-27-book-014-booking-deposits](threats/2026-11-27-book-014-booking-deposits.md) — BOOK-014: CONDITIONAL, R47–R66 (main)
 - [2026-11-19-agent-booking-poppy](threats/2026-11-19-agent-booking-poppy.md) — BOOK-003: CONDITIONAL, R31–R46 (main)
@@ -67,6 +69,7 @@ no artifact files were lost._
 
 ### Reviews
 - [2026-12-02-book-019-code-review](reviews/2026-12-02-book-019-code-review.md) — BOOK-019 /code-review: 8 findings, 5 fixed, change-request exclusion (dev)
+- [2026-12-02-book-016-code-review](reviews/2026-12-02-book-016-code-review.md) — BOOK-016 /code-review high: 10 findings, 6 fixed (dev)
 - [2026-11-29-book-014-w6cd-refund-review](reviews/2026-11-29-book-014-w6cd-refund-review.md) — PR #237 W6c+W6d refund money-path review: FAIL/CONDITIONAL, 3 important (list refusal stuck refund_pending, idempotent replay settles a failed refund refunded, partial dashboard refund adopted), 2 nits (verifier)
 - [2026-11-29-book-014-w6e-rereview](reviews/2026-11-29-book-014-w6e-rereview.md) — PR #237 W6e re-review of the refund fixes: FAIL/CONDITIONAL; I-1, I-2, N-2 and decline coverage fixed, N-1 fixed (409 was already unavailable), I-3 partial: a total split over several dashboard refunds is adopted with one recorded (I-4) (verifier)
 - [2026-11-26-book-013-r3-re-review](reviews/2026-11-26-book-013-r3-re-review.md) — PR #235 r3 re-review: APPROVED, R1/R2/R3/R7/R8 hold, 1 nit (verifier)
@@ -135,6 +138,8 @@ no artifact files were lost._
 
 ### Artifacts
 - [2026-12-02-book-019-handoff](artifacts/2026-12-02-book-019-handoff.md) — BOOK-019 dev handoff: seated slot limit, migration 099, walk + parity (dev)
+- [2026-12-02-book-016-link-existing-stripe-impl](artifacts/2026-12-02-book-016-link-existing-stripe-impl.md) — BOOK-016 impl, PR #250 (dev)
+- [2026-12-02-book-016-handoff](artifacts/2026-12-02-book-016-handoff.md) — BOOK-016 handoff; real Stripe walk deferred by owner (dev)
 - [2026-11-27-book-013-phone-optional-impl](artifacts/2026-11-27-book-013-phone-optional-impl.md) — BOOK-013 decision 9: phone optional for staff bookings (096) + N1, PR #236 (dev)
 - [2026-11-27-book-013-phone-optional-handoff](artifacts/2026-11-27-book-013-phone-optional-handoff.md) — BOOK-013 decision 9 handoff: AC-1..AC-4 pass, PR #236 open (dev)
 - [2026-11-27-book-013-phone-optional-r2-handoff](artifacts/2026-11-27-book-013-phone-optional-r2-handoff.md) — BOOK-013 AC-26: no manual member link without a phone, PR #236 (dev)

@@ -35,3 +35,15 @@ export function parseStripeSettings(env: Record<string, string | undefined>): St
   if (!webhookSecret.startsWith('whsec_')) throw new StripeConfigError('STRIPE_WEBHOOK_SECRET is not a webhook signing secret')
   return { secretKey, webhookSecret, mode }
 }
+
+/**
+ * BOOK-016: the Connect OAuth client id (ca_…) for linking existing Standard accounts, from
+ * STRIPE_CONNECT_CLIENT_ID. Optional: without it (or with a malformed one) the rest of Stripe works and
+ * only "Link my existing Stripe account" answers unavailable. Not secret, but still named only.
+ */
+const CLIENT_ID = /^ca_[A-Za-z0-9]+$/
+
+export function parseConnectClientId(env: Record<string, string | undefined>): string | null {
+  const id = env.STRIPE_CONNECT_CLIENT_ID?.trim() ?? ''
+  return CLIENT_ID.test(id) ? id : null
+}

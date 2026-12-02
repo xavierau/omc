@@ -2074,13 +2074,22 @@
         "action_needed": "需要處理",
         "disconnected": "已中斷連接"
       },
-      "connect": "連接 Stripe",
+      "connect": "建立 Stripe 帳戶",
+      "link": "連結現有的 Stripe 帳戶",
       "continue": "繼續設定",
       "opening": "正在開啟 Stripe…",
       "loading": "正在檢查 Stripe…",
       "adminOnly": "只有管理員可以連接收款帳戶。",
       "loadFailed": "未能載入收款帳戶。",
       "connectFailed": "未能連接 Stripe，請再試一次。",
+      "linked": "已連結 Stripe 帳戶",
+      "linkError": {
+        "unavailable": "Stripe 暫時未能使用，請稍後再試。",
+        "failed": "未能連結，請再試一次。",
+        "expired": "此連結已過期，請重新開始。",
+        "currency": "此 Stripe 帳戶不是使用港幣（HKD）。",
+        "taken": "此 Stripe 帳戶已連接到另一間餐廳。"
+      },
       "reason": {
         "past_due": "Stripe 需要你補充資料，帳戶才可以收款。",
         "rejected": "Stripe 拒絕了此帳戶，請查看你的 Stripe 後台。",

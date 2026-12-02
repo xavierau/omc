@@ -83,7 +83,9 @@ export interface TestGatewayOptions {
   now?: () => Date
 }
 
-type FailableOp = 'createHostedPayment' | 'refund' | 'expireHostedPayment' | 'createAccount' | 'confirmFullyRefunded' | 'getRefundStatus' | 'listRefunds'
+type FailableOp =
+  | 'createHostedPayment' | 'refund' | 'expireHostedPayment' | 'createAccount' | 'confirmFullyRefunded' | 'getRefundStatus' | 'listRefunds'
+  | 'linkAuthorizationUrl' | 'completeLink' | 'revokeLink'
 
 export class TestPaymentGateway implements PaymentGatewayPort {
   readonly code = 'test' as const
@@ -95,8 +97,14 @@ export class TestPaymentGateway implements PaymentGatewayPort {
   readonly refunds = new Map<string, TestRefund>()
   readonly calls: Record<FailableOp | 'getAccountStatus', number> = {
     createHostedPayment: 0, refund: 0, expireHostedPayment: 0, createAccount: 0, getAccountStatus: 0, confirmFullyRefunded: 0,
-    getRefundStatus: 0, listRefunds: 0,
+    getRefundStatus: 0, listRefunds: 0, linkAuthorizationUrl: 0, completeLink: 0, revokeLink: 0,
   }
+  /** BOOK-016: link codes the provider issued, by code → account (kept after use to model a reuse). */
+  private readonly linkCodes = new Map<string, string>()
+  /** BOOK-016: codes already traded once (a second trade revokes the link, as Stripe does). */
+  private readonly usedLinkCodes = new Set<string>()
+  /** BOOK-016: accounts whose link to the platform was revoked. */
+  readonly revokedLinks = new Set<string>()
   /** The next refund settles as this (a real provider can answer pending, then settle by webhook). */
   refundOutcome: TestRefundStatus = 'succeeded'
   /** BOOK-017: why a refund created failed (refundOutcome 'failed') failed. */
@@ -157,6 +165,43 @@ export class TestPaymentGateway implements PaymentGatewayPort {
     const status = this.accounts.get(accountRef)
     if (!status) throw new PaymentGatewayError('not_found', 'test account not found')
     return { ...status }
+  }
+
+  // ---- BOOK-016: linking an existing account --------------------------------
+
+  async linkAuthorizationUrl({ state, redirectUrl }: { state: string; redirectUrl: string }): Promise<{ url: string }> {
+    this.maybeFail('linkAuthorizationUrl')
+    const q = new URLSearchParams({ state, redirect_uri: redirectUrl })
+    return { url: `https://${TEST_PAY_HOST}/oauth/authorize?${q}` }
+  }
+
+  async completeLink({ code }: { code: string }): Promise<{ accountRef: string }> {
+    this.maybeFail('completeLink')
+    const accountRef = this.linkCodes.get(code)
+    if (!accountRef) throw new PaymentGatewayError('rejected', 'test invalid_grant')
+    if (this.usedLinkCodes.has(code)) {
+      this.revokedLinks.add(accountRef)
+      throw new PaymentGatewayError('rejected', 'test invalid_grant')
+    }
+    this.usedLinkCodes.add(code)
+    return { accountRef }
+  }
+
+  async revokeLink({ accountRef }: { accountRef: string }): Promise<void> {
+    this.maybeFail('revokeLink')
+    this.revokedLinks.add(accountRef)
+  }
+
+  /**
+   * Simulator: the admin signs in at the provider and approves the platform for `accountRef` (an
+   * existing account; created with `status` when new). Returns the one-time code the redirect carries.
+   */
+  approveLink(accountRef: string, status: Partial<ProviderAccountStatus> = {}): string {
+    if (!this.accounts.has(accountRef)) this.addAccount(accountRef, status)
+    const code = this.nextId('ac_test')
+    this.linkCodes.set(code, accountRef)
+    this.revokedLinks.delete(accountRef)
+    return code
   }
 
   async createHostedPayment(request: HostedPaymentRequest): Promise<HostedPayment> {

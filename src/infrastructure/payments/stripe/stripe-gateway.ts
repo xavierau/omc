@@ -28,7 +28,7 @@ import {
   type WebhookRequest,
 } from '@/domain/ports/payment-gateway'
 import { money } from '@/domain/value-objects/money'
-import { parseStripeSettings, type StripeSettings } from './stripe-config'
+import { parseConnectClientId, parseStripeSettings, type StripeSettings } from './stripe-config'
 import { normalizeStripeEvent, stripeAccountStatus } from './stripe-events'
 
 /** Hosted Checkout lives on this host only (R62). */
@@ -39,6 +39,8 @@ const SESSION_MIN_MS = 30 * 60_000 + 60_000
 const SESSION_MAX_MS = 24 * 60 * 60_000 - 60_000
 
 export interface StripeGatewayOptions extends StripeSettings {
+  /** BOOK-016: the Connect OAuth client id; null/absent = linking an existing account is unavailable. */
+  connectClientId?: string | null
   /** Tests pass a stubbed HTTP client; production uses the SDK's Node client. */
   httpClient?: Stripe.HttpClient
   now?: () => Date
@@ -140,6 +142,36 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
       return stripeAccountStatus(await call('accounts.retrieve', () => stripe.accounts.retrieve(accountRef)))
     },
 
+    /**
+     * BOOK-016: Connect OAuth for Standard accounts (docs.stripe.com/connect/oauth-standard-accounts,
+     * docs.stripe.com/connect/oauth-reference): scope read_write, our state, the registered redirect URI.
+     * No stripe_user[...] prefill: nothing about the restaurant is sent.
+     */
+    async linkAuthorizationUrl({ state, redirectUrl }) {
+      const clientId = options.connectClientId ?? null
+      if (!clientId) throw new PaymentGatewayError('unavailable', 'stripe connect client id not set')
+      const url = stripe.oauth.authorizeUrl({ response_type: 'code', client_id: clientId, scope: 'read_write', state, redirect_uri: redirectUrl })
+      return { url }
+    },
+
+    /**
+     * POST connect.stripe.com/oauth/token with the platform key. Only stripe_user_id is read; the access
+     * and refresh tokens in the answer are dropped here and never stored or logged (R74): direct charges
+     * use the platform key with the Stripe-Account header.
+     */
+    async completeLink({ code }) {
+      const token = await call('oauth.token', () => stripe.oauth.token({ grant_type: 'authorization_code', code }))
+      const accountRef = token.stripe_user_id
+      if (typeof accountRef !== 'string' || !accountRef.startsWith('acct_')) throw new PaymentGatewayError('rejected', 'stripe oauth.token no account')
+      return { accountRef }
+    },
+
+    async revokeLink({ accountRef }) {
+      const clientId = options.connectClientId ?? null
+      if (!clientId) throw new PaymentGatewayError('unavailable', 'stripe connect client id not set')
+      await call('oauth.deauthorize', () => stripe.oauth.deauthorize({ client_id: clientId, stripe_user_id: accountRef }))
+    },
+
     async createHostedPayment(request: HostedPaymentRequest): Promise<HostedPayment> {
       const session = await call('checkout.sessions.create', () =>
         stripe.checkout.sessions.create(
@@ -238,7 +270,10 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
   }
 }
 
-/** The production adapter: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_MODE from the environment (throws if unusable). */
+/**
+ * The production adapter: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_MODE from the environment (throws if unusable);
+ * BOOK-016: STRIPE_CONNECT_CLIENT_ID when set.
+ */
 export function stripeGatewayFromEnv(env: Record<string, string | undefined> = process.env): PaymentGatewayPort {
-  return createStripeGateway(parseStripeSettings(env))
+  return createStripeGateway({ ...parseStripeSettings(env), connectClientId: parseConnectClientId(env) })
 }
