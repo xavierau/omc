@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { EMPTY_BOOKING_HOURS, hoursOn, resolveBookingHours, type BookingHours, type SpecialBookingDate } from '@/domain/value-objects/booking-hours'
 import { DEPOSIT_RULE_OFF, type DepositRule } from '@/domain/value-objects/deposit-rule'
-import { depositRuleOn, maxPartySizeOn, noteTextOn, settingsOn, widestPartyMax, datedDepositRules } from '../special-date-settings'
+import { depositRuleOn, maxPartySizeOn, settingsOn, widestPartyMax, datedDepositRules } from '../special-date-settings'
 import { checkSlot, slotsFor, suggestTimes } from '../booking-hours'
 import { availableTimes, fitsFor, roomCheckFor, roomFor, type RoomState } from '../booking-room'
 import { capacityBadge, capacityDay } from '../booking-capacity'
@@ -92,18 +92,23 @@ describe('AC-1 settingsOn: set → override, blank → normal', () => {
     const off = { ...CONFIG, bookingHours: { ...HOURS, scheduleEnabled: false } }
     expect(settingsOn(off, XMAS).maxPartySize).toBe(10)
     expect(depositRuleOn(off, XMAS)).toBe(RULE)
-    expect(noteTextOn(off, XMAS, 'en')).toBe('')
+    expect(settingsOn(off, XMAS).note).toBeNull()
   })
 
   it('helpers: date deposit, largest party, note text, widest party, dated rules', () => {
     expect(depositRuleOn(CONFIG, XMAS).amount).toBe(200)
     expect(depositRuleOn({ ...CONFIG, deposit: undefined }, NORMAL)).toEqual(DEPOSIT_RULE_OFF)
     expect(maxPartySizeOn(CONFIG, XMAS)).toBe(6)
-    expect(noteTextOn(CONFIG, XMAS, 'zh_hk')).toBe('聖誕套餐 $888/位')
+    expect(settingsOn(CONFIG, XMAS).note?.zh_hk).toBe('聖誕套餐 $888/位')
     expect(widestPartyMax(CONFIG, CLOCK.today)).toBe(10)
     const big = { ...CONFIG, bookingHours: { ...HOURS, special: [{ ...XMAS_DATE, maxPartySize: 30 }] } }
     expect(widestPartyMax(big, CLOCK.today)).toBe(30)
     expect(widestPartyMax(big, '2026-12-25')).toBe(10)
+    // Review F6: diners' bound counts only dates they can book now (window 30 days); staff's counts every later date.
+    const later = { ...CONFIG, bookingHours: { ...HOURS, special: [{ ...XMAS_DATE, date: '2027-03-01', maxPartySize: 40 }] } }
+    expect(widestPartyMax(later, CLOCK.today, { window: true })).toBe(10)
+    expect(widestPartyMax(later, CLOCK.today)).toBe(40)
+    expect(widestPartyMax(big, CLOCK.today, { window: true })).toBe(30)
     expect(datedDepositRules(CONFIG, CLOCK.today)).toEqual([{ date: XMAS, rule: depositRuleOn(CONFIG, XMAS) }])
   })
 

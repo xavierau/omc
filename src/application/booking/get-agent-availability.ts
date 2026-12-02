@@ -96,7 +96,7 @@ export function parseAvailabilityQuery(
   const days = query.days === null || query.days === '' ? 'required' : wholeNumber(query.days, 1, availabilityMaxDays(schedule))
   if (typeof days === 'string') errors.days = days
   // BOOK-020: any date's largest party passes here; a date that cannot take it lists no times.
-  const party = query.partySize === null ? 1 : wholeNumber(query.partySize, 1, widestPartyMax(limits.config, limits.today))
+  const party = query.partySize === null ? 1 : wholeNumber(query.partySize, 1, widestPartyMax(limits.config, limits.today, { window: true }))
   if (typeof party === 'string') errors.party_size = party
   if (Object.keys(errors).length > 0 || typeof days === 'string' || typeof party === 'string') return { ok: false, errors }
   return { ok: true, from: query.from as string, days, partySize: party }

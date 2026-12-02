@@ -6,7 +6,7 @@
  * under `bookingHours.special.<date>.<field>`.
  */
 import type { SpecialBookingDate, SpecialDateDeposit, TableMinutes } from '@/domain/value-objects/booking-hours'
-import type { DepositMode } from '@/domain/value-objects/deposit-rule'
+import { DEPOSIT_MAX_WHOLE, DEPOSIT_PARTY_MAX, DEPOSIT_PARTY_MIN, type DepositMode } from '@/domain/value-objects/deposit-rule'
 
 export type OverrideField = 'seatings' | 'tableMinutes' | 'limits.perSlot' | 'limits.perMeal' | 'maxPartySize' | 'note.zh_hk' | 'note.en' | 'deposit'
 
@@ -50,7 +50,14 @@ const NEW_DEPOSIT: SpecialDateDeposit = { enabled: true, mode: 'per_guest', amou
 export function withDepositKind(s: SpecialBookingDate, kind: DepositKind): SpecialBookingDate {
   if (kind === 'normal') return setOrDrop(s, 'deposit', undefined)
   const base = s.deposit ?? NEW_DEPOSIT
-  return setOrDrop(s, 'deposit', kind === 'off' ? { ...base, enabled: false } : { ...base, enabled: true })
+  return setOrDrop(s, 'deposit', kind === 'off' ? offDeposit(base) : { ...base, enabled: true })
+}
+
+/** An off rule hides amount and from-party-size, so it carries only values the save accepts (else 0 and 1). */
+function offDeposit(base: SpecialDateDeposit): SpecialDateDeposit {
+  const amount = Number.isInteger(base.amount) && base.amount >= 0 && base.amount <= DEPOSIT_MAX_WHOLE ? base.amount : 0
+  const from = Number.isInteger(base.fromPartySize) && base.fromPartySize >= DEPOSIT_PARTY_MIN && base.fromPartySize <= DEPOSIT_PARTY_MAX
+  return { enabled: false, mode: base.mode, amount, fromPartySize: from ? base.fromPartySize : 1 }
 }
 
 export function withDeposit(s: SpecialBookingDate, patch: { mode?: DepositMode; amount?: string; fromPartySize?: string }): SpecialBookingDate {

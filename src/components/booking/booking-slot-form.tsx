@@ -83,7 +83,7 @@ export function BookingSlotForm({ token, maskedPhone, maxPartySize, retryUrl, to
   const errors = outcome?.kind === 'fields' ? outcome.errors : {}
   // BOOK-020: the picker offers up to any date's largest party; the chosen date's own settings below.
   const source = { bookingHours: hours, maxPartySize }
-  const partyMax = widestPartyMax(source, today)
+  const partyMax = widestPartyMax(source, today, { window: true })
   const day = values.date ? settingsOn(source, values.date) : null
   const tooLarge = day !== null && values.partySize !== null && values.partySize > day.maxPartySize
   const plan = depositPlanOn(deposit, values.date)
@@ -125,7 +125,7 @@ export function BookingSlotForm({ token, maskedPhone, maxPartySize, retryUrl, to
       <BookingFormNotice outcome={outcome} placed={termsRequired ? [...SLOT_FIELDS, 'acceptTerms'] : SLOT_FIELDS} />
       <DepositTerms plan={plan} />
       <DepositLine plan={tooLarge ? null : plan} partySize={values.partySize} />
-      <SummaryBar values={values} missing={form.missing} submitting={form.submitting} preview={preview} deposit={plan} />
+      <SummaryBar values={values} missing={tooLarge ? 'party' : form.missing} submitting={form.submitting} preview={preview} deposit={tooLarge ? null : plan} />
     </form>
   )
 }

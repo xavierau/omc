@@ -18,7 +18,6 @@ import {
   seatingsOn,
   specialDateOf,
   type BookingHours,
-  type BookingHoursLanguage,
   type BookingPeriod,
   type SpecialBookingDate,
   type SpecialDateNote,
@@ -26,7 +25,7 @@ import {
 } from '@/domain/value-objects/booking-hours'
 import { limitsOf, type BookingLimits } from '@/domain/value-objects/booking-limits'
 import { DEPOSIT_RULE_OFF, type DepositRule } from '@/domain/value-objects/deposit-rule'
-import { periodsOn } from './booking-hours'
+import { periodsOn, windowEnd } from './booking-hours'
 
 /** What the resolver reads from a restaurant's booking config. */
 export interface DateSettingsSource {
@@ -89,19 +88,18 @@ export const depositRuleOn = (config: DateSettingsSource, date: string): Deposit
 /** Spec AC-4: the largest party on `date`. */
 export const maxPartySizeOn = (config: DateSettingsSource, date: string): number => settingsOn(config, date).maxPartySize
 
-/** The guest note on `date` in `lang`, '' when none. */
-export function noteTextOn(config: DateSettingsSource, date: string, lang: BookingHoursLanguage): string {
-  return settingsOn(config, date).note?.[lang] ?? ''
-}
-
 /**
- * The largest party any date in the window allows (the normal one or a
- * special date's): a party form or schema bound that never refuses a party a
- * date takes; the per-date check stays the authority.
+ * The largest party any date from `from` allows (the normal one or a special
+ * date's): a party form or schema bound that never refuses a party a date
+ * takes; the per-date check stays the authority. `window`: only dates diners
+ * can book now (to the window end); staff book beyond it.
  */
-export function widestPartyMax(config: DateSettingsSource, from?: string): number {
+export function widestPartyMax(config: DateSettingsSource, from?: string, opts: { window?: boolean } = {}): number {
   const schedule = activeSchedule(config.bookingHours)
-  const dates = schedule ? schedule.special.filter((s) => s.periods.length > 0 && (from === undefined || s.date >= from)) : []
+  const last = schedule && opts.window && from ? windowEnd(schedule, from) : null
+  const dates = schedule
+    ? schedule.special.filter((s) => s.periods.length > 0 && (from === undefined || s.date >= from) && (last === null || s.date <= last))
+    : []
   return Math.max(config.maxPartySize, ...dates.map((s) => s.maxPartySize ?? 0))
 }
 

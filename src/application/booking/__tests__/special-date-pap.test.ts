@@ -156,6 +156,9 @@ describe('poppy.json and openapi.json state the date deposit', () => {
     })
     expect(doc.info.description).toContain(`Deposit: Deposit HK$100 per guest for 2 or more. No refunds.. On ${D}: Deposit HK$200 per guest`)
     expect(doc.paths['/bookings'].post.requestBody.content['application/json'].schema.properties.party_size.maximum).toBe(6)
+    // Review F3: the booking rules state the normal largest party, not the date's.
+    expect(JSON.stringify(doc)).toContain('days ahead, up to 4 people.')
+    expect(JSON.stringify(doc)).not.toContain('days ahead, up to 6 people.')
     expect(doc.components.schemas.Availability?.properties.dates.items.properties.note).toBeDefined()
   })
 

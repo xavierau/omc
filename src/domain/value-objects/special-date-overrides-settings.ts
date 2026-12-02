@@ -25,7 +25,6 @@ import {
 import { isGuestLimit, NO_LIMITS, type BookingLimits } from './booking-limits'
 import { validateDepositRule } from './deposit-rule'
 
-const OVERRIDE_FIELDS = ['seatings', 'tableMinutes', 'limits', 'maxPartySize', 'note', 'deposit']
 const asRecord = (raw: unknown) => (raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null)
 const blank = (v: unknown) => v === undefined || v === null || v === ''
 
@@ -69,7 +68,7 @@ function parseLimits(raw: unknown, ctx: OverrideContext): { limits?: BookingLimi
   const slot = limits.perSlot ?? normal.perSlot
   const meal = limits.perMeal ?? normal.perMeal
   if ((limits.perSlot !== null || limits.perMeal !== null) && slot !== null && meal !== null && slot > meal) {
-    ctx.report('limits.perSlot', 'above_meal')
+    ctx.report(limits.perSlot === null ? 'limits.perMeal' : 'limits.perSlot', 'above_meal')
   }
   return limits.perSlot === null && limits.perMeal === null ? {} : { limits }
 }
@@ -127,5 +126,3 @@ export function parseSpecialDateOverrides(s: Record<string, unknown>, ctx: Overr
   }
 }
 
-/** The keys a special date may carry besides date, label and periods. */
-export const SPECIAL_OVERRIDE_FIELDS: readonly string[] = OVERRIDE_FIELDS

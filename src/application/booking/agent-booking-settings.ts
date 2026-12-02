@@ -187,8 +187,9 @@ export async function agentOpenApiFor(
   return buildAgentBookingOpenApi({
     restaurantName: name,
     apiBaseUrl,
-    // BOOK-020: the schema bound takes any date's largest party; the per-date check stays the authority.
-    maxPartySize: widestPartyMax(tenant, today),
+    maxPartySize: tenant.maxPartySize,
+    // BOOK-020: the schema bound takes any bookable date's largest party; the per-date check stays the authority.
+    partyBound: widestPartyMax(tenant, today, { window: true }),
     statement: buildCollectionStatement(name, deps.privacyUrl),
     booking: hours ? { hours, today: hongKongToday(deps.now()) } : null,
     deposit: await documentDeposit(deps.accounts, tenant.restaurantId, tenant, name, today),

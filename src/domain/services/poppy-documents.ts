@@ -114,7 +114,10 @@ export interface AgentOpenApiInput {
   restaurantName: string
   /** https://app/api/poppy/{publicId} */
   apiBaseUrl: string
+  /** The normal largest party (the booking rules state it). */
   maxPartySize: number
+  /** BOOK-020: the party_size schema bound when a bookable special date allows more; default maxPartySize. */
+  partyBound?: number
   statement: CollectionStatement
   /** BOOK-009: the restaurant's booking hours and Hong Kong today; absent or null = the pre-BOOK-009 document. */
   booking?: AgentOpenApiBooking | null
@@ -276,7 +279,7 @@ function createBookingOperation(input: AgentOpenApiInput) {
             properties: {
               date: { type: 'string', format: 'date', description: 'YYYY-MM-DD, today or later in Hong Kong time.' },
               time: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', description: 'HH:MM, 24-hour, Hong Kong time.' },
-              party_size: { type: 'integer', minimum: 1, maximum: input.maxPartySize },
+              party_size: { type: 'integer', minimum: 1, maximum: input.partyBound ?? input.maxPartySize },
               name: { type: 'string', minLength: 1, maxLength: NAME_MAX },
               phone: { type: 'string', pattern: '^\\+[1-9]\\d{7,14}$', description: "The diner's WhatsApp number in E.164, e.g. +85291234567." },
               notes: { type: 'string', maxLength: NOTES_MAX },
@@ -345,7 +348,7 @@ function availabilityOperation(input: AgentOpenApiInput, hours: BookingHours) {
       queryParam('party_size', 'The party size; above the restaurant\'s maximum is refused.', false, {
         type: 'integer',
         minimum: 1,
-        maximum: input.maxPartySize,
+        maximum: input.partyBound ?? input.maxPartySize,
       }),
       headerParam('Poppy-Session', 'Accepted and not used: this API is signed out.', false),
     ],

@@ -96,6 +96,14 @@ describe('form edits: blank = normal', () => {
     expect(withDeposit(withDepositKind(OPEN, 'on'), { amount: '200', mode: 'per_booking' }).deposit).toEqual({ enabled: true, mode: 'per_booking', amount: 200, fromPartySize: 1 })
   })
 
+  it('review F4: "No deposit" after clearing from-party-size saves a valid off rule; the hidden fields\' errors show on the deposit line', () => {
+    const cleared = withDeposit(withDepositKind(OPEN, 'on'), { amount: '200', fromPartySize: '' })
+    expect(withDepositKind(cleared, 'off').deposit).toEqual({ enabled: false, mode: 'per_guest', amount: 200, fromPartySize: 1 })
+    const off = withDepositKind(OPEN, 'off')
+    const html = render([off], { [`bookingHours.special.${XMAS}.deposit.fromPartySize`]: 'invalid' })
+    expect(html).toMatch(/data-testid="booking-settings-special-0-deposit-error"[^>]*>[^<]*errors\.invalid/)
+  })
+
   it('closing a date drops its overrides', () => {
     expect(setSpecialOpen(hours([SET]), 0, false).special[0]).toEqual({ date: XMAS, label: '聖誕', periods: [] })
   })

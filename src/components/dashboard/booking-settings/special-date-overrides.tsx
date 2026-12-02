@@ -157,7 +157,7 @@ function DepositOverride({ special, stem, errors, onChange }: Omit<SpecialDateOv
           </div>
         </div>
       ) : null}
-      <HoursFieldError message={errorText(t, err('mode') ?? err('enabled') ?? errors[`bookingHours.special.${special.date}.deposit`] ?? null)} testId={`${stem}-deposit-error`} />
+      <HoursFieldError message={errorText(t, err('mode') ?? err('enabled') ?? (kind === 'on' ? null : err('amount') ?? err('fromPartySize')) ?? errors[`bookingHours.special.${special.date}.deposit`] ?? null)} testId={`${stem}-deposit-error`} />
     </fieldset>
   )
 }
@@ -172,6 +172,12 @@ export function SpecialDateOverrides({ special, stem, errors, depositsAvailable,
   useEffect(() => {
     if (anyError) setOpen(true)
   }, [anyError])
+  // Rows are keyed by index: a different date at this index (a row above removed) starts closed.
+  const [shownDate, setShownDate] = useState(special.date)
+  if (shownDate !== special.date) {
+    setShownDate(special.date)
+    setOpen(anyError)
+  }
   const tableOptions: Array<TableMinutes | null> = [null, ...TABLE_MINUTES_OPTIONS]
   return (
     <details className="group rounded-lg border border-border" open={open} onToggle={(e) => setOpen(e.currentTarget.open)} data-testid={`${stem}-more`}>

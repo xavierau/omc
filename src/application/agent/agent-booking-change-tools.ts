@@ -36,7 +36,7 @@ import { withDisclosure } from '@/domain/services/agent-reply-text'
 import { notifyReceived } from '@/application/booking/submit-booking-request'
 import { hkNow, saveProposal, takeProposal, type BookingCall } from './agent-booking-gate'
 import { acceptedTerms, insertRequest, parseAgreed, parseProposal, proposalFull, termsForReadBack } from './agent-booking-rules'
-import { DEPOSIT_NOT_CHANGEABLE, depositBlocksChange, paidDepositNote } from './agent-booking-deposit'
+import { DEPOSIT_DUE_ON_CHANGE, DEPOSIT_NOT_CHANGEABLE, changeNeedsDeposit, depositBlocksChange, paidDepositNote } from './agent-booking-deposit'
 
 export type AgentChangeToolName = Extract<
   AgentToolName,
@@ -169,6 +169,7 @@ async function proposeChange(call: BookingCall, args: Record<string, unknown>): 
   const parsed = await changedSubmission(call, target, args)
   if (!parsed.ok) return parsed.output
   if (sameSlot(parsed.submission, target)) return { error: 'nothing_to_change', note: 'Ask the diner what they want to change.' }
+  if (await changeNeedsDeposit(call, target.bookingDate, parsed.submission)) return DEPOSIT_DUE_ON_CHANGE
   const full = await proposalFull(call, parsed.submission, slotOf(target))
   if (full) return full
   const { terms, note } = termsForReadBack(call)
@@ -197,6 +198,8 @@ async function confirmChange(call: BookingCall): Promise<AgentToolOutput> {
   const parsed = await parseAgreed(call, taken.proposal, { note: 'Ask the diner for new details and propose again.' })
   if (!parsed.ok) return parsed.output
   const s = parsed.submission
+  // The date's rule may have been switched on since the proposal: re-checked at confirm.
+  if (await changeNeedsDeposit(call, target.bookingDate, s)) return DEPOSIT_DUE_ON_CHANGE
   let inserted
   try {
     inserted = await insertRequest(call, {

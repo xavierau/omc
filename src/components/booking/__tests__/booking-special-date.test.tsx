@@ -76,6 +76,11 @@ describe('/b on a special date', () => {
     expect(html).toContain('booking.picker.largeParty:{&quot;max&quot;:6}')
     expect(html).not.toContain('data-testid="booking-slot-1800"')
     expect(html).not.toContain('data-testid="booking-deposit-line"')
+    // Review F5: a time picked before the party grew cannot be sent: the bar asks for the party, no deposit label.
+    const picked = render({ partySize: 8, time: '20:30' })
+    expect(picked).toContain('booking.picker.missing.party')
+    expect(picked).not.toContain('booking.deposit.submit')
+    expect(picked).toMatch(/data-testid="booking-submit"[^>]*disabled|disabled=""[^>]*data-testid="booking-submit"/)
   })
 
   it('a normal day shows no note and the normal grid', () => {
