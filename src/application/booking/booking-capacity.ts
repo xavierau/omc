@@ -93,7 +93,7 @@ function targetOn(hours: BookingHours, date: string, b: Record<string, unknown>)
     return known ? valid({ date, scope, periodLabel: label, time: null }) : invalid({ periodLabel: 'unknown_period' })
   }
   const time = isBookingTime(b.time) ? b.time : ''
-  const known = periods.some((p) => periodSlotTimes(hours, p).includes(time))
+  const known = periods.some((p) => periodSlotTimes(hours, p, date).includes(time))
   return known ? valid({ date, scope, periodLabel: null, time }) : invalid({ time: 'unknown_slot' })
 }
 

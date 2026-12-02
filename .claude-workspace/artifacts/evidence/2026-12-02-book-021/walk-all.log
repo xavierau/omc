@@ -1,0 +1,11 @@
+PASS Settings → Booking 1280: Payments/Deposit blocks shown deposit testids=12
+PASS Settings → Booking 1280: deposit request message listed rows=2
+01-settings-booking-all-1280.jpeg  blocking=0 warning=3
+PASS /b 1280: deposit line/terms shown deposit testids=3 party4=false
+02-booking-page-all-1280.jpeg  blocking=0 warning=1
+PASS Settings → Booking 390: Payments/Deposit blocks shown deposit testids=12
+PASS Settings → Booking 390: deposit request message listed rows=2
+01-settings-booking-all-390.jpeg  blocking=0 warning=11
+PASS /b 390: deposit line/terms shown deposit testids=3 party4=false
+02-booking-page-all-390.jpeg  blocking=0 warning=1
+PASS 0 console errors []

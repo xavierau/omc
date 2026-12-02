@@ -11,7 +11,7 @@
  * agents get), refetched when the caller bumps `version` (after a save).
  */
 import { useEffect, useState } from 'react'
-import { BOOKING_MODES, TEMPLATE_KINDS, TEMPLATE_LANGUAGES, type BookingMode } from '@/domain/value-objects/booking-config'
+import { BOOKING_MODES, EDITABLE_TEMPLATE_KINDS, TEMPLATE_KINDS, TEMPLATE_LANGUAGES, type BookingMode, type BookingTemplateKind } from '@/domain/value-objects/booking-config'
 import type { BookingTemplateStatus, BookingTemplateStatuses } from '@/domain/services/booking-templates'
 import type { BookingTemplateSlotViews } from '@/application/booking/booking-template-statuses'
 
@@ -48,11 +48,18 @@ function parseHoursSummary(raw: unknown): BookingHoursSummaryText | null {
 
 const STATUSES: readonly BookingTemplateStatus[] = ['approved', 'pending', 'rejected', 'failed', 'not_submitted']
 
+/**
+ * BOOK-021: the deposit request is listed only while DEPOSITS_ENABLED has the
+ * restaurant on, so a response may leave that one kind out; every other kind is required.
+ */
+const listedKinds = (source: Record<string, unknown>): readonly BookingTemplateKind[] =>
+  TEMPLATE_KINDS.filter((kind) => EDITABLE_TEMPLATE_KINDS.includes(kind) || source[kind] !== undefined)
+
 /** Validates the template statuses a response carries; anything malformed → null. */
 export function parseTemplateStatuses(raw: unknown): BookingTemplateStatuses | null {
   if (!raw || typeof raw !== 'object') return null
   const source = raw as Record<string, Record<string, unknown> | undefined>
-  for (const kind of TEMPLATE_KINDS) {
+  for (const kind of listedKinds(source)) {
     for (const lang of TEMPLATE_LANGUAGES) {
       if (!STATUSES.includes(source[kind]?.[lang] as BookingTemplateStatus)) return null
     }
@@ -64,7 +71,7 @@ export function parseTemplateStatuses(raw: unknown): BookingTemplateStatuses | n
 export function parseTemplateSlots(raw: unknown): BookingTemplateSlotViews | null {
   if (!raw || typeof raw !== 'object') return null
   const source = raw as Record<string, Record<string, { defaultBody?: unknown; placeholders?: unknown } | undefined> | undefined>
-  const ok = TEMPLATE_KINDS.every((kind) =>
+  const ok = listedKinds(source).every((kind) =>
     TEMPLATE_LANGUAGES.every((lang) => {
       const slot = source[kind]?.[lang]
       return typeof slot?.defaultBody === 'string' && Array.isArray(slot.placeholders)

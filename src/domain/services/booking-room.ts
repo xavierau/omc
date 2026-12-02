@@ -15,7 +15,7 @@
  * under concurrent requests, and gets its inputs from `roomCheckFor`.
  */
 import { countsForRoom, type BookingStatus } from '@/domain/entities/booking-request'
-import type { BookingHours, BookingPeriod } from '@/domain/value-objects/booking-hours'
+import { hoursOn, seatingsOn, type BookingHours, type BookingPeriod } from '@/domain/value-objects/booking-hours'
 import { limitsOf } from '@/domain/value-objects/booking-limits'
 import { periodsOn, slotsFor, type BookingClock } from './booking-hours'
 import { fromMinutes, toMinutes } from './booking-calendar'
@@ -90,8 +90,13 @@ export function periodAt(hours: BookingHours, date: string, time: string): Booki
   return periodsOn(hours, date).find((p) => p.first <= time && time <= p.last) ?? null
 }
 
-/** The period's grid times (first, first + interval, …, ≤ last). */
-export function periodSlotTimes(hours: BookingHours, p: BookingPeriod): string[] {
+/**
+ * The period's grid times (first, first + interval, …, ≤ last). BOOK-020: on
+ * a special date with fixed seatings (`date` given), its seatings inside the period.
+ */
+export function periodSlotTimes(hours: BookingHours, p: BookingPeriod, date?: string): string[] {
+  const seatings = date === undefined ? null : seatingsOn(hours, date)
+  if (seatings) return seatings.filter((t) => p.first <= t && t <= p.last)
   const times: string[] = []
   for (let m = toMinutes(p.first); m <= toMinutes(p.last); m += hours.intervalMinutes) times.push(fromMinutes(m))
   return times
@@ -141,7 +146,9 @@ export function largestParty(hours: BookingHours, room: RoomState, date: string,
 }
 
 /** The stop, the limits and the guests they count for one date + time (`perMeal` null outside a period). */
-function slotState(hours: BookingHours, date: string, time: string, room: RoomState) {
+function slotState(stored: BookingHours, date: string, time: string, room: RoomState) {
+  // BOOK-020: the date's own dining time and limits (a special date's overrides).
+  const hours = hoursOn(stored, date)
   const period = periodAt(hours, date, time)
   const { perSlot, perMeal } = limitsOf(hours)
   return {
@@ -178,8 +185,9 @@ export function roomWithoutReplaced(room: RoomState, replaced: ReplacedSlot | nu
   return { ...room, counts: { ...room.counts, [replaced.date]: day } }
 }
 
-/** What `insert_booking_request_if_room` needs for this slot. */
-export function roomCheckFor(hours: BookingHours, date: string, time: string): RoomCheck {
+/** What `insert_booking_request_if_room` needs for this slot; BOOK-020: the date's limits and dining time. */
+export function roomCheckFor(stored: BookingHours, date: string, time: string): RoomCheck {
+  const hours = hoursOn(stored, date)
   const period = periodAt(hours, date, time)
   const { perSlot, perMeal } = limitsOf(hours)
   return {

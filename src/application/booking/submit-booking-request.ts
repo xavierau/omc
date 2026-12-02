@@ -44,6 +44,7 @@ import { roomApplies } from '@/domain/services/booking-room'
 import type { SuggestedTime } from '@/domain/services/booking-hours'
 import { earlyFull, fittingSuggestions, insertWithRoom, type FullRefusal, type RoomContext } from './booking-room-check'
 import { startDeposit, type StartDepositDeps } from '@/application/payments/start-deposit'
+import { depositRuleOn } from '@/domain/services/special-date-settings'
 import { roomCheckFor, type RoomCheck, type RoomRefusal } from '@/domain/services/booking-room'
 import type { DepositBookingWriter, MerchantPaymentAccountReader } from '@/domain/ports/booking-deposit'
 import type { DepositRule } from '@/domain/value-objects/deposit-rule'
@@ -158,7 +159,8 @@ async function storeWithDeposit(
   request: NewBookingRequest,
   room: (RoomContext & { store: BookingRoomStore }) | null
 ): Promise<StoreOutcome | null> {
-  const rule = claim.config.deposit
+  // BOOK-020 (R80): the rule of the booking's own date, from the stored config; nothing from the request.
+  const rule = depositRuleOn(claim.config, request.bookingDate)
   if (!depositMayApply(rule, request.partySize)) return null
   const { accounts, writer, start } = deps.deposit
   const [account, restaurant] = await Promise.all([accounts.findForRestaurant(request.restaurantId), deps.settings.getRestaurant(request.restaurantId)])

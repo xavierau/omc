@@ -60,7 +60,8 @@ export function BookingTemplateStatusList({ statuses, loading = false, ...edit }
       <p className="text-xs text-muted-foreground">{t('templates.hint')}</p>
       {statuses ? (
         <ul className="divide-y border-y text-sm">
-          {TEMPLATE_KINDS.map((kind) => (
+          {/* BOOK-021: the deposit request is left out of the response while DEPOSITS_ENABLED has the restaurant off. */}
+          {TEMPLATE_KINDS.filter((kind) => statuses[kind] !== undefined).map((kind) => (
             <li key={kind} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>{t(`templates.kind.${kind}`)}</span>
               <span className="flex flex-wrap items-center gap-2">

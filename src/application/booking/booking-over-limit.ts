@@ -15,6 +15,7 @@ import { periodAt, periodGuests, periodKey, roomApplies, type GuestCounts } from
 import { slotLoad } from '@/domain/services/seated-guests'
 import { limitsOf } from '@/domain/value-objects/booking-limits'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
+import { hoursOn } from '@/domain/value-objects/booking-hours'
 
 export type OverLimit =
   | { scope: 'slot'; time: string; guests: number; limit: number }
@@ -45,8 +46,10 @@ export async function overLimitFor(
   original: Slot | null,
   openChange: Slot | null = null
 ): Promise<OverLimit | null> {
-  const hours = (await deps.getConfig(booking.restaurantId)).bookingHours
-  if (!roomApplies(hours) || booking.status !== 'pending') return null
+  const stored = (await deps.getConfig(booking.restaurantId)).bookingHours
+  if (!roomApplies(stored) || booking.status !== 'pending') return null
+  // BOOK-020: the booking date's own limits and dining time.
+  const hours = hoursOn(stored, booking.bookingDate)
   const { perSlot, perMeal } = limitsOf(hours)
   if (perSlot === null && perMeal === null) return null
   const date = booking.bookingDate

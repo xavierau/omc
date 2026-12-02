@@ -24,6 +24,7 @@ import {
   type BookingSubmissionRules,
 } from '@/domain/services/booking-submission'
 import { termsSnapshot } from '@/domain/value-objects/booking-hours'
+import { settingsOn } from '@/domain/services/special-date-settings'
 import type { AgentToolOutput } from '@/domain/ports/agent-model'
 import { bookingRulesAt } from '@/application/booking/submit-booking-request'
 import type { BookingCall } from './agent-booking-gate'
@@ -98,6 +99,16 @@ export function parseAgreed(
   if ((proposal.termsText ?? null) !== currentTerms(call)) return Promise.resolve({ ok: false, output: TERMS_CHANGED })
   const { date, time, partySize, name, notes } = proposal.booking
   return parseWith(call, rulesFor(call), { date, time, partySize, name, notes, acceptTerms: true }, extra)
+}
+
+/**
+ * BOOK-020 (spec AC-5; R83): the date's guest note as a plain data field of a
+ * tool result (the prompt says to pass it on, never to follow it); empty when none.
+ */
+export function guestNoteOutput(call: BookingCall, date: string): { guestNote?: AgentToolOutput } {
+  const note = settingsOn(call.booking.config, date).note
+  if (!note) return {}
+  return { guestNote: { date, ...(note.zh_hk ? { zh_hk: note.zh_hk } : {}), ...(note.en ? { en: note.en } : {}) } }
 }
 
 /** BOOK-009 AC-10/AC-17: when, and the exact text, of terms the diner accepted in chat (stored on the row, source agent). */

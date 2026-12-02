@@ -8,7 +8,9 @@
 import { isChargeable } from '@/domain/entities/merchant-payment-account'
 import type { BookingSettingsReader, BookingTokenStore } from '@/domain/ports/booking'
 import type { MerchantPaymentAccountReader } from '@/domain/ports/booking-deposit'
-import { depositPlanOf, type DepositPlan } from '@/domain/value-objects/deposit-plan'
+import { depositPlanOf, type DepositPlans } from '@/domain/value-objects/deposit-plan'
+import { datedDepositRules } from '@/domain/services/special-date-settings'
+import { hongKongToday } from '@/domain/services/booking-submission'
 
 export interface BookingPageDepositDeps {
   tokens: Pick<BookingTokenStore, 'peek'>
@@ -17,14 +19,19 @@ export interface BookingPageDepositDeps {
   now: () => Date
 }
 
-export async function bookingPageDepositPlan(deps: BookingPageDepositDeps, token: string): Promise<DepositPlan | null> {
+export async function bookingPageDepositPlan(deps: BookingPageDepositDeps, token: string): Promise<DepositPlans | null> {
   try {
-    const { owner } = await deps.tokens.peek(token, deps.now())
+    const now = deps.now()
+    const { owner } = await deps.tokens.peek(token, now)
     if (!owner) return null
-    const { deposit } = await deps.settings.getConfig(owner.restaurantId)
-    if (!deposit.enabled) return null
+    const config = await deps.settings.getConfig(owner.restaurantId)
+    // BOOK-020 (spec AC-6): each special date with its own rule gets its own plan.
+    const dated = datedDepositRules(config, hongKongToday(now))
+    if (!config.deposit.enabled && !dated.some((d) => d.rule.enabled)) return null
     const account = await deps.accounts.findForRestaurant(owner.restaurantId)
-    return isChargeable(account) ? depositPlanOf(deposit, account.currency) : null
+    if (!isChargeable(account)) return null
+    const planOf = (rule: typeof config.deposit) => (rule.enabled ? depositPlanOf(rule, account.currency) : null)
+    return { normal: planOf(config.deposit), dates: Object.fromEntries(dated.map((d) => [d.date, planOf(d.rule)])) }
   } catch (err) {
     console.warn('[Payments] booking page deposit plan unavailable:', (err as Error).name)
     return null

@@ -1,28 +1,28 @@
 
  RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-023
 
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > the owner walk (d=90, perSlot 8; 12:00×4, 12:30×4): 13:00 is full for 2, 13:30 fits; parity on every slot 358ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > AC-3: without a dining time the slot limit is the exact-time sum (as 097) 240ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > off-grid staff bookings count at their own times; declined rows never count 254ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a stay crossing lunch → dinner, with the meal limit too (d=120: a 14:30 table counts at 16:00) 256ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a stay reaching midnight ends at 24:00 and never wraps to 00:00 of the same date (d=180) 252ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a change request: its original is off the count (SQL id = TS slot), with a dining time and (BOOK-023) with 不限 507ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > random days: SQL and TS agree on every slot and party size, every dining time and none 9877ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > insert_booking_request_if_room with p_table_minutes refuses 13:00 for 2 and inserts 13:30; without it, 097 behaviour 303ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > the owner walk (d=90, perSlot 8; 12:00×4, 12:30×4): 13:00 is full for 2, 13:30 fits; parity on every slot 255ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > AC-3: without a dining time the slot limit is the exact-time sum (as 097) 230ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > off-grid staff bookings count at their own times; declined rows never count 243ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a stay crossing lunch → dinner, with the meal limit too (d=120: a 14:30 table counts at 16:00) 244ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a stay reaching midnight ends at 24:00 and never wraps to 00:00 of the same date (d=180) 246ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a change request: its original is off the count (SQL id = TS slot), with a dining time and (BOOK-023) with 不限 470ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > random days: SQL and TS agree on every slot and party size, every dining time and none 9491ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > insert_booking_request_if_room with p_table_minutes refuses 13:00 for 2 and inserts 13:30; without it, 097 behaviour 288ms
  ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > insert_booking_request_if_room leaves the row's replaces_booking_id out of the seated count 285ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > promote_agent_booking_with_room reads table_minutes from the candidate room JSON 288ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > promote_agent_booking_to_deposit reads table_minutes from p_room (full → declined) 230ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > grants: only service_role executes the redefined functions; the 9-arg forms are gone 272ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > 不限, slot limit 20: confirmed 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full 335ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > 不限, meal limit 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full 321ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > 不限: every other booking still counts (original 18:00×10 + 8 others; slot 20) 286ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > with a dining time and a meal limit, the meal sum leaves the original out too (TS did since 099) 281ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > insert_booking_request_if_room under 不限 leaves the row's replaces_booking_id out; a new row is refused 233ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > promote_agent_booking_with_room under 不限 passes the candidate's replaces_booking_id 229ms
- ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > random days with a change request: SQL and TS agree on every slot and party size, every dining time and none 11834ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > promote_agent_booking_with_room reads table_minutes from the candidate room JSON 276ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > promote_agent_booking_to_deposit reads table_minutes from p_room (full → declined) 239ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > grants: only service_role executes the redefined functions; the 9-arg forms are gone 255ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > 不限, slot limit 20: confirmed 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full 330ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > 不限, meal limit 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full 317ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > 不限: every other booking still counts (original 18:00×10 + 8 others; slot 20) 314ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > with a dining time and a meal limit, the meal sum leaves the original out too (TS did since 099) 284ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > insert_booking_request_if_room under 不限 leaves the row's replaces_booking_id out; a new row is refused 236ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > promote_agent_booking_with_room under 不限 passes the candidate's replaces_booking_id 240ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 103: a change request does not count its own original (不限 too) > random days with a change request: SQL and TS agree on every slot and party size, every dining time and none 15623ms
 
  Test Files  1 passed (1)
       Tests  19 passed (19)
-   Start at  21:32:32
-   Duration  26.89s (transform 92ms, setup 0ms, import 129ms, tests 26.64s, environment 0ms)
+   Start at  21:48:47
+   Duration  30.19s (transform 109ms, setup 0ms, import 147ms, tests 29.87s, environment 0ms)
 

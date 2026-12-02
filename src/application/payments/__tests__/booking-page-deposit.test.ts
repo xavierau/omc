@@ -7,6 +7,7 @@ import { bookingPageDepositPlan, type BookingPageDepositDeps } from '../booking-
 import { FakeBookingSettings, FakeBookingTokens } from '@/test-utils/fake-booking'
 import { FakeAccounts } from '@/test-utils/fake-booking-deposit'
 import { PER_GUEST_100 } from '@/test-utils/payment-world'
+import { depositGatedAccounts } from '../deposits-release'
 
 const A = 'rest-a'
 const TOKEN = 'A'.repeat(43)
@@ -27,9 +28,13 @@ beforeEach(() => {
 
 describe('bookingPageDepositPlan', () => {
   it('rule on + chargeable account -> the rule, the account currency and (W6a) the terms text', async () => {
+    // BOOK-020: the plan is per date now; without special dates only the normal plan.
     expect(await bookingPageDepositPlan(deps, TOKEN)).toEqual({
-      mode: 'per_guest', amount: 100, fromPartySize: 3, currency: 'HKD',
-      terms: { zh_hk: '訂金每位 HK$100（3位或以上）', en: 'Deposit HK$100 per guest for 3 or more' },
+      normal: {
+        mode: 'per_guest', amount: 100, fromPartySize: 3, currency: 'HKD',
+        terms: { zh_hk: '訂金每位 HK$100（3位或以上）', en: 'Deposit HK$100 per guest for 3 or more' },
+      },
+      dates: {},
     })
   })
 
@@ -52,5 +57,14 @@ describe('bookingPageDepositPlan', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.spyOn(accounts, 'findForRestaurant').mockRejectedValueOnce(new Error('db down'))
     expect(await bookingPageDepositPlan(deps, TOKEN)).toBeNull()
+  })
+})
+
+describe('BOOK-021 AC-2: DEPOSITS_ENABLED off for the restaurant (rule on, account Active)', () => {
+  it('/b shows no deposit line: null; on for this restaurant only -> the plan again', async () => {
+    expect(await bookingPageDepositPlan({ ...deps, accounts: depositGatedAccounts(accounts, () => false) }, TOKEN)).toBeNull()
+    const onlyA = depositGatedAccounts(accounts, (id) => id === A)
+    // BOOK-020: the plan is per date ({ normal, dates }).
+    expect(await bookingPageDepositPlan({ ...deps, accounts: onlyA }, TOKEN)).toMatchObject({ normal: { mode: 'per_guest', amount: 100 }, dates: {} })
   })
 })

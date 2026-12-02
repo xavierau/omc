@@ -37,7 +37,8 @@ import type { AgentProposalAction } from '@/domain/ports/agent-booking-proposal'
 import type { Money } from '@/domain/value-objects/money'
 import { notifyReceived } from '@/application/booking/submit-booking-request'
 import { atOpenCap, saveProposal, takeProposal, TOO_MANY_PENDING, type BookingCall } from './agent-booking-gate'
-import { acceptedTerms, insertRequest, parseAgreed, parseProposal, proposalFull, termsForReadBack } from './agent-booking-rules'
+import { acceptedTerms, guestNoteOutput, insertRequest, parseAgreed, parseProposal, proposalFull, termsForReadBack } from './agent-booking-rules'
+import { maxPartySizeOn } from '@/domain/services/special-date-settings'
 import { createWithDeposit, depositReadBack, proposalDeposit, refusePaymentArgs } from './agent-booking-deposit'
 import {
   CHANGE_TOOL_DECLARATIONS,
@@ -93,6 +94,14 @@ export function bookingToolsForMode(mode: BookingMode | null, agentMode: AgentRu
 /** The only arguments propose_booking reads; anything else the model sends is dropped (R12). */
 const PROPOSAL_FIELDS = ['date', 'time', 'partySize', 'name', 'notes'] as const
 
+const CREATE_REQUEST_DESCRIPTION =
+  'Send the booking you proposed with propose_booking to the restaurant, only after the diner has agreed to your read-back in a later message. When the diner\'s message agrees, call this directly: do not propose again (proposing again restarts the confirmation). Takes no arguments: it sends exactly the last proposal. The booking is a request: restaurant staff confirm or decline it and the diner gets a WhatsApp update.'
+const CREATE_REQUEST_DEPOSIT_SENTENCE =
+  'When the restaurant asks a deposit, the booking is held instead and the diner gets a payment link; it goes to the restaurant once paid.'
+
+/** BOOK-021 (spec AC-2): create_booking_request as it reads for a restaurant DEPOSITS_ENABLED leaves off (no deposit sentence). */
+export const CREATE_REQUEST_WITHOUT_DEPOSITS: AgentToolDeclaration = { name: 'create_booking_request', description: CREATE_REQUEST_DESCRIPTION }
+
 export const AGENT_BOOKING_TOOL_DECLARATIONS: Record<AgentBookingToolName, AgentToolDeclaration> = {
   propose_booking: {
     name: 'propose_booking',
@@ -112,8 +121,7 @@ export const AGENT_BOOKING_TOOL_DECLARATIONS: Record<AgentBookingToolName, Agent
   },
   create_booking_request: {
     name: 'create_booking_request',
-    description:
-      'Send the booking you proposed with propose_booking to the restaurant, only after the diner has agreed to your read-back in a later message. When the diner\'s message agrees, call this directly: do not propose again (proposing again restarts the confirmation). Takes no arguments: it sends exactly the last proposal. The booking is a request: restaurant staff confirm or decline it and the diner gets a WhatsApp update. When the restaurant asks a deposit, the booking is held instead and the diner gets a payment link; it goes to the restaurant once paid.',
+    description: `${CREATE_REQUEST_DESCRIPTION} ${CREATE_REQUEST_DEPOSIT_SENTENCE}`,
   },
   get_booking_link: {
     name: 'get_booking_link',
@@ -128,13 +136,14 @@ const PROPOSED_NOTE =
 async function proposeBooking(call: BookingCall, args: Record<string, unknown>): Promise<AgentToolOutput> {
   const { booking } = call
   const body = Object.fromEntries(PROPOSAL_FIELDS.filter((f) => args[f] !== undefined).map((f) => [f, args[f]]))
-  const parsed = await parseProposal(call, body, { maxPartySize: booking.config.maxPartySize, note: 'Ask the diner to correct these details.' })
+  // BOOK-020 (spec AC-4): the date's largest party in the refusal.
+  const parsed = await parseProposal(call, body, { maxPartySize: maxPartySizeOn(booking.config, String(body.date ?? '')), note: 'Ask the diner to correct these details.' })
   if (!parsed.ok) return parsed.output
   const full = await proposalFull(call, parsed.submission)
   if (full) return full
   if (await atOpenCap(call)) return TOO_MANY_PENDING
   const { terms, note } = termsForReadBack(call)
-  const deposit = await proposalDeposit(call, parsed.submission.partySize)
+  const deposit = await proposalDeposit(call, parsed.submission)
   const action = { kind: 'create' as const, booking: parsed.submission, ...(terms ? { termsText: terms } : {}), plannedDeposit: deposit.plan }
   if (!(await saveProposal(call, action))) {
     return { error: 'lookup_failed' }
@@ -144,6 +153,7 @@ async function proposeBooking(call: BookingCall, args: Record<string, unknown>):
     booking: parsed.submission,
     ...(terms ? { terms } : {}),
     ...(deposit.deposit ? { deposit: deposit.deposit } : {}),
+    ...guestNoteOutput(call, parsed.submission.date),
     note: [PROPOSED_NOTE, note, deposit.note].filter(Boolean).join(' '),
   }
 }
@@ -184,6 +194,7 @@ async function createBookingRequest(call: BookingCall): Promise<AgentToolOutput>
   return {
     booked: true,
     status: 'pending',
+    ...guestNoteOutput(call, s.date),
     note: 'The request is sent. Tell the diner the restaurant will confirm it and they will get a WhatsApp message.',
   }
 }
@@ -201,7 +212,7 @@ async function reproposeForNewDeposit(
   proposal: Extract<AgentProposalAction, { kind: 'create' }>,
   plan: Money | null
 ): Promise<AgentToolOutput> {
-  const readBack = depositReadBack(call, plan)
+  const readBack = depositReadBack(call, proposal.booking.date, plan)
   const plannedDeposit = plan ? { amountMinor: plan.amountMinor, currency: plan.currency } : null
   if (!(await saveProposal(call, { kind: 'create', booking: proposal.booking, ...(proposal.termsText ? { termsText: proposal.termsText } : {}), plannedDeposit }))) {
     return { error: 'lookup_failed' }

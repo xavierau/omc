@@ -6,6 +6,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch (on unless a case turns it off).
+const depositsSwitch = vi.hoisted(() => ({ on: true }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: () => depositsSwitch.on,
+  depositsEnabledAnywhere: () => depositsSwitch.on,
+}))
 vi.mock('@/infrastructure/supabase/repositories/booking-config-repository')
 vi.mock('@/infrastructure/supabase/repositories/merchant-payment-account-repository')
 vi.mock('@/application/booking/booking-template-deps', () => ({
@@ -18,6 +24,7 @@ import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { getBookingConfig, saveBookingSettings } from '@/infrastructure/supabase/repositories/booking-config-repository'
 import { findPaymentAccountForRestaurant } from '@/infrastructure/supabase/repositories/merchant-payment-account-repository'
 import { DEFAULT_BOOKING_CONFIG, type BookingConfig } from '@/domain/value-objects/booking-config'
+import { DEPOSIT_RULE_OFF } from '@/domain/value-objects/deposit-rule'
 import type { DepositRule } from '@/domain/value-objects/deposit-rule'
 import type { MerchantPaymentAccount } from '@/domain/entities/merchant-payment-account'
 import { PUT } from '../route'
@@ -41,6 +48,7 @@ function as(role: string) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  depositsSwitch.on = true
   vi.mocked(getBookingConfig).mockResolvedValue(stored())
   vi.mocked(saveBookingSettings).mockResolvedValue()
   vi.mocked(findPaymentAccountForRestaurant).mockResolvedValue(ACTIVE)
@@ -111,5 +119,36 @@ describe('PUT /api/dashboard/settings/booking: deposit rule', () => {
     expect((await PUT(req({ mode: 'simple' }))).status).toBe(200)
     expect(vi.mocked(saveBookingSettings).mock.calls[0][1].deposit).toEqual(RULE)
     expect(findPaymentAccountForRestaurant).not.toHaveBeenCalled()
+  })
+})
+
+describe('BOOK-021 (spec AC-2; threat R79): DEPOSITS_ENABLED leaves the restaurant off', () => {
+  it('deposit fields in the PUT are not stored: the stored rule is kept, other fields save, the answer shows the rule off', async () => {
+    depositsSwitch.on = false
+    as('admin')
+    vi.mocked(getBookingConfig).mockResolvedValue(stored({ deposit: RULE }))
+    const res = await PUT(req({ mode: 'simple', maxPartySize: 9, deposit: { ...RULE, amount: 500 } }))
+    expect(res.status).toBe(200)
+    const saved = vi.mocked(saveBookingSettings).mock.calls[0][1]
+    expect(saved.deposit).toEqual(RULE)
+    expect(saved.maxPartySize).toBe(9)
+    expect((await res.json()).config.deposit).toEqual(DEPOSIT_RULE_OFF)
+    expect(findPaymentAccountForRestaurant).not.toHaveBeenCalled()
+  })
+
+  it('turning a rule on while off is ignored, never a 409 (nothing says deposits are disabled)', async () => {
+    depositsSwitch.on = false
+    as('admin')
+    vi.mocked(findPaymentAccountForRestaurant).mockResolvedValue(null)
+    const res = await PUT(req({ mode: 'simple', deposit: RULE }))
+    expect(res.status).toBe(200)
+    expect(vi.mocked(saveBookingSettings).mock.calls[0][1].deposit).toEqual(DEFAULT_BOOKING_CONFIG.deposit)
+  })
+
+  it('an invalid deposit in the PUT is not even validated while off (no deposit field error)', async () => {
+    depositsSwitch.on = false
+    as('admin')
+    const res = await PUT(req({ mode: 'simple', deposit: { ...RULE, amount: -1 } }))
+    expect(res.status).toBe(200)
   })
 })

@@ -7,6 +7,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch: on for every restaurant unless a case lists it as off.
+const depositsSwitch = vi.hoisted(() => ({ off: new Set<string>() }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: (id: string) => !depositsSwitch.off.has(id),
+  depositsEnabledAnywhere: () => true,
+}))
 vi.mock('@/application/payments/payment-deps', () => ({ linkPaymentAccountDeps: vi.fn() }))
 
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
@@ -48,6 +54,7 @@ const landedOn = (res: Response) => res.headers.get('location')
 
 beforeEach(() => {
   vi.clearAllMocks()
+  depositsSwitch.off = new Set()
   vi.stubEnv('NEXT_PUBLIC_APP_URL', APP)
   gateway = new TestPaymentGateway({ secret: 's' })
   accounts = new MemoryMerchantAccountStore()
@@ -178,5 +185,19 @@ describe('GET /api/dashboard/settings/payments/link/return (R71, R72)', () => {
     const all = logged.join('\n')
     expect(logged.length).toBeGreaterThan(0)
     for (const secret of [code, state, 'ac_attacker_code_1']) expect(all).not.toContain(secret)
+  })
+})
+
+describe('BOOK-021 (spec AC-3; threat R79): DEPOSITS_ENABLED leaves the restaurant off', () => {
+  it('link and link/return -> 404; no state is stored and no provider call', async () => {
+    as('admin')
+    depositsSwitch.off = new Set([RID])
+    const res = await start()
+    expect(res.status).toBe(404)
+    const landing = await back({ state: 'x'.repeat(43), code: 'ac_123' })
+    expect(landing.status).toBe(404)
+    expect(await landing.json()).toEqual({ error: 'not_found' })
+    expect(states.rows.size).toBe(0)
+    expect(audit.entries).toHaveLength(0)
   })
 })

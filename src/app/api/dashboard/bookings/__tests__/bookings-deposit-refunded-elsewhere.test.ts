@@ -12,6 +12,12 @@ import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 const world: { decisions: DepositDecisionDeps | null } = { decisions: null }
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
+// BOOK-021: the DEPOSITS_ENABLED switch; on unless a BOOK-021 case turns it off.
+const depositsSwitch = vi.hoisted(() => ({ on: true }))
+vi.mock('@/infrastructure/config/deposits-switch', () => ({
+  depositsEnabledFor: () => depositsSwitch.on,
+  depositsEnabledAnywhere: () => depositsSwitch.on,
+}))
 vi.mock('@/application/payments/payment-deps', () => ({ depositDecisionDeps: () => world.decisions }))
 
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
@@ -27,6 +33,7 @@ function as(restaurantId = RESTAURANT, role = 'staff') {
 }
 
 beforeEach(() => {
+  depositsSwitch.on = true
   vi.clearAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -113,5 +120,15 @@ describe('BOOK-017 R1 F8: Retry on a closed card (POST /deposit/refund on refund
     expect(pw.gateway.calls).toEqual(calls)
     expect(pw.ledger.events).toHaveLength(events)
     expect(pw.ledger.deposits.get(depositId)!).toMatchObject({ status: 'refund_failed', refundAttempts: 1 })
+  })
+})
+
+describe('BOOK-021 AC-4 R78: DEPOSITS_ENABLED switched off with this deposit in flight', () => {
+  it('Refunded another way still works on a closed card', async () => {
+    const { bookingId, depositId } = await closedCard()
+    depositsSwitch.on = false
+    const res = await post(elsewhereRoute, bookingId)
+    expect(res.status).toBe(200)
+    expect(pw.ledger.deposits.get(depositId)!.status).toBe('refunded_elsewhere')
   })
 })

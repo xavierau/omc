@@ -19,8 +19,9 @@
  * BOOK-001), while terms, info and table time still apply. Stored without it
  * (before F1) → on only when some weekday or special date has a period.
  */
-import { resolveBookingLimits, type BookingLimits } from './booking-limits'
+import { isGuestLimit, resolveBookingLimits, type BookingLimits } from './booking-limits'
 import { isSafeHttpsUrl } from './safe-https-url'
+import { validateDepositRule, type DepositMode } from './deposit-rule'
 
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 export type IntervalMinutes = 15 | 30 | 60
@@ -37,11 +38,36 @@ export interface BookingPeriod {
   last: string
 }
 
-export interface SpecialBookingDate {
+/** BOOK-020: a special date's own deposit rule (the restaurant's refund note still applies). */
+export interface SpecialDateDeposit {
+  enabled: boolean
+  mode: DepositMode
+  amount: number
+  fromPartySize: number
+}
+
+/** BOOK-020 (R83): the guest note, plain text per language; '' = none in that language. */
+export type SpecialDateNote = Record<BookingHoursLanguage, string>
+
+/**
+ * BOOK-020 (spec AC-1): what an OPEN special date may set for itself. Each
+ * absent field (a limit: null) = the restaurant's normal setting that day.
+ */
+export interface SpecialDateOverrides {
+  /** Fixed seating times, HH:MM ascending, each inside one of the date's periods; only these are bookable. */
+  seatings?: string[]
+  tableMinutes?: TableMinutes
+  limits?: BookingLimits
+  maxPartySize?: number
+  note?: SpecialDateNote
+  deposit?: SpecialDateDeposit
+}
+
+export interface SpecialBookingDate extends SpecialDateOverrides {
   /** YYYY-MM-DD */
   date: string
   label?: string
-  /** [] = closed that day. */
+  /** [] = closed that day (a closed date takes no overrides). */
   periods: BookingPeriod[]
 }
 
@@ -77,6 +103,14 @@ export const MAX_PERIODS_PER_DAY = 4
 export const MAX_SPECIAL_DATES = 100
 /** Spec: no period crosses midnight; the last booking is at most 23:45. */
 export const LATEST_BOOKING_TIME = '23:45'
+/** The largest party a restaurant may set (BOOK-001); moved here for BOOK-020's per-date override. */
+export const MAX_PARTY_SIZE_LIMIT = 100
+export const isPartyMax = (v: unknown): v is number =>
+  Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_PARTY_SIZE_LIMIT
+/** BOOK-020 (R83): per language. */
+export const SPECIAL_NOTE_MAX_CHARS = 500
+/** BOOK-020: at most this many fixed seatings on one date. */
+export const MAX_SEATINGS_PER_DAY = 12
 
 /** The starting point the settings form offers when hours are first turned on (spec Open Question 2: empty). */
 export const EMPTY_BOOKING_HOURS: BookingHours = {
@@ -136,6 +170,58 @@ export function isCalendarDate(value: unknown): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
+/** R83: control characters out (line breaks kept), trimmed, at most SPECIAL_NOTE_MAX_CHARS. */
+export function plainNote(raw: string): string {
+  // eslint-disable-next-line no-control-regex
+  return raw.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '').trim()
+}
+
+export const insidePeriods = (periods: readonly BookingPeriod[], time: string) => periods.some((p) => p.first <= time && time <= p.last)
+
+function resolveSeatings(raw: unknown, periods: BookingPeriod[]): { seatings?: string[] } {
+  if (!Array.isArray(raw)) return {}
+  const seatings = [...new Set(raw.filter((t): t is string => isBookingTime(t) && insidePeriods(periods, t)))].sort().slice(0, MAX_SEATINGS_PER_DAY)
+  return seatings.length > 0 ? { seatings } : {}
+}
+
+function resolveLimitsOverride(raw: unknown): { limits?: BookingLimits } {
+  const r = asRecord(raw)
+  if (!r) return {}
+  const limits = { perSlot: isGuestLimit(r.perSlot) ? r.perSlot : null, perMeal: isGuestLimit(r.perMeal) ? r.perMeal : null }
+  return limits.perSlot === null && limits.perMeal === null ? {} : { limits }
+}
+
+function resolveNote(raw: unknown): { note?: SpecialDateNote } {
+  const r = asRecord(raw)
+  if (!r) return {}
+  const one = (v: unknown) => (typeof v === 'string' ? [...plainNote(v)].slice(0, SPECIAL_NOTE_MAX_CHARS).join('') : '')
+  const note = { zh_hk: one(r.zh_hk), en: one(r.en) }
+  return note.zh_hk === '' && note.en === '' ? {} : { note }
+}
+
+/** A malformed stored override is dropped (normal setting), never a guessed amount (BOOK-014 R53). */
+function resolveDepositOverride(raw: unknown): { deposit?: SpecialDateDeposit } {
+  const r = asRecord(raw)
+  if (!r) return {}
+  const parsed = validateDepositRule({ ...r, refundNote: { zh_hk: '', en: '' } })
+  if (!parsed.ok) return {}
+  const { enabled, mode, amount, fromPartySize } = parsed.rule
+  return { deposit: { enabled, mode, amount, fromPartySize } }
+}
+
+/** BOOK-020: the overrides of an open date, field by field; a closed date keeps none. */
+function resolveOverrides(s: Record<string, unknown>, periods: BookingPeriod[]): SpecialDateOverrides {
+  if (periods.length === 0) return {}
+  return {
+    ...resolveSeatings(s.seatings, periods),
+    ...(isOption(TABLE_MINUTES_OPTIONS, s.tableMinutes) ? { tableMinutes: s.tableMinutes } : {}),
+    ...resolveLimitsOverride(s.limits),
+    ...(isPartyMax(s.maxPartySize) ? { maxPartySize: s.maxPartySize } : {}),
+    ...resolveNote(s.note),
+    ...resolveDepositOverride(s.deposit),
+  }
+}
+
 /** A malformed special date is dropped; the rest of the list stands. */
 function resolveSpecial(raw: unknown): SpecialBookingDate[] {
   if (!Array.isArray(raw)) return []
@@ -143,7 +229,7 @@ function resolveSpecial(raw: unknown): SpecialBookingDate[] {
     const s = asRecord(item)
     const periods = s ? resolvePeriods(s.periods) : null
     if (!s || !periods || !isCalendarDate(s.date)) return []
-    return [{ date: s.date, ...resolveLabel(s.label), periods }]
+    return [{ date: s.date, ...resolveLabel(s.label), periods, ...resolveOverrides(s, periods) }]
   })
 }
 
@@ -221,4 +307,53 @@ export function hasBookingDetails(hours: BookingHours): boolean {
  */
 export function bookingHoursInEffect(hours: BookingHours | null | undefined): BookingHours | null {
   return hours && (hours.scheduleEnabled || hasBookingDetails(hours)) ? hours : null
+}
+
+/** BOOK-020: the special date for `date`, or null. */
+export function specialDateOf(hours: Pick<BookingHours, 'special'>, date: string): SpecialBookingDate | null {
+  return hours.special.find((s) => s.date === date) ?? null
+}
+
+/** BOOK-020 × BOOK-021 (R79): the hours with no special date's own deposit (what a restaurant with deposits off sees). */
+export function withoutDateDeposits(hours: BookingHours): BookingHours {
+  return { ...hours, special: hours.special.map(({ deposit: _deposit, ...rest }) => rest) }
+}
+
+/**
+ * BOOK-020 × BOOK-021 (R79): each open date in `next` gets back the deposit
+ * `stored` held for the same date, so a save while deposits are off never
+ * changes a date's stored rule (it returns when the switch is on again).
+ */
+export function keepDateDeposits(next: BookingHours, stored: BookingHours | null | undefined): BookingHours {
+  return {
+    ...next,
+    special: next.special.map(({ deposit: _deposit, ...rest }) => {
+      const kept = rest.periods.length > 0 && stored ? specialDateOf(stored, rest.date)?.deposit : undefined
+      return kept ? { ...rest, deposit: kept } : rest
+    }),
+  }
+}
+
+/** BOOK-020: an open special date's fixed seatings, or null (the period grid applies). */
+export function seatingsOn(hours: Pick<BookingHours, 'special'>, date: string): string[] | null {
+  const special = specialDateOf(hours, date)
+  return special && special.periods.length > 0 && special.seatings?.length ? special.seatings : null
+}
+
+/**
+ * BOOK-020 (spec AC-3): the hours as they apply on `date`: an open special
+ * date's dining time and limits replace the normal ones (a blank limit keeps
+ * the normal one). Every per-date room rule reads its hours through this.
+ */
+export function hoursOn(hours: BookingHours, date: string): BookingHours {
+  const special = specialDateOf(hours, date)
+  if (!special || special.periods.length === 0) return hours
+  const { tableMinutes, limits } = special
+  if (tableMinutes === undefined && !limits) return hours
+  const normal = hours.limits ?? { perSlot: null, perMeal: null }
+  return {
+    ...hours,
+    tableMinutes: tableMinutes ?? hours.tableMinutes,
+    ...(limits ? { limits: { perSlot: limits.perSlot ?? normal.perSlot, perMeal: limits.perMeal ?? normal.perMeal } } : {}),
+  }
 }
