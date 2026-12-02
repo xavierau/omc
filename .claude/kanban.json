@@ -2037,7 +2037,7 @@
             "artifacts/evidence/2026-12-02-book-022",
             "reviews/2026-12-02-book-022-code-review"
           ],
-          "status_note": "2026-12-02: branch feature/book-022-day-view-table, based on BOOK-019 (#252); PR into develop pending"
+          "status_note": "2026-12-02: PR https://github.com/xavierau/omc/pull/255 into develop (branch feature/book-022-day-view-table, based on BOOK-019 #252, merged); apply migration 102 after 099–101 before the app deploy"
         }
       ]
     },
