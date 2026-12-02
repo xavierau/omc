@@ -7,11 +7,11 @@
  * must be identical: off-grid staff bookings, a stay crossing a meal boundary
  * and a stay reaching midnight included, with and without a dining time.
  *
- * BOOK-023 (migration 104): a change request's original is off the slot and
+ * BOOK-023 (migration 103): a change request's original is off the slot and
  * meal counts with 不限 too; the cases are at the end.
  *
  * Gated behind `RUN_DB_TESTS=1`. The scratch database (every migration
- * 001..104, storage stubs; never DEV or prod) comes from
+ * 001..103, storage stubs; never DEV or prod) comes from
  * .claude-workspace/artifacts/evidence/2026-12-02-book-019/scratch-db.sh
  * (or the book-023 copy beside it, own container and port):
  *
@@ -201,13 +201,13 @@ d('BOOK-019 migration 099: SQL/TS parity of the seated slot limit', () => {
       `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, decided_at)
        VALUES ('${rid}', '+85290000009', 'original', 4, '${DAY}', '12:30', 'chat', 'confirmed', now()) RETURNING id`
     ).split('\n')[0]
-    const replaced = { id: original, slot: { date: DAY, time: '12:30', partySize: 4 } }
+    const replaced = { id: original, slot: { date: DAY, time: '12:30', partySize: 4, status: 'confirmed' as const } }
     const asks = asksAt(ALL_DAY, [1, 4, 5])
     const seated = expectParity(rid, hoursWith(8, null, 90), asks, replaced)
     // Moving the 12:30 table of 4 to 13:00 for 4: only 12:00×4 is still seated → fits (without the exclusion: 8 + 4 > 8).
     expect(seated[asks.findIndex((a) => a.time === '13:00' && a.party === 4)]).toBeNull()
     expect(sqlRefusals(rid, hoursWith(8, null, 90), [{ time: '13:00', party: 4 }])[0]).toEqual({ kind: 'full', scope: 'slot', guests: 8, limit: 8 })
-    // 不限 (BOOK-023, migration 104): a same-time change no longer counts its original; a new party still does.
+    // 不限 (BOOK-023, migration 103): a same-time change no longer counts its original; a new party still does.
     const exact = expectParity(rid, hoursWith(8, null, null), asks, replaced)
     expect(exact[asks.findIndex((a) => a.time === '12:30' && a.party === 5)]).toBeNull()
     expect(sqlRefusals(rid, hoursWith(8, null, null), [{ time: '12:30', party: 5 }])[0]).toEqual({ kind: 'full', scope: 'slot', guests: 4, limit: 8 })
@@ -326,14 +326,15 @@ d('BOOK-019 migration 099: the callers pass the dining time, atomically', () => 
   })
 })
 
-d('BOOK-023 migration 104: a change request does not count its own original (不限 too)', () => {
+d('BOOK-023 migration 103: a change request does not count its own original (不限 too)', () => {
   /** A counted booking on DAY, returning its id (the original a change request replaces). */
   const original = (rid: string, time: string, party: number, status: 'pending' | 'confirmed' = 'confirmed') =>
     psql(
       `INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, source, status, decided_at)
        VALUES ('${rid}', '+85290000009', 'original', ${party}, '${DAY}', '${time}', 'chat', '${status}', ${status === 'pending' ? 'NULL' : 'now()'}) RETURNING id`
     ).split('\n')[0]
-  const replacing = (id: string, time: string, party: number) => ({ id, slot: { date: DAY, time, partySize: party } })
+  const replacing = (id: string, time: string, party: number, status: 'pending' | 'confirmed' = 'confirmed') =>
+    ({ id, slot: { date: DAY, time, partySize: party, status } })
 
   it('不限, slot limit 20: confirmed 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full', () => {
     const rid = restaurant()
@@ -426,7 +427,7 @@ d('BOOK-023 migration 104: a change request does not count its own original (不
           seed(rid, rows.map((r) => ({ time: hhmm(r.m), party: r.party, status: r.status })))
           const id = original(rid, hhmm(orig.m), orig.party, orig.status)
           const times = [...ALL_DAY, ...rows.map((r) => hhmm(r.m)), hhmm(orig.m)]
-          expectParity(rid, hoursWith(perSlot, perMeal, tableMinutes), asksAt(times, [1, 3, 6, 12]), replacing(id, hhmm(orig.m), orig.party))
+          expectParity(rid, hoursWith(perSlot, perMeal, tableMinutes), asksAt(times, [1, 3, 6, 12]), replacing(id, hhmm(orig.m), orig.party, orig.status))
           psql(`DELETE FROM restaurants WHERE id = '${created.pop()}'`)
         }
       ),

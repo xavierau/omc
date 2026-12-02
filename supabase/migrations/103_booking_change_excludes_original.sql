@@ -19,7 +19,7 @@
 -- TS twin: `roomWithoutReplaced` (src/domain/services/booking-room.ts), which
 -- takes the original off the slot and meal counts in both modes; parity test:
 -- src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts.
--- Independent of 100–103; apply after whatever is highest (needs 099).
+-- Needs 099; applies after 102 (BOOK-022, 102_booking_table_label.sql).
 
 CREATE OR REPLACE FUNCTION public.booking_room_refusal(
   p_restaurant_id uuid,

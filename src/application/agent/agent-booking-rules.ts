@@ -130,7 +130,7 @@ function roomContext(call: BookingCall): (RoomContext & { store: BookingRoomStor
 
 /**
  * BOOK-010 (spec AC-4): a propose tool's early room check; null when the party fits (or no room rules).
- * BOOK-019: `replaced` = the booking a change would replace (off the counts with a dining time).
+ * BOOK-019, BOOK-023: `replaced` = the booking a change would replace (off the slot and meal counts while it is counted, with a dining time or 不限).
  */
 export async function proposalFull(call: BookingCall, s: BookingSubmission, replaced?: ReplacedSlot): Promise<AgentToolOutput | null> {
   const ctx = roomContext(call)

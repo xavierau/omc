@@ -22,13 +22,25 @@ BOOK-019's parity test never combined a change request with a meal limit.
 
 ## Fix
 - TS: `roomWithoutReplaced(room, replaced)` takes the original off in both
-  modes (the now-unused `hours` parameter is gone). Callers in
+  modes (the now-unused `hours` parameter is gone), while it is counted. Callers in
   booking-room-check.ts are unchanged otherwise.
-- SQL: migration 104 redefines only `booking_room_refusal` (same signature,
+- SQL: migration 103 redefines only `booking_room_refusal` (same signature,
   STABLE, invoker, search_path, grants), adding
   `AND b.id IS DISTINCT FROM p_exclude_booking_id` to the exact-time and
   per-meal sums. The three callers already pass `replaces_booking_id` since
   099. With `p_exclude_booking_id` NULL every result equals 099.
+
+### Review round (PR #257, team-lead rulings)
+- A declined or cancelled original is no longer counted, so `roomWithoutReplaced`
+  now takes it off only in a counted status (`ReplacedSlot.status`,
+  `countsForRoom`); SQL excludes by id, so it never took anything off there.
+- Staff confirming a pending original whose open change request was let in:
+  `overLimitFor` now leaves that change out too (one party, two rows), in both
+  modes, through the new `findOpenChange` lookup.
+- **Accepted interim state:** until staff decide, the original and its open
+  change both count for every other diner (the /b page, the agent, PAP and the
+  database check). That only refuses, it never overbooks.
+- The migration is 103 (after BOOK-022's 102), not 104.
 
 ## Prevention
 - The parity test now feeds a change request through random days for every

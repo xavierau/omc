@@ -14,6 +14,7 @@
  * `insert_booking_request_if_room` (migration 092) is the final authority
  * under concurrent requests, and gets its inputs from `roomCheckFor`.
  */
+import { countsForRoom, type BookingStatus } from '@/domain/entities/booking-request'
 import type { BookingHours, BookingPeriod } from '@/domain/value-objects/booking-hours'
 import { limitsOf } from '@/domain/value-objects/booking-limits'
 import { periodsOn, slotsFor, type BookingClock } from './booking-hours'
@@ -152,22 +153,25 @@ function slotState(hours: BookingHours, date: string, time: string, room: RoomSt
   }
 }
 
-/** BOOK-019: the booking a change request would replace (pending or confirmed, so it is in the counts). */
+/** BOOK-019: the booking a change request would replace; BOOK-023: with its status, since only a counted one is in the counts. */
 export interface ReplacedSlot {
   date: string
   time: string
   partySize: number
+  status: BookingStatus
 }
 
 /**
  * BOOK-019, BOOK-023: the room a change request is checked in. The booking it
  * replaces comes off the counts (slot and meal), with a dining time or 不限:
  * confirming the change cancels it, so it would otherwise count against its
- * own move (migration 104 leaves `replaces_booking_id` out the same way).
- * Every other booking still counts.
+ * own move (migration 103 leaves `replaces_booking_id` out the same way).
+ * Only while it is counted (a declined or cancelled original is not in the
+ * counts; SQL excludes by id, so nothing comes off there either). Every
+ * other booking still counts.
  */
 export function roomWithoutReplaced(room: RoomState, replaced: ReplacedSlot | null | undefined): RoomState {
-  if (!replaced) return room
+  if (!replaced || !countsForRoom(replaced.status)) return room
   const time = replaced.time.slice(0, 5)
   const day = { ...(room.counts[replaced.date] ?? {}) }
   day[time] = Math.max(0, (day[time] ?? 0) - replaced.partySize)

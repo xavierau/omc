@@ -20,6 +20,9 @@ import type { Money } from '@/domain/value-objects/money'
  * confirmed when staff made it); `lapsed` = the hold ran out unpaid. Neither is shown to staff in W1.
  */
 export type BookingStatus = 'unverified' | 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'no_show' | 'awaiting_deposit' | 'lapsed'
+/** The statuses whose guests count against the room limits (booking_room_refusal / booking_guest_counts). */
+export const ROOM_COUNTED_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'awaiting_deposit']
+export const countsForRoom = (status: string): boolean => (ROOM_COUNTED_STATUSES as readonly string[]).includes(status)
 /**
  * BOOK-014: statuses staff never see (BOOK-003 R41 unverified; a lapsed hold).
  * For `.not('status', 'in', ...)`, always together with STAFF_HOLD_FILTER.

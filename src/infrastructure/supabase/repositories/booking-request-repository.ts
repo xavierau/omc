@@ -407,6 +407,19 @@ export async function findBookingForRestaurant(id: string, restaurantId: string)
   return data ? toBookingRequest(data as BookingRow) : null
 }
 
+/** BOOK-023: the open (pending) change request replacing `originalId`, scoped by restaurant (R6); the unique index allows one. */
+export async function findOpenChangeForRestaurant(originalId: string, restaurantId: string): Promise<BookingRequest | null> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('booking_requests')
+    .select(STAFF_COLUMNS)
+    .eq('restaurant_id', restaurantId)
+    .eq('replaces_booking_id', originalId)
+    .eq('status', 'pending')
+    .maybeSingle()
+  if (error) throw new Error(`findOpenChangeForRestaurant: ${error.message}`)
+  return data ? toBookingRequest(data as BookingRow) : null
+}
+
 export async function decideBookingRequest(args: DecideBookingArgs): Promise<BookingRequest | null> {
   const supabase = createServerSupabaseClient()
   const { data, error } = await supabase
@@ -631,6 +644,7 @@ export const bookingRequestStore: BookingRequestStore = {
   countPending: countPendingBookings,
   listForRestaurant: listBookingRequests,
   findForRestaurant: findBookingForRestaurant,
+  findOpenChange: findOpenChangeForRestaurant,
   decide: decideBookingRequest,
   confirmChange: confirmBookingChange,
   recordDecisionMessage,
