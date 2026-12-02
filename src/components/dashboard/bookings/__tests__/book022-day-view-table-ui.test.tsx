@@ -129,6 +129,21 @@ describe('Day view (AC-4–AC-7)', () => {
     expect(noHours).not.toContain('bookings-day-timeline')
   })
 
+  it('capacity still loading: a loading line, no timeline; failed: the error with Retry (review finding 3)', () => {
+    const loading = day([booking()], null)
+    expect(loading).toContain('data-testid="bookings-day-loading"')
+    expect(loading).not.toContain('bookings-day-timeline')
+    const failed = render(<BookingsDayView date={DATE} bookings={[booking()]} capacity={null} capacityFailed onRetry={() => {}} isPhone={false} {...rowProps} />)
+    expect(failed).toContain('data-testid="bookings-day-error"')
+    expect(failed).toContain('common.retry')
+    expect(failed).not.toContain('bookings-day-block-')
+  })
+
+  it('the summary adds diners’ deposit holds, as the Calendar does (review finding 5)', () => {
+    const html = render(<BookingsDayView date={DATE} bookings={[booking()]} capacity={capacity(lunchDinner)} heldGuests={6} isPhone={false} {...rowProps} />)
+    expect(html).toContain('bookings.views.guests:{&quot;count&quot;:10}')
+  })
+
   it('no bookings on an open day: the bands with "No bookings yet"', () => {
     const html = day([])
     expect(html).toContain('data-testid="bookings-day-empty"')

@@ -206,13 +206,14 @@ interface TableRow {
   name: string | null
   party_size: number
   table_label: string | null
+  replaces_booking_id: string | null
 }
 
 /** BOOK-022 (AC-3): the date's counted bookings with a table, for the clash check. */
 async function listTablesOn(restaurantId: string, date: string): Promise<TableBooking[]> {
   const { data, error } = await createServerSupabaseClient()
     .from('booking_requests')
-    .select('id, booking_date, booking_time, status, name, party_size, table_label')
+    .select('id, booking_date, booking_time, status, name, party_size, table_label, replaces_booking_id')
     .eq('restaurant_id', restaurantId)
     .eq('booking_date', date)
     .in('status', [...COUNTED_STATUSES])
@@ -220,7 +221,7 @@ async function listTablesOn(restaurantId: string, date: string): Promise<TableBo
   if (error) throw new Error(`listTablesOn: ${error.message}`)
   return ((data ?? []) as TableRow[]).map((r) => ({
     id: r.id, bookingDate: r.booking_date, bookingTime: r.booking_time.slice(0, 5), status: r.status,
-    name: r.name, partySize: r.party_size, tableLabel: r.table_label,
+    name: r.name, partySize: r.party_size, tableLabel: r.table_label, replacesBookingId: r.replaces_booking_id,
   }))
 }
 

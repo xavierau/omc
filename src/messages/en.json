@@ -1833,7 +1833,8 @@
       "tooLong": "Up to {max} characters ({count} now)",
       "clash": "{table} is also booked {time} for {name} ({party})",
       "noName": "a guest",
-      "saveAnyway": "Save anyway"
+      "saveAnyway": "Save anyway",
+      "gone": "This booking changed or was removed. The table was not saved."
     }
   },
   "bookingSettings": {

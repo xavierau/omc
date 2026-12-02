@@ -44,7 +44,13 @@ export const sameTable = (a: string | null | undefined, b: string | null | undef
 
 export type TableBooking = Pick<BookingRequest, 'id' | 'bookingDate' | 'bookingTime' | 'status' | 'name' | 'partySize'> & {
   tableLabel: string | null
+  /** A change request's original (AGENT-003); null otherwise. */
+  replacesBookingId: string | null
 }
+
+/** A booking and its change request are one party: they never clash with each other. */
+const samePartyAs = (a: { id: string; replacesBookingId?: string | null }, b: { id: string; replacesBookingId?: string | null }) =>
+  a.id === b.id || a.replacesBookingId === b.id || b.replacesBookingId === a.id
 
 export interface TableClashRules {
   /** 每枱用餐時間; null = 不限 (the stay is one slot). */
@@ -55,12 +61,13 @@ export interface TableClashRules {
 
 /**
  * The other counted bookings on `booking`'s date with `table` whose stays
- * overlap its stay, by time. None when the table is cleared or the booking
+ * overlap its stay, by time; its own change request (or original) is the same
+ * party, never a clash. None when the table is cleared or the booking
  * itself is not counted (a cancelled booking holds no table).
  */
 export function tableClash(
   bookings: readonly TableBooking[],
-  booking: Omit<TableBooking, 'tableLabel'>,
+  booking: Omit<TableBooking, 'tableLabel' | 'replacesBookingId'> & { replacesBookingId?: string | null },
   table: string | null,
   rules: TableClashRules
 ): TableBooking[] {
@@ -68,7 +75,7 @@ export function tableClash(
   const stay = stayOf(booking.bookingTime, rules.tableMinutes, rules.slotMinutes)
   return bookings
     .filter((b) =>
-      b.id !== booking.id &&
+      !samePartyAs(b, booking) &&
       b.bookingDate === booking.bookingDate &&
       isCounted(b.status) &&
       sameTable(b.tableLabel, table) &&

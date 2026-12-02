@@ -110,20 +110,25 @@ async function getJson<T>(url: string): Promise<T | null> {
   }
 }
 
-/** The day panel's block for `date` (null while loading, when it could not load, or with no date). */
+/**
+ * The day panel's block for `date` (null while loading, when it could not load, or with no date).
+ * BOOK-022: `failed` = the read for this date answered nothing (the Day view shows its error then).
+ */
 function useCapacityDay(date: string | null, version: number) {
-  const [loaded, setLoaded] = useState<CapacityDayView | null>(null)
+  const [loaded, setLoaded] = useState<{ date: string; body: CapacityDayView | null } | null>(null)
   useEffect(() => {
     if (!date) return
     let active = true
     void getJson<CapacityDayView>(`${BASE}/capacity?date=${date}`).then((body) => {
-      if (active) setLoaded(body)
+      if (active) setLoaded({ date, body })
     })
     return () => {
       active = false
     }
   }, [date, version])
-  return { day: date && loaded?.date === date ? loaded : null, setDay: setLoaded }
+  const current = date && loaded?.date === date ? loaded : null
+  const setDay = useCallback((day: CapacityDayView) => setLoaded({ date: day.date, body: day }), [])
+  return { day: current?.body?.date === date ? current.body : null, failed: !!current && current.body === null, setDay }
 }
 
 /** Month badges for the grid's range (null range = none, e.g. the phone week strip). */
@@ -148,7 +153,7 @@ function useCapacityBadges(range: { from: string; to: string } | null, version: 
 export function useBookingCapacity(date: string | null, range: { from: string; to: string } | null) {
   const [version, setVersion] = useState(0)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
-  const { day, setDay } = useCapacityDay(date, version)
+  const { day, failed, setDay } = useCapacityDay(date, version)
   const badges = useCapacityBadges(range, version)
   // The error and the note belong to the day they were made on; another day starts clean.
   const [errorOn, setErrorOn] = useState<string | null>(null)
@@ -162,5 +167,5 @@ export function useBookingCapacity(date: string | null, range: { from: string; t
     if (ok && stopped && choice.scope === 'period' && pending > 0) setNote({ date, key: choice.periodLabel, count: pending })
   }
 
-  return { day, badges, error: errorOn === date, note: note?.date === date ? note : null, toggle, reload }
+  return { day, loadFailed: failed, badges, error: errorOn === date, note: note?.date === date ? note : null, toggle, reload }
 }

@@ -37,8 +37,13 @@ export interface BookingsDayViewProps extends BookingActionProps {
   date: string
   /** The loaded bookings (the date's, or more; the view keeps the date's). */
   bookings: BookingItem[]
-  /** The capacity API's day (null while it loads or when it could not load: no bands then). */
+  /** The capacity API's day: the bands, totals, dining time and slot length (null while it loads or when it failed). */
   capacity: CapacityDayView | null
+  /** The capacity read for this date failed: the error with Retry, as the other calendar views (review finding 3). */
+  capacityFailed?: boolean
+  onRetry?: () => void
+  /** BOOK-014 W4: the date's guests in diners' deposit holds, in the summary line as the Calendar counts them. */
+  heldGuests?: number
   isPhone: boolean
 }
 
@@ -49,7 +54,7 @@ function PeriodHeader({ period, top }: { period: CapacityPeriod; top: number }) 
   return (
     <div
       data-testid={`bookings-day-period-${capacityTestKey(period.key)}`}
-      className="absolute inset-x-0 z-10 flex items-center gap-2 border-t border-border bg-muted px-2 text-sm"
+      className="pointer-events-none absolute inset-x-0 z-10 flex items-center gap-2 border-t border-border bg-muted px-2 text-sm"
       style={{ top, height: HEADER_PX }}
     >
       <span className="truncate font-semibold text-foreground">{name}</span>
@@ -196,7 +201,19 @@ function Detail({ booking, onClose, actions, detailRef }: {
   )
 }
 
-export function BookingsDayView({ date, bookings, capacity, isPhone, ...actions }: BookingsDayViewProps) {
+function CapacityLoading({ failed, onRetry }: { failed: boolean; onRetry?: () => void }) {
+  const t = useTranslations('bookings')
+  const tc = useTranslations('common')
+  if (!failed) return <p data-testid="bookings-day-loading" className="px-5 py-6 text-sm text-muted-foreground">{t('loading')}</p>
+  return (
+    <div data-testid="bookings-day-error" className="flex flex-col items-center gap-3 px-5 py-10">
+      <p className="text-muted-foreground">{t('couldntLoad')}</p>
+      {onRetry ? <Button variant="outline" onClick={onRetry}>{tc('retry')}</Button> : null}
+    </div>
+  )
+}
+
+export function BookingsDayView({ date, bookings, capacity, capacityFailed = false, onRetry, heldGuests = 0, isPhone, ...actions }: BookingsDayViewProps) {
   const t = useTranslations('bookings.day')
   const tStaff = useTranslations('bookings.staff')
   const locale = useLocale()
@@ -217,7 +234,8 @@ export function BookingsDayView({ date, bookings, capacity, isPhone, ...actions 
   )
   const byId = useMemo(() => new Map(day.map((b) => [b.id, b])), [day])
   const selected = selectedId ? byId.get(selectedId) ?? null : null
-  const closed = !!capacity && capacity.date === date && capacity.hoursSet && !capacity.hoursOff && capacity.periods.length === 0
+  const ready = capacity?.date === date
+  const closed = ready && capacity.hoursSet && !capacity.hoursOff && capacity.periods.length === 0
 
   const open = (id: string) => {
     setOpened({ date, id })
@@ -230,7 +248,7 @@ export function BookingsDayView({ date, bookings, capacity, isPhone, ...actions 
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-foreground">{formatDate(date, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground"><DaySummaryLine bookings={day} /></p>
+            <p className="mt-0.5 text-sm text-muted-foreground"><DaySummaryLine bookings={day} heldGuests={heldGuests} /></p>
           </div>
           <div className="flex items-center gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
@@ -243,13 +261,14 @@ export function BookingsDayView({ date, bookings, capacity, isPhone, ...actions 
             </Button>
           </div>
         </header>
+        {!ready ? <CapacityLoading failed={capacityFailed} onRetry={onRetry} /> : null}
         {closed ? (
           <p data-testid="bookings-day-closed" className="border-b border-border bg-muted/30 px-5 py-3 text-sm font-medium text-muted-foreground">{t('closed')}</p>
         ) : null}
-        {shown.length === 0 ? (
+        {ready && shown.length === 0 ? (
           <p data-testid="bookings-day-empty" className="px-5 py-6 text-center text-sm text-muted-foreground">{t('noBookings')}</p>
         ) : null}
-        {layout.height > 0 ? (
+        {ready && layout.height > 0 ? (
           <Timeline layout={layout} periods={periods} bookings={byId} selectedId={selectedId} onOpen={open} />
         ) : null}
       </section>

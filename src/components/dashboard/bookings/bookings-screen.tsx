@@ -167,7 +167,10 @@ function BookingsOn() {
         ) : dayView ? (
           <>
             {prompt}
-            <BookingsDayView date={page.selected} bookings={all} capacity={capacity.day} isPhone={page.isPhone} {...actions} />
+            <BookingsDayView
+              date={page.selected} bookings={all} capacity={capacity.day} capacityFailed={capacity.loadFailed} onRetry={reloadCapacity}
+              heldGuests={data?.holds?.[page.selected] ?? 0} isPhone={page.isPhone} {...actions}
+            />
           </>
         ) : (
           <>

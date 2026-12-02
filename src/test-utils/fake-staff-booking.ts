@@ -117,7 +117,7 @@ export class FakeStaffBookings implements StaffBookingStore, CheckinStore, Booki
   async listTablesOn(restaurantId: string, date: string): Promise<TableBooking[]> {
     return this.rows
       .filter((r) => r.restaurantId === restaurantId && r.bookingDate === date && isCounted(r.status) && r.tableLabel)
-      .map((r) => ({ id: r.id, bookingDate: r.bookingDate, bookingTime: r.bookingTime, status: r.status, name: r.name, partySize: r.partySize, tableLabel: r.tableLabel ?? null }))
+      .map((r) => ({ id: r.id, bookingDate: r.bookingDate, bookingTime: r.bookingTime, status: r.status, name: r.name, partySize: r.partySize, tableLabel: r.tableLabel ?? null, replacesBookingId: r.replacesBookingId ?? null }))
   }
 
   /** BOOK-022: UPDATE table_label only, on a staff-visible row of this restaurant; no event (spec: no history). */

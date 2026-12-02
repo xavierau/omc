@@ -9,7 +9,7 @@ const D = '2026-12-10'
 let seq = 0
 function b(time: string, table: string | null, over: Partial<TableBooking> = {}): TableBooking {
   seq += 1
-  return { id: `b${seq}`, bookingDate: D, bookingTime: time, status: 'confirmed', name: `Guest ${seq}`, partySize: 4, tableLabel: table, ...over }
+  return { id: `b${seq}`, bookingDate: D, bookingTime: time, status: 'confirmed', name: `Guest ${seq}`, partySize: 4, tableLabel: table, replacesBookingId: null, ...over }
 }
 const me = (time: string, over: Partial<TableBooking> = {}) => b(time, null, { id: 'me', ...over })
 const DINING_120 = { tableMinutes: 120, slotMinutes: 30 }
@@ -85,6 +85,15 @@ describe('tableClash (AC-3)', () => {
     const pending = b('19:00', 'T3', { status: 'pending' })
     const awaiting = b('19:30', 'T3', { status: 'awaiting_deposit' })
     expect(tableClash([pending, awaiting], me('19:00'), 'T3', DINING_120)).toHaveLength(2)
+  })
+
+  it('a booking and its change request are one party (review finding 2): never a clash either way', () => {
+    const original = b('19:00', 'T3')
+    const change = b('19:30', 'T3', { status: 'pending', replacesBookingId: original.id })
+    expect(tableClash([original], change, 'T3', DINING_120)).toEqual([])
+    expect(tableClash([change], original, 'T3', DINING_120)).toEqual([])
+    const stranger = b('19:15', 'T3')
+    expect(tableClash([original, stranger], change, 'T3', DINING_120).map((x) => x.id)).toEqual([stranger.id])
   })
 
   it('no clash when the table is cleared or the booking itself is not counted', () => {

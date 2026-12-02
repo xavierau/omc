@@ -1833,7 +1833,8 @@
       "tooLong": "最多 {max} 個字（現有 {count} 個）",
       "clash": "{table} 已有 {time} {name}（{party} 位）的訂座",
       "noName": "客人",
-      "saveAnyway": "仍然儲存"
+      "saveAnyway": "仍然儲存",
+      "gone": "這個訂座已更改或已移除，枱號未儲存。"
     }
   },
   "bookingSettings": {

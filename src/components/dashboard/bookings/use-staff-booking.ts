@@ -55,8 +55,8 @@ export type ToastKind =
   | 'refunded' | 'refund_started' | 'refund_failed' | 'kept' | 'deposit_conflict' | 'deposit_failed'
   // BOOK-017: Refunded another way.
   | 'refunded_elsewhere'
-  // BOOK-022: the Table.
-  | 'table_saved'
+  // BOOK-022: the Table (gone = the booking changed or was removed; nothing saved).
+  | 'table_saved' | 'table_gone'
 export interface Toast {
   kind: ToastKind
   /** For "Booking added · Sat 21 Nov, 19:00, 6 pax". */
@@ -290,7 +290,10 @@ export function useStaffBooking(refetch: () => Promise<void>) {
       await refetch()
     } else if (outcome.kind === 'booking_off') show({ kind: 'off' })
     else if (outcome.kind === 'error') show({ kind: 'failed' })
-    else if (outcome.kind === 'not_found') await refetch()
+    else if (outcome.kind === 'not_found') {
+      show({ kind: 'table_gone' })
+      await refetch()
+    }
     return outcome
   }
 
