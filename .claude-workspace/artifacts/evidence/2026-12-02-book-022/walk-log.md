@@ -27,20 +27,28 @@ related: [specs/2026-12-02-book-022-calendar-day-view-table, artifacts/2026-12-0
 - Driver `walk.mjs` (raw CDP, headless Chromium, ui-layout-audit on every `shot`): zh-HK and en, 1280x900 and
   390x844 DPR 2.
 
-## Result (final code)
+## Result (final code: after the develop merge and main's review rulings, round 2)
+The stack was rebuilt from migrations 001–102 (develop's 100, 101 included; 102 with the redefined
+`confirm_booking_change`). The seed gained a diner's deposit hold (Hold Ng, 6, awaiting_deposit) on Fri 4 Dec.
+
 | run | checks | console errors | blocking | 300-booking render (last response → 300 blocks in the DOM, dev build) |
 |---|---|---|---|---|
-| zh-1280 (`walk-zh-1280.log`, `walk-steps-zh-1280.json`) | 18/18 | 0 | 0 | 112 ms |
-| zh-390 (`walk-zh-390.log`, `walk-steps-zh-390.json`) | 18/18 | 0 | 1 (see below) | 109 ms |
-| en-1280 (`walk-en-1280.log`, `walk-steps-en-1280.json`) | 18/18 | 0 | 0 | 113 ms |
-| en-390 (`walk-en-390.log`, `walk-steps-en-390.json`) | 18/18 | 0 | 1 (see below) | 119 ms |
+| zh-1280 (`walk-zh-1280.log`, `walk-steps-zh-1280.json`) | 21/21 | 0 | 0 | 108 ms |
+| zh-390 (`walk-zh-390.log`, `walk-steps-zh-390.json`) | 21/21 | 0 | 1 (see below) | 118 ms |
+| en-1280 (`walk-en-1280.log`, `walk-steps-en-1280.json`) | 21/21 | 0 | 0 | 113 ms |
+| en-390 (`walk-en-390.log`, `walk-steps-en-390.json`) | 21/21 | 0 | 1 (see below) | 110 ms |
+
+Round 1 (before the merge) was 18/18 on each run; round 2 adds the three review checks marked R below.
 
 Checks per run (AC-4 unless noted):
 1. Month date number (desktop) / week strip + day panel "Day view" (phone) → `?view=day` on Fri 4 Dec.
+1a. R (finding 5): the Day view summary equals the Calendar day panel's for Fri 4 Dec, deposit hold included
+   ("9 bookings · 35 guests · 2 need a reply").
 2. AC-7: 午市 / 晚市 headers show the capacity API's numbers (12 / 60, 14 / 60) and every slot's `guests / limit`
    under its time equals the API's (BOOK-019 seated counts).
 3. AC-6: 19:00 陳生 and Mr Ho side by side (same top, different left).
 4. AC-5: the off-grid 16:10 block sits between lunch and dinner; one collapsed gap (14:30 → 16:10).
+4a. R (finding 4): the 16:10 block crosses 晚市's header strip and is drawn over it; a click there hits the block.
 5. AC-6: block shows name, party, status, table ("19:00 陳生 4 位 已確認 枱 T3").
 6. AC-6: Cancelled Chan hidden, shown with Show cancelled, hidden again.
 7. Block click opens the detail row with its actions.
@@ -51,13 +59,18 @@ Checks per run (AC-4 unless noted):
 12. AC-1: no WhatsApp message for any table save.
 13. Next → Sat 5 Dec, 300 blocks in < 200 ms after the last response (plan budget).
 14. Prev → Fri 4 Dec; Today → Wed 2 Dec.
+14a. R (finding 3): the capacity read for Thu 3 Dec forced to fail (CDP Fetch): error + Retry, no blocks, no
+   timeline; Retry draws the day. The forced request's own network error is left out of the console count.
 15. Closed special date (Mon 7 Dec): "Closed today" / 「今日休息」, the staff booking still drawn, no bands.
 16. AC-1: Today view: "Bar 2" set inline, shown on the row, stored.
 17. AC-2: Table view row shows the table.
 18. No WhatsApp message during the whole walk.
 
 Screenshots: `01-month-*` (desktop), `02-day-view-*`, `02-day-show-cancelled-*`, `03-table-too-long-*`,
-`04-table-clash-*`, `05-table-saved-*`, `06-day-300-*`, `07-day-closed-*`, `08-today-table-*`, `09-table-view-*`.
+`04-table-clash-*`, `05-table-saved-*`, `06-day-300-*`, `07-day-closed-*`, `08-today-table-*`, `09-table-view-*`,
+`10-day-capacity-error-*`.
+Seen in `02-day-view-*`: with the headers under the blocks, the 16:10 block (one column, full width) hides 晚市's
+header on that day (review finding 4 trade-off, reported to main).
 
 ## Layout audit
 - The one blocking finding at 390 (both locales) is `03-table-too-long`: the audit counts the input's own value (21
@@ -75,13 +88,16 @@ Screenshots: `01-month-*` (desktop), `02-day-view-*`, `02-day-show-cancelled-*`,
 - At 390 the Fri 4 Dec dinner needs 4 columns (4 × 72 px > the visible width), so the timeline scrolls sideways there.
 
 ## Other evidence in this folder
-- `trigger-check.sql` / `.log`: migration 102's change-request trigger on the isolated DB (rolled back): the change row
+- `table-change-db.log`: `book022-table-change.db.test.ts` (102's redefined `confirm_booking_change` keeps the
+  original's table) and 085's `agent-booking-changes.db.test.ts`, green on the rebuilt isolated stack.
+- `trigger-check.sql` / `.log` (superseded: the first fix, a trigger, replaced per main's ruling): migration 102's change-request trigger on the isolated DB (rolled back): the change row
   inherits T3, `confirm_booking_change` leaves T3 on the confirmed row, a change row's own table is kept.
 - `gate-r1.log` (typecheck + 9310 tests green, before review), `gate-r2.log` (typecheck + 9313 tests green, after the
   review fixes at cfc108bb). The later walk fixes are class / constant changes only; touched-file tests and eslint
   green on them.
 - `gate-r3.log`: typecheck + 9427 tests green on f26a53ed, the merge of develop (BOOK-019 round 2, BOOK-016,
-  BOOK-018). The walk above ran before that merge and was not repeated.
+  BOOK-018). The walk above was rerun after that merge and the round-2 fixes.
+- `gate-r4.log`: typecheck + 9428 tests green after the round-2 fixes (main's rulings).
 - One en-390 run in between hit a transient local Kong/PostgREST "invalid response from upstream" (500) on the
   12-06 capacity read while the machine was under another repo's test load; re-run clean. Not code: the same route
   answered 200 for every other date.

@@ -42,6 +42,10 @@ VALUES
   (:'RID', '+85291000011', 'Today Tam', 2, '2026-12-02', '19:00', 'confirmed', now(), :'owner_id', 'chat', true, null),
   (:'RID', '+85291000012', 'Today Yip', 4, '2026-12-02', '20:00', 'confirmed', now(), :'owner_id', 'chat', true, null);
 
+-- Review finding 5: a diner's deposit hold on Fri 4 Dec (awaiting_deposit, not listed; the summaries add its 6 guests).
+INSERT INTO booking_requests (restaurant_id, phone, name, party_size, booking_date, booking_time, status, source, notify_diner)
+VALUES (:'RID', '+85291000013', 'Hold Ng', 6, '2026-12-04', '18:30', 'awaiting_deposit', 'chat', true);
+
 UPDATE booking_requests SET status = 'cancelled', cancelled_by = 'staff', cancelled_at = now() WHERE restaurant_id = :'RID' AND name = 'Cancelled Chan';
 
 -- 300 bookings on Sat 2026-12-05 for the render budget (fake names, no phones messaged: staff source, notify off).

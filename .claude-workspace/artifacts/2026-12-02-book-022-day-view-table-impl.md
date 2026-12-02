@@ -15,8 +15,9 @@ base c2e6907c (BOOK-019 PR #252 head). Merges after BOOK-019; migration 102 appl
 
 ## Table (spec AC-1–AC-3)
 - **Migration 102** `supabase/migrations/102_booking_table_label.sql`: `booking_requests.table_label text NULL CHECK (char_length(table_label) <= 20)`;
-  a BEFORE INSERT trigger copies the original's table onto a change request that has none (review finding 1), so
-  `confirm_booking_change` never strands it on the cancelled row. Not in 095's edit_version list: a table change never
+  `confirm_booking_change` redefined (085's signature, grants, behaviour) so the confirmed change request gets
+  `COALESCE(change.table_label, original.table_label)` (review finding 1, main's ruling); DB test
+  `src/infrastructure/supabase/__tests__/book022-table-change.db.test.ts`. Not in 095's edit_version list: a table change never
   makes an open edit form stale.
 - **Domain** `src/domain/services/booking-table.ts`: `parseTableLabel` (trim, '' / null clears, ≤ 20 characters as
   Postgres counts them), `sameTable` (trimmed, case-insensitive, "T1+T2" as written), `tableClash` (other counted
@@ -49,7 +50,7 @@ base c2e6907c (BOOK-019 PR #252 head). Merges after BOOK-019; migration 102 appl
   ∪ each booking's stay; the rest collapses to a 20 px gap; a 32 px header strip above each period; a slot line per
   slot time; hour marks outside periods; blocks laid out by overlap clusters (first free column), `columns` = most side
   by side. One slot ≥ 40 px.
-- **Component** `bookings-day-view.tsx`: bands and headers from the capacity API's day (`periodsOn`, special dates
+- **Component** `bookings-day-view.tsx`: bands and headers (drawn under the blocks, review finding 4) from the capacity API's day (`periodsOn`, special dates
   included) with the capacity numbers (period guests or guests / meal limit; slot guests / slot limit under each time
   when a per-slot limit is set: BOOK-019's seated count, no new counting); blocks with time, name, party, status,
   table, coloured by status; blocks never narrower than 72 px (`MIN_BLOCK_PX`) (more scroll sideways, the axis stays); click → the

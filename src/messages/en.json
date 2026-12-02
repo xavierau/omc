@@ -1851,7 +1851,7 @@
       "clash": "{table} is also booked {time} for {name} ({party})",
       "noName": "a guest",
       "saveAnyway": "Save anyway",
-      "gone": "This booking changed or was removed. The table was not saved."
+      "gone": "This booking changed or no longer exists. The table was not saved."
     }
   },
   "bookingSettings": {

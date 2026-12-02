@@ -7,9 +7,14 @@
       "detail": "/dashboard/bookings?view=day"
     },
     {
+      "check": "Day view summary equals the Calendar day panel’s (deposit hold included)",
+      "ok": true,
+      "detail": "{\"panelSummary\":\"9 bookings · 35 guests · 2 need a reply\",\"daySummary\":\"9 bookings · 35 guests · 2 need a reply\"}"
+    },
+    {
       "check": "period bands 午市/晚市 show the capacity view’s numbers (meal guests / limit; every slot guests / limit)",
       "ok": true,
-      "detail": "{\"periodTexts\":{\"午市\":\"12 / 60 guests\",\"晚市\":\"14 / 60 guests\"},\"api\":[[\"午市\",12,60,\"12:00:4/20 12:30:6/20 13:00:12/20 13:30:12/20 14:00:8/20 14:30:6/20\"],[\"晚市\",14,60,\"18:00:3/20 18:30:0/20 19:00:6/20 19:30:11/20 20:00:11/20 20:30:14/20 21:00:8/20\"]]}"
+      "detail": "{\"periodTexts\":{\"午市\":\"12 / 60 guests\",\"晚市\":\"20 / 60 guests\"},\"api\":[[\"午市\",12,60,\"12:00:12/20 12:30:12/20 13:00:12/20 13:30:12/20 14:00:8/20 14:30:6/20\"],[\"晚市\",20,60,\"18:00:17/20 18:30:17/20 19:00:17/20 19:30:17/20 20:00:17/20 20:30:14/20 21:00:8/20\"]]}"
     },
     {
       "check": "overlapping 19:00 bookings sit side by side (same top, different left, each under half the width)",
@@ -20,6 +25,11 @@
       "check": "off-grid 16:10 staff booking keeps its hours open between lunch and dinner; one collapsed gap",
       "ok": true,
       "detail": "{\"lunch\":{\"top\":366,\"left\":121,\"width\":288,\"height\":32},\"lau\":{\"top\":707,\"left\":123,\"width\":284,\"height\":222},\"dinner\":{\"top\":882,\"left\":121,\"width\":288,\"height\":32}}"
+    },
+    {
+      "check": "a block crossing a period start is drawn over the period header and takes the click there",
+      "ok": true,
+      "detail": "{\"crosses\":true,\"hit\":\"bookings-day-block-38685ed0-4eba-4407-9d5b-547e8702f575\"}"
     },
     {
       "check": "block shows name, party, status and table",
@@ -33,12 +43,14 @@
       "url": "/dashboard/bookings?view=day",
       "audit": {
         "blocking": 0,
-        "warning": 1,
+        "warning": 3,
         "info": 11
       },
       "blocking": [],
       "warnings": [
-        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 20 / 60 guests\" @119,882  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 354x220 — not fully visible at ",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 guest | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 354x220 — not fully visible at ",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
       ]
     },
     {
@@ -52,12 +64,14 @@
       "url": "/dashboard/bookings?view=day",
       "audit": {
         "blocking": 0,
-        "warning": 1,
+        "warning": 3,
         "info": 11
       },
       "blocking": [],
       "warnings": [
-        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 20 / 60 guests\" @119,882  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 guest | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
       ]
     },
     {
@@ -71,21 +85,23 @@
       "url": "/dashboard/bookings?view=day",
       "audit": {
         "blocking": 1,
-        "warning": 3,
+        "warning": 5,
         "info": 11
       },
       "blocking": [
         {
           "check": "clipped-content",
           "sev": "blocking",
-          "el": "input[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48-table-input\"].rounded-lg.border \"Table\" @139,1509 92x36",
+          "el": "input[data-testid=\"booking-row-460515de-b9ac-42c1-bf99-68a04570024b-table-input\"].rounded-lg.border \"Table\" @139,1509 92x36",
           "detail": "overflow hidden clips 159px horizontally"
         }
       ],
       "warnings": [
         "column-misaligned: div.flex.min-w-0 \"黃小姐 Confirmed +85291000007 Save Cancel U\" @145,1449 152x204 | stacked children share no common left/right/center edge (spread left 8px / center 6px / right 6px)",
-        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
-        "row-misaligned: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 84px / bottom 178px)"
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 20 / 60 guests\" @119,882  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 guest | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-460515de-b9ac-42c1-bf99-68a04570024b\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 84px / bottom 178px)"
       ]
     },
     {
@@ -100,14 +116,16 @@
       "url": "/dashboard/bookings?view=day",
       "audit": {
         "blocking": 0,
-        "warning": 3,
+        "warning": 5,
         "info": 11
       },
       "blocking": [],
       "warnings": [
         "column-misaligned: div.flex.min-w-0 \"黃小姐 Confirmed +85291000007 T3 is also bo\" @145,1449 152x248 | stacked children share no common left/right/center edge (spread left 8px / center 6px / right 6px)",
-        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
-        "row-misaligned: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 106px / bottom 222px)"
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 20 / 60 guests\" @119,882  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 guest | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-460515de-b9ac-42c1-bf99-68a04570024b\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 106px / bottom 222px)"
       ]
     },
     {
@@ -127,14 +145,16 @@
       "url": "/dashboard/bookings?view=day",
       "audit": {
         "blocking": 0,
-        "warning": 3,
+        "warning": 5,
         "info": 15
       },
       "blocking": [],
       "warnings": [
         "column-indent: div.flex.min-w-0 \"黃小姐 Confirmed +85291000007 Table t3 Link\" @145,1449 152x122 | 2 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 4 / 20 12:30 6 / 20 13:00 12 / 2 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
-        "row-misaligned: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 43px / bottom 96px)"
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 20 / 60 guests\" @119,882  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 guest | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 pax Confirmed\" @122,708 282x220 — not fully visible at ",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-460515de-b9ac-42c1-bf99-68a04570024b\"].flex.gap-4 \"19:30 5 pax | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 43px / bottom 96px)"
       ]
     },
     {
@@ -150,7 +170,7 @@
     {
       "check": "next day → Sat 5 Dec; 300 blocks drawn; last response → 300 blocks in the DOM under 200 ms",
       "ok": true,
-      "detail": "{\"start\":18732.700000001118,\"done\":19016.700000001118,\"lastResponseEnd\":18897.300000000745,\"requests\":2,\"renderMs\":119}"
+      "detail": "{\"start\":18124.699999999255,\"done\":18397.89999999851,\"lastResponseEnd\":18288.39999999851,\"requests\":2,\"renderMs\":110}"
     },
     {
       "step": "06-day-300",
@@ -164,12 +184,30 @@
       },
       "blocking": [],
       "warnings": [
-        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 83 / 20 12:30 167 / 20 13:00 249 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 36px / bottom 88px)"
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 330 / 20 12:30 330 / 20 13:00 33 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 36px / bottom 88px)"
       ]
     },
     {
       "check": "prev → Fri 4 Dec; Today → Wed 2 Dec",
       "ok": true
+    },
+    {
+      "step": "10-day-capacity-error",
+      "note": "Thu 3 Dec: the capacity read failed (forced) → error with Retry, no blocks",
+      "file": "10-day-capacity-error-en-390.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "check": "capacity read failed: error with Retry and no blocks (no 不限 fallback); Retry draws the timeline",
+      "ok": true,
+      "detail": "{\"blocks\":0,\"timeline\":false}"
     },
     {
       "check": "closed special date: \"Closed today\" and the staff booking still drawn, no bands",
@@ -208,8 +246,8 @@
       },
       "blocking": [],
       "warnings": [
-        "column-indent: div.flex.min-w-0 \"Today Tam Waiting +85291000011 Table Bar\" @145,516 204x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: div.flex.min-w-0 \"Today Yip Waiting +85291000012 Table\" @145,657 204x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)"
+        "column-indent: div.flex.min-w-0 \"Today Tam Late 121 min +85291000011 Tabl\" @145,516 204x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Today Yip Late 61 min +85291000012 Table\" @145,657 204x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)"
       ]
     },
     {
@@ -228,16 +266,16 @@
       },
       "blocking": [],
       "warnings": [
-        "column-indent: li[data-testid=\"booking-row-3f6a0543-e112-4162-8e00-24afcfbfffc1\"].flex.flex-col \"19:00Tod | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-d0819fe8-5a7a-4a31-9363-330040f9b5a8\"].flex.flex-col \"20:00Tod | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-d5da6236-c89d-4f7e-b64d-984bcc3cbcdd\"].flex.flex-col \"12:00陳生  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-999e464a-c6c8-42ef-8536-b5119fe4445b\"].flex.flex-col \"12:30Ms  | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-7ba78e20-30be-4154-b496-9f09028955a8\"].flex.flex-col \"13:00李太  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-f1b411fc-85ab-4211-b1b4-66cdf4bc71d8\"].flex.flex-col \"19:00陳生  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-ce087567-729d-446b-8379-29f619ed784c\"].flex.flex-col \"19:00Mr  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-1906c6f9-1848-4c38-9d37-a4ef32b1afb7\"].flex.flex-col \"19:00Can | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-7e9e87af-c30e-4e26-82ad-5f84488e4c48\"].flex.flex-col \"19:30黃小姐 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
-        "column-indent: li[data-testid=\"booking-row-935fa2af-b298-4ebf-b224-8c343afbe0e6\"].flex.flex-col \"20:30Kim | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)"
+        "column-indent: li[data-testid=\"booking-row-b9cb2f46-36df-456d-b3fb-4937c379d481\"].flex.flex-col \"19:00Tod | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-2a409f55-5d84-4efa-92f7-a3f921c76889\"].flex.flex-col \"20:00Tod | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-d97d02b6-84c5-48ea-88c7-8168fc17db5f\"].flex.flex-col \"12:00陳生  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-6da3a21b-7022-4764-b33e-be0c604a37a3\"].flex.flex-col \"12:30Ms  | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-436ccdd3-5473-47a1-a707-ff1ae883ab17\"].flex.flex-col \"13:00李太  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-60eee6cd-6b3e-4fab-99c9-b903d93742bb\"].flex.flex-col \"19:00陳生  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-b9e79ef3-dfab-477b-b72c-ffa886c75a9d\"].flex.flex-col \"19:00Mr  | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-e5382577-b730-4ed1-813b-e2ce18ac9611\"].flex.flex-col \"19:00Can | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-460515de-b9ac-42c1-bf99-68a04570024b\"].flex.flex-col \"19:30黃小姐 | 1 of 3 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: li[data-testid=\"booking-row-219dc911-0334-4df0-acec-2d7a30fd2d94\"].flex.flex-col \"20:30Kim | 1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)"
       ]
     },
     {

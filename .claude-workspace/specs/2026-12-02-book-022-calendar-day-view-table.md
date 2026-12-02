@@ -55,7 +55,9 @@ view"): as staff, I want a day view of the calendar, so I can see the whole serv
 
 - **AC-4:**
   - The calendar gets a **Day** view next to the existing views, with previous / next / today
-    navigation. Clicking a day in the month view opens it.
+    navigation. In the month view, clicking a day's date number opens it, and the selected
+    day's side panel has an "Open day view" action. Clicking the rest of the cell still selects
+    the day for the side panel, as today (main 2026-12-02, after code review).
   - The time axis runs down the side, like a normal calendar day view.
 - **AC-5:**
   - The axis shows the day's meal periods (from that day's booking hours, special dates included)

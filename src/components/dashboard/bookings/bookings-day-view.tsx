@@ -54,7 +54,7 @@ function PeriodHeader({ period, top }: { period: CapacityPeriod; top: number }) 
   return (
     <div
       data-testid={`bookings-day-period-${capacityTestKey(period.key)}`}
-      className="pointer-events-none absolute inset-x-0 z-10 flex items-center gap-2 border-t border-border bg-muted px-2 text-sm"
+      className="absolute inset-x-0 flex items-center gap-2 border-t border-border bg-muted px-2 text-sm"
       style={{ top, height: HEADER_PX }}
     >
       <span className="truncate font-semibold text-foreground">{name}</span>
@@ -167,13 +167,14 @@ function Timeline({ layout, periods, bookings, selectedId, onOpen }: {
               <span className="w-full border-t-2 border-dotted border-border" />
             </div>
           ))}
-          {layout.blocks.map((box) => {
-            const booking = bookings.get(box.id)
-            return booking ? <Block key={box.id} booking={booking} box={box} selected={selectedId === box.id} onOpen={() => onOpen(box.id)} /> : null
-          })}
+          {/* Headers under the blocks (review finding 4): a block crossing a period start stays whole and clickable. */}
           {layout.bands.map((b) => {
             const period = byKey.get(b.key)
             return period ? <PeriodHeader key={`h-${b.key}`} period={period} top={b.headerTop} /> : null
+          })}
+          {layout.blocks.map((box) => {
+            const booking = bookings.get(box.id)
+            return booking ? <Block key={box.id} booking={booking} box={box} selected={selectedId === box.id} onOpen={() => onOpen(box.id)} /> : null
           })}
         </div>
       </div>

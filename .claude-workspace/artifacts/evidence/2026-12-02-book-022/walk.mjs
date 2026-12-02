@@ -127,19 +127,28 @@ try {
   await click('button[type=submit]')
   await sleep(3500)
   const kapso0 = kapsoLines()
+  let panelSummary = null
 
   // ---- A. Month (or the phone week strip) → Day ---------------------------------------------------------
   if (!phone) {
     await goto('/dashboard/bookings?view=calendar', `[data-testid=bookings-calendar-day-${DAY}-open]`)
     await shot('01-month', 'Month grid; the date number opens the Day view')
+    await click(`[data-testid=bookings-calendar-day-${DAY}]`)
+    await waitFor('[data-testid=bookings-day-panel]')
+    panelSummary = await text('[data-testid=bookings-day-panel] header p')
     await click(`[data-testid=bookings-calendar-day-${DAY}-open]`)
   } else {
     await goto('/dashboard/bookings?view=calendar', `[data-testid=bookings-calendar-day-${DAY}]`)
     await click(`[data-testid=bookings-calendar-day-${DAY}]`)
+    await waitFor('[data-testid=bookings-day-panel]')
+    panelSummary = await text('[data-testid=bookings-day-panel] header p')
     await click('[data-testid=booking-day-open-day-view]')
   }
   await waitFor(`[data-testid=bookings-day-block-${ids.chan19}]`)
   check('month day → Day view on that date (?view=day, its bookings drawn)', (await url()).includes('view=day') && await exists('[data-testid=bookings-view-day][aria-pressed=true]'), await url())
+  // Review finding 5: the Day view's summary equals the Calendar panel's, the diner's deposit hold (Hold Ng, 6) included.
+  const daySummary = await text('[data-testid=bookings-day-view] header p')
+  check('Day view summary equals the Calendar day panel’s (deposit hold included)', !!panelSummary && daySummary === panelSummary && /\b35\b/.test(daySummary), JSON.stringify({ panelSummary, daySummary }))
 
   // ---- B. Bands, totals = the capacity view, blocks, overlap, off-grid, Show cancelled ------------------
   const cap = await evaluate(`fetch('/api/dashboard/bookings/capacity?date=${DAY}').then((r) => r.json())`)
@@ -162,6 +171,16 @@ try {
   const dinner = await rect('[data-testid=bookings-day-period-晚市]')
   const lau = await rect(`[data-testid=bookings-day-block-${ids.lau}]`)
   check('off-grid 16:10 staff booking keeps its hours open between lunch and dinner; one collapsed gap', lau && lau.top > lunch.top && lau.top < dinner.top && (await count('[data-testid=bookings-day-gap]')) === 1, JSON.stringify({ lunch, lau, dinner }))
+  // Review finding 4: 晚市's header strip lies under the 16:10 block (16:10 + 120 min crosses 18:00); the block is on top.
+  const onTop = await evaluate(`(() => {
+    const blk = document.querySelector('[data-testid=bookings-day-block-${ids.lau}]'); blk.scrollIntoView({ block: 'center' })
+    const h = document.querySelector('[data-testid="bookings-day-period-晚市"]').getBoundingClientRect(), b = blk.getBoundingClientRect()
+    const y = Math.max(h.top, b.top) + (Math.min(h.bottom, b.bottom) - Math.max(h.top, b.top)) / 2
+    const crosses = b.bottom > h.top + 1 && b.top < h.bottom - 1
+    const hit = document.elementFromPoint(b.left + b.width / 2, y)?.closest('[data-testid^=bookings-day-block-]')?.getAttribute('data-testid')
+    return { crosses, hit }
+  })()`)
+  check('a block crossing a period start is drawn over the period header and takes the click there', onTop.crosses && onTop.hit === `bookings-day-block-${ids.lau}`, JSON.stringify(onTop))
   const blockText = await text(`[data-testid=bookings-day-block-${ids.chan19}]`)
   check('block shows name, party, status and table', blockText.includes('陳生') && blockText.includes('T3') && blockText.includes(zh ? '已確認' : 'Confirmed') && blockText.includes(zh ? '4 位' : '4 pax'), JSON.stringify(blockText))
   const hiddenBefore = !(await exists(`[data-testid=bookings-day-block-${ids.cancelled}]`))
@@ -223,8 +242,24 @@ try {
   await waitFor(`[data-testid=bookings-day-block-${ids.tam}]`)
   check('prev → Fri 4 Dec; Today → Wed 2 Dec', await exists(`[data-testid=bookings-day-block-${ids.tam}]`))
 
+  // ---- D2. Review finding 3: the capacity read for Thu 3 Dec fails → the error with Retry, no blocks; Retry draws it ----
+  const errorsBefore = consoleErrors.length
+  const onPaused = (ev) => { const m = JSON.parse(ev.data); if (m.method === 'Fetch.requestPaused') send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'Failed' }) }
+  ws.addEventListener('message', onPaused)
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*bookings/capacity?date=2026-12-03*', requestStage: 'Request' }] })
+  await click('[data-testid=bookings-day-next]')
+  await waitFor('[data-testid=bookings-day-error]')
+  const errorState = { blocks: await count('[data-testid^=bookings-day-block-]'), timeline: await exists('[data-testid=bookings-day-timeline]') }
+  await shot('10-day-capacity-error', 'Thu 3 Dec: the capacity read failed (forced) → error with Retry, no blocks')
+  await send('Fetch.disable'); ws.removeEventListener('message', onPaused)
+  await click('[data-testid=bookings-day-error] button')
+  await waitFor('[data-testid=bookings-day-timeline]')
+  const forced = consoleErrors.splice(errorsBefore).filter((e) => !e.includes('capacity?date=2026-12-03'))
+  consoleErrors.push(...forced)
+  check('capacity read failed: error with Retry and no blocks (no 不限 fallback); Retry draws the timeline', errorState.blocks === 0 && !errorState.timeline && await exists('[data-testid=bookings-day-timeline]'), JSON.stringify(errorState))
+
   // ---- E. A closed special date with a staff booking -----------------------------------------------------
-  for (let i = 0; i < 5; i++) await click('[data-testid=bookings-day-next]')
+  for (let i = 0; i < 4; i++) await click('[data-testid=bookings-day-next]')
   await waitFor('[data-testid=bookings-day-closed]')
   check('closed special date: "Closed today" and the staff booking still drawn, no bands', await exists(`[data-testid=bookings-day-block-${ids.closedStaff}]`) && (await count('[data-testid^=bookings-day-period-]')) === 0, await text('[data-testid=bookings-day-closed]'))
   await shot('07-day-closed', 'Mon 7 Dec (special date, closed): Closed today + one staff booking')

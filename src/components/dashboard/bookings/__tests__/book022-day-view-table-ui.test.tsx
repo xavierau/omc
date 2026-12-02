@@ -112,6 +112,16 @@ describe('Day view (AC-4–AC-7)', () => {
     expect(html).not.toContain('data-testid="bookings-day-empty"')
   })
 
+  it('period headers sit under the blocks: a block crossing a period start stays whole and clickable (review finding 4)', () => {
+    const html = day([booking({ id: 'b9', bookingTime: '16:10', tableLabel: null })])
+    const header = html.indexOf('data-testid="bookings-day-period-Dinner"')
+    const block = html.indexOf('data-testid="bookings-day-block-b9"')
+    expect(header).toBeGreaterThan(-1)
+    expect(block).toBeGreaterThan(header)
+    const headerTag = html.slice(html.lastIndexOf('<div', header), html.indexOf('>', header))
+    expect(headerTag).not.toMatch(/z-\d|pointer-events-none/)
+  })
+
   it('cancelled, declined and no-show are hidden until Show cancelled; the toggle is there', () => {
     const html = day([booking({ status: 'cancelled' }), booking({ id: 'b2', status: 'no_show' }), booking({ id: 'b3', status: 'declined' })])
     expect(html).not.toContain('bookings-day-block-')
