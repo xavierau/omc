@@ -1721,7 +1721,7 @@
             "reviews/2026-12-02-book-020-code-review",
             "artifacts/2026-12-02-book-020-handoff"
           ],
-          "status_note": "2026-12-02: PR #256 (https://github.com/xavierau/omc/pull/256) into develop (branch feature/book-020-special-date-overrides, rebased on develop after BOOK-019 #252/#253); no migration. Local walk zh-HK + en, 1280 + 390 green."
+          "status_note": "2026-12-02: PR #256 (https://github.com/xavierau/omc/pull/256) into develop (branch feature/book-020-special-date-overrides, rebased on develop after BOOK-019 #252/#253, then develop with BOOK-021 #254 merged in); no migration; date deposits follow DEPOSITS_ENABLED. Review rulings applied. Local walk zh-HK + en, 1280 + 390 green."
         },
         {
           "id": "BOOK-019",

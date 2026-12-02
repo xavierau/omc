@@ -6,7 +6,7 @@ created: 2026-12-02
 status: active
 item: BOOK-020
 stage: poc
-base: c2e6907c (BOOK-019 #252 head); rebased onto develop b7d55add after #252 was squash-merged and #253 landed
+base: c2e6907c (BOOK-019 #252 head); rebased onto develop b7d55add (#252 squash-merged, #253 landed) before the push, then origin/develop a4d202d2 (BOOK-021 #254) merged in with a merge commit
 branch: feature/book-020-special-date-overrides
 refs: [specs/2026-12-02-book-020-special-date-overrides, reviews/2026-12-02-book-020-code-review, artifacts/evidence/2026-12-02-book-020, artifacts/2026-12-02-book-020-handoff]
 ---
@@ -76,6 +76,15 @@ closed date (`periods: []`) takes no overrides. Overrides apply only while the s
   - It is not in confirmation or reminder templates.
 - **R84**: availability is still decided only by `isChargeable` (no second check). With no active account the date rule is inert everywhere and its settings field is hidden.
 - /b's deposit plan is per date (`DepositPlans {normal, dates}`, `depositPlanOn`).
+- AI assistant change tools: a booking with no live deposit cannot be moved in chat onto a date whose own rule charges it.
+  - It returns `deposit_due`, the diner is told the restaurant staff will help, and no change request is filed.
+  - It is checked at propose and again at confirm.
+  - Same-date changes are unchanged.
+  - Staff edits are unchanged, and PAP and /b have no reschedule path.
+- BOOK-021 (`DEPOSITS_ENABLED`):
+  - The channels read accounts through BOOK-021's gated reader, so an off restaurant's date rules are inert.
+  - Settings show a date's deposit field only while the switch is on and the account is active (`DepositSettings` reports it).
+  - With the switch off, a PUT never stores a date's deposit (the stored one is kept, R79), and the page, GET and PUT response show none.
 - A party too large for the date shows no deposit line.
 
 ## Largest party
@@ -110,7 +119,10 @@ Shown in three places:
   - `booking-settings-special-date-ui.test.tsx` (settings)
 - Local walk: `artifacts/evidence/2026-12-02-book-020/`.
   - The configure run (zh-HK, before the rebase) is in `walk-steps-zh-HK-configure.json`, with screenshots `01`/`02` for the inline errors.
-  - The re-walks on the rebased head, zh-HK and en at 1280 and 390, are in `walk-steps-<zh-HK|en>.json` with screenshots `03`–`07`. Migrations 100/101 from develop were applied to the stack first.
+  - The re-walks after the develop merge and the review rulings, zh-HK and en at 1280 and 390, are in `walk-steps-<zh-HK|en>.json` with screenshots `03`–`08`.
+    - Before them: migrations 100 and 101 from develop were applied to the stack, and the walk server ran with `DEPOSITS_ENABLED=all`.
+    - They add ruling 4: cleared "from party size" → No deposit → saved, then back to $200/guest (`08-settings-no-deposit-*`).
+    - They add ruling 5: 20:30 picked, then party 8 → submit disabled ("請選擇人數" / "Choose party size"), no pay label and no deposit line.
   - Stack: isolated Supabase `whatsapp-crm-b20` (ports 557xx) and `next dev` on :3205. Never the owner's :3170 or another dev's stack.
   - Christmas was configured through the real settings UI: 18:00 / 20:30, 120 min, per slot 6, largest party 6, a note in both languages, deposit $200/guest.
   - Each inline error was shown and nothing was saved while any existed:
@@ -131,7 +143,7 @@ Shown in three places:
 - Audit:
   - Blocking findings appear only where the Next dev overlay (`nextjs-portal`) covers an element. That overlay is dev only and not in the app.
   - The walk found one real defect: the More settings section collapsed mid-edit. It was fixed in the first `fix:` commit and re-walked.
-  - The review fixes (F1–F9, `reviews/2026-12-02-book-020-code-review`) are covered by unit tests. The /b too-large state and the summary were re-walked after them; the settings error changes (F4, F8) were not.
+  - The review fixes (F1–F10, `reviews/2026-12-02-book-020-code-review`) all have tests. F4 and F5 were also walked. F7 and F8 were not walked.
 - Payments in the walk: an active fake Stripe account row (`acct_1WalkXmas020`). No deposit was submitted, so neither a Stripe test-mode account nor the test adapter was used in the walk. The charge path is covered by unit tests on the in-repo test payment adapter (`paymentWorld`).
 
 ## Out of scope (as briefed)
