@@ -1,0 +1,148 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-023
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts (18 tests | 10 failed) 31ms
+     × a declined original leaves the counts as they are (others at 18:00 still count) 7ms
+     × a cancelled original leaves the counts as they are (others at 18:00 still count) 1ms
+     × a no_show original leaves the counts as they are (others at 18:00 still count) 1ms
+     × a lapsed original leaves the counts as they are (others at 18:00 still count) 1ms
+     × dining time null: no false over-limit; without the change row it would be 22 / 20 1ms
+     × dining time 90: no false over-limit; without the change row it would be 22 / 20 0ms
+     × other diners still count: 12 others + the original = 22 > 20 0ms
+     × the per-meal limit too 0ms
+     × through decideBookingRequest (staff confirm the original), dining time null 2ms
+     × through decideBookingRequest (staff confirm the original), dining time 90 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 2: only a counted original comes off > a declined original leaves the counts as they are (others at 18:00 still count)
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 2: only a counted original comes off > a cancelled original leaves the counts as they are (others at 18:00 still count)
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 2: only a counted original comes off > a no_show original leaves the counts as they are (others at 18:00 still count)
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 2: only a counted original comes off > a lapsed original leaves the counts as they are (others at 18:00 still count)
+AssertionError: expected { …(2) } to be { …(2) } // Object.is equality
+
+- Expected
++ Received
+
+  {
+    "counts": {
+      "2026-12-05": {
+-       "18:00": 10,
++       "18:00": 0,
+      },
+    },
+    "stops": [],
+  }
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:75:21
+     73|     const room = roomOf({ '18:00': 10 })
+     74|     const without = roomWithoutReplaced(room, { ...ORIGINAL, status })
+     75|     expect(without).toBe(room)
+       |                     ^
+     76|     expect(roomFor(SLOT_20, ask('18:00', 12), without)).toEqual({ kind…
+     77|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 1: confirming a pending original leaves its open change out (one party) > dining time null: no false over-limit; without the change row it would be 22 / 20
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 1: confirming a pending original leaves its open change out (one party) > dining time 90: no false over-limit; without the change row it would be 22 / 20
+AssertionError: expected { scope: 'slot', time: '18:00', …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "guests": 22,
+  "limit": 20,
+  "scope": "slot",
+  "time": "18:00",
+}
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:95:86
+     93|   it.each([null, 90] as const)('dining time %s: no false over-limit; w…
+     94|     const hours = { ...SLOT_20, tableMinutes }
+     95|     expect(await overLimitFor(deps(hours, { '18:00': 22 }), original, …
+       |                                                                                      ^
+     96|     expect(await overLimitFor(deps(hours, { '18:00': 22 }), original, …
+     97|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 1: confirming a pending original leaves its open change out (one party) > other diners still count: 12 others + the original = 22 > 20
+AssertionError: expected { scope: 'slot', time: '18:00', …(2) } to deeply equal { scope: 'slot', time: '18:00', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "guests": 22,
++   "guests": 34,
+    "limit": 20,
+    "scope": "slot",
+    "time": "18:00",
+  }
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:100:88
+     98|
+     99|   it('other diners still count: 12 others + the original = 22 > 20', a…
+    100|     expect(await overLimitFor(deps(SLOT_20, { '18:00': 34 }), original…
+       |                                                                                        ^
+    101|   })
+    102|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 1: confirming a pending original leaves its open change out (one party) > the per-meal limit too
+AssertionError: expected { scope: 'meal', period: '晚市', …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "guests": 22,
+  "limit": 20,
+  "period": "晚市",
+  "scope": "meal",
+}
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:104:130
+    102|
+    103|   it('the per-meal limit too', async () => {
+    104|     expect(await overLimitFor(deps(MEAL_20, { '18:00': 10, '19:00': 12…
+       |                                                                                                                                  ^
+    105|   })
+    106|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 1: confirming a pending original leaves its open change out (one party) > through decideBookingRequest (staff confirm the original), dining time null
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023 review finding 1: confirming a pending original leaves its open change out (one party) > through decideBookingRequest (staff confirm the original), dining time 90
+AssertionError: expected { ok: false, …(2) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:123:20
+    121|     }
+    122|     const result = await decideBookingRequest(decideDeps, { restaurant…
+    123|     expect(result).toMatchObject({ ok: true })
+       |                    ^
+    124|   })
+    125| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 8 passed (18)
+   Start at  21:08:22
+   Duration  1.08s (transform 422ms, setup 0ms, import 501ms, tests 31ms, environment 0ms)
+

@@ -29,6 +29,7 @@
  * quoting the admin's rule, and staff then Refund / Keep it.
  */
 import type { BookingSubmission } from '@/domain/services/booking-submission'
+import type { ReplacedSlot } from '@/domain/services/booking-room'
 import { isOpenChangeRequest, type DinerBooking } from '@/domain/entities/booking-request'
 import type { AgentToolDeclaration, AgentToolOutput } from '@/domain/ports/agent-model'
 import type { AgentToolName } from '@/domain/value-objects/agent-config'
@@ -109,6 +110,9 @@ const slotOf = (b: { bookingDate: string; bookingTime: string; partySize: number
   partySize: b.partySize,
 })
 
+/** BOOK-023: the booking a change replaces, as the room check takes it off the counts (only while counted). */
+const replacedOf = (b: DinerBooking): ReplacedSlot => ({ ...slotOf(b), status: b.status })
+
 const NOT_FOUND: AgentToolOutput = {
   error: 'not_found',
   note: 'No upcoming booking of this diner has that ref. Call list_my_bookings and use one of its refs.',
@@ -170,7 +174,7 @@ async function proposeChange(call: BookingCall, args: Record<string, unknown>): 
   if (!parsed.ok) return parsed.output
   if (sameSlot(parsed.submission, target)) return { error: 'nothing_to_change', note: 'Ask the diner what they want to change.' }
   if (await changeNeedsDeposit(call, target.bookingDate, parsed.submission)) return DEPOSIT_DUE_ON_CHANGE
-  const full = await proposalFull(call, parsed.submission, slotOf(target))
+  const full = await proposalFull(call, parsed.submission, replacedOf(target))
   if (full) return full
   const { terms, note } = termsForReadBack(call)
   const action = { kind: 'change' as const, bookingId: target.id, booking: parsed.submission, ...(terms ? { termsText: terms } : {}) }
@@ -216,7 +220,7 @@ async function confirmChange(call: BookingCall): Promise<AgentToolOutput> {
       token: null,
       replacesBookingId: target.id,
       ...acceptedTerms(call, s),
-    }, slotOf(target))
+    }, replacedOf(target))
   } catch (err) {
     // R23: one open change request per booking (unique index).
     if (/one_pending_change|duplicate key/.test((err as Error).message)) {

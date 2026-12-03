@@ -57,12 +57,12 @@ function suggestionsIn(ctx: RoomContext, room: RoomState, req: RoomRequest): Sug
  * BOOK-019: `replaced` = the booking a change request replaces (see `roomWithoutReplaced`).
  */
 export async function fittingSuggestions(reader: BookingRoomReader, ctx: RoomContext, req: RoomRequest, replaced?: ReplacedSlot): Promise<SuggestedTime[]> {
-  return suggestionsIn(ctx, roomWithoutReplaced(ctx.hours, await readWindow(reader, ctx, req.date), replaced), req)
+  return suggestionsIn(ctx, roomWithoutReplaced(await readWindow(reader, ctx, req.date), replaced), req)
 }
 
 /** Spec AC-4: `full` + suggestions when the request does not fit now; null when it does. One room read (review P3-1). */
 export async function earlyFull(reader: BookingRoomReader, ctx: RoomContext, req: RoomRequest, replaced?: ReplacedSlot): Promise<FullRefusal | null> {
-  const room = roomWithoutReplaced(ctx.hours, await readWindow(reader, ctx, req.date), replaced)
+  const room = roomWithoutReplaced(await readWindow(reader, ctx, req.date), replaced)
   const refusal = roomFor(ctx.hours, req, room)
   return refusal ? { errors: { time: 'full' }, suggestedTimes: suggestionsIn(ctx, room, req), refusal } : null
 }

@@ -129,6 +129,11 @@ export class FakeBookingRequests implements BookingRequestStore, DinerBookingSto
     return this.rows.find((r) => r.id === id && r.restaurantId === restaurantId && r.status !== 'unverified') ?? null
   }
 
+  /** Mirrors findOpenChangeForRestaurant (BOOK-023). */
+  async findOpenChange(originalId: string, restaurantId: string) {
+    return this.rows.find((r) => r.replacesBookingId === originalId && r.restaurantId === restaurantId && r.status === 'pending') ?? null
+  }
+
   /** BOOK-007: mirrors mark_booking_no_show (confirmed + before `args.before` + no pending change in this restaurant, r1 F1). */
   async markNoShow(args: MarkNoShowArgs) {
     await tick()

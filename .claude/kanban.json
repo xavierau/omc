@@ -1724,6 +1724,27 @@
           "status_note": "2026-12-02: PR #256 (https://github.com/xavierau/omc/pull/256) into develop (branch feature/book-020-special-date-overrides, rebased on develop after BOOK-019 #252/#253, then develop with BOOK-021 #254 merged in); no migration; date deposits follow DEPOSITS_ENABLED. Review rulings applied. Local walk zh-HK + en, 1280 + 390 green."
         },
         {
+          "id": "BOOK-023",
+          "title": "Change request does not count its own original under 不限 (no dining time)",
+          "description": "Owner default 2026-12-02 (BOOK-019 review decision 5): with 每枱用餐時間 不限, a change request no longer counts the booking it replaces against the per-slot and per-meal limits (BOOK-019 did this only with a dining time). TS roomWithoutReplaced takes the original off in both modes; migration 103 redefines booking_room_refusal so the exact-time and meal sums leave p_exclude_booking_id out too (the meal sum also with a dining time, matching the TS since 099). Every other booking still counts.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "bug"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-010"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-02-book-023-impl",
+            "artifacts/2026-12-02-book-023-handoff",
+            "artifacts/evidence/2026-12-02-book-023",
+            "reviews/2026-12-02-book-023-code-review"
+          ],
+          "status_note": "2026-12-02: branch fix/book-023-change-request-own-original; PR #257 into develop. Migration 103 needs 099 and applies after 102 (BOOK-022)."
+        },
+        {
           "id": "BOOK-019",
           "title": "Per-time-slot limit counts guests still seated when a dining time is set",
           "description": "Owner 2026-12-02: with 每枱用餐時間 set, 每個時段最多 counts every guest still seated (booking time to booking time + dining time) on /b, the WhatsApp AI agent, PAP availability/create, suggestions, staff warnings and the staff calendar; 不限 keeps exact-time counting. Migration 099 mirrors the TS rule (seated-guests.ts) with a SQL/TS parity test.",

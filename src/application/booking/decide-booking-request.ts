@@ -150,7 +150,9 @@ async function overLimitOf(deps: DecideBookingDeps, input: DecideBookingInput): 
   const booking = await deps.requests.findForRestaurant(input.bookingId, input.restaurantId)
   if (!booking) return null
   const original = booking.replacesBookingId ? await deps.requests.findForRestaurant(booking.replacesBookingId, input.restaurantId) : null
-  return overLimitFor(deps.overLimit, booking, original)
+  // BOOK-023: a pending original and its open change request are one party; the change comes off its count.
+  const openChange = !booking.replacesBookingId && booking.status === 'pending' ? await deps.requests.findOpenChange(booking.id, input.restaurantId) : null
+  return overLimitFor(deps.overLimit, booking, original, openChange)
 }
 
 export async function decideBookingRequest(deps: DecideBookingDeps, input: DecideBookingInput): Promise<DecideBookingResult> {
