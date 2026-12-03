@@ -48,6 +48,9 @@ unverified:
   - "F2 per-IP keying relies on extractTrustedClientIp; behind the dev tunnel the client IP is whatever cloudflared/next sees (not re-verified this round)"
 scope_drift: []
 in_flight: []
+review_focus:
+  - "supabase/migrations/104_eats365_crm.sql: eats365_apply_pending_reversals + eats365_lock_order (F5 ordering, cap, race), eats365_reversal_points (F8 cumulative refunds), redeem guards order (F3/F4/F7)"
+  - "src/application/eats365-crm/authenticate.ts: bucket order and limits (F2)"
 next_step: "Main: rule on F1 (104 to PROD/DEV at merge, or hold the PR) and on F9 (accept 'false'), then re-review f4c37b27..head."
 ---
 
