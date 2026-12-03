@@ -6,6 +6,7 @@ const PROVIDER_SUPPORTED_EVENTS: Record<string, readonly EventType[]> = {
   generic: [],
   ichef: [], // No adapter yet — enable when ichef webhook/API adapters are implemented
   square: [],
+  eats365: [], // EATS-001 R4: the POS calls us; no outbound events in P1
 }
 
 export function getSupportedEventsForProvider(

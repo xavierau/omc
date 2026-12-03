@@ -1,0 +1,73 @@
+import {
+  findActivePosMember,
+  findLiveRedemptionCouponIds,
+  listActiveMemberCoupons,
+  type PosMember,
+  type PosMemberLookup,
+} from '@/infrastructure/supabase/repositories/eats365-member-repository'
+import { parseE164Phone } from '@/infrastructure/phone/e164-parser'
+import { E164Phone } from '@/domain/value-objects/e164-phone'
+import { isCouponRedeemable, isSharedCoupon } from '@/domain/entities/coupon'
+import { toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
+import { Eats365Code } from '@/domain/eats365/message-codes'
+import type { PosIntegration } from '@/domain/entities/pos-integration'
+import type { MemberQueryRequest } from './contract'
+import { isOurId } from './ids'
+
+// EATS-001 spec AC-3/AC-4, threat R3 + R5: one member of the calling
+// integration's restaurant, with exactly the allow-listed fields.
+
+export interface Eats365Member {
+  member_id: string
+  phone_number: string
+  first_name: string
+  last_name: string
+  point_balance: number
+  accumulated_points: number
+  coupon_list: Eats365Coupon[]
+}
+
+export type MemberQueryResponse =
+  | { member: Eats365Member; metadata: Record<string, never>; message_code: 0 }
+  | { message_code: 1000; message: string }
+
+export async function queryEats365Member(
+  req: MemberQueryRequest,
+  integration: PosIntegration
+): Promise<MemberQueryResponse> {
+  const lookup = toLookup(req)
+  const member = lookup ? await findActivePosMember(integration.restaurantId, lookup) : null
+  if (!member) return { message_code: Eats365Code.MEMBER_NOT_FOUND, message: 'Member is not found' }
+  const coupon_list = await redeemableCoupons(integration.restaurantId, member.id)
+  return { member: toEats365Member(member, coupon_list), metadata: {}, message_code: Eats365Code.OK }
+}
+
+function toLookup(req: MemberQueryRequest): PosMemberLookup | null {
+  if (req.identifier_type === 'member_id') {
+    return isOurId(req.identifier) ? { by: 'id', memberId: req.identifier } : null
+  }
+  const phone = parseE164Phone(req.identifier)
+  if (!(phone instanceof E164Phone)) return null
+  // Members are stored as E.164 with '+'; a legacy row may lack it (spec OQ-3).
+  return { by: 'phone', phones: [phone.value, phone.value.slice(1)] }
+}
+
+async function redeemableCoupons(restaurantId: string, memberId: string): Promise<Eats365Coupon[]> {
+  const coupons = (await listActiveMemberCoupons(restaurantId, memberId)).filter(isCouponRedeemable)
+  const shared = coupons.filter(isSharedCoupon).map((c) => c.id)
+  const used = await findLiveRedemptionCouponIds(memberId, shared)
+  return coupons.filter((c) => !used.has(c.id)).map(toEats365Coupon)
+}
+
+/** accumulated_points: no lifetime total is stored, so it is the current balance (spec OQ-4). */
+function toEats365Member(member: PosMember, coupon_list: Eats365Coupon[]): Eats365Member {
+  return {
+    member_id: member.id,
+    phone_number: member.phone,
+    first_name: member.name ?? '',
+    last_name: '',
+    point_balance: member.pointsBalance,
+    accumulated_points: member.pointsBalance,
+    coupon_list,
+  }
+}

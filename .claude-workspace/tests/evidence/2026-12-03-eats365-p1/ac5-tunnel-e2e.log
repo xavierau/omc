@@ -1,0 +1,51 @@
+# EATS-001 AC-5 e2e through https://omc-eats365-dev.activedevelopment.cloud -> tunnel omc-eats365-dev -> localhost:3130 -> local Supabase. 2026-12-03T06:52:48.876Z
+## R6: only the Eats365 paths pass the tunnel
+PASS GET / -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /dashboard -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /admin -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /api/dashboard/pos-integrations -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /coupon/ABC123 -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /login -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /api/integrations/abc/members -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /api/integrations/eats365/../../../dashboard -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /api/integrations/eats365/%2e%2e/%2e%2e/%2e%2e/dashboard -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /member/query/x -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+PASS GET /coupon/redeemX -> 404 at the tunnel (empty body, not the app) :: status=404 bytes=0
+
+## base "(bare contract paths, host rewrite)"
+PASS member/query without key -> 401 from the app :: status=401 body={"message":"Unauthorized"}
+PASS wrong key -> 401 :: status=401
+PASS phone query -> 0 with the member :: code=0 member_keys=accumulated_points,coupon_list,first_name,last_name,member_id,phone_number,point_balance points=0
+PASS coupon_list = 5 seeded coupons :: EATS365 I 10% off | EATS365 III $20 off | EATS365 IX store discount | EATS365 II 15% off | EATS365 IV $25 off
+   coupon_list detail: [{"n":"EATS365 I 10% off","o":[{"offer_type":1,"discount_percentage":10}],"store":false,"end":true},{"n":"EATS365 III $20 off","o":[{"offer_type":2,"discount_amount":20}],"store":false,"end":true},{"n":"EATS365 IX store discount","o":[],"store":true,"code":"ref_id","end":true},{"n":"EATS365 II 15% off","o":[{"offer_type":1,"discount_percentage":15}],"store":false,"end":false},{"n":"EATS365 IV $25 off","o":[{"offer_type":2,"discount_amount":25}],"store":false,"end":false}]
+PASS redeem EATS365 I 10% off -> 0 + reference_id :: {"reference_id":"51fb65e1-98db-4c51-8194-d4edce116da5","message_code":0}
+PASS same request_token again -> same reference_id :: {"reference_id":"51fb65e1-98db-4c51-8194-d4edce116da5","message_code":0}
+PASS new token on the used coupon -> 2001 :: {"message_code":2001,"message":"Coupon is redeemed"}
+PASS redeemed coupon gone from coupon_list (4 left) :: n=4
+PASS rollback -> 0 :: {"message_code":0,"message":"Normal"}
+PASS rollback again -> 2002 :: {"message_code":2002,"message":"Coupon rollbacked"}
+PASS coupon back in coupon_list (5) :: n=5
+PASS close final_price 250 -> 0 and +25 points :: code=0 balance 0 -> 25
+PASS same close again -> 0, no more points :: balance 25
+PASS void -> 0 and the 25 points return :: balance 25 -> 0
+PASS close with negative final_price -> 400 :: status=400 {"message":"Invalid request"}
+
+## base "/api/integrations/eats365"
+PASS member/query without key -> 401 from the app :: status=401 body={"message":"Unauthorized"}
+PASS wrong key -> 401 :: status=401
+PASS phone query -> 0 with the member :: code=0 member_keys=accumulated_points,coupon_list,first_name,last_name,member_id,phone_number,point_balance points=0
+PASS coupon_list = 5 seeded coupons :: EATS365 I 10% off | EATS365 III $20 off | EATS365 IX store discount | EATS365 II 15% off | EATS365 IV $25 off
+   coupon_list detail: [{"n":"EATS365 I 10% off","o":[{"offer_type":1,"discount_percentage":10}],"store":false,"end":true},{"n":"EATS365 III $20 off","o":[{"offer_type":2,"discount_amount":20}],"store":false,"end":true},{"n":"EATS365 IX store discount","o":[],"store":true,"code":"ref_id","end":true},{"n":"EATS365 II 15% off","o":[{"offer_type":1,"discount_percentage":15}],"store":false,"end":false},{"n":"EATS365 IV $25 off","o":[{"offer_type":2,"discount_amount":25}],"store":false,"end":false}]
+PASS redeem EATS365 III $20 off -> 0 + reference_id :: {"reference_id":"a61d283a-d0b7-41ee-8b7b-bf0e388b355d","message_code":0}
+PASS same request_token again -> same reference_id :: {"reference_id":"a61d283a-d0b7-41ee-8b7b-bf0e388b355d","message_code":0}
+PASS new token on the used coupon -> 2001 :: {"message_code":2001,"message":"Coupon is redeemed"}
+PASS redeemed coupon gone from coupon_list (4 left) :: n=4
+PASS rollback -> 0 :: {"message_code":0,"message":"Normal"}
+PASS rollback again -> 2002 :: {"message_code":2002,"message":"Coupon rollbacked"}
+PASS coupon back in coupon_list (5) :: n=5
+PASS close final_price 250 -> 0 and +25 points :: code=0 balance 0 -> 25
+PASS same close again -> 0, no more points :: balance 25
+PASS void -> 0 and the 25 points return :: balance 25 -> 0
+PASS close with negative final_price -> 400 :: status=400 {"message":"Invalid request"}
+
+RESULT ALL PASS

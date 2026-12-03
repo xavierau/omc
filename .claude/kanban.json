@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1645,6 +1645,30 @@
     "in_progress": {
       "label": "In Progress",
       "tasks": [
+        {
+          "id": "EATS-001",
+          "title": "Eats365 POS integration P1: Third-Party CRM endpoints (member, coupons, points), local tunnel, setup script",
+          "description": "Owner 2026-12-03: Eats365 partner, CRM-type portal project, so the POS calls our server. P1 of 3 (P2 merchant UI + prod, P3 booking). Seven endpoints per Eats365 API 20250410 (member query, coupon redeem/rollback, transaction close/void/refund) with Key+Sid auth, migration 104 (atomic RPCs), host-conditioned rewrites (EATS365_CRM_HOSTS), local-only setup script, path-restricted Cloudflare Tunnel omc-eats365-dev.activedevelopment.cloud (no Access).",
+          "priority": "high",
+          "labels": [
+            "integration",
+            "eats365",
+            "pos"
+          ],
+          "branch": "feature/eats365-p1-crm-core",
+          "related": [
+            "kanban:INT-001"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-03-eats365-crm-p1",
+            "threats/2026-12-03-eats365-crm-p1",
+            "plans/2026-12-03-eats365-crm-p1",
+            "artifacts/2026-12-03-eats365-p1-impl",
+            "artifacts/2026-12-03-eats365-p1-dev-handoff",
+            "tests/evidence/2026-12-03-eats365-p1"
+          ],
+          "status_note": "2026-12-03: implemented in worktree whatsapp-crm--eats365 (slot 13, port 3130); endpoints pass end to end through the tunnel against local Supabase. Next: owner runs the Eats365 test center (spec AC-12). PR #259 into develop (head d392edd5)."
+        },
         {
           "id": "BOOK-014",
           "title": "Booking deposits: Stripe Connect Standard behind a provider-agnostic payment port, all four channels",

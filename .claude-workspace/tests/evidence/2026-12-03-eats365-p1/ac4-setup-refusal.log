@@ -1,0 +1,8 @@
+## R12: default env (.env.local -> remote DEV Supabase)
+$ npx tsx scripts/eats365-crm-setup.ts --restaurant eats365-test-kitchen --phone <fake test number> --create
+Refusing: Supabase is not local (<dev-project-ref>.supabase.co). EATS-001 P1 runs on local Supabase only.
+exit=2
+## R12: explicit non-local SUPABASE_URL
+Refusing: Supabase is not local (example.supabase.co). EATS-001 P1 runs on local Supabase only.
+exit=2
+local DB counts pos_integrations/restaurants/members/coupons before=0/1/0/0 after=0/1/0/0 (refusals wrote nothing locally; the remote URL was never contacted: the guard exits before any client is created)
