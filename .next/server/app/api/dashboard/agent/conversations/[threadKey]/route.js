@@ -1,0 +1,10 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/agent/conversations/[threadKey]/route.js")
+R.c("server/chunks/src_infrastructure_supabase_0u-xzmboim2la._.js")
+R.c("server/chunks/_0nsjdom_t4l-c._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/1jng_app_api_dashboard_agent_conversations_[threadKey]_route_actions_06lk2fcn_omwq.js")
+R.m(642577)
+module.exports=R.m(642577).exports

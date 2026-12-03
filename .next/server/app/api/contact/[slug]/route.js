@@ -1,0 +1,13 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/contact/[slug]/route.js")
+R.c("server/chunks/[root-of-the-server]__1k17csq14c1hz._.js")
+R.c("server/chunks/1e69_supabase_repositories_contact-form-token-repository_ts_1xwuhhnwa4e6c._.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_restaurant-repository_ts_0n1cauyecs_0n._.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_member-repository_ts_1zof8qem16gd2._.js")
+R.c("server/chunks/_168v8n0ur6pkt._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_16jgs-yapb3ln._.js")
+R.c("server/chunks/src_infrastructure_whatsapp_provider-factory_ts_1b909jkx6nxeh._.js")
+R.c("server/chunks/_next-internal_server_app_api_contact_[slug]_route_actions_1xl9yp36d4d7q.js")
+R.m(802910)
+module.exports=R.m(802910).exports

@@ -1,0 +1,13 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/wa-templates/resolve-waba/route.js")
+R.c("server/chunks/[root-of-the-server]__0_c-q7-dhpz9r._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/_16jgs-yapb3ln._.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_restaurant-repository_ts_0n1cauyecs_0n._.js")
+R.c("server/chunks/_18dtu91pteoye._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/src_infrastructure_whatsapp_provider-factory_ts_1b909jkx6nxeh._.js")
+R.c("server/chunks/1oeh_server_app_api_dashboard_wa-templates_resolve-waba_route_actions_0yvs9b0h32_zv.js")
+R.m(83518)
+module.exports=R.m(83518).exports

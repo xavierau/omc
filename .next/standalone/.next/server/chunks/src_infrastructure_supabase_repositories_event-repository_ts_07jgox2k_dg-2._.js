@@ -1,0 +1,3 @@
+module.exports=[214728,e=>{"use strict";var t=e.i(181542);async function r(e){let r=(0,t.f)(),{data:n,error:a}=await r.from("events").insert({restaurant_id:e.restaurantId,member_id:e.memberId,type:e.type,data_json:e.dataJson??{},source:e.source??null}).select("id").single();if(a)throw Error(`createEvent: ${a.message}`);if(!n)throw Error("createEvent: no data returned");return n.id}async function n(e,r){let n=(0,t.f)(),{data:a,error:s}=await n.from("events").select("id").eq("restaurant_id",e).eq("member_id",r).eq("type","join").limit(1);if(s)throw Error(`hasJoinEvent: ${s.message}`);return(a??[]).length>0}e.s(["createEvent",0,r,"hasJoinEvent",0,n])}];
+
+//# sourceMappingURL=src_infrastructure_supabase_repositories_event-repository_ts_07jgox2k_dg-2._.js.map

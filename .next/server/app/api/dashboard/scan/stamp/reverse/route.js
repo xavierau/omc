@@ -1,0 +1,11 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/scan/stamp/reverse/route.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_stamp-repository_ts_1d_w_e79juokz._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/1fos_infrastructure_supabase_repositories_stamp-campaign-repository_ts_1hrufr7kih4pi._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_1mch5iqev4mza._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/1oeh_server_app_api_dashboard_scan_stamp_reverse_route_actions_0bwx27b7n9tcg.js")
+R.m(4760)
+module.exports=R.m(4760).exports

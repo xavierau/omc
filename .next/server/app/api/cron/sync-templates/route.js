@@ -1,0 +1,13 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/cron/sync-templates/route.js")
+R.c("server/chunks/src_application_sync-template-status_ts_113d-qp3tpfp0._.js")
+R.c("server/chunks/1e69_supabase_repositories_whatsapp-template-repository_ts_1k2p2vfp79i5l._.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_restaurant-repository_ts_0n1cauyecs_0n._.js")
+R.c("server/chunks/[root-of-the-server]__044z0g186nb3j._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/_16jgs-yapb3ln._.js")
+R.c("server/chunks/_1n6epk67srn87._.js")
+R.c("server/chunks/src_infrastructure_whatsapp_provider-factory_ts_1b909jkx6nxeh._.js")
+R.c("server/chunks/_next-internal_server_app_api_cron_sync-templates_route_actions_0x-_8kwn_43za.js")
+R.m(489819)
+module.exports=R.m(489819).exports

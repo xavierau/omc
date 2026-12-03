@@ -1,0 +1,45 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(dashboard)/layout,_N_T_/admin/(dashboard)/template-reviews/layout,_N_T_/admin/(dashboard)/template-reviews/page,_N_T_/admin/template-reviews"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/admin/!KGRhc2hib2FyZCk/template-reviews/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/1db090423be846166167cd666cb4a8f5ed8478771fbacd0a3b3cc6f0b8d1c8c6/$/admin/template-reviews",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(dashboard)/template-reviews/page"
+    },
+    "isFallback": false
+  }
+}

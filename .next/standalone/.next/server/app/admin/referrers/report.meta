@@ -1,0 +1,50 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(dashboard)/layout,_N_T_/admin/(dashboard)/referrers/layout,_N_T_/admin/(dashboard)/referrers/report/layout,_N_T_/admin/(dashboard)/referrers/report/page,_N_T_/admin/referrers/report"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/admin/!KGRhc2hib2FyZCk/referrers/report/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 96,
+                    "slots": {
+                      "children": {
+                        "hints": 160,
+                        "slots": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/4543c9781d5deaa0955a2becdafe7d229bc0f71a1023b5bcee33b880ab014932/$/admin/referrers/report",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(dashboard)/referrers/report/page"
+    },
+    "isFallback": false
+  }
+}

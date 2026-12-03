@@ -1,0 +1,94 @@
+{
+  "run": "all",
+  "expect": "on",
+  "steps": [
+    {
+      "check": "Settings → Booking 1280: Payments/Deposit blocks shown",
+      "ok": true,
+      "detail": "deposit testids=12"
+    },
+    {
+      "check": "Settings → Booking 1280: deposit request message listed",
+      "ok": true,
+      "detail": "rows=2"
+    },
+    {
+      "step": "01-settings-booking",
+      "width": 1280,
+      "note": "Settings → Booking, DEPOSITS_ENABLED=all",
+      "file": "01-settings-booking-all-1280.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 1280: deposit line/terms shown",
+      "ok": true,
+      "detail": "deposit testids=3 party4=false"
+    },
+    {
+      "step": "02-booking-page",
+      "width": 1280,
+      "note": "/b, DEPOSITS_ENABLED=all",
+      "file": "02-booking-page-all-1280.jpeg",
+      "url": "/b/b021walkAllAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "Settings → Booking 390: Payments/Deposit blocks shown",
+      "ok": true,
+      "detail": "deposit testids=12"
+    },
+    {
+      "check": "Settings → Booking 390: deposit request message listed",
+      "ok": true,
+      "detail": "rows=2"
+    },
+    {
+      "step": "01-settings-booking",
+      "width": 390,
+      "note": "Settings → Booking, DEPOSITS_ENABLED=all",
+      "file": "01-settings-booking-all-390.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 11,
+        "info": 1
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 390: deposit line/terms shown",
+      "ok": true,
+      "detail": "deposit testids=3 party4=false"
+    },
+    {
+      "step": "02-booking-page",
+      "width": 390,
+      "note": "/b, DEPOSITS_ENABLED=all",
+      "file": "02-booking-page-all-390.jpeg",
+      "url": "/b/b021walkAllAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "0 console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "consoleErrors": []
+}

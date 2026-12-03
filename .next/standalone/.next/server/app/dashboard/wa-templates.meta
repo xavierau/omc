@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/wa-templates/layout,_N_T_/dashboard/wa-templates/page,_N_T_/dashboard/wa-templates"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/dashboard/wa-templates/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/b5a6b293aff55d86c4a6e091a4ad55871fdc2c0e741681f7c60a76d73111574c/$/dashboard/wa-templates",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/dashboard/wa-templates/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,21 @@
+2:"$Sreact.fragment"
+4:"/_next/static/chunks/0m9-5-hl55myo.js"
+5:"/_next/static/chunks/0si648o17nk05.js"
+6:I[897367,["$4","$5"],"OutletBoundary"]
+7:"$Sreact.suspense"
+b:"ViewportBoundary"
+c:I[897367,["$4","$5"],"$b"]
+d:"MetadataBoundary"
+e:I[897367,["$4","$5"],"$d"]
+f:I[27201,["$4","$5"],"IconMark"]
+a:X
+1:[["children",{"s":"__PAGE__","h":128,"d":{"r":["$","$2","c",{"children":["$L3",null,["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"p":"$@9","v":null,"s":"$a"}}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$Lc",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$Le",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$7",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"OhMyClient"}],["$","meta","1",{"name":"description","content":"No App Required — WhatsApp-powered CRM & loyalty platform"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.2vob68tjqpejf.ico","sizes":"256x256","type":"image/x-icon"}],["$","$Lf","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@10","v":null,"s":"$a"}},"a":"$@11","u":"$@12","b":"PRajyqK4EOgx51zJW845y"}
+3:E{"digest":"NEXT_REDIRECT;replace;/login;307;"}
+8:null
+12:true
+a:300
+a:C
+11:0
+10:"$undefined"
+9:"$undefined"

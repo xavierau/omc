@@ -1,0 +1,9 @@
+{
+  "source_ref": "release-deposits-dark",
+  "source_commit": "dfdf38b65461ffb51ea4531ccd65956d0dbc01ef",
+  "source_subject": "Merge pull request #258 from xavierau/develop",
+  "build_id": "PRajyqK4EOgx51zJW845y",
+  "built_at": "2026-12-03T07:03:06Z",
+  "built_by": "xavier.au@gmail.com",
+  "node": "v22.21.1"
+}

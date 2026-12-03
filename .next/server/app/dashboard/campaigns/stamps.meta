@@ -1,0 +1,45 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/campaigns/layout,_N_T_/dashboard/campaigns/stamps/layout,_N_T_/dashboard/campaigns/stamps/page,_N_T_/dashboard/campaigns/stamps"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/dashboard/campaigns/stamps/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/6a12f53e5ac8968cc10f95b93e2a97a3bc87113c713c599aa57a1ecee3a5e48c/$/dashboard/campaigns/stamps",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/dashboard/campaigns/stamps/page"
+    },
+    "isFallback": false
+  }
+}

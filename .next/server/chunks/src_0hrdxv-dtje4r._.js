@@ -1,0 +1,3 @@
+module.exports=[945967,e=>{"use strict";e.s(["f",0,function(e){return{id:e.id,restaurantId:e.restaurantId,provider:e.provider,name:e.name,status:e.status,fieldMapping:e.fieldMapping,secretLast4:e.webhookSecret?e.webhookSecret.slice(-4):null,createdAt:e.createdAt,updatedAt:e.updatedAt}}])},194609,e=>{"use strict";var t=e.i(187357);function r(e){return"admin"===e.role}e.s(["N",0,r,"M",0,function(e){if(!r(e))throw new t.W("Forbidden",403)}])}];
+
+//# sourceMappingURL=src_0hrdxv-dtje4r._.js.map

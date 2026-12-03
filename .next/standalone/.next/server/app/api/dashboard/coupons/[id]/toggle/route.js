@@ -1,0 +1,11 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/coupons/[id]/toggle/route.js")
+R.c("server/chunks/src_lib_constants_ts_1hvwvfmh-8799._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/_13su0fctwrfpv._.js")
+R.c("server/chunks/src_195otfpg77uv2._.js")
+R.c("server/chunks/1oeh_server_app_api_dashboard_coupons_[id]_toggle_route_actions_0fl7g2eeewokq.js")
+R.m(714248)
+module.exports=R.m(714248).exports

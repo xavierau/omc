@@ -1,0 +1,12 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/admin/tenants/[id]/campaign-settings/route.js")
+R.c("server/chunks/src_application_check-campaign-guardrails_ts_0g04mre9zg93o._.js")
+R.c("server/chunks/[root-of-the-server]__19v6adegvm3is._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/1e69_supabase_repositories_campaign-settings-repository_ts_1fbzc_0-26178._.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_restaurant-repository_ts_0n1cauyecs_0n._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_1ozomw6bmhyq9._.js")
+R.c("server/chunks/1oeh_server_app_api_admin_tenants_[id]_campaign-settings_route_actions_1iwol0cg4r7zt.js")
+R.m(681644)
+module.exports=R.m(681644).exports

@@ -1,0 +1,11 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/members/[id]/tags/route.js")
+R.c("server/chunks/src_14f26asfpxb-i._.js")
+R.c("server/chunks/_10-sl9p1cfkpy._.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_member-tag-repository_ts_0cfi1pox0id--._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/1oeh_server_app_api_dashboard_members_[id]_tags_route_actions_1x2p_zg5q-8ho.js")
+R.m(86724)
+module.exports=R.m(86724).exports
