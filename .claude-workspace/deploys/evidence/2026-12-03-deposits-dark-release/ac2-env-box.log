@@ -1,0 +1,11 @@
+site command 14949594 at 07:00:08Z
+status finished
+2026-12-03T07:00:18Z
+DEPOSITS_ENABLED present
+STRIPE_SECRET_KEY absent
+STRIPE_WEBHOOK_SECRET absent
+STRIPE_MODE absent
+STRIPE_CONNECT_CLIENT_ID absent
+DEPOSITS_ENABLED is exactly off
+lines 68
+

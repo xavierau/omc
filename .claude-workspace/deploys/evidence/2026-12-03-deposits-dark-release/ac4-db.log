@@ -1,0 +1,4 @@
+# AC-4 DB read-only 2026-12-03T07:07:16Z
+[{"n":103,"tail":"103"}]
+[{"booking_deposits":0,"merchant_payment_accounts":0,"deposit_events":0,"refund_attempts":0,"payment_link_states":0,"bookings_awaiting_or_lapsed":0}]
+[]

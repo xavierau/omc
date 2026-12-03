@@ -1,0 +1,56 @@
+site command 14949802 at 07:06:48Z
+status finished
+== date
+2026-12-03T07:06:49Z
+== RELEASE.json
+release-deposits-dark dfdf38b65461ffb51ea4531ccd65956d0dbc01ef PRajyqK4EOgx51zJW845y 2026-12-03T07:03:06Z
+== BUILD_ID
+PRajyqK4EOgx51zJW845y
+== checkout
+dc664039a7dd58c570651644412583de0da59691
+== disk
+/dev/root        58G   33G   25G  57% /
+== mem
+MemAvailable:    1914704 kB
+SwapTotal:       1048572 kB
+SwapFree:          23292 kB
+== load
+1.00 0.74 0.45 2/569 1963272
+== daemons
+daemon-746791:daemon-746791_00   RUNNING   pid 1962697, uptime 0:00:57
+daemon-801730:daemon-801730_00   RUNNING   pid 1962774, uptime 0:00:54
+== health
+200
+== env names (site .env and standalone .env)
+.env DEPOSITS_ENABLED present
+.env STRIPE_SECRET_KEY absent
+.env STRIPE_WEBHOOK_SECRET absent
+.env STRIPE_MODE absent
+.env STRIPE_CONNECT_CLIENT_ID absent
+.env DEPOSITS_ENABLED exactly off
+.next/standalone/.env DEPOSITS_ENABLED present
+.next/standalone/.env STRIPE_SECRET_KEY absent
+.next/standalone/.env STRIPE_WEBHOOK_SECRET absent
+.next/standalone/.env STRIPE_MODE absent
+.next/standalone/.env STRIPE_CONNECT_CLIENT_ID absent
+.next/standalone/.env DEPOSITS_ENABLED exactly off
+== app process env has DEPOSITS_ENABLED=off
+/home/forge/.forge/provision-248030080.sh: line 17: /proc//environ: No such file or directory
+process env: not in environ (standalone reads .next/standalone/.env at start)
+== stripe pkg
+node_modules/stripe
+23.1.0
+== webhooks routes
+flowforge
+payments
+pos
+whatsapp
+== migrations on disk
+102_booking_table_label.sql
+103_booking_change_excludes_original.sql
+== migration list
+   101   | 101    | 101        
+   102   | 102    | 102        
+   103   | 103    | 103        
+
+
