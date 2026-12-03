@@ -1,0 +1,17 @@
+02:06:20 staff Decline -> deposit refunded,1,re_3UgxUtBsmWz9nN6A0YuKzeaB; attempts 1=re_3UgxUtBsmWz9nN6A0YuKzeaB:succeeded
+refunds.list pi_3UgxUtBsmWz9nN6A0cT5oiRf: 1 refund(s)
+   re_3UgxUtBsmWz9nN6A0YuKzeaB succeeded - 02:06:17Z
+02:08:33 Stripe refund.failed -> deposit refund_failed,1,re_3UgxUtBsmWz9nN6A0YuKzeaB; attempts 1=re_3UgxUtBsmWz9nN6A0YuKzeaB:failed
+refunds.list pi_3UgxUtBsmWz9nN6A0cT5oiRf: 1 refund(s)
+   re_3UgxUtBsmWz9nN6A0YuKzeaB failed expired_or_canceled_card 02:06:17Z
+02:09:11 staff Retry press 1 -> deposit refund_failed,2,-; attempts 1=re_3UgxUtBsmWz9nN6A0YuKzeaB:failed 2=-:failed; row ['refund_failed', '退款失敗 HK$200']
+refunds.list pi_3UgxUtBsmWz9nN6A0cT5oiRf: 1 refund(s)
+   re_3UgxUtBsmWz9nN6A0YuKzeaB failed expired_or_canceled_card 02:06:17Z
+02:09:39 staff Retry press 2 -> deposit refund_failed,3,-; attempts 1=re_3UgxUtBsmWz9nN6A0YuKzeaB:failed 2=-:failed 3=-:failed; row ['refund_failed', '退款失敗 HK$200']
+refunds.list pi_3UgxUtBsmWz9nN6A0cT5oiRf: 1 refund(s)
+   re_3UgxUtBsmWz9nN6A0YuKzeaB failed expired_or_canceled_card 02:06:17Z
+[Payments] {"event":"deposit.refund_reversed","depositId":"6be490b9-b956-485e-a3eb-c78b9bc360f5","refundRef":"re_3UgxUtBsmWz9nN6A0YuKzeaB","attempt":1}
+[Payments] {"event":"deposit.refund_call_failed","depositId":"6be490b9-b956-485e-a3eb-c78b9bc360f5","attempt":2,"code":"rejected","error":"stripe refunds.create StripeInvalidRequestError http_400"}
+[Payments] {"event":"deposit.refund_failed","depositId":"6be490b9-b956-485e-a3eb-c78b9bc360f5","attempt":2,"code":"rejected"}
+[Payments] {"event":"deposit.refund_call_failed","depositId":"6be490b9-b956-485e-a3eb-c78b9bc360f5","attempt":3,"code":"rejected","error":"stripe refunds.create StripeInvalidRequestError http_400"}
+[Payments] {"event":"deposit.refund_failed","depositId":"6be490b9-b956-485e-a3eb-c78b9bc360f5","attempt":3,"code":"rejected"}

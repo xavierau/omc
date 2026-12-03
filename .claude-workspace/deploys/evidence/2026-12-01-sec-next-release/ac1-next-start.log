@@ -1,0 +1,6 @@
+▲ Next.js 16.4.6
+- Local:         http://localhost:3075
+- Network:       http://192.168.128.70:3075
+✓ Ready in 118ms
+✓ Running next.config.ts took 50ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.

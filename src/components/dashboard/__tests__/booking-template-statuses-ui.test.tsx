@@ -11,9 +11,10 @@ vi.mock('next-intl', () => ({
 import { BookingTemplateStatusList } from '../booking-template-status-list'
 import { BookingSettingsSection } from '../booking-settings-section'
 import { saveOutcome } from '@/hooks/use-booking-settings'
-import { parseBookingSettingsSummary } from '@/hooks/use-booking-availability'
+import { parseBookingSettingsSummary, parseTemplateStatuses } from '@/hooks/use-booking-availability'
 import { DEFAULT_BOOKING_CONFIG } from '@/domain/value-objects/booking-config'
 import type { BookingTemplateStatuses } from '@/domain/services/booking-templates'
+import { withoutDepositTemplate } from '@/application/payments/deposits-release'
 
 const statuses: BookingTemplateStatuses = {
   received: { en: 'approved', zh_hk: 'pending' },
@@ -22,6 +23,7 @@ const statuses: BookingTemplateStatuses = {
   reminder: { en: 'pending', zh_hk: 'pending' },
   changed: { en: 'pending', zh_hk: 'pending' },
   cancelled: { en: 'pending', zh_hk: 'pending' },
+  deposit_request: { en: 'not_submitted', zh_hk: 'not_submitted' },
 }
 
 describe('BookingTemplateStatusList', () => {
@@ -86,5 +88,21 @@ describe('response parsing', () => {
     expect(parseBookingSettingsSummary({ mode: 'simple', externalUrl: null })?.availability.canEditBookingUrl).toBe(false)
     expect(parseBookingSettingsSummary({ mode: 'weird' })).toBeNull()
     expect(parseBookingSettingsSummary(null)).toBeNull()
+  })
+})
+
+describe('BOOK-021: the deposit request row follows the response (left out while DEPOSITS_ENABLED is off)', () => {
+  const withoutDeposit = withoutDepositTemplate(statuses)
+
+  it('statuses without deposit_request -> the six rows of today; with it -> its row', () => {
+    const off = renderToStaticMarkup(<BookingTemplateStatusList statuses={withoutDeposit} />)
+    expect(off).not.toContain('booking-template-status-deposit_request')
+    expect(off).toContain('booking-template-status-received-en')
+    expect(renderToStaticMarkup(<BookingTemplateStatusList statuses={statuses} />)).toContain('booking-template-status-deposit_request-en')
+  })
+
+  it('parse accepts a response without the deposit request, but not one missing another kind', () => {
+    expect(parseTemplateStatuses(withoutDeposit)).toEqual(withoutDeposit)
+    expect(parseTemplateStatuses({ ...withoutDeposit, received: undefined })).toBeNull()
   })
 })

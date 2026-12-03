@@ -11,10 +11,19 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-02-book-022-calendar-day-view-table](specs/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 PRD: calendar Day view + staff-only Table (main)
+- [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
+- [2026-12-02-book-020-special-date-overrides](specs/2026-12-02-book-020-special-date-overrides.md) — BOOK-020 PRD: special dates with their own booking settings (main)
+- [2026-12-02-book-016-link-existing-stripe](specs/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016: link an existing Stripe account, AC-1..AC-5 (main)
+- [2026-11-27-book-014-booking-deposits](specs/2026-11-27-book-014-booking-deposits.md) — BOOK-014 PRD: booking deposits, Stripe Connect Standard behind a provider port (main)
 - [2026-09-10-int-001-member-creation-api](specs/2026-09-10-int-001-member-creation-api.md) — INT-001 member API + webhook PRD rev2 (product-manager)
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-02-book-022-calendar-day-view-table](plans/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 plan: migration 102, tableClash, Day view layout (main)
+- [2026-12-02-book-019-seated-slot-limit](plans/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 plan: seatedAt domain rule, migration 099, SQL/TS parity (main)
+- [2026-11-29-book-017-refunded-another-way](plans/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 plan: refunded_elsewhere status, failure reason, mig 098 (main)
+- [2026-11-27-book-014-booking-deposits](plans/2026-11-27-book-014-booking-deposits.md) — BOOK-014 plan: W0–W6, migration 096, PaymentGatewayPort + Stripe/test adapters (main)
 - [2026-11-19-agent-booking-poppy](plans/2026-11-19-agent-booking-poppy.md) — BOOK-003 plan: agent booking via poppy.json + WhatsApp code (main)
 - [2026-09-10-camp-012-013-guardrail-defaults-and-recipient-rpc](plans/2026-09-10-camp-012-013-guardrail-defaults-and-recipient-rpc.md) — #161/#162: mig 078+079, 3 WIs (solution-architect)
 - [2026-09-10-int-001-member-creation-api](plans/2026-09-10-int-001-member-creation-api.md) — INT-001 plan: 13 WIs, mig 069–072, 2 queues, closes all 13 threat items (solution-architect)
@@ -33,6 +42,9 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-02-book-016-link-existing-stripe](threats/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016 addendum: APPROVED, R71–R75 (main)
+- [2026-11-29-book-017-refunded-another-way](threats/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 addendum: APPROVED, R67–R70 (main)
+- [2026-11-27-book-014-booking-deposits](threats/2026-11-27-book-014-booking-deposits.md) — BOOK-014: CONDITIONAL, R47–R66 (main)
 - [2026-11-19-agent-booking-poppy](threats/2026-11-19-agent-booking-poppy.md) — BOOK-003: CONDITIONAL, R31–R46 (main)
 - [2026-11-19-agent-001-ai-reply-agent](threats/2026-11-19-agent-001-ai-reply-agent.md) — AGENT-001 AI reply agent: APPROVED after OR1 confirmed (prod Gemini key paid) (main)
 - [2026-09-10-int-001-member-creation-api](threats/2026-09-10-int-001-member-creation-api.md) — INT-001: CONDITIONAL, 4 Critical, 8 High (security-architect)
@@ -40,6 +52,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-loop](threats/2026-06-07-stamp-collection-loop.md) — Threat model: staff-operated stamp collection loop (security-architect)
 
 ### Deploys
+- [2026-12-01-sec-next-release-runbook](deploys/2026-12-01-sec-next-release-runbook.md) — SEC-NEXT (#243) alone to prod: #246 → main 497b792 → release 389dd13, Next 16.4.6, no migration (dev)
 - [2026-11-26-book-012-release-runbook](deploys/2026-11-26-book-012-release-runbook.md) — BOOK-012+TPL-012+BUILD-FONT-001 to prod: main ffcf73a → release b8976f9, mig 094 (dev)
 - [2026-11-22-book-009-010-release-runbook](deploys/2026-11-22-book-009-010-release-runbook.md) — BOOK-009/010 to prod: #225 → main 0c41a4d → release f495266, mig 091-093 (dev)
 - [2026-11-20-wonb-020-release-runbook](deploys/2026-11-20-wonb-020-release-runbook.md) — WONB-020 to prod: #221 → main 660f82d → release c353dea, mig 089 + 090 (dev)
@@ -57,6 +70,11 @@ no artifact files were lost._
 - [2026-08-28-tag-001-release-runbook](deploys/2026-08-28-tag-001-release-runbook.md) — #138/#139 to prod: #142 → #143 → main 8b18af7 → release 1493ad7, deploy facts, on-box probe of 065–068, blast radius, no-browser-walk caveat (claude)
 
 ### Reviews
+- [2026-12-02-book-022-code-review](reviews/2026-12-02-book-022-code-review.md) — BOOK-022 /code-review: 8 findings, 7 fixed, month click escalated (dev)
+- [2026-12-02-book-019-code-review](reviews/2026-12-02-book-019-code-review.md) — BOOK-019 /code-review: 8 findings, 5 fixed, change-request exclusion (dev)
+- [2026-12-02-book-016-code-review](reviews/2026-12-02-book-016-code-review.md) — BOOK-016 /code-review high: 10 findings, 6 fixed (dev)
+- [2026-11-29-book-014-w6cd-refund-review](reviews/2026-11-29-book-014-w6cd-refund-review.md) — PR #237 W6c+W6d refund money-path review: FAIL/CONDITIONAL, 3 important (list refusal stuck refund_pending, idempotent replay settles a failed refund refunded, partial dashboard refund adopted), 2 nits (verifier)
+- [2026-11-29-book-014-w6e-rereview](reviews/2026-11-29-book-014-w6e-rereview.md) — PR #237 W6e re-review of the refund fixes: FAIL/CONDITIONAL; I-1, I-2, N-2 and decline coverage fixed, N-1 fixed (409 was already unavailable), I-3 partial: a total split over several dashboard refunds is adopted with one recorded (I-4) (verifier)
 - [2026-11-26-book-013-r3-re-review](reviews/2026-11-26-book-013-r3-re-review.md) — PR #235 r3 re-review: APPROVED, R1/R2/R3/R7/R8 hold, 1 nit (verifier)
 - [2026-11-21-book-010-f1-rereview](reviews/2026-11-21-book-010-f1-rereview.md) — PR #223 F1 re-review: APPROVED, 6/6 resolved, 1 new P3 (verifier)
 - ~~[2026-11-21-book-010-review](reviews/2026-11-21-book-010-review.md)~~ → superseded by 2026-11-21-book-010-f1-rereview
@@ -122,10 +140,21 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)
+- [2026-12-02-book-022-day-view-table-impl](artifacts/2026-12-02-book-022-day-view-table-impl.md) — BOOK-022 impl notes: Table, clash, Day view (dev)
+- [evidence/2026-12-02-book-022/walk-log](artifacts/evidence/2026-12-02-book-022/walk-log.md) — BOOK-022 local walk: zh/en at 1280/390, 300 blocks ~115 ms (dev)
+- [2026-12-02-book-019-handoff](artifacts/2026-12-02-book-019-handoff.md) — BOOK-019 dev handoff: seated slot limit, migration 099, walk + parity (dev)
+- [2026-12-02-book-016-link-existing-stripe-impl](artifacts/2026-12-02-book-016-link-existing-stripe-impl.md) — BOOK-016 impl, PR #250 (dev)
+- [2026-12-02-book-016-handoff](artifacts/2026-12-02-book-016-handoff.md) — BOOK-016 handoff; real Stripe walk deferred by owner (dev)
 - [2026-11-27-book-013-phone-optional-impl](artifacts/2026-11-27-book-013-phone-optional-impl.md) — BOOK-013 decision 9: phone optional for staff bookings (096) + N1, PR #236 (dev)
 - [2026-11-27-book-013-phone-optional-handoff](artifacts/2026-11-27-book-013-phone-optional-handoff.md) — BOOK-013 decision 9 handoff: AC-1..AC-4 pass, PR #236 open (dev)
 - [2026-11-27-book-013-phone-optional-r2-handoff](artifacts/2026-11-27-book-013-phone-optional-r2-handoff.md) — BOOK-013 AC-26: no manual member link without a phone, PR #236 (dev)
 
+**BOOK-014 — booking deposits (2026-11-27)**
+- [2026-11-27-book-014-w1-handoff](artifacts/2026-11-27-book-014-w1-handoff.md) — BOOK-014 W1 handoff: deposit core, mig 096, Stripe adapter, webhook, /p; PR #237; evidence in artifacts/evidence/2026-11-27-book-014-w1/ (dev)
+- [2026-11-27-book-014-w2-handoff](artifacts/2026-11-27-book-014-w2-handoff.md) — BOOK-014 W2 handoff: Stripe onboarding routes, account events, deposit rule settings + UI; evidence in artifacts/evidence/2026-11-27-book-014-w2/ (dev)
+- [2026-11-27-book-014-w4-handoff](artifacts/2026-11-27-book-014-w4-handoff.md) — BOOK-014 W4 handoff: staff deposit state, decline auto-refund, Refund/Keep/Retry, staff create with deposit + booking_deposit_request template, Copy link; W1 firstDeposit fix; evidence in artifacts/evidence/2026-11-27-book-014-w4/ (dev)
+- [2026-11-27-book-014-w1-fix-handoff](artifacts/2026-11-27-book-014-w1-fix-handoff.md) — BOOK-014 W1-fix handoff: develop merged, mig renumbered 097, PR #237 review findings 1+2 (refund re-drive, per-attempt refund matching) + nits; evidence in artifacts/evidence/2026-11-27-book-014-w1-fix/ (dev)
 - [2026-11-26-book-012-release-r2-handoff](artifacts/2026-11-26-book-012-release-r2-handoff.md) — BOOK-012 release resumed: #231, #232, deploy 84057118 (dev)
 - [2026-11-26-book-012-migration-094-handoff](artifacts/2026-11-26-book-012-migration-094-handoff.md) — BOOK-012: migration 094 applied ahead of the code deploy (dev)
 - ~~[2026-11-26-book-012-release-handoff](artifacts/2026-11-26-book-012-release-handoff.md)~~ — first attempt, blocked at the build → release-r2 (dev)

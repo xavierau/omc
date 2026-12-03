@@ -1,0 +1,10 @@
+=== BOOK-017 R1 gate, tree 243a8d75 (clean), 2026-11-29T17:08:02Z
+--- tsc --noEmit (resource-lock heavy, foreground)
+TSC_EXIT=0
+--- vitest run (full, resource-lock heavy, foreground)
+ Test Files  782 passed | 23 skipped (805)
+      Tests  9246 passed | 225 skipped | 2 todo (9473)
+   Duration  36.70s (transform 25.01s, setup 0ms, import 102.80s, tests 31.76s, environment 55ms)
+VITEST_EXIT=0
+=== eslint on the 21 .ts/.tsx files touched in R1 (96c26255..HEAD), 2026-11-29T17:09:11Z
+ESLINT_EXIT=0

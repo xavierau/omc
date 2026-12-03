@@ -1,0 +1,26 @@
+                  id                  |       status       | refund_reason | refund_attempts |         refund_ref          | refund_card_unavailable |              decided_by              |         decided_at         |          updated_at          
+--------------------------------------+--------------------+---------------+-----------------+-----------------------------+-------------------------+--------------------------------------+----------------------------+------------------------------
+ 26c50100-6a50-4b64-83e0-3d9ef920a7d9 | refunded_elsewhere | declined      |               1 | re_3Uh9VVBsmWz9nN6A3Vh0WqpE | t                       | 537c8971-7681-4d1a-a3bc-ee371e1ca4da | 2026-11-29 14:56:20.425+00 | 2026-11-29 15:05:06.79351+00
+(1 row)
+
+ attempt |         refund_ref          | provider_status |      provider_status_at       |  failure_reason  
+---------+-----------------------------+-----------------+-------------------------------+------------------
+       1 | re_3Uh9VVBsmWz9nN6A3Vh0WqpE | failed          | 2026-11-29 15:02:02.818484+00 | card_unavailable
+(1 row)
+
+     event_type     | actor_kind |            actor_user_id             |                            provider_ref                            | amount_minor | currency |          created_at           
+--------------------+------------+--------------------------------------+--------------------------------------------------------------------+--------------+----------+-------------------------------
+ created            | system     |                                      |                                                                    |        20000 | HKD      | 2026-11-29 14:54:42.288464+00
+ session_created    | system     |                                      | cs_test_a0U19yuEjun25ufEX736CjOQ6RGebeXID9Z6YZZiBTIwXCSkEMnufwYoI9 |        20000 | HKD      | 2026-11-29 14:54:43.931499+00
+ paid               | provider   |                                      | pi_3Uh9VVBsmWz9nN6A38yBYnHp                                        |        20000 | HKD      | 2026-11-29 14:55:21.349367+00
+ refund_requested   | user       | 537c8971-7681-4d1a-a3bc-ee371e1ca4da |                                                                    |        20000 | HKD      | 2026-11-29 14:56:20.425772+00
+ refund_succeeded   | provider   |                                      | re_3Uh9VVBsmWz9nN6A3Vh0WqpE                                        |        20000 | HKD      | 2026-11-29 14:56:22.201804+00
+ refund_failed      | provider   |                                      | re_3Uh9VVBsmWz9nN6A3Vh0WqpE                                        |        20000 | HKD      | 2026-11-29 15:02:02.818484+00
+ refunded_elsewhere | user       | 537c8971-7681-4d1a-a3bc-ee371e1ca4da |                                                                    |        20000 | HKD      | 2026-11-29 15:05:06.79351+00
+(7 rows)
+
+          email          
+-------------------------
+ walk-admin@example.test
+(1 row)
+

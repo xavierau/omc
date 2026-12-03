@@ -8,10 +8,11 @@
  * BOOK-010 (S3, AC-10): the Capacity block sits above the rows, and the
  * over-limit prompt below them.
  * BOOK-013 (frame 1): "+ Add" opens the staff form with this date filled in.
+ * BOOK-022 (spec AC-4): "Day view" opens this date's Day view.
  */
 import type { ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Plus } from 'lucide-react'
+import { CalendarClock, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { BookingList, type BookingActionProps } from '@/components/dashboard/booking-list'
@@ -30,11 +31,15 @@ export interface CalendarDayPanelProps extends BookingActionProps {
   capacity?: ReactNode
   /** BOOK-010: the over-limit prompt, below the rows. */
   footer?: ReactNode
+  /** BOOK-014 W4: the day's guests in diners' deposit holds (seats taken, no rows). */
+  heldGuests?: number
+  /** BOOK-022: opens the Day view on this date. */
+  onOpenDay?: (date: string) => void
 }
 
-export function DaySummaryLine({ bookings }: { bookings: BookingItem[] }) {
+export function DaySummaryLine({ bookings, heldGuests = 0 }: { bookings: BookingItem[]; heldGuests?: number }) {
   const t = useTranslations('bookings.views')
-  const s = daySummary(bookings)
+  const s = daySummary(bookings, heldGuests)
   const parts = [t('bookingCount', { count: s.count }), t('guests', { count: s.guests })]
   if (s.pending > 0) parts.push(t('needReply', { count: s.pending }))
   return <span>{parts.join(' · ')}</span>
@@ -57,9 +62,10 @@ function PanelEmpty({ monthEmpty, dayHidden }: { monthEmpty: boolean; dayHidden:
   )
 }
 
-export function CalendarDayPanel({ date, bookings, monthEmpty, dayHidden = false, className, capacity, footer, ...actions }: CalendarDayPanelProps) {
+export function CalendarDayPanel({ date, bookings, monthEmpty, dayHidden = false, className, capacity, footer, heldGuests = 0, onOpenDay, ...actions }: CalendarDayPanelProps) {
   const locale = useLocale()
   const t = useTranslations('bookings.staff')
+  const tDay = useTranslations('bookings.day')
   const staff = useStaffBookingActions()
   return (
     <section data-testid="bookings-day-panel" className={cn('overflow-hidden rounded-xl border border-border bg-card', className)}>
@@ -69,13 +75,21 @@ export function CalendarDayPanel({ date, bookings, monthEmpty, dayHidden = false
             {formatDate(date, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            <DaySummaryLine bookings={bookings} />
+            <DaySummaryLine bookings={bookings} heldGuests={heldGuests} />
           </p>
         </div>
-        <Button variant="outline" onClick={() => staff.openNew(date)} data-testid="booking-day-new-button" className="h-9 shrink-0">
-          <Plus aria-hidden />
-          {t('add')}
-        </Button>
+        <span className="flex shrink-0 items-center gap-2">
+          {onOpenDay ? (
+            <Button variant="ghost" onClick={() => onOpenDay(date)} data-testid="booking-day-open-day-view" className="h-9">
+              <CalendarClock aria-hidden />
+              {tDay('dayView')}
+            </Button>
+          ) : null}
+          <Button variant="outline" onClick={() => staff.openNew(date)} data-testid="booking-day-new-button" className="h-9 shrink-0">
+            <Plus aria-hidden />
+            {t('add')}
+          </Button>
+        </span>
       </header>
       {capacity}
       {bookings.length === 0 ? <PanelEmpty monthEmpty={monthEmpty} dayHidden={dayHidden} /> : <BookingList bookings={bookings} {...actions} />}

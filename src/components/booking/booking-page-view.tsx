@@ -7,6 +7,9 @@
  * (S1.10) shows the admin's banner and keeps submit disabled.
  * F1 (P2-1): schedule off with terms/info/table time set → the BOOK-001 form
  * with the info header, table time and the terms tick.
+ * BOOK-014 W3: `deposit` (the restaurant's deposit terms, or null) reaches
+ * both forms and the collection statement's Stripe sentence (R61).
+ * BOOK-020: per date (DepositPlans); the slot form picks the chosen date's plan.
  */
 import { useTranslations } from 'next-intl'
 import { Eye } from 'lucide-react'
@@ -17,6 +20,7 @@ import { BookingUnavailable } from './booking-unavailable'
 import { CollectionStatement } from './collection-statement'
 import { RestaurantInfo } from './restaurant-info'
 import type { BookingLinkView, BookingPageRestaurant } from '@/application/booking/resolve-booking-link'
+import { anyDepositPlan, type DepositPlans } from '@/domain/value-objects/deposit-plan'
 
 export type BookingPageViewModel = Exclude<BookingLinkView, { kind: 'redirect' }>
 type FormViewModel = Extract<BookingPageViewModel, { kind: 'form' }>
@@ -46,25 +50,36 @@ function PreviewBanner() {
   )
 }
 
-function FormContent({ view, token, preview }: { view: FormViewModel; token: string; preview: boolean }) {
+function FormContent({ view, token, preview, deposit }: { view: FormViewModel; token: string; preview: boolean; deposit: DepositPlans | null }) {
   const shared = { token, maskedPhone: view.maskedPhone, maxPartySize: view.maxPartySize, retryUrl: view.retryUrl, today: view.today, preview }
   if (!view.schedule) {
+    // No schedule: special dates do not apply, so the normal plan only.
     return (
       <>
         {view.details ? <RestaurantInfo info={view.details.info} /> : null}
-        <BookingForm {...shared} details={view.details} />
+        <BookingForm {...shared} deposit={deposit?.normal ?? null} details={view.details} />
       </>
     )
   }
   return (
     <>
       <RestaurantInfo info={view.schedule.hours.info} />
-      <BookingSlotForm {...shared} schedule={view.schedule} />
+      <BookingSlotForm {...shared} deposit={deposit} schedule={view.schedule} />
     </>
   )
 }
 
-export function BookingPageView({ view, token, preview = false }: { view: BookingPageViewModel; token: string; preview?: boolean }) {
+export function BookingPageView({
+  view,
+  token,
+  preview = false,
+  deposit = null,
+}: {
+  view: BookingPageViewModel
+  token: string
+  preview?: boolean
+  deposit?: DepositPlans | null
+}) {
   // The preview renders inside the dashboard's <main>; only the diner page owns the landmark.
   const Shell = preview ? 'div' : 'main'
   const slots = view.kind === 'form' && Boolean(view.schedule)
@@ -76,8 +91,8 @@ export function BookingPageView({ view, token, preview = false }: { view: Bookin
         <CardContent className="space-y-6">
           {view.kind === 'form' ? (
             <>
-              <FormContent view={view} token={token} preview={preview} />
-              <CollectionStatement restaurantName={view.restaurant.name} />
+              <FormContent view={view} token={token} preview={preview} deposit={deposit} />
+              <CollectionStatement restaurantName={view.restaurant.name} deposit={anyDepositPlan(deposit)} />
             </>
           ) : (
             <BookingUnavailable reason={view.reason} retryUrl={view.retryUrl} />

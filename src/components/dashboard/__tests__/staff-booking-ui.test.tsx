@@ -46,6 +46,8 @@ const booking = (over: Partial<BookingItem> = {}): BookingItem => ({
 
 const actions: StaffBookingActions = {
   openNew: vi.fn(), openEdit: vi.fn(), openCancel: vi.fn(), checkIn: vi.fn(async () => {}), checkInBusy: new Set(), checkInRefused: null,
+  depositMove: vi.fn(async () => {}), openRefundedElsewhere: vi.fn(), copyDepositLink: vi.fn(async () => {}), depositBusy: new Set(),
+  saveTable: vi.fn(async () => ({ kind: 'error' as const })),
 }
 const noop = () => {}
 const rowProps = { busyIds: new Set<string>(), undelivered: new Set<string>(), onDecide: noop }
@@ -109,16 +111,24 @@ describe('menu rules (AC-10, S3)', () => {
 })
 
 describe('slot guests left in the form (AC-8 display)', () => {
-  const slot = { time: '19:00', guests: 20, limit: 20 }
+  const slot = { time: '19:00', limit: 20 }
+  const day = (arrivals: Record<string, number>, tableMinutes: number | null = null, date = '2026-11-28') => ({ date, seating: { tableMinutes, arrivals } })
+  const full = day({ '19:00': 20, '19:30': 20 })
   it('an edit gives the booking its own guests back in its own slot, not in others or on other days', () => {
     const own = { date: '2026-11-28', time: '19:00:00', partySize: 4 }
-    expect(slotLeft(slot, '2026-11-28', own)).toBe(4)
-    expect(slotLeft({ ...slot, time: '19:30' }, '2026-11-28', own)).toBe(0)
-    expect(slotLeft(slot, '2026-11-29', own)).toBe(0)
+    expect(slotLeft(slot, full, own)).toBe(4)
+    expect(slotLeft({ ...slot, time: '19:30' }, full, own)).toBe(0)
+    expect(slotLeft(slot, day({ '19:00': 20 }, null, '2026-11-29'), own)).toBe(0)
   })
   it('a new booking sees the plain count; no limit is null', () => {
-    expect(slotLeft(slot, '2026-11-28')).toBe(0)
-    expect(slotLeft({ ...slot, limit: null }, '2026-11-28')).toBeNull()
+    expect(slotLeft(slot, full)).toBe(0)
+    expect(slotLeft({ ...slot, limit: null }, full)).toBeNull()
+  })
+  it('BOOK-019: with a dining time, left is limit − the stay load, and an edit gives its own guests back over its whole stay', () => {
+    const seated = day({ '18:00': 10, '19:00': 10 }, 120)
+    expect(slotLeft({ time: '18:30', limit: 20 }, seated)).toBe(0)
+    expect(slotLeft({ time: '18:30', limit: 20 }, seated, { date: '2026-11-28', time: '18:00', partySize: 10 })).toBe(10)
+    expect(slotLeft({ time: '20:30', limit: 20 }, seated, { date: '2026-11-28', time: '18:00', partySize: 10 })).toBe(10)
   })
 })
 

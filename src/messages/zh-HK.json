@@ -1371,6 +1371,13 @@
     "offBody": "此餐廳暫不接受網上訂座。請在 WhatsApp 直接聯絡餐廳訂座。",
     "askOnWhatsapp": "在 WhatsApp 查詢",
     "askOnWhatsappManual": "請返回 WhatsApp 對話,輸入 BOOK 索取新連結。",
+    "deposit": {
+      "line": "訂金 {amount}。下一步於網上付款，付款後訂座要求才會送出。",
+      "submit": "支付訂金 {amount} 並送出",
+      "redirecting": "正在前往付款頁面...",
+      "continue": "前往付款",
+      "unavailable": "暫時未能付款，請在 WhatsApp 聯絡我們。"
+    },
     "errors": {
       "required": "請填寫此欄。",
       "invalid": "請檢查此欄。",
@@ -1468,7 +1475,9 @@
       "legendFull": "已滿",
       "fullHint": "已滿的時段不夠 {party} 位入座，可試其他時間或減少人數。",
       "fullTitle": "這個時段剛剛滿了",
-      "fullBody": "{time} 已滿，請選擇其他時間。你填寫的人數、姓名及備註已保留。"
+      "fullBody": "{time} 已滿，請選擇其他時間。你填寫的人數、姓名及備註已保留。",
+      "dateNoteTitle": "當日須知",
+      "dateMaxParty": "這天每枱最多 {max} 位。"
     }
   },
   "bookings": {
@@ -1492,7 +1501,9 @@
       "declined": "已拒絕",
       "cancelled": "已取消",
       "unverified": "等待客人確認",
-      "no_show": "未出席"
+      "no_show": "未出席",
+      "awaiting_deposit": "等待訂金",
+      "lapsed": "已失效"
     },
     "notDelivered": "訊息未能送達,請聯絡客人",
     "nameRemoved": "(姓名已刪除)",
@@ -1578,7 +1589,10 @@
         "campaign": "推廣活動",
         "agent": "AI 助理",
         "staff": "職員"
-      }
+      },
+      "day": "單日",
+      "prevDay": "前一日",
+      "nextDay": "後一日"
     },
     "viewMember": "查看會員資料",
     "linkMember": "連結會員",
@@ -1677,6 +1691,7 @@
         "stopped_slot": "此時段已暫停接受訂座",
         "slot_full": "超出 {time} 時段上限",
         "meal_full": "超出{period}上限",
+        "party_too_large": "這天每枱最多 {limit} 位",
         "fullDetail": "已有 {guests} 位 + {party} = {total}，上限 {limit}"
       },
       "stale": "你修改期間此訂座已被更改，未有儲存。",
@@ -1758,7 +1773,89 @@
         }
       }
     },
-    "noShowCheckedIn": "客人已到，不能標記未出席。"
+    "noShowCheckedIn": "客人已到，不能標記未出席。",
+    "deposit": {
+      "state": {
+        "awaiting": "待付訂金 {amount}",
+        "paid": "已付訂金 {amount}",
+        "lapsed": "未付訂金",
+        "refund_pending": "退款處理中 {amount}",
+        "refunded": "已退款 {amount}",
+        "refund_failed": "退款失敗 {amount}",
+        "kept": "已保留訂金 {amount}",
+        "refunded_elsewhere": "已用其他方式退款 {amount}"
+      },
+      "held": "持有訂金 {amount}",
+      "refund": "退款",
+      "keep": "保留",
+      "retry": "重試退款",
+      "failureCardUnavailable": "客人的付款卡已失效，這筆退款無法完成。請用其他方式退款給客人，然後在這裡標記。",
+      "refundedElsewhere": "已用其他方式退款",
+      "refundedElsewhereConfirm": "將這筆訂金標記為已用其他方式退款？請先自行退款給客人，才作此標記。",
+      "refundedElsewhereMark": "確認標記",
+      "refundedElsewhereBack": "返回",
+      "refundedElsewhereDone": "已將訂金標記為已用其他方式退款",
+      "copyLink": "複製連結",
+      "linkCopied": "已複製付款連結",
+      "linkCopyFailed": "未能複製連結，請再試。",
+      "refunded": "訂金已退回",
+      "refundStarted": "已向付款服務商發出退款",
+      "refundFailed": "退款失敗。請按重試，或於 Stripe 控制台退款。",
+      "kept": "已保留訂金",
+      "conflict": "此訂金剛有變更，請重新載入查看。",
+      "actionFailed": "未能更新訂金，請再試。",
+      "requireLabel": "收取訂金 {amount}",
+      "requireHint": "客人會在 WhatsApp 收到付款連結，須於 24 小時內付款，付款後訂座即確認。",
+      "waiveHint": "此訂座不收訂金。關閉會以你的名字記錄。",
+      "cancelChoiceTitle": "訂金 {amount}",
+      "cancelRefund": "全數退款",
+      "cancelKeep": "保留訂金",
+      "cancelLater": "稍後決定",
+      "toastSent": "已儲存訂座 · 已發送付款連結",
+      "toastNotSent": "已儲存訂座 · 未能發送連結，請自行分享",
+      "toastUnavailable": "付款服務暫時未能使用，未有儲存任何資料。"
+    },
+    "handRefund": {
+      "notice": "{count} 位客人的訂金需要人手退款",
+      "open": "查看",
+      "title": "需要人手退款的訂金",
+      "description": "這些客人在訂座保留時間過後才付款，而自動退款無法完成。請用其他方式退款給每位客人，然後在這裡標記。",
+      "noName": "未有名字",
+      "booking": "訂座 {when}",
+      "bookingStatus": "訂座狀態：{status}",
+      "paidAt": "付款於 {when}",
+      "reasonCardUnavailable": "客人的付款卡已失效",
+      "reasonGaveUp": "自動退款多次失敗，已停止重試",
+      "markButton": "已用其他方式退款",
+      "empty": "已沒有需要人手退款的訂金。",
+      "done": "已標記為已退款",
+      "closed": "已經處理",
+      "failed": "未能儲存，請再試"
+    },
+    "day": {
+      "open": "打開 {date} 的單日檢視",
+      "dayView": "單日檢視",
+      "showCancelled": "顯示已取消",
+      "closed": "今日休息",
+      "noBookings": "未有訂座",
+      "detail": "訂座",
+      "closeDetail": "關閉訂座"
+    },
+    "table": {
+      "label": "枱",
+      "set": "枱號",
+      "change": "更改枱號 {table}",
+      "inputLabel": "枱號",
+      "placeholder": "例如 T3 或 T1+T2",
+      "save": "儲存",
+      "cancel": "取消",
+      "saved": "已儲存枱號",
+      "tooLong": "最多 {max} 個字（現有 {count} 個）",
+      "clash": "{table} 已有 {time} {name}（{party} 位）的訂座",
+      "noName": "客人",
+      "saveAnyway": "仍然儲存",
+      "gone": "這個訂座已更改或已不存在，枱號未儲存。"
+    }
   },
   "bookingSettings": {
     "title": "訂座",
@@ -1807,7 +1904,8 @@
         "declined": "未能接受訂座",
         "reminder": "訂座提醒",
         "changed": "訂座已更改",
-        "cancelled": "訂座已取消"
+        "cancelled": "訂座已取消",
+        "deposit_request": "訂金付款要求"
       },
       "lang": {
         "en": "English",
@@ -1961,7 +2059,7 @@
       "partyTitle": "人數及用餐時間",
       "partyLine": "顧客會見到：「超過 {max} 位？請在 WhatsApp 聯絡我們」",
       "tableTime": "每枱用餐時間",
-      "tableTimeHint": "只作顯示，不會影響其他訂座",
+      "tableTimeHint": "有設定「每個時段最多」時，每枱客人會在這段時間內計作佔用座位",
       "tableNone": "不限",
       "tableOption": "{minutes, select, 90 {90 分鐘} 120 {2 小時} 150 {2.5 小時} 180 {3 小時} other {# 分鐘}}",
       "termsTitle": "訂座須知",
@@ -2002,7 +2100,7 @@
         "title": "人數上限",
         "hint": "只限制網上、AI 助手及個人代理的訂座。員工確認訂座時不受限制。留空即不設上限。",
         "perSlot": "每個時段最多",
-        "perSlotHint": "同一個時間入座的客人總數",
+        "perSlotHint": "有設定每枱用餐時間：計算該時間仍在座的客人；不限：計算同一時間入座的客人",
         "perMeal": "每餐最多",
         "perMealHint": "午市或晚市全部時段加起來",
         "unit": "位客人",
@@ -2011,6 +2109,121 @@
           "invalid": "請輸入 1 至 999 的整數，或留空。",
           "above_meal": "不能多於每餐最多的人數。"
         }
+      },
+      "override": {
+        "more": "更多設定",
+        "moreHint": "入座時間、人數、須知、訂金",
+        "usual": "同平日",
+        "seatings": "固定入座時間",
+        "seatingsHint": "設定後，當天只可訂這些時間；每個時間要在當天的時段內。留空即按時段間隔。",
+        "seatingN": "第 {n} 個入座時間",
+        "seatingRemove": "刪除第 {n} 個入座時間",
+        "seatingAdd": "加入座時間",
+        "tableTime": "每枱用餐時間",
+        "perSlot": "每個時段最多",
+        "perMeal": "每餐最多",
+        "maxParty": "每枱最多人數",
+        "guests": "位",
+        "note": "給客人的須知",
+        "noteLang": {
+          "zh_hk": "繁體中文",
+          "en": "English"
+        },
+        "noteHint": "會顯示在訂座頁的時間上面，AI 助手及個人代理亦會告訴客人。純文字，每種語言最多 500 字。不會加入 WhatsApp 確認訊息。",
+        "deposit": "訂金",
+        "depositKind": {
+          "normal": "同平日",
+          "off": "不收訂金",
+          "on": "收訂金"
+        },
+        "depositMode": "金額計算",
+        "depositModes": {
+          "per_guest": "每位",
+          "per_booking": "每張訂座"
+        },
+        "depositAmount": "金額（整數）",
+        "depositFrom": "適用人數由",
+        "summary": {
+          "hours": "{n} 小時",
+          "minutes": "{n} 分鐘",
+          "party": "最多 {n} 位",
+          "deposit": "訂金 ${amount}/{mode, select, per_guest {位} other {張}}",
+          "noDeposit": "不收訂金",
+          "note": "有須知"
+        },
+        "errors": {
+          "invalid": "請檢查此欄。",
+          "invalid_time": "請輸入 00:00 至 23:45 之間的時間。",
+          "outside_periods": "入座時間要在當天的時段內。",
+          "too_many": "每天最多 12 個入座時間。",
+          "above_meal": "不能多於每餐最多的人數。",
+          "invalid_party_size": "請輸入 1 至 100 的整數，或留空。",
+          "too_long": "最多 500 字。",
+          "depositAmount": "請輸入 {min} 至 {max} 的整數金額。",
+          "depositFrom": "請輸入 1 至 1000 的人數。"
+        }
+      }
+    },
+    "payments": {
+      "title": "收款",
+      "hint": "訂金直接存入餐廳自己的 Stripe 帳戶，OhMyClient 不會經手款項。",
+      "status": {
+        "none": "未連接",
+        "connecting": "連接中",
+        "active": "已啟用",
+        "action_needed": "需要處理",
+        "disconnected": "已中斷連接"
+      },
+      "connect": "建立 Stripe 帳戶",
+      "link": "連結現有的 Stripe 帳戶",
+      "continue": "繼續設定",
+      "opening": "正在開啟 Stripe…",
+      "loading": "正在檢查 Stripe…",
+      "adminOnly": "只有管理員可以連接收款帳戶。",
+      "loadFailed": "未能載入收款帳戶。",
+      "connectFailed": "未能連接 Stripe，請再試一次。",
+      "linked": "已連結 Stripe 帳戶",
+      "linkError": {
+        "unavailable": "Stripe 暫時未能使用，請稍後再試。",
+        "failed": "未能連結，請再試一次。",
+        "expired": "此連結已過期，請重新開始。",
+        "currency": "此 Stripe 帳戶不是使用港幣（HKD）。",
+        "taken": "此 Stripe 帳戶已連接到另一間餐廳。"
+      },
+      "reason": {
+        "past_due": "Stripe 需要你補充資料，帳戶才可以收款。",
+        "rejected": "Stripe 拒絕了此帳戶，請查看你的 Stripe 後台。",
+        "deauthorized": "此 Stripe 帳戶已中斷連接，請重新連接以收取訂金。",
+        "other": "Stripe 已暫停此帳戶收款（{reason}）。"
+      }
+    },
+    "deposit": {
+      "title": "訂金",
+      "hint": "食客付訂金後才會送出訂座。付款期間座位會保留 30 分鐘。",
+      "toggle": "需要訂金",
+      "connectFirst": "請先連接 Stripe",
+      "paused": "Stripe 未啟用，新訂座暫時不收訂金，直至帳戶啟用。",
+      "modeLabel": "金額計算",
+      "mode": {
+        "per_guest": "每位",
+        "per_booking": "每張訂座"
+      },
+      "amount": "金額（{currency}，整數）",
+      "fromPartySize": "適用人數由",
+      "refundTitle": "向食客顯示的退款規則",
+      "refundLang": {
+        "zh_hk": "繁體中文",
+        "en": "English"
+      },
+      "summaryTitle": "食客及 AI 助理會看到",
+      "summaryNone": "填寫金額後，會顯示食客看到的訂金說明。",
+      "errors": {
+        "blocked": "請先連接 Stripe：帳戶啟用後才可以開啟訂金。",
+        "enabled": "請開啟或關閉訂金。",
+        "mode": "請選擇每位或每張訂座。",
+        "amount": "請輸入 {min} 至 {max} 的整數金額。",
+        "fromPartySize": "請輸入 1 至 1000 的人數。",
+        "refundNote": "退款規則最多 500 字。"
       }
     }
   },

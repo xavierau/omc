@@ -1,0 +1,439 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-023
+
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > the owner walk (d=90, perSlot 8; 12:00×4, 12:30×4): 13:00 is full for 2, 13:30 fits; parity on every slot 276ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > AC-3: without a dining time the slot limit is the exact-time sum (as 097) 271ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > off-grid staff bookings count at their own times; declined rows never count 293ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a stay crossing lunch → dinner, with the meal limit too (d=120: a 14:30 table counts at 16:00) 268ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a stay reaching midnight ends at 24:00 and never wraps to 00:00 of the same date (d=180) 255ms
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a change request: its original is off the count (SQL id = TS slot), with a dining time and (BOOK-023) with 不限 438ms
+   → expected [ { time: '12:30', party: 5, …(2) } ] to deeply equal []
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > random days: SQL and TS agree on every slot and party size, every dining time and none 11007ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > insert_booking_request_if_room with p_table_minutes refuses 13:00 for 2 and inserts 13:30; without it, 097 behaviour 607ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > insert_booking_request_if_room leaves the row's replaces_booking_id out of the seated count 1071ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > promote_agent_booking_with_room reads table_minutes from the candidate room JSON 400ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > promote_agent_booking_to_deposit reads table_minutes from p_room (full → declined) 415ms
+ ✓ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: the callers pass the dining time, atomically > grants: only service_role executes the redefined functions; the 9-arg forms are gone 365ms
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > 不限, slot limit 20: confirmed 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full 369ms
+   → expected [ …(3) ] to deeply equal []
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > 不限, meal limit 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full 338ms
+   → expected [ …(2) ] to deeply equal []
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > 不限: every other booking still counts (original 18:00×10 + 8 others; slot 20) 499ms
+   → expected [ …(2) ] to deeply equal []
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > with a dining time and a meal limit, the meal sum leaves the original out too (TS did since 099) 367ms
+   → expected [ …(4) ] to deeply equal []
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > insert_booking_request_if_room under 不限 leaves the row's replaces_booking_id out; a new row is refused 373ms
+   → expected false to be true // Object.is equality
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > promote_agent_booking_with_room under 不限 passes the candidate's replaces_booking_id 285ms
+   → expected 'declined:full' to be 'pending:' // Object.is equality
+ × src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > random days with a change request: SQL and TS agree on every slot and party size, every dining time and none 3785ms
+   → Property failed after 3 tests
+{ seed: -29145688, path: "2:0:0:0:0:0", endOnFailure: true }
+Counterexample: [[],{"m":0,"party":1,"status":"pending"},null,4,null]
+Shrunk 5 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-019 migration 099: SQL/TS parity of the seated slot limit > a change request: its original is off the count (SQL id = TS slot), with a dining time and (BOOK-023) with 不限
+AssertionError: expected [ { time: '12:30', party: 5, …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "party": 5,
++     "sql": {
++       "guests": 4,
++       "kind": "full",
++       "limit": 8,
++       "scope": "slot",
++     },
++     "time": "12:30",
++     "ts": null,
++   },
++ ]
+
+ ❯ expectParity src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:140:16
+    138|   const ts = tsRefusals(rid, hours, asks, replaced?.slot ?? null)
+    139|   const diff = asks.map((a, i) => ({ ...a, sql: sql[i], ts: ts[i] })).…
+    140|   expect(diff).toEqual([])
+       |                ^
+    141|   return sql
+    142| }
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:211:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > 不限, slot limit 20: confirmed 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "party": 12,
++     "sql": {
++       "guests": 10,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++     "time": "18:00",
++     "ts": null,
++   },
++   {
++     "party": 20,
++     "sql": {
++       "guests": 10,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++     "time": "18:00",
++     "ts": null,
++   },
++   {
++     "party": 21,
++     "sql": {
++       "guests": 10,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++     "time": "18:00",
++     "ts": {
++       "guests": 0,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++   },
++ ]
+
+ ❯ expectParity src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:140:16
+    138|   const ts = tsRefusals(rid, hours, asks, replaced?.slot ?? null)
+    139|   const diff = asks.map((a, i) => ({ ...a, sql: sql[i], ts: ts[i] })).…
+    140|   expect(diff).toEqual([])
+       |                ^
+    141|   return sql
+    142| }
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:342:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > 不限, meal limit 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "party": 12,
++     "sql": {
++       "guests": 10,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++     "time": "18:00",
++     "ts": null,
++   },
++   {
++     "party": 12,
++     "sql": {
++       "guests": 10,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++     "time": "19:00",
++     "ts": null,
++   },
++ ]
+
+ ❯ expectParity src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:140:16
+    138|   const ts = tsRefusals(rid, hours, asks, replaced?.slot ?? null)
+    139|   const diff = asks.map((a, i) => ({ ...a, sql: sql[i], ts: ts[i] })).…
+    140|   expect(diff).toEqual([])
+       |                ^
+    141|   return sql
+    142| }
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:355:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > 不限: every other booking still counts (original 18:00×10 + 8 others; slot 20)
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "party": 12,
++     "sql": {
++       "guests": 18,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++     "time": "18:00",
++     "ts": null,
++   },
++   {
++     "party": 13,
++     "sql": {
++       "guests": 18,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++     "time": "18:00",
++     "ts": {
++       "guests": 8,
++       "kind": "full",
++       "limit": 20,
++       "scope": "slot",
++     },
++   },
++ ]
+
+ ❯ expectParity src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:140:16
+    138|   const ts = tsRefusals(rid, hours, asks, replaced?.slot ?? null)
+    139|   const diff = asks.map((a, i) => ({ ...a, sql: sql[i], ts: ts[i] })).…
+    140|   expect(diff).toEqual([])
+       |                ^
+    141|   return sql
+    142| }
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:364:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > with a dining time and a meal limit, the meal sum leaves the original out too (TS did since 099)
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "party": 12,
++     "sql": {
++       "guests": 16,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++     "time": "18:00",
++     "ts": null,
++   },
++   {
++     "party": 15,
++     "sql": {
++       "guests": 16,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++     "time": "18:00",
++     "ts": {
++       "guests": 6,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++   },
++   {
++     "party": 12,
++     "sql": {
++       "guests": 16,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++     "time": "19:30",
++     "ts": null,
++   },
++   {
++     "party": 15,
++     "sql": {
++       "guests": 16,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++     "time": "19:30",
++     "ts": {
++       "guests": 6,
++       "kind": "full",
++       "limit": 20,
++       "scope": "meal",
++     },
++   },
++ ]
+
+ ❯ expectParity src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:140:16
+    138|   const ts = tsRefusals(rid, hours, asks, replaced?.slot ?? null)
+    139|   const diff = asks.map((a, i) => ({ ...a, sql: sql[i], ts: ts[i] })).…
+    140|   expect(diff).toEqual([])
+       |                ^
+    141|   return sql
+    142| }
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:376:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > insert_booking_request_if_room under 不限 leaves the row's replaces_booking_id out; a new row is refused
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:388:84
+    386|       `p_period_last => '23:45', p_slot_limit => 20, p_meal_limit => 2…
+    387|     expect(JSON.parse(psql(asService(call(row({})))))).toEqual({ ok: f…
+    388|     expect(JSON.parse(psql(asService(call(row({ replaces_booking_id: i…
+       |                                                                                    ^
+    389|   })
+    390|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > promote_agent_booking_with_room under 不限 passes the candidate's replaces_booking_id
+AssertionError: expected 'declined:full' to be 'pending:' // Object.is equality
+
+Expected: "pending:"
+Received: "declined:full"
+
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:408:18
+    406|       )
+    407|     )
+    408|     expect(rows).toBe('pending:')
+       |                  ^
+    409|   })
+    410|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts > BOOK-023 migration 104: a change request does not count its own original (不限 too) > random days with a change request: SQL and TS agree on every slot and party size, every dining time and none
+Error: Property failed after 3 tests
+{ seed: -29145688, path: "2:0:0:0:0:0", endOnFailure: true }
+Counterexample: [[],{"m":0,"party":1,"status":"pending"},null,4,null]
+Shrunk 5 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run
+ ❯ buildError node_modules/fast-check/lib/fast-check.js:2462:16
+ ❯ throwIfFailed node_modules/fast-check/lib/fast-check.js:2469:8
+ ❯ reportRunDetails node_modules/fast-check/lib/fast-check.js:2485:14
+ ❯ Module.assert node_modules/fast-check/lib/fast-check.js:2542:7
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:417:8
+    415|       { maxLength: 12 }
+    416|     )
+    417|     fc.assert(
+       |        ^
+    418|       fc.property(
+    419|         day,
+
+Caused by: AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "party": 6,
++     "sql": {
++       "guests": 1,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++     "time": "00:00",
++     "ts": {
++       "guests": 0,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++   },
++   {
++     "party": 12,
++     "sql": {
++       "guests": 1,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++     "time": "00:00",
++     "ts": {
++       "guests": 0,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++   },
++   {
++     "party": 6,
++     "sql": {
++       "guests": 1,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++     "time": "00:00",
++     "ts": {
++       "guests": 0,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++   },
++   {
++     "party": 12,
++     "sql": {
++       "guests": 1,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++     "time": "00:00",
++     "ts": {
++       "guests": 0,
++       "kind": "full",
++       "limit": 4,
++       "scope": "slot",
++     },
++   },
++ ]
+
+ ❯ expectParity src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:140:16
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:429:11
+ ❯ Property.predicate node_modules/fast-check/lib/fast-check.js:1353:99
+ ❯ Property.run node_modules/fast-check/lib/fast-check.js:1322:24
+ ❯ runIt node_modules/fast-check/lib/fast-check.js:2505:24
+ ❯ check node_modules/fast-check/lib/fast-check.js:2537:204
+ ❯ Module.assert node_modules/fast-check/lib/fast-check.js:2540:14
+ ❯ src/infrastructure/supabase/__tests__/booking-seated-parity.db.test.ts:417:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 11 passed (19)
+   Start at  18:12:31
+   Duration  22.05s (transform 101ms, setup 0ms, import 136ms, tests 21.69s, environment 0ms)
+

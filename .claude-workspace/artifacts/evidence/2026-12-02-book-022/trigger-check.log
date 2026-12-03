@@ -1,0 +1,25 @@
+BEGIN
+INSERT 0 1
+ change_table_at_insert 
+------------------------
+ T3
+(1 row)
+
+ confirmed_rows 
+----------------
+              1
+(1 row)
+
+ name | booking_time |  status   | table_label 
+------+--------------+-----------+-------------
+ 陳生 | 19:00:00     | cancelled | T3
+ 陳生 | 20:00:00     | confirmed | T3
+(2 rows)
+
+ own_table_kept 
+----------------
+ T9
+(1 row)
+
+INSERT 0 1
+ROLLBACK

@@ -1,0 +1,20 @@
+02:10:52 staff Decline -> deposit refund_pending,1,re_3UgxZHBsmWz9nN6A0gDYgTrG; attempts 1=re_3UgxZHBsmWz9nN6A0gDYgTrG:pending
+refunds.list pi_3UgxZHBsmWz9nN6A0ghrda0V: 1 refund(s)
+   re_3UgxZHBsmWz9nN6A0gDYgTrG pending - 02:10:47Z
+02:11:04 LOCAL-DB SETUP (the app heard a refusal although Stripe made refund A): BEGIN; UPDATE booking_deposit_refund_attempts SET refund_ref = NULL, ref_recorded_at = NULL, provider_status = 'failed', provider_status_at = now() WHERE deposit_id = 'ec0d4584-ba85-41a0-8fa0-3bde9843b25c' AND attempt = 1; UPDATE booking_deposits SET status = 'refund_failed', refund_ref = NULL, updated_at = now() WHERE id = 'ec0d4584-ba85-41a0-8fa0-3bde9843b25c'; COMMIT;
+02:11:04 after setup -> deposit refund_failed,1,-; attempts 1=-:failed
+02:11:32 staff Retry press 1 -> deposit refund_pending,2,re_3UgxZHBsmWz9nN6A0gDYgTrG; attempts 1=-:failed 2=re_3UgxZHBsmWz9nN6A0gDYgTrG:pending; row ['refund_pending', '退款處理中 HK$200']
+refunds.list pi_3UgxZHBsmWz9nN6A0ghrda0V: 1 refund(s)
+   re_3UgxZHBsmWz9nN6A0gDYgTrG pending - 02:10:47Z
+02:12:10 staff Retry press 2 -> deposit refund_pending,2,re_3UgxZHBsmWz9nN6A0gDYgTrG; attempts 1=-:failed 2=re_3UgxZHBsmWz9nN6A0gDYgTrG:pending; row None
+refunds.list pi_3UgxZHBsmWz9nN6A0ghrda0V: 1 refund(s)
+   re_3UgxZHBsmWz9nN6A0gDYgTrG pending - 02:10:47Z
+ POST /api/dashboard/bookings/7d0bbbac-0b27-48ad-9dc3-97e16d5b47f3/deposit/refund 409 in 453ms (next.js: 4ms, applicatio
+[Payments] {"event":"deposit.refund_adopted","depositId":"ec0d4584-ba85-41a0-8fa0-3bde9843b25c","attempt":2,"status":"refund_pending","refundRef":"re_3UgxZHBsmWz9nN6A0gDYgTrG"}
+02:12:45 Retry press 2 (the button is hidden while refund_pending, so the same POST the button sends, from the signed-in staff page): "post":{"status":409,"body":"{\"error\":\"conflict\",\"status\":\"refund_pending\"} -> deposit refund_pending,2,re_3UgxZHBsmWz9nN6A0gDYgTrG
+refunds.list pi_3UgxZHBsmWz9nN6A0ghrda0V: 1 refund(s)
+   re_3UgxZHBsmWz9nN6A0gDYgTrG pending - 02:10:47Z
+02:12:55 after waiting -> deposit refunded,2,re_3UgxZHBsmWz9nN6A0gDYgTrG; attempts 1=-:failed 2=re_3UgxZHBsmWz9nN6A0gDYgTrG:succeeded
+refunds.list pi_3UgxZHBsmWz9nN6A0ghrda0V: 1 refund(s)
+   re_3UgxZHBsmWz9nN6A0gDYgTrG succeeded - 02:10:47Z
+"badge":["refunded","已退款 HK$200"]

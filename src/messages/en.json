@@ -1371,6 +1371,13 @@
     "offBody": "Online booking isn't available for this restaurant. Please message the restaurant on WhatsApp to book.",
     "askOnWhatsapp": "Ask on WhatsApp",
     "askOnWhatsappManual": "Go back to the WhatsApp chat and send BOOK to get a new link.",
+    "deposit": {
+      "line": "Deposit {amount}. You pay it online next; your request is sent once it is paid.",
+      "submit": "Pay deposit {amount} and send",
+      "redirecting": "Taking you to the payment page...",
+      "continue": "Continue to payment",
+      "unavailable": "Payment is unavailable right now, please message us."
+    },
     "errors": {
       "required": "Please fill this in.",
       "invalid": "Please check this value.",
@@ -1468,7 +1475,9 @@
       "legendFull": "Full",
       "fullHint": "Full times cannot seat {party}. Try another time or a smaller party.",
       "fullTitle": "This time just filled up",
-      "fullBody": "{time} is now full. Please choose another time; your party size, name and notes are kept."
+      "fullBody": "{time} is now full. Please choose another time; your party size, name and notes are kept.",
+      "dateNoteTitle": "About this date",
+      "dateMaxParty": "This date takes up to {max} people per table."
     }
   },
   "bookings": {
@@ -1492,7 +1501,9 @@
       "declined": "Declined",
       "cancelled": "Cancelled",
       "unverified": "Awaiting diner",
-      "no_show": "No-show"
+      "no_show": "No-show",
+      "awaiting_deposit": "Awaiting deposit",
+      "lapsed": "Lapsed"
     },
     "notDelivered": "Message not delivered, contact the diner",
     "nameRemoved": "(name removed)",
@@ -1578,7 +1589,10 @@
         "campaign": "Campaign",
         "agent": "AI agent",
         "staff": "Staff"
-      }
+      },
+      "day": "Day",
+      "prevDay": "Previous day",
+      "nextDay": "Next day"
     },
     "viewMember": "Open member profile",
     "linkMember": "Link member",
@@ -1677,6 +1691,7 @@
         "stopped_slot": "Bookings are stopped for this time",
         "slot_full": "Over the {time} slot limit",
         "meal_full": "Over the {period} limit",
+        "party_too_large": "More than {limit} people per table on this date",
         "fullDetail": "{guests} guests booked + {party} = {total}, limit {limit}"
       },
       "stale": "This booking changed while you were editing. Nothing was saved.",
@@ -1758,7 +1773,89 @@
         }
       }
     },
-    "noShowCheckedIn": "Can’t mark no-show: the diner has arrived."
+    "noShowCheckedIn": "Can’t mark no-show: the diner has arrived.",
+    "deposit": {
+      "state": {
+        "awaiting": "Deposit due {amount}",
+        "paid": "Deposit paid {amount}",
+        "lapsed": "Deposit not paid",
+        "refund_pending": "Refund pending {amount}",
+        "refunded": "Refunded {amount}",
+        "refund_failed": "Refund failed {amount}",
+        "kept": "Deposit kept {amount}",
+        "refunded_elsewhere": "Refunded another way {amount}"
+      },
+      "held": "Deposit held {amount}",
+      "refund": "Refund",
+      "keep": "Keep",
+      "retry": "Retry refund",
+      "failureCardUnavailable": "The guest's card is closed, so this refund can't go through. Refund the guest another way, then mark it here.",
+      "refundedElsewhere": "Refunded another way",
+      "refundedElsewhereConfirm": "Mark this deposit as refunded another way? Do this only after you have refunded the guest yourself.",
+      "refundedElsewhereMark": "Mark as refunded",
+      "refundedElsewhereBack": "Back",
+      "refundedElsewhereDone": "Deposit marked as refunded another way",
+      "copyLink": "Copy link",
+      "linkCopied": "Payment link copied",
+      "linkCopyFailed": "Couldn't copy the link. Try again.",
+      "refunded": "Deposit refunded",
+      "refundStarted": "Refund sent to the payment provider",
+      "refundFailed": "The refund failed. Try Retry, or refund in your Stripe dashboard.",
+      "kept": "Deposit kept",
+      "conflict": "This deposit changed. Reload to see where it is now.",
+      "actionFailed": "Couldn't update the deposit. Try again.",
+      "requireLabel": "Require deposit {amount}",
+      "requireHint": "The diner gets a payment link on WhatsApp and has 24 hours to pay. Paying confirms the booking.",
+      "waiveHint": "No deposit for this booking. Turning it off is recorded with your name.",
+      "cancelChoiceTitle": "Deposit {amount}",
+      "cancelRefund": "Refund it in full",
+      "cancelKeep": "Keep it",
+      "cancelLater": "Decide later",
+      "toastSent": "Booking saved · Payment link sent",
+      "toastNotSent": "Booking saved · Link not sent, share it yourself",
+      "toastUnavailable": "Payment is unavailable right now. Nothing was saved."
+    },
+    "handRefund": {
+      "notice": "{count, plural, one {# guest's deposit needs refunding by hand} other {# guests' deposits need refunding by hand}}",
+      "open": "Open",
+      "title": "Deposits to refund by hand",
+      "description": "These guests paid after their booking hold had lapsed, and the automatic refund can't go through. Refund each guest another way, then mark it here.",
+      "noName": "No name",
+      "booking": "Booking {when}",
+      "bookingStatus": "Booking status: {status}",
+      "paidAt": "Paid {when}",
+      "reasonCardUnavailable": "The guest's card is closed",
+      "reasonGaveUp": "The automatic refund gave up after several tries",
+      "markButton": "Refunded another way",
+      "empty": "Nothing left to refund by hand.",
+      "done": "Marked as refunded",
+      "closed": "Already closed",
+      "failed": "Couldn't save, try again"
+    },
+    "day": {
+      "open": "Open the day view of {date}",
+      "dayView": "Day view",
+      "showCancelled": "Show cancelled",
+      "closed": "Closed today",
+      "noBookings": "No bookings yet",
+      "detail": "Booking",
+      "closeDetail": "Close the booking"
+    },
+    "table": {
+      "label": "Table",
+      "set": "Table",
+      "change": "Change table {table}",
+      "inputLabel": "Table",
+      "placeholder": "e.g. T3 or T1+T2",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Table saved",
+      "tooLong": "Up to {max} characters ({count} now)",
+      "clash": "{table} is also booked {time} for {name} ({party})",
+      "noName": "a guest",
+      "saveAnyway": "Save anyway",
+      "gone": "This booking changed or no longer exists. The table was not saved."
+    }
   },
   "bookingSettings": {
     "title": "Booking",
@@ -1807,7 +1904,8 @@
         "declined": "Booking declined",
         "reminder": "Booking reminder",
         "changed": "Booking changed",
-        "cancelled": "Booking cancelled"
+        "cancelled": "Booking cancelled",
+        "deposit_request": "Deposit request"
       },
       "lang": {
         "en": "English",
@@ -1961,7 +2059,7 @@
       "partyTitle": "Party size and table time",
       "partyLine": "Diners see: \"More than {max}? Message us on WhatsApp\"",
       "tableTime": "Table time",
-      "tableTimeHint": "Shown only; it does not block other bookings",
+      "tableTimeHint": "With a guests-per-time-slot limit, a table counts as taken for this long",
       "tableNone": "None",
       "tableOption": "{minutes, select, 90 {90 min} 120 {2 hours} 150 {2.5 hours} 180 {3 hours} other {# min}}",
       "termsTitle": "Booking terms",
@@ -2002,7 +2100,7 @@
         "title": "Guest limits",
         "hint": "Only limits online, AI assistant and personal-agent bookings. Staff confirmations are not limited. Leave empty for no limit.",
         "perSlot": "Guests per time slot",
-        "perSlotHint": "Guests arriving at the same time",
+        "perSlotHint": "With a table time: guests still seated at that time. With None: guests arriving at that time",
         "perMeal": "Guests per meal",
         "perMealHint": "All time slots of lunch or dinner added up",
         "unit": "guests",
@@ -2011,6 +2109,121 @@
           "invalid": "Enter a whole number from 1 to 999, or leave it empty.",
           "above_meal": "Can't be more than the guests per meal."
         }
+      },
+      "override": {
+        "more": "More settings",
+        "moreHint": "Seatings, guests, note, deposit",
+        "usual": "As usual",
+        "seatings": "Fixed seating times",
+        "seatingsHint": "When set, only these times can be booked that day; each must fall inside the date's hours. Leave empty to use the time-slot interval.",
+        "seatingN": "Seating time {n}",
+        "seatingRemove": "Remove seating time {n}",
+        "seatingAdd": "Add seating time",
+        "tableTime": "Dining time",
+        "perSlot": "Max per time slot",
+        "perMeal": "Max per meal",
+        "maxParty": "Largest party",
+        "guests": "guests",
+        "note": "Note for guests",
+        "noteLang": {
+          "zh_hk": "繁體中文",
+          "en": "English"
+        },
+        "noteHint": "Shown above the times on the booking page; the AI assistant and personal agents tell guests too. Plain text, up to 500 characters per language. Not added to WhatsApp confirmations.",
+        "deposit": "Deposit",
+        "depositKind": {
+          "normal": "As usual",
+          "off": "No deposit",
+          "on": "Deposit"
+        },
+        "depositMode": "Amount",
+        "depositModes": {
+          "per_guest": "Per guest",
+          "per_booking": "Per booking"
+        },
+        "depositAmount": "Amount (whole number)",
+        "depositFrom": "From party size",
+        "summary": {
+          "hours": "{n, plural, one {# hour} other {# hours}}",
+          "minutes": "{n} min",
+          "party": "up to {n}",
+          "deposit": "deposit ${amount}/{mode, select, per_guest {guest} other {booking}}",
+          "noDeposit": "no deposit",
+          "note": "note"
+        },
+        "errors": {
+          "invalid": "Check this field.",
+          "invalid_time": "Enter a time between 00:00 and 23:45.",
+          "outside_periods": "Seating times must fall inside the date's hours.",
+          "too_many": "At most 12 seating times a day.",
+          "above_meal": "Can't be more than the max per meal.",
+          "invalid_party_size": "Enter a whole number from 1 to 100, or leave it empty.",
+          "too_long": "At most 500 characters.",
+          "depositAmount": "Enter a whole amount from {min} to {max}.",
+          "depositFrom": "Enter a party size from 1 to 1000."
+        }
+      }
+    },
+    "payments": {
+      "title": "Payments",
+      "hint": "Deposits are paid into your restaurant's own Stripe account. OhMyClient never holds the money.",
+      "status": {
+        "none": "Not connected",
+        "connecting": "Connecting",
+        "active": "Active",
+        "action_needed": "Action needed",
+        "disconnected": "Disconnected"
+      },
+      "connect": "Create a Stripe account",
+      "link": "Link my existing Stripe account",
+      "continue": "Continue setup",
+      "opening": "Opening Stripe...",
+      "loading": "Checking Stripe...",
+      "adminOnly": "Only admins can connect a payment account.",
+      "loadFailed": "Couldn't load the payment account.",
+      "connectFailed": "Couldn't reach Stripe, try again.",
+      "linked": "Stripe account linked",
+      "linkError": {
+        "unavailable": "Stripe is unavailable right now, try again later.",
+        "failed": "Not linked, try again.",
+        "expired": "This link has expired, start again.",
+        "currency": "This Stripe account doesn't use HKD.",
+        "taken": "This Stripe account is already connected to another restaurant."
+      },
+      "reason": {
+        "past_due": "Stripe needs more information before this account can take payments.",
+        "rejected": "Stripe rejected this account. Check your Stripe dashboard.",
+        "deauthorized": "This Stripe account was disconnected. Connect again to take deposits.",
+        "other": "Stripe has paused payments on this account ({reason})."
+      }
+    },
+    "deposit": {
+      "title": "Deposit",
+      "hint": "Diners pay a deposit to send their booking. The seats are held for 30 minutes while they pay.",
+      "toggle": "Require a deposit",
+      "connectFirst": "Connect Stripe first",
+      "paused": "Stripe isn't active, so new bookings are taken without a deposit until it is.",
+      "modeLabel": "Amount type",
+      "mode": {
+        "per_guest": "Per guest",
+        "per_booking": "Per booking"
+      },
+      "amount": "Amount ({currency}, whole units)",
+      "fromPartySize": "From party size",
+      "refundTitle": "Refund rule shown to diners",
+      "refundLang": {
+        "zh_hk": "繁體中文",
+        "en": "English"
+      },
+      "summaryTitle": "Diners and AI agents see",
+      "summaryNone": "Enter an amount to see the line diners get.",
+      "errors": {
+        "blocked": "Connect Stripe first: the deposit can be turned on once the account is active.",
+        "enabled": "Turn the deposit on or off.",
+        "mode": "Choose per guest or per booking.",
+        "amount": "Enter a whole amount from {min} to {max}.",
+        "fromPartySize": "Enter a party size from 1 to 1000.",
+        "refundNote": "The refund rule can be up to 500 characters."
       }
     }
   },

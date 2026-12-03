@@ -1,0 +1,23 @@
+# Box after the deploy (Forge site command 14871277, 13:34:13Z, read-only)
+# RELEASE.json source_commit build_id source_ref / .next/BUILD_ID / checkout / supervisor / health :3100 / next in node_modules / lock stamp vs lockfile / webhooks routes / payments route / stripe pkg / next version in .next/static / migration list tail / disk / memory
+497b7927fc3d9a5acbc71094b9521464dcda45dd qsQ3iL-2xvW1gdhBy1RBP release-sec-next
+qsQ3iL-2xvW1gdhBy1RBP
+389dd13f
+daemon-746791:daemon-746791_00   RUNNING   pid 1068986, uptime 0:00:38
+daemon-801730:daemon-801730_00   RUNNING   pid 1069057, uptime 0:00:35
+health 200
+next on box: 16.4.6
+lock stamp a71c735127d1 lockfile a71c735127d1
+webhooks routes: flowforge pos whatsapp 
+payments route: ls: cannot access '.next/server/app/api/webhooks/payments': No such file or directory
+stripe in node_modules: ls: cannot access 'node_modules/stripe': No such file or directory
+next version in served static: version:"16.4.6" 
+   095   | 095    | 095        
+   096   | 096    | 096        
+
+/dev/root        58G   32G   26G  56% /
+Mem:            3908        1969        1384           9         840        1938
+Swap:           1023         983          40
+
+
+# before (box-preflight.log): daemon-746791 pid 3456741, daemon-801730 pid 3456813, next 16.3.4, lock stamp 5b141452304d

@@ -1,6 +1,6 @@
 'use client'
 
-/** BOOK-004: the left of the toolbar: month navigation (Calendar) or the Upcoming/Past/Needs a reply range (Table). */
+/** BOOK-004: the left of the toolbar: month navigation (Calendar) or the Upcoming/Past/Needs a reply range (Table). BOOK-022: day navigation (Day). */
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -35,6 +35,29 @@ export function CalendarNav({ selected, isPhone, onShift, onToday }: CalendarNav
       {isPhone ? <div className="flex-1 text-center">{label}</div> : <>{next}<div className="ml-1">{label}</div></>}
       {isPhone ? next : null}
       <Button variant="outline" onClick={onToday} data-testid="bookings-calendar-today" className={isPhone ? '' : 'ml-2'}>
+        {t('today')}
+      </Button>
+    </div>
+  )
+}
+
+/** BOOK-022 (spec AC-4): the Day view's previous / next day and Today. */
+export function DayNav({ selected, onShift, onToday }: Omit<CalendarNavProps, 'isPhone'>) {
+  const t = useTranslations('bookings.views')
+  const locale = useLocale()
+  return (
+    <div className="flex w-full items-center gap-2 md:w-auto">
+      <Button variant="outline" size="icon" onClick={() => onShift(-1)} aria-label={t('prevDay')} data-testid="bookings-day-prev">
+        <ChevronLeft />
+      </Button>
+      <h2 className="min-w-0 flex-1 truncate text-center text-lg font-semibold text-foreground md:order-last md:ml-1 md:flex-none md:text-left">
+        <span className="md:hidden">{formatDate(selected, locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+        <span className="hidden md:inline">{formatDate(selected, locale, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      </h2>
+      <Button variant="outline" size="icon" onClick={() => onShift(1)} aria-label={t('nextDay')} data-testid="bookings-day-next">
+        <ChevronRight />
+      </Button>
+      <Button variant="outline" onClick={onToday} data-testid="bookings-day-today" className="md:order-last md:ml-2">
         {t('today')}
       </Button>
     </div>

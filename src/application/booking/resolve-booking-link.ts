@@ -20,7 +20,7 @@
  *
  * BOOK-010 (spec AC-12): the schedule also carries `room`, read from the
  * guest counts and staff stops for today..window end and decided by the
- * shared rule (`fitsFor`, the same one every channel's server check uses):
+ * shared rule (`largestParty`, the same rule as `roomFor` every channel's server check uses):
  * per date and slot, the largest party that still fits, listed only where
  * it is below the restaurant's max party. The page only compares a party
  * against it; it never counts. The submit check stays the authority.
@@ -29,8 +29,9 @@
 import { buildContactUrl } from '@/domain/services/contact-redirect'
 import { hongKongTime, hongKongToday } from '@/domain/services/booking-submission'
 import { slotsFor, windowEnd, type BookingClock } from '@/domain/services/booking-hours'
-import { fitsFor, roomApplies, type RoomState } from '@/domain/services/booking-room'
+import { largestParty, roomApplies, type RoomState } from '@/domain/services/booking-room'
 import { addDays } from '@/domain/services/booking-calendar'
+import { maxPartySizeOn } from '@/domain/services/special-date-settings'
 import { activeSchedule, bookingHoursInEffect, type BookingHours } from '@/domain/value-objects/booking-hours'
 import type { BookingTokenState } from '@/domain/services/booking-token'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
@@ -117,24 +118,13 @@ function anyBookableTime(hours: BookingHours, clock: { today: string; nowTime: s
 
 type FormView = Extract<BookingLinkView, { kind: 'form' }>
 
-/** The largest party in 0..max that `fits` (fits is monotone: a smaller party fits wherever a larger one does). */
-function largestFit(fits: (party: number) => boolean, max: number): number {
-  if (fits(max)) return max
-  let lo = 0
-  let hi = max
-  while (hi - lo > 1) {
-    const mid = Math.floor((lo + hi) / 2)
-    if (fits(mid)) lo = mid
-    else hi = mid
-  }
-  return lo
-}
-
-function slotRoomOf(hours: BookingHours, state: RoomState, clock: BookingClock, maxParty: number): SlotRoom {
+function slotRoomOf(hours: BookingHours, state: RoomState, clock: BookingClock, normalMax: number): SlotRoom {
   const room: SlotRoom = {}
   for (let d = clock.today; d <= windowEnd(hours, clock.today); d = addDays(d, 1)) {
+    // BOOK-020: up to the date's own largest party.
+    const maxParty = maxPartySizeOn({ bookingHours: hours, maxPartySize: normalMax }, d)
     for (const { time } of slotsFor(hours, d, clock)) {
-      const max = largestFit((party) => fitsFor(hours, state, party)(d, time), maxParty)
+      const max = largestParty(hours, state, d, time, maxParty)
       if (max < maxParty) (room[d] ??= {})[time] = max
     }
   }

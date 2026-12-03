@@ -9,6 +9,9 @@
  * rules prompt), Other time, notes and the Notify checkbox. An edit marks
  * the fields it changed. Decision 9 (AC-26): the phone is optional on a staff
  * booking; while it is empty Notify is off and disabled with a hint.
+ * BOOK-014 W4 (spec AC-11): a new booking the restaurant's deposit rule
+ * applies to (account active, a phone entered) shows "Require deposit HK$X",
+ * on by default; no phone, no deposit option. The server decides the amount.
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
@@ -17,8 +20,11 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { DayCapacityBody } from '@/application/booking/booking-capacity'
+import { seatsLeft, type CapacityDay, type OwnBooking } from '@/domain/services/booking-capacity'
+import { depositFor } from '@/domain/value-objects/deposit-rule'
+import { formatMoney, type Money } from '@/domain/value-objects/money'
 import { searchMembers, type MemberOption } from './use-booking-member'
-import type { StaffBookingForm } from './staff-booking-api'
+import { fetchStaffDepositRule, type StaffBookingForm, type StaffDepositRule } from './staff-booking-api'
 
 const digits = (s: string) => s.replace(/\D/g, '')
 
@@ -45,6 +51,30 @@ function useMemberLine(phone: string) {
     }
   }, [phone])
   return digits(phone).length >= 8 ? member : null
+}
+
+/**
+ * BOOK-014 W4: the restaurant's deposit rule (null: none, or the account cannot charge).
+ * BOOK-020 (spec UI states): read for the chosen date, so a special date's rule is the default.
+ */
+function useStaffDepositRule(wanted: boolean, date: string) {
+  const [rule, setRule] = useState<StaffDepositRule | null>(null)
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''
+  useEffect(() => {
+    if (!wanted) return
+    let live = true
+    void fetchStaffDepositRule(day).then((r) => live && setRule(r))
+    return () => {
+      live = false
+    }
+  }, [wanted, day])
+  return wanted ? rule : null
+}
+
+/** The deposit this party would be asked, as the server's rule computes it (display only, R53). */
+export function staffDepositAmount(rule: StaffDepositRule | null, partySize: number): Money | null {
+  if (!rule) return null
+  return depositFor({ enabled: true, mode: rule.mode, amount: rule.amount, fromPartySize: rule.fromPartySize, refundNote: { zh_hk: '', en: '' } }, partySize, rule.currency)
 }
 
 function useDayCapacity(date: string) {
@@ -96,14 +126,15 @@ function SlotButton({ time, note, tone, selected, onPick }: { time: string; note
   )
 }
 
-/** The booking being edited: its own guests are counted in its slot, so they go back into "left" there. */
-export interface OwnSlot { date: string; time: string; partySize: number }
+/** The booking being edited: its own guests are counted, so they go back into "left". */
+export type OwnSlot = OwnBooking
 
-/** Guests left in a slot, with the edited booking's own guests given back in its own slot (null = no limit). */
-export function slotLeft(slot: { time: string; guests: number; limit: number | null }, date: string, own?: OwnSlot): number | null {
-  if (slot.limit === null) return null
-  const mine = own && own.date === date && own.time.slice(0, 5) === slot.time ? own.partySize : 0
-  return slot.limit - slot.guests + mine
+/**
+ * Guests left in a slot (null = no limit), the edited booking's own guests given back. BOOK-019: over
+ * its whole stay when a dining time is set (`seatsLeft`, the same rule as the server's check).
+ */
+export function slotLeft(slot: { time: string; limit: number | null }, day: Pick<CapacityDay, 'date' | 'seating'>, own?: OwnSlot): number | null {
+  return seatsLeft(day.seating, day.date, slot, own)
 }
 
 function TimeSlots({ date, time, partySize, own, onTime }: { date: string; time: string; partySize: number; own?: OwnSlot; onTime: (time: string) => void }) {
@@ -118,7 +149,7 @@ function TimeSlots({ date, time, partySize, own, onTime }: { date: string; time:
       {slots.length > 0 ? (
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-4">
           {slots.map((s) => {
-            const left = slotLeft(s, date, own)
+            const left = day ? slotLeft(s, day, own) : null
             const tone = s.stopped || (left !== null && left < partySize) ? (s.stopped ? 'off' : 'low') : 'ok'
             const note = s.stopped ? t('stopped') : left === null ? null : left <= 0 ? t('full') : t('left', { count: left })
             return <SlotButton key={s.time} time={s.time} note={note} tone={tone} selected={time === s.time} onPick={() => (setOther(false), onTime(s.time))} />
@@ -182,6 +213,8 @@ export function StaffBookingFields({ mode, values, errors, changed, own, phoneOp
   const t = useTranslations('bookings.staff')
   const member = useMemberLine(values.phone)
   const noPhone = values.phone.trim() === ''
+  const tDeposit = useTranslations('bookings.deposit')
+  const deposit = staffDepositAmount(useStaffDepositRule(mode === 'new', values.date), values.partySize)
   const set = <K extends keyof StaffBookingForm>(key: K, value: StaffBookingForm[K]) => onChange({ ...values, [key]: value })
   const err = (field: string) => {
     const code = errors[field]
@@ -233,6 +266,14 @@ export function StaffBookingFields({ mode, values, errors, changed, own, phoneOp
         hint={t(noPhone ? 'notifyNoPhone' : mode === 'new' ? 'notifyCreateHint' : 'notifyEditHint')}
         testId="booking-form-notify"
       />
+      {deposit && !noPhone ? (
+        <NotifyCheck
+          checked={values.requireDeposit} onChange={(v) => set('requireDeposit', v)}
+          label={tDeposit('requireLabel', { amount: formatMoney(deposit) })}
+          hint={tDeposit(values.requireDeposit ? 'requireHint' : 'waiveHint')}
+          testId="booking-form-deposit"
+        />
+      ) : null}
     </div>
   )
 }

@@ -9,6 +9,7 @@
  * or Status; Lunch / Dinner headings only while sorted by time. Desktop is a
  * table with sortable column headers; a phone gets cards and a Sort select.
  * Diner text renders as plain text.
+ * BOOK-022: the staff-only Table under the name, set / changed / cleared inline.
  */
 import { useContext, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -23,6 +24,8 @@ import { hongKongMoment } from '@/domain/services/booking-no-show'
 import { BookingsNow } from './bookings-clock'
 import { BookingGuestName } from './booking-member'
 import { ArrivedAction, ArrivedTime, CheckInRefusedLine, StaffSourceBadge } from './booking-staff-controls'
+import { DepositActions, DepositBadge } from './booking-deposit'
+import { TableControl } from './booking-table-control'
 import { TODAY_COLUMNS, TodaySortHeaderRow, TodaySortSelect } from './bookings-today-sort'
 import type { BookingsTodayState } from './use-bookings-today'
 
@@ -88,8 +91,10 @@ function NameCell({ booking, chip }: { booking: BookingItem; chip?: ReactNode })
         <BookingGuestName booking={booking} className="font-semibold break-words text-foreground" />
         {chip}
         <StaffSourceBadge booking={booking} />
+        <DepositBadge booking={booking} />
       </div>
       <p className="text-sm tabular-nums text-muted-foreground">{booking.phone ?? t('noPhone')}</p>
+      <TableControl booking={booking} className="-ml-1.5" />
       <CheckInRefusedLine booking={booking} />
     </div>
   )
@@ -107,6 +112,7 @@ function TodayTableRow({ booking, now, busy, onDecide }: RowProps) {
       <div role="cell" className="flex flex-wrap items-center justify-end gap-2">
         <RowActions booking={booking} busy={busy} onDecide={onDecide} />
         <ArrivedAction booking={booking} withTime={false} />
+        <DepositActions booking={booking} />
       </div>
     </div>
   )
@@ -130,6 +136,7 @@ function TodayCardRow({ booking, now, busy, onDecide }: RowProps) {
       <div className="flex items-center gap-2 empty:hidden [&>*]:flex-1">
         <RowActions booking={booking} busy={busy} onDecide={onDecide} />
         <ArrivedAction booking={booking} />
+        <DepositActions booking={booking} stretch />
       </div>
     </li>
   )

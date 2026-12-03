@@ -11,6 +11,9 @@
  * moves into them), then the rules summary with Preview, then the old rules
  * textarea relabelled "Other booking notes (AI assistant only)".
  * BOOK-010 S1: the guest limits ride in the same form and Save.
+ * BOOK-014 W2: in Simple mode, Payments (connect the restaurant's Stripe
+ * account) and 訂金 Deposit (the rule, same Save) follow the hours blocks.
+ * BOOK-021: only while DEPOSITS_ENABLED has the restaurant on (`deposits`).
  */
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -25,6 +28,7 @@ import { BookingTemplateEditor } from './booking-template-editor'
 import { BookingAgentSettings } from './booking-agent-settings'
 import { BookingHoursBlocks } from './booking-settings/booking-hours-blocks'
 import { errorCount } from './booking-settings/hours-errors'
+import { DepositSettings } from './booking-settings/deposit-settings'
 import { BOOKING_RULES_MAX_CHARS, type BookingConfig, type BookingMode } from '@/domain/value-objects/booking-config'
 
 const MODES: BookingMode[] = ['off', 'simple', 'external']
@@ -94,7 +98,7 @@ function NotSavedNotice({ errors }: { errors: Record<string, string> }) {
   return count > 0 ? <p data-testid="booking-settings-not-saved" role="alert" className="text-xs text-destructive">{t('notSaved', { count })}</p> : null
 }
 
-export function BookingSettingsSection({ initialConfig }: { initialConfig: BookingConfig }) {
+export function BookingSettingsSection({ initialConfig, deposits = false }: { initialConfig: BookingConfig; deposits?: boolean }) {
   const t = useTranslations('bookingSettings')
   const { form, update, save: saveForm, saving, outcome } = useBookingSettings(initialConfig)
   // BOOK-009: Preview shows the last SAVED settings; track them to warn about unsaved edits.
@@ -116,6 +120,8 @@ export function BookingSettingsSection({ initialConfig }: { initialConfig: Booki
   const { loading, summary } = useBookingSettingsSummaryState(summaryVersion)
   const saved = outcome?.kind === 'saved'
   const messages = useBookingTemplateOverview(summary, outcome)
+  // BOOK-020: special dates offer their own deposit only while the account is active (reported by DepositSettings).
+  const [depositsActive, setDepositsActive] = useState(false)
   return (
     <Card data-testid="booking-settings-section">
       <CardHeader>
@@ -136,7 +142,11 @@ export function BookingSettingsSection({ initialConfig }: { initialConfig: Booki
         {form.mode === 'simple' ? (
           <BookingHoursBlocks form={form} errors={errors} onEdit={(edit) => update('bookingHours', edit(form.bookingHours))} onMaxPartySize={(v) => update('maxPartySize', v)}
             onLimit={(field, v) => update(field, v)}
-            summary={summary?.hoursSummary ?? null} dirty={dirty} />
+            summary={summary?.hoursSummary ?? null} dirty={dirty} depositsAvailable={deposits && depositsActive} />
+        ) : null}
+        {form.mode === 'simple' && deposits ? (
+          <DepositSettings deposit={form.deposit} onChange={(d) => update('deposit', d)} errors={errors} blocked={outcome?.kind === 'deposit_blocked'}
+            onActive={setDepositsActive} />
         ) : null}
         {form.mode !== 'off' ? <BookingRulesField form={form} update={update} error={errors.bookingRules} /> : null}
         {form.mode === 'simple' ? (

@@ -1,0 +1,104 @@
+{
+  "run": "unset",
+  "expect": "off",
+  "steps": [
+    {
+      "check": "Settings → Booking 1280: Payments/Deposit blocks absent",
+      "ok": true,
+      "detail": "deposit testids=0"
+    },
+    {
+      "check": "Settings → Booking 1280: deposit request message not listed",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "check": "Settings → Booking 1280: no deposit / Stripe wording, nothing says \"disabled\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "01-settings-booking",
+      "width": 1280,
+      "note": "Settings → Booking, DEPOSITS_ENABLED=unset",
+      "file": "01-settings-booking-unset-1280.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 1280: deposit line/terms absent",
+      "ok": true,
+      "detail": "deposit testids=0 party4=false"
+    },
+    {
+      "step": "02-booking-page",
+      "width": 1280,
+      "note": "/b, DEPOSITS_ENABLED=unset",
+      "file": "02-booking-page-unset-1280.jpeg",
+      "url": "/b/b021walkUnsetAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "Settings → Booking 390: Payments/Deposit blocks absent",
+      "ok": true,
+      "detail": "deposit testids=0"
+    },
+    {
+      "check": "Settings → Booking 390: deposit request message not listed",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "check": "Settings → Booking 390: no deposit / Stripe wording, nothing says \"disabled\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "01-settings-booking",
+      "width": 390,
+      "note": "Settings → Booking, DEPOSITS_ENABLED=unset",
+      "file": "01-settings-booking-unset-390.jpeg",
+      "url": "/dashboard/setup/bookings",
+      "audit": {
+        "blocking": 0,
+        "warning": 11,
+        "info": 1
+      },
+      "blocking": []
+    },
+    {
+      "check": "/b 390: deposit line/terms absent",
+      "ok": true,
+      "detail": "deposit testids=0 party4=false"
+    },
+    {
+      "step": "02-booking-page",
+      "width": 390,
+      "note": "/b, DEPOSITS_ENABLED=unset",
+      "file": "02-booking-page-unset-390.jpeg",
+      "url": "/b/b021walkUnsetAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "check": "0 console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "consoleErrors": []
+}

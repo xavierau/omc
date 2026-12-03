@@ -1,0 +1,33 @@
+01-month-en-1280.jpeg  blocking=0 warning=8
+PASS month day → Day view on that date (?view=day, its bookings drawn) /dashboard/bookings?view=day
+PASS Day view summary equals the Calendar day panel’s (deposit hold included) {"panelSummary":"9 bookings · 35 guests · 2 need a reply","daySummary":"9 bookings · 35 guests · 2 need a reply"}
+PASS period bands 午市/晚市 show the capacity view’s numbers (meal guests / limit; every slot guests / limit) {"periodTexts":{"午市":"12 / 60 guests","晚市":"20 / 60 guests"},"api":[["午市",12,60,"12:00:12/20 12:30:12/20 13:00:12/20 13:30:12/20 14:00:8/20 14:30:6/20"],["晚市",20,60,"18:00:17/20 18:30:17/20 19:00:17/20 19:30:17/20 20:00:17/20 20:30:14/20 21:00:8/20"]]}
+PASS overlapping 19:00 bookings sit side by side (same top, different left, each under half the width) {"b19":{"top":945,"left":331,"width":224,"height":190},"h19":{"top":945,"left":559,"width":224,"height":190}}
+PASS off-grid 16:10 staff booking keeps its hours open between lunch and dinner; one collapsed gap {"lunch":{"top":300,"left":329,"width":910,"height":32},"lau":{"top":641,"left":331,"width":906,"height":222},"dinner":{"top":816,"left":329,"width":910,"height":32}}
+PASS a block crossing a period start is drawn over the period header and takes the click there {"crosses":true,"hit":"bookings-day-block-04fa3fdd-60f6-45cd-a743-7edaa60488c0"}
+PASS block shows name, party, status and table "19:00\n陳生\n4 pax\nConfirmed\nTable T3"
+02-day-show-cancelled-en-1280.jpeg  blocking=0 warning=3
+PASS cancelled booking hidden by default, shown with Show cancelled, hidden again 
+02-day-view-en-1280.jpeg  blocking=0 warning=3
+PASS clicking a block opens the booking detail with its actions 
+03-table-too-long-en-1280.jpeg  blocking=0 warning=5
+PASS 21 characters: inline 20-character error, Save disabled, nothing saved Up to 20 characters (21 now)
+04-table-clash-en-1280.jpeg  blocking=0 warning=5
+PASS clash warning names T3, 19:00, 陳生 and 4; nothing saved yet "T3 is also booked 19:00 for 陳生 (4)\n\nSave anyway\nCancel"
+PASS Save anyway saves (trimmed "t3"), toast "Table saved", block shows it {"db":"t3","toast":"Table saved"}
+05-table-saved-en-1280.jpeg  blocking=0 warning=5
+PASS clearing T1 (empty) stores no table <null>
+PASS no WhatsApp message for any table save 0 -> 0
+PASS next day → Sat 5 Dec; 300 blocks drawn; last response → 300 blocks in the DOM under 200 ms {"start":19045.5,"done":19294.10000000149,"lastResponseEnd":19181.5,"requests":2,"renderMs":113}
+06-day-300-en-1280.jpeg  blocking=0 warning=1
+PASS prev → Fri 4 Dec; Today → Wed 2 Dec 
+10-day-capacity-error-en-1280.jpeg  blocking=0 warning=1
+PASS capacity read failed: error with Retry and no blocks (no 不限 fallback); Retry draws the timeline {"blocks":0,"timeline":false}
+PASS closed special date: "Closed today" and the staff booking still drawn, no bands Closed today
+07-day-closed-en-1280.jpeg  blocking=0 warning=2
+PASS Today: table set inline, shown on the row, saved Bar 2
+08-today-table-en-1280.jpeg  blocking=0 warning=3
+PASS Table view row shows the table 
+09-table-view-en-1280.jpeg  blocking=0 warning=1
+PASS no WhatsApp message at all during the walk 0 -> 0
+en-1280: 21/21 checks, console errors 0

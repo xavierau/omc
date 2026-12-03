@@ -1,0 +1,7 @@
+# AC-5 gate, start 2026-11-28T15:38:31Z
+# python3 ~/.claude/bin/resource-lock.py heavy -- sh -c 'npx tsc --noEmit && npx vitest run'
+TSC_EXIT=0
+ Test Files  774 passed | 20 skipped (794)
+      Tests  9124 passed | 194 skipped | 2 todo (9320)
+gate_exit=0
+# end 2026-11-28T15:39:34Z

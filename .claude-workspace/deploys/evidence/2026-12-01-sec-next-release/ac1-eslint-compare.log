@@ -1,0 +1,5 @@
+command: npx eslint src -f json (2026-12-01, release-sec-next 0bdc82e7, next + eslint-config-next 16.4.6)
+errors 36, warnings 13 (eslint exit 1 because of these pre-existing errors)
+reference: artifacts/evidence/2026-11-27-sec-next/eslint-branch.txt (#243 branch, same src/ tree) and eslint-base.txt (16.3.4), both 36 errors / 13 warnings
+diff reference vs eslint-release.txt (file:line rule severity, sorted): exit 0
+same (file, line, rule, severity) set: True

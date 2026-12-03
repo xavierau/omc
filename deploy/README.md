@@ -191,6 +191,11 @@ Set in the Forge UI under **Site → Environment**. Restart daemons after editin
 | `WAQ_TRACK_MESSAGES` | Opt-out since #131 — set to `0` to disable outbound message tracking; unset = tracking ON (default) |
 | `WAQ_BATCH_DELAY_MS` | Optional — delay between campaign send chunks (default 1000) |
 | `KAPSO_DEFAULT_OPTIN_TEMPLATE_ID` | Optional — platform-default UTILITY template for opt-in prompts (WONB-007) |
+| `STRIPE_SECRET_KEY` | BOOK-014 deposits. Platform **restricted** key (`rk_test_…`/`rk_live_…`), scoped to Connect accounts + account links (write), Checkout Sessions (write), Refunds (write), Events (read); BOOK-016: Connect OAuth (write). Server only, never `NEXT_PUBLIC_`. Its prefix must match `STRIPE_MODE` or the adapter refuses to start |
+| `STRIPE_WEBHOOK_SECRET` | BOOK-014. Signing secret (`whsec_…`) of the Stripe **Connect** ("connected accounts") endpoint `https://<app>/api/webhooks/payments/stripe` (events: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `refund.updated`, `refund.failed`, `account.updated`, `account.application.deauthorized`). Unset = the webhook answers 500 and processes nothing |
+| `STRIPE_MODE` | BOOK-014. `test` or `live`. Events in the other mode are ignored. **No live key before the `next` RCE patch (R66, SEC-NEXT) is in production** |
+| `STRIPE_CONNECT_CLIENT_ID` | BOOK-016 "Link my existing Stripe account" (Connect OAuth, Standard accounts). The platform's OAuth client id (`ca_…`, test or live to match `STRIPE_MODE`) from Dashboard → Connect settings → Onboarding options → OAuth, where OAuth onboarding must be enabled and the redirect URI `https://<app>/api/dashboard/settings/payments/link/return` registered. `STRIPE_SECRET_KEY` (restricted) also needs **Connect OAuth: Write**. Unset or malformed = the Link action answers "Stripe is unavailable"; deposits and Create are unaffected. Stripe's docs (docs.stripe.com/connect/oauth-standard-accounts): "OAuth isn't recommended for new Connect platforms. We recommend using Connect Onboarding for Standard accounts instead"; it is still supported and is the documented way to connect an account the user already has (Create uses Connect Onboarding) |
+| `DEPOSITS_ENABLED` | BOOK-021 deposits release switch. Server only, never `NEXT_PUBLIC_`. `off` (also unset, empty or any unrecognised value) = no restaurant takes deposits: booking works as before deposits on every channel and Settings → Booking shows no Payments or Deposit blocks; deposits already in flight still finish (payment, expiry, refunds, the sweeps, staff Refund/Keep/Retry), and `/p/<token>` and the Stripe webhook answer 404 only while no deposit is in flight. In flight = any status but kept and refunded another way (a paid, lapsed or refunded deposit can still get a Stripe event), so once deposits have been used these two routes stay reachable, still token- and signature-checked. `all` = every restaurant. A comma-separated list of restaurant ids = only those (an entry that is not an id is ignored, with one warning naming the variable). A switched-off restaurant keeps its Stripe account and deposit rule stored. **Read once at start-up: restart the app and worker daemons after changing it** |
 
 ## Forge Daemons
 
@@ -308,6 +313,25 @@ restaurant's approved `booking_reminder_*` UTILITY template.
 
 **Verify the first run**: expect JSON with `candidates`, `due`, `sent`,
 `notDelivered`, `claimLost`. All zeros just means nothing was due.
+
+BOOK-014 (deposits) adds a third step to the same run, so there is **no new
+Forge job**: every awaiting deposit hold whose `hold_expires_at` is past (the
+database's own clock; 30 min diner / 24 h staff) is lapsed together with its
+booking, which frees the seats, in batches of 200 (`lapse_expired_booking_deposits`,
+migration 097). Each lapsed hold's Stripe Checkout Session is then expired, best
+effort; one that was already completed is left to the payment webhook, which
+refunds a payment that arrived after the lapse. The JSON gains
+`depositsLapsed` and `sessionsClosed`; a failure adds
+`Failed to lapse expired deposit holds` to the 500's `error`. A fourth step
+re-drives deposit refunds that were claimed but never issued: a deposit in
+`refund_pending` with no refund id for over 10 minutes (database clock,
+`stalled_booking_deposit_refunds`, 50 per run) gets its refund call again with
+the same attempt, so the same Stripe idempotency key; a charge Stripe reports as
+already fully refunded counts as refunded. A failed re-drive ends
+`refund_failed` (staff see Retry). The JSON gains `refundsRedriven`; a failure
+adds `Failed to re-drive stalled deposit refunds`. Migration 097 (after
+096_booking_staff_phone_optional) must be applied before the code that runs
+these steps is deployed.
 
 ### `booking-retention`
 

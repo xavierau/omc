@@ -7,33 +7,35 @@
  * On an edit the booking's own guests are taken off its current slot first,
  * so a booking never counts against itself (AC-8).
  */
-import { activeSchedule, type BookingHours } from '@/domain/value-objects/booking-hours'
+import { activeSchedule, hoursOn, type BookingHours } from '@/domain/value-objects/booking-hours'
 import { limitsOf } from '@/domain/value-objects/booking-limits'
 import { checkSlot, type BookingClock, type SlotRefusal } from './booking-hours'
 import {
   periodAt,
   periodGuests,
   periodKey,
-  slotGuests,
   stopOf,
   type GuestCounts,
   type RoomRequest,
   type RoomState,
   type StopScope,
 } from './booking-room'
+import { slotLoad } from './seated-guests'
 
 export type BrokenRule =
   | { code: SlotRefusal }
   | { code: 'stopped'; scope: StopScope }
   | { code: 'slot_full'; time: string; guests: number; limit: number }
   | { code: 'meal_full'; period: string; guests: number; limit: number }
+  /** BOOK-020 (spec AC-4): the party is above the date's largest party. */
+  | { code: 'party_too_large'; limit: number }
 
 /** The booking as it stands before an edit (its guests are not counted against itself). */
 export interface OwnSlot {
   date: string
   time: string
   partySize: number
-  /** Only pending and confirmed bookings are in the guest counts. */
+  /** Only pending, confirmed and awaiting_deposit bookings are in the guest counts. */
   counted: boolean
 }
 
@@ -53,10 +55,11 @@ function stopRule(hours: BookingHours, req: RoomRequest, room: RoomState): Broke
   return at('slot', null, req.time) ? [{ code: 'stopped', scope: 'slot' }] : []
 }
 
-function limitRules(hours: BookingHours, req: RoomRequest, counts: GuestCounts): BrokenRule[] {
+function limitRules(stored: BookingHours, req: RoomRequest, counts: GuestCounts): BrokenRule[] {
+  const hours = hoursOn(stored, req.date)
   const { perSlot, perMeal } = limitsOf(hours)
   const out: BrokenRule[] = []
-  const atSlot = slotGuests(counts, req.date, req.time)
+  const atSlot = slotLoad(counts[req.date] ?? {}, req.time, hours.tableMinutes)
   if (perSlot !== null && atSlot + req.partySize > perSlot) out.push({ code: 'slot_full', time: req.time, guests: atSlot, limit: perSlot })
   const period = periodAt(hours, req.date, req.time)
   const atMeal = period ? periodGuests(counts, req.date, period) : 0

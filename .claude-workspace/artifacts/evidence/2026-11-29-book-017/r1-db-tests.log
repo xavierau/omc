@@ -1,0 +1,235 @@
+=== RED run 2026-11-29T16:54:28Z: scratch DB 001..098 as of 61ae1f35 (098 without the R1 changes) ===
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-017
+
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, integer, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SELECT * FROM public.finish_booking_deposit_refund_with_fail...
+                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+QUERY:  SELECT * FROM public.finish_booking_deposit_refund_with_failure('9c6827e9-f96a-4ee7-8dcf-da0e6c4b6ccb', NULL, 're_9c6827e9', 'provider', 'card_unavailable')
+CONTEXT:  PL/pgSQL function inline_code_block line 2 at PERFORM
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts (16 tests | 6 failed) 13385ms
+     × F1/F5 webhook shape: one call settles refund_failed AND stores the closed-card reason; the row returned already carries the flag 474ms
+     × F1 create shape (the attempt given): other stores the reason and leaves the flag false 464ms
+     × F1 redelivery: no row returned and the reason unchanged; an attempt failed WITHOUT its reason gets it on the next read 472ms
+     × F1 atomic: a forced error while the reason is written rolls back the status move as well 470ms
+     × F1: a bad code or no refund id raises and changes nothing; anon and authenticated cannot execute it 479ms
+     × F2: the late-refund claim skips a deposit whose card is unavailable; another late failure is still claimed 781ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F1/F5 webhook shape: one call settles refund_failed AND stores the closed-card reason; the row returned already carries the flag
+Error: Command failed: psql -X -h 127.0.0.1 -p 55516 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg(status || '|' || refund_card_unavailable, ','), '') FROM public.finish_booking_deposit_refund_with_failure('ee5d042c-c02b-4835-8a51-b1fb40e18088', NULL, 're_ee5d042c', 'provider', 'card_unavailable')
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:38:31
+     36| const args = (sql: string) => ['-X', '-h', PG.host, '-p', PG.port, '-U…
+     37| const env = () => ({ ...process.env, PGPASSWORD: PG.password })
+     38| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     39| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     40| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ finishFailed src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:274:3
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:296:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F1 create shape (the attempt given): other stores the reason and leaves the flag false
+Error: Command failed: psql -X -h 127.0.0.1 -p 55516 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg(status || '|' || refund_card_unavailable, ','), '') FROM public.finish_booking_deposit_refund_with_failure('182b6a31-3f34-4d92-b848-c53ca11a3fd2', 1, 're_182b6a31', 'provider', 'other')
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, integer, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:38:31
+     36| const args = (sql: string) => ['-X', '-h', PG.host, '-p', PG.port, '-U…
+     37| const env = () => ({ ...process.env, PGPASSWORD: PG.password })
+     38| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     39| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     40| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ finishFailed src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:274:3
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:305:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F1 redelivery: no row returned and the reason unchanged; an attempt failed WITHOUT its reason gets it on the next read
+Error: Command failed: psql -X -h 127.0.0.1 -p 55516 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg(status || '|' || refund_card_unavailable, ','), '') FROM public.finish_booking_deposit_refund_with_failure('98d38be3-1783-46c0-a8ac-cc7880c5fd8a', NULL, 're_98d38be3', 'provider', 'card_unavailable')
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:38:31
+     36| const args = (sql: string) => ['-X', '-h', PG.host, '-p', PG.port, '-U…
+     37| const env = () => ({ ...process.env, PGPASSWORD: PG.password })
+     38| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     39| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     40| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ finishFailed src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:274:3
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:312:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F1 atomic: a forced error while the reason is written rolls back the status move as well
+Error: Command failed: psql -X -h 127.0.0.1 -p 55516 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc 
+      BEGIN;
+      CREATE FUNCTION public.book017_r1_boom() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'book017 forced failure'; END $f$;
+      CREATE TRIGGER book017_r1_boom BEFORE UPDATE OF refund_card_unavailable ON booking_deposits
+        FOR EACH ROW EXECUTE FUNCTION public.book017_r1_boom();
+      SET LOCAL ROLE service_role;
+      DO $d$ BEGIN
+        PERFORM * FROM public.finish_booking_deposit_refund_with_failure('9c6827e9-f96a-4ee7-8dcf-da0e6c4b6ccb', NULL, 're_9c6827e9', 'provider', 'card_unavailable');
+        RAISE EXCEPTION 'no error raised';
+      EXCEPTION WHEN OTHERS THEN
+        IF SQLERRM <> 'book017 forced failure' THEN RAISE; END IF;
+      END $d$;
+      RESET ROLE;
+      SELECT d.status || '|' || a.provider_status || '|' || coalesce(a.failure_reason, 'NULL') || '|' || d.refund_card_unavailable
+        FROM booking_deposits d JOIN booking_deposit_refund_attempts a ON a.deposit_id = d.id AND a.attempt = 1
+       WHERE d.id = '9c6827e9-f96a-4ee7-8dcf-da0e6c4b6ccb';
+      ROLLBACK;
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SELECT * FROM public.finish_booking_deposit_refund_with_fail...
+                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+QUERY:  SELECT * FROM public.finish_booking_deposit_refund_with_failure('9c6827e9-f96a-4ee7-8dcf-da0e6c4b6ccb', NULL, 're_9c6827e9', 'provider', 'card_unavailable')
+CONTEXT:  PL/pgSQL function inline_code_block line 2 at PERFORM
+
+ ❯ psql src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:38:31
+     36| const args = (sql: string) => ['-X', '-h', PG.host, '-p', PG.port, '-U…
+     37| const env = () => ({ ...process.env, PGPASSWORD: PG.password })
+     38| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     39| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     40| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:326:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F1: a bad code or no refund id raises and changes nothing; anon and authenticated cannot execute it
+AssertionError: expected 'ERROR:  function public.finish_bookin…' to match /not allowed/
+
+- Expected:
+/not allowed/
+
++ Received:
+"ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT * FROM public.finish_booking_d...
+                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+"
+
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:354:78
+    352|     const call = (r: string, reason: string) =>
+    353|       `SELECT * FROM public.finish_booking_deposit_refund_with_failure…
+    354|     expect(error(asService(call(`'${ref}'`, `'expired_or_canceled_card…
+       |                                                                              ^
+    355|     expect(error(asService(call(`'${ref}'`, 'NULL')))).toMatch(/not al…
+    356|     expect(error(asService(call('NULL', `'other'`)))).toMatch(/refund …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F2: the late-refund claim skips a deposit whose card is unavailable; another late failure is still claimed
+Error: Command failed: psql -X -h 127.0.0.1 -p 55516 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg(status || '|' || refund_card_unavailable, ','), '') FROM public.finish_booking_deposit_refund_with_failure('2144b00f-da08-4d0e-9cfc-62c61dec53d7', NULL, 're_2144b00f', 'provider', 'card_unavailable')
+ERROR:  function public.finish_booking_deposit_refund_with_failure(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: ...|| '|' || refund_card_unavailable, ','), '') FROM public.fin...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:38:31
+     36| const args = (sql: string) => ['-X', '-h', PG.host, '-p', PG.port, '-U…
+     37| const env = () => ({ ...process.env, PGPASSWORD: PG.password })
+     38| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     39| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     40| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ finishFailed src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:274:3
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:368:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 10 passed (16)
+   Start at  00:54:29
+   Duration  13.76s (transform 61ms, setup 0ms, import 83ms, tests 13.38s, environment 0ms)
+
+VITEST_EXIT=1
+
+=== RED re-run 2026-11-29T16:54:53Z, F2 only: its setup now uses the existing 098 note, so the red is the 097 claim itself ===
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-017
+
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts (16 tests | 1 failed | 15 skipped) 1242ms
+     × F2: the late-refund claim skips a deposit whose card is unavailable; another late failure is still claimed 1241ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 R1 on real Postgres (098) > F2: the late-refund claim skips a deposit whose card is unavailable; another late failure is still claimed
+AssertionError: expected 'fe4c5bd5-33d5-4931-8f71-cedf1e95648a,…' to be '80c197c1-dd29-48c8-9801-444a32d4fd40' // Object.is equality
+
+Expected: "80c197c1-dd29-48c8-9801-444a32d4fd40"
+Received: "fe4c5bd5-33d5-4931-8f71-cedf1e95648a,80c197c1-dd29-48c8-9801-444a32d4fd40"
+
+ ❯ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts:377:21
+    375|       asService(`SELECT coalesce(string_agg(id::text, ','), '') FROM p…
+    376|     )
+    377|     expect(claimed).toBe(other.depositId)
+       |                     ^
+    378|     expect(depositStatus(card.depositId)).toBe('refund_failed')
+    379|     expect(psql(`SELECT refund_attempts FROM booking_deposits WHERE id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  00:54:54
+   Duration  1.42s (transform 42ms, setup 0ms, import 55ms, tests 1.24s, environment 0ms)
+
+VITEST_EXIT=1
+
+=== GREEN run 2026-11-29T16:55:37Z: fresh scratch DB 001..098 with the R1 098 (atomic settle + late-claim skip) ===
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-017
+
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  00:55:38
+   Duration  15.01s (transform 40ms, setup 0ms, import 53ms, tests 14.83s, environment 0ms)
+
+VITEST_EXIT=0
+
+=== GREEN 2026-11-29T16:58:57Z: R1 098 on the same scratch DB; the 098 suite, the real-PostgREST smoke (scratch-db.sh rest, unmocked supabase-js), and the 097 DB suites (booking-deposits incl. the late-claim F2 tests, agent-booking-deposit, pending-refunds-postgrest) ===
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-017
+
+
+ Test Files  5 passed (5)
+      Tests  83 passed (83)
+   Start at  00:58:58
+   Duration  45.39s (transform 565ms, setup 0ms, import 850ms, tests 65.56s, environment 0ms)
+
+VITEST_EXIT=0

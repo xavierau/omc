@@ -50,6 +50,8 @@ export interface BookingRequestStore {
   listForRestaurant(restaurantId: string, decidedLimit: number): Promise<BookingRequest[]>
   /** Staff lookup: never returns an unverified agent booking (R41). */
   findForRestaurant(id: string, restaurantId: string): Promise<BookingRequest | null>
+  /** BOOK-023: the open (pending) change request replacing `originalId`, scoped by restaurant; at most one (one_pending_change). */
+  findOpenChange(originalId: string, restaurantId: string): Promise<BookingRequest | null>
   /** Conditional pending -> decision, scoped by restaurant; null if no row changed (R4, R6). The row carries `replacesBookingId`. */
   decide(args: DecideBookingArgs): Promise<BookingRequest | null>
   /**

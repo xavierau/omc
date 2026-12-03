@@ -1,0 +1,47 @@
+=== AC-2 RED: scratch DB with 001..097 only (098 moved aside for 'up'), 2026-11-29T14:35:07Z
+     × 098 is applied: the attempt failure_reason and deposit refund_card_unavailable columns exist (default false) 329ms
+     × R68/R69: refund_failed -> refunded_elsewhere, one deposit_events row naming the staff user, at the database time 575ms
+     × R68: from paid, refund_pending, refunded, kept and refunded_elsewhere nothing changes and no event is written 1595ms
+     × R67: another restaurant's id changes nothing; a late-payment refund_failed is not staff's to close 590ms
+     × R68: two concurrent presses -> exactly one moves and exactly one event row 565ms
+     × R69: the refunded_elsewhere event cannot be updated or deleted by the API role 494ms
+     × a staff user is required; anon and authenticated cannot execute either new function 500ms
+     × R70: failure_reason CHECK refuses another value and a reason on an attempt that is not failed 492ms
+     × R70: note stores a failed attempt reason once; card_unavailable flags the deposit; a pending attempt, an unknown id or a bad code store nothing 495ms
+     × refunded_elsewhere is terminal: a later refund webhook through finish changes nothing 527ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > 098 is applied: the attempt failure_reason and deposit refund_card_unavailable columns exist (default false)
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R68/R69: refund_failed -> refunded_elsewhere, one deposit_events row naming the staff user, at the database time
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R68: from paid, refund_pending, refunded, kept and refunded_elsewhere nothing changes and no event is written
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R67: another restaurant's id changes nothing; a late-payment refund_failed is not staff's to close
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R68: two concurrent presses -> exactly one moves and exactly one event row
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R69: the refunded_elsewhere event cannot be updated or deleted by the API role
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > a staff user is required; anon and authenticated cannot execute either new function
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R70: failure_reason CHECK refuses another value and a reason on an attempt that is not failed
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R70: note stores a failed attempt reason once; card_unavailable flags the deposit; a pending attempt, an unknown id or a bad code store nothing
+ FAIL  src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > refunded_elsewhere is terminal: a later refund webhook through finish changes nothing
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
+VITEST_EXIT=1 (10 failed; the exit line was mis-captured by the shell, the summary above is the result)
+
+=== AC-2 GREEN: scratch DB rebuilt with 001..098 (applied 98 migrations, 098 clean), 2026-11-29T14:35:50Z
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+VITEST_EXIT=0
+
+=== AC-2 GREEN incl. real PostgREST (scripts/book-017/scratch-db.sh rest, PostgREST v14.14, unmocked supabase-js) and the 097 DB suites on the same 001..098 DB, 2026-11-29T14:48:58Z
+✓ src/infrastructure/supabase/__tests__/book017-refund-failure-postgrest.db.test.ts > BOOK-017: refundFailure and Refunded another way through a real PostgREST > refund_failed with no reason reads 'other'; the note (card_unavailable) makes the deposit and the staff list read card_unavailable 195ms
+✓ src/infrastructure/supabase/__tests__/book017-refund-failure-postgrest.db.test.ts > BOOK-017: refundFailure and Refunded another way through a real PostgREST > markRefundedElsewhere moves it once (the RPC row maps with refundFailure), the second press is null, the event names the user 111ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > 098 is applied: the attempt failure_reason and deposit refund_card_unavailable columns exist (default false) 473ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R68/R69: refund_failed -> refunded_elsewhere, one deposit_events row naming the staff user, at the database time 842ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R68: from paid, refund_pending, refunded, kept and refunded_elsewhere nothing changes and no event is written 2544ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R67: another restaurant's id changes nothing; a late-payment refund_failed is not staff's to close 798ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R68: two concurrent presses -> exactly one moves and exactly one event row 574ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R69: the refunded_elsewhere event cannot be updated or deleted by the API role 723ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > a staff user is required; anon and authenticated cannot execute either new function 715ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R70: failure_reason CHECK refuses another value and a reason on an attempt that is not failed 822ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > R70: note stores a failed attempt reason once; card_unavailable flags the deposit; a pending attempt, an unknown id or a bad code store nothing 1700ms
+✓ src/infrastructure/supabase/__tests__/book017-refunded-elsewhere.db.test.ts > BOOK-017 migration 098 on real Postgres > refunded_elsewhere is terminal: a later refund webhook through finish changes nothing 698ms
+ Test Files  5 passed (5)
+      Tests  76 passed (76)
+VITEST_EXIT=0

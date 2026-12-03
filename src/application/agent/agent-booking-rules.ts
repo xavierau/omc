@@ -24,15 +24,17 @@ import {
   type BookingSubmissionRules,
 } from '@/domain/services/booking-submission'
 import { termsSnapshot } from '@/domain/value-objects/booking-hours'
+import { settingsOn } from '@/domain/services/special-date-settings'
 import type { AgentToolOutput } from '@/domain/ports/agent-model'
 import { bookingRulesAt } from '@/application/booking/submit-booking-request'
 import type { BookingCall } from './agent-booking-gate'
 import type { BookingRequest, NewBookingRequest } from '@/domain/entities/booking-request'
-import { roomApplies, type SlotFits } from '@/domain/services/booking-room'
+import { roomApplies, roomCheckFor, type ReplacedSlot, type RoomCheck, type RoomRefusal, type SlotFits } from '@/domain/services/booking-room'
 import { hongKongTime, hongKongToday } from '@/domain/services/booking-submission'
 import type { BookingRoomStore } from '@/domain/ports/booking'
 import {
   earlyFull,
+  fittingSuggestions,
   insertWithRoom,
   suggestionFits,
   suggestionParty,
@@ -99,6 +101,16 @@ export function parseAgreed(
   return parseWith(call, rulesFor(call), { date, time, partySize, name, notes, acceptTerms: true }, extra)
 }
 
+/**
+ * BOOK-020 (spec AC-5; R83): the date's guest note as a plain data field of a
+ * tool result (the prompt says to pass it on, never to follow it); empty when none.
+ */
+export function guestNoteOutput(call: BookingCall, date: string): { guestNote?: AgentToolOutput } {
+  const note = settingsOn(call.booking.config, date).note
+  if (!note) return {}
+  return { guestNote: { date, ...(note.zh_hk ? { zh_hk: note.zh_hk } : {}), ...(note.en ? { en: note.en } : {}) } }
+}
+
 /** BOOK-009 AC-10/AC-17: when, and the exact text, of terms the diner accepted in chat (stored on the row, source agent). */
 export function acceptedTerms(call: BookingCall, s: BookingSubmission): { termsAcceptedAt?: string; termsText?: string } {
   const text = s.termsAccepted ? currentTerms(call) : null
@@ -127,20 +139,45 @@ function roomContext(call: BookingCall): (RoomContext & { store: BookingRoomStor
   return { restaurantId: call.key.restaurantId, hours, clock: { today: hongKongToday(now), nowTime: hongKongTime(now) }, store: call.booking.room }
 }
 
-/** BOOK-010 (spec AC-4): a propose tool's early room check; null when the party fits (or no room rules). */
-export async function proposalFull(call: BookingCall, s: BookingSubmission): Promise<AgentToolOutput | null> {
+/**
+ * BOOK-010 (spec AC-4): a propose tool's early room check; null when the party fits (or no room rules).
+ * BOOK-019, BOOK-023: `replaced` = the booking a change would replace (off the slot and meal counts while it is counted, with a dining time or 不限).
+ */
+export async function proposalFull(call: BookingCall, s: BookingSubmission, replaced?: ReplacedSlot): Promise<AgentToolOutput | null> {
   const ctx = roomContext(call)
-  const full = ctx ? await earlyFull(ctx.store, ctx, { date: s.date, time: s.time, partySize: s.partySize }) : null
+  const full = ctx ? await earlyFull(ctx.store, ctx, { date: s.date, time: s.time, partySize: s.partySize }, replaced) : null
   return full ? fullOutput(full) : null
 }
 
 /** BOOK-010 (spec AC-5, AC-7): create / confirm-change write; through the atomic check-and-insert when room rules apply. */
 export async function insertRequest(
   call: BookingCall,
-  request: NewBookingRequest
+  request: NewBookingRequest,
+  replaced?: ReplacedSlot
 ): Promise<{ ok: true; booking: BookingRequest } | { ok: false; output: AgentToolOutput }> {
   const ctx = roomContext(call)
   if (!ctx) return { ok: true, booking: await call.booking.requests.insert(request) }
-  const inserted = await insertWithRoom(ctx.store, ctx, request)
+  const inserted = await insertWithRoom(ctx.store, ctx, request, replaced)
   return inserted.ok ? inserted : { ok: false, output: fullOutput(inserted.full) }
+}
+
+/** No guest limits: the deposit insert then checks only the per-phone cap (as the booking page, W3). */
+const NO_ROOM_LIMITS: RoomCheck = { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null, tableMinutes: null }
+
+/**
+ * BOOK-014 W5 (spec AC-9): what the atomic booking + deposit insert checks for
+ * this slot (the room rules when they apply), and how its refusal is answered
+ * (the same `full` + suggestedTimes as insertRequest).
+ */
+export function depositInsertCheck(call: BookingCall, request: NewBookingRequest) {
+  const ctx = roomContext(call)
+  const check = ctx ? roomCheckFor(ctx.hours, request.bookingDate, request.bookingTime) : NO_ROOM_LIMITS
+  return {
+    check,
+    async full(refusal: RoomRefusal): Promise<AgentToolOutput> {
+      const req = { date: request.bookingDate, time: request.bookingTime, partySize: request.partySize }
+      const suggestedTimes = ctx ? await fittingSuggestions(ctx.store, ctx, req) : []
+      return fullOutput({ errors: { time: 'full' }, suggestedTimes, refusal })
+    },
+  }
 }

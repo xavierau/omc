@@ -21,6 +21,8 @@ interface Copy {
   closed(list: string): string
   special(list: string): string
   table(minutes: number): string
+  /** BOOK-020: an open special date's own seatings, dining time and largest party (each may be absent). */
+  dateExtras(seatings: string[] | undefined, tableMinutes: number | undefined, party: number | undefined): string
   /** BOOK-010 (spec AC-1): the guest limits, either may be null. */
   limits(perSlot: number | null, perMeal: number | null): string
   none: string
@@ -41,6 +43,12 @@ const EN: Copy = {
   closed: (list) => `Closed: ${list}.`,
   special: (list) => `Special hours: ${list}.`,
   table: (m) => `Tables are for ${enTable(m)}.`,
+  dateExtras: (seatings, m, party) =>
+    [
+      ...(seatings ? [`seatings ${seatings.join(' / ')} only`] : []),
+      ...(m ? [`tables for ${enTable(m)}`] : []),
+      ...(party ? [`up to ${plural(party, 'person', 'people')}`] : []),
+    ].map((x) => `, ${x}`).join(''),
   limits: (slot, meal) => {
     const parts = [
       ...(slot !== null ? [`up to ${plural(slot, 'guest', 'guests')} per time slot`] : []),
@@ -61,6 +69,12 @@ const ZH: Copy = {
   closed: (list) => `休息：${list}。`,
   special: (list) => `特別時間：${list}。`,
   table: (m) => `每枱用餐時間 ${m % 60 === 0 ? `${m / 60} 小時` : `${m} 分鐘`}。`,
+  dateExtras: (seatings, m, party) =>
+    [
+      ...(seatings ? [`只設 ${seatings.join(' / ')} 入座`] : []),
+      ...(m ? [`每枱用餐 ${m % 60 === 0 ? `${m / 60} 小時` : `${m} 分鐘`}`] : []),
+      ...(party ? [`每枱最多 ${party} 位`] : []),
+    ].map((x) => `，${x}`).join(''),
   limits: (slot, meal) =>
     `${[slot !== null ? `每個時段最多 ${slot} 位` : null, meal !== null ? `每餐最多 ${meal} 位` : null].filter(Boolean).join('，')}。`,
   none: '目前沒有可訂座時間。',
@@ -106,7 +120,7 @@ function specialSentences(c: Copy, hours: BookingHours): string[] {
   const closed = hours.special.filter((s) => s.periods.length === 0).map((s) => dateText(c, s.date, s.label))
   const open = hours.special
     .filter((s) => s.periods.length > 0)
-    .map((s) => `${dateText(c, s.date, s.label)} ${periodsText(c, s.periods)}`)
+    .map((s) => `${dateText(c, s.date, s.label)} ${periodsText(c, s.periods)}${c.dateExtras(s.seatings, s.tableMinutes, s.maxPartySize)}`)
   return [
     ...(closed.length > 0 ? [c.closed(closed.join(c.dayJoin))] : []),
     ...(open.length > 0 ? [c.special(open.join(c.groupJoin))] : []),

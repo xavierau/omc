@@ -1,0 +1,44 @@
+# Forge site commands, read-only. Lines since the last startup banner of each daemon, counted (uuid, long numbers and emails masked).
+# app log /home/forge/.forge/daemon-746791.log; worker log /home/forge/.forge/daemon-801730.log; restart ~13:33:35Z
+
+## +10 min
+# site command 14871729 (13:44:15Z)
+# status finished
+Tue Dec  1 13:44:16 UTC 2026
+daemon-746791:daemon-746791_00   RUNNING   pid 1068986, uptime 0:10:40
+daemon-801730:daemon-801730_00   RUNNING   pid 1069057, uptime 0:10:37
+health 200
+--- daemon-801730 log from line 509 of 511
+      2 [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+      1 Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply
+--- daemon-746791 log from line 24955 of 24960
+      1 ✓ Running next.config.ts took 502ms
+      1 ✓ Ready in 463ms
+      1 ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+      1 ▲ Next.js 16.4.6
+      1 - Network:       http://10.148.0.3:3100
+      1 - Local:         http://localhost:3100
+
+public health from this Mac: 200 at 13:44:25Z
+
+## +45 min (the ~+30 check, run late)
+# site command 14873401 (14:18:43Z)
+# status finished
+Tue Dec  1 14:18:43 UTC 2026
+daemon-746791:daemon-746791_00   RUNNING   pid 1068986, uptime 0:45:08
+daemon-801730:daemon-801730_00   RUNNING   pid 1069057, uptime 0:45:05
+health 200
+--- daemon-801730 log from line 509 of 519
+      9 [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+      1 {"ts":"2026-12-01T13:51:56.043Z","level":"info","event":"agent.purged","deleted":0,"silences":0,"failedTenants":0}
+      1 Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply
+--- daemon-746791 log from line 24955 of 24966
+      6 [Kapso] Error listing templates: WhatsApp configuration not found
+      1 ✓ Running next.config.ts took 502ms
+      1 ✓ Ready in 463ms
+      1 ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+      1 ▲ Next.js 16.4.6
+      1 - Network:       http://10.148.0.3:3100
+      1 - Local:         http://localhost:3100
+
+public health from this Mac: 200 at 14:18:58Z; /login chunks all 200, version:"16.4.6"

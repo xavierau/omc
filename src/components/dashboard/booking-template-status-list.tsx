@@ -12,7 +12,7 @@
 import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { TEMPLATE_KINDS, TEMPLATE_LANGUAGES, type BookingTemplateKind } from '@/domain/value-objects/booking-config'
+import { EDITABLE_TEMPLATE_KINDS, TEMPLATE_KINDS, TEMPLATE_LANGUAGES, type BookingTemplateKind } from '@/domain/value-objects/booking-config'
 import type { BookingTemplateStatus, BookingTemplateStatuses } from '@/domain/services/booking-templates'
 import type { BookingTemplateEditorAccess } from '@/hooks/use-booking-availability'
 import { BookingTemplateCandidateBadges, BookingTemplateCandidateNotes } from './booking-template-candidate-notes'
@@ -42,7 +42,8 @@ interface EditProps {
 
 function EditAction({ kind, editor, editingKind, onEdit }: EditProps & { kind: BookingTemplateKind }) {
   const t = useTranslations('bookingSettings.templates.editor')
-  if (!editor || !onEdit) return null
+  // BOOK-014 W4: the deposit request's copy and button are fixed (R21 exception), so it has no editor.
+  if (!editor || !onEdit || !EDITABLE_TEMPLATE_KINDS.includes(kind)) return null
   return (
     <Button type="button" variant="outline" size="xs" onClick={() => onEdit(kind)} aria-expanded={editingKind === kind}
       data-testid={`booking-template-editor-open-${kind}`}>
@@ -59,7 +60,8 @@ export function BookingTemplateStatusList({ statuses, loading = false, ...edit }
       <p className="text-xs text-muted-foreground">{t('templates.hint')}</p>
       {statuses ? (
         <ul className="divide-y border-y text-sm">
-          {TEMPLATE_KINDS.map((kind) => (
+          {/* BOOK-021: the deposit request is left out of the response while DEPOSITS_ENABLED has the restaurant off. */}
+          {TEMPLATE_KINDS.filter((kind) => statuses[kind] !== undefined).map((kind) => (
             <li key={kind} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>{t(`templates.kind.${kind}`)}</span>
               <span className="flex flex-wrap items-center gap-2">

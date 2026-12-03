@@ -1,0 +1,132 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-023
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts (5 tests | 4 failed) 28ms
+     × per-slot 20: 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full 6ms
+     × per-slot 20: every other booking at the time still counts (18:00×10 original + 8 others) 1ms
+     × per-meal 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full 1ms
+     × through earlyFull (agent propose / confirm change): the change fits, a new party is refused 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023: 不限, a change request does not count its own original > per-slot 20: 18:00×10 changed to 18:00×12 fits; a NEW party of 12 at 18:00 is still full
+AssertionError: expected { kind: 'full', scope: 'slot', …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "guests": 10,
+  "kind": "full",
+  "limit": 20,
+  "scope": "slot",
+}
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:33:94
+     31|   it('per-slot 20: 18:00×10 changed to 18:00×12 fits; a NEW party of 1…
+     32|     const room = roomOf({ '18:00': 10 })
+     33|     expect(roomFor(SLOT_20, ask('18:00', 12), roomWithoutReplaced(SLOT…
+       |                                                                                              ^
+     34|     expect(roomFor(SLOT_20, ask('18:00', 12), room)).toEqual({ kind: '…
+     35|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023: 不限, a change request does not count its own original > per-slot 20: every other booking at the time still counts (18:00×10 original + 8 others)
+AssertionError: expected { kind: 'full', scope: 'slot', …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "guests": 18,
+  "kind": "full",
+  "limit": 20,
+  "scope": "slot",
+}
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:39:54
+     37|   it('per-slot 20: every other booking at the time still counts (18:00…
+     38|     const room = roomWithoutReplaced(SLOT_20, roomOf({ '18:00': 18 }),…
+     39|     expect(roomFor(SLOT_20, ask('18:00', 12), room)).toBeNull()
+       |                                                      ^
+     40|     expect(roomFor(SLOT_20, ask('18:00', 13), room)).toEqual({ kind: '…
+     41|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023: 不限, a change request does not count its own original > per-meal 20: 18:00×10 changed to 18:00×12 or 19:00×12 fits; a NEW party of 12 is still full
+AssertionError: expected { kind: 'full', scope: 'meal', …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "guests": 10,
+  "kind": "full",
+  "limit": 20,
+  "scope": "meal",
+}
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:46:57
+     44|     const room = roomOf({ '18:00': 10 })
+     45|     const without = roomWithoutReplaced(MEAL_20, room, ORIGINAL)
+     46|     expect(roomFor(MEAL_20, ask('18:00', 12), without)).toBeNull()
+       |                                                         ^
+     47|     expect(roomFor(MEAL_20, ask('19:00', 12), without)).toBeNull()
+     48|     expect(roomFor(MEAL_20, ask('18:00', 12), room)).toEqual({ kind: '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/domain/services/__tests__/booking-room-change-request.test.ts > BOOK-023: 不限, a change request does not count its own original > through earlyFull (agent propose / confirm change): the change fits, a new party is refused
+AssertionError: expected { errors: { time: 'full' }, …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "errors": {
+    "time": "full",
+  },
+  "refusal": {
+    "guests": 10,
+    "kind": "full",
+    "limit": 20,
+    "scope": "slot",
+  },
+  "suggestedTimes": [
+    {
+      "date": "2026-12-05",
+      "time": "17:30",
+    },
+    {
+      "date": "2026-12-05",
+      "time": "18:30",
+    },
+    {
+      "date": "2026-12-05",
+      "time": "17:00",
+    },
+  ],
+}
+
+ ❯ src/domain/services/__tests__/booking-room-change-request.test.ts:61:70
+     59|     const reader = { readRoom: async () => roomOf({ '18:00': 10 }) }
+     60|     const ctx = { restaurantId: 'r1', hours: SLOT_20, clock: CLOCK }
+     61|     expect(await earlyFull(reader, ctx, ask('18:00', 12), ORIGINAL)).t…
+       |                                                                      ^
+     62|     expect((await earlyFull(reader, ctx, ask('18:00', 12)))?.refusal).…
+     63|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  18:09:36
+   Duration  1.52s (transform 416ms, setup 0ms, import 485ms, tests 28ms, environment 0ms)
+

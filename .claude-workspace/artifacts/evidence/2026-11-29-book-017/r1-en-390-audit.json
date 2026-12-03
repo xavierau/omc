@@ -1,0 +1,185 @@
+{
+ "audit": {
+  "url": "http://localhost:3170/dashboard/bookings?view=table",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 2,
+   "mobile": true,
+   "consistent": true,
+   "inner": [
+    390,
+    844
+   ]
+  },
+  "page": {
+   "scrollW": 390,
+   "scrollH": 4362,
+   "scrollable": true,
+   "overlaysOpen": []
+  },
+  "scanned": {
+   "elements": 373,
+   "domNodes": 592,
+   "capped": false
+  },
+  "cls": 0,
+  "summary": {
+   "blocking": 0,
+   "warning": 14,
+   "info": 1
+  },
+  "truncated": false,
+  "findings": [
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-d879d005-f0f7-4394-9b8a-ed2ca77809ea\"].flex.flex-col \"12:00W2en Diner Wong Pending 4 pax +8529\" @64,438 302x252",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,569 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-0872c605-a750-4c18-9c21-b55464e3caea\"].flex.flex-col \"13:00W3b Pending Refund Ma Declined 2 pa\" @64,702 302x204",
+    "detail": "1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,833 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-5265b269-99d4-4f20-a4f7-a4b536c62360\"].flex.flex-col \"13:30W3c Failing Refund Ng Declined 2 pa\" @64,918 302x204",
+    "detail": "1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,1049 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-6af402f1-b7ac-4ed9-98ee-11be5ee59ead\"].flex.flex-col \"18:30W9 PAP Lam Pending 3 pax +852911100\" @64,1134 302x214",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,1227 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-8369e8be-824e-4b9c-9992-9b1ec7a32088\"].flex.flex-col \"19:00W6c Reversal Ho Declined 2 pax +852\" @64,1360 302x204",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,1467 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5\"].flex.flex-col \"19:30W6c Reversal Lam Declined 2 pax +85\" @64,1869 302x368",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,2000 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8\"].flex.flex-col \"20:00W6c Reversal Chow Declined 2 pax +8\" @64,2495 302x368",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,2626 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-de5b7c8c-0702-48a5-92bf-b5fcc56929c3\"].flex.flex-col \"20:00W7b Staff Hold Kwan Confirmed 4 pax\" @64,2875 302x251",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,3005 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee\"].flex.flex-col \"20:30W6d Race Wong Declined 2 pax +85291\" @64,3138 302x344",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,3245 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-02950897-17b1-4efd-a0b4-e8cf49e6ceeb\"].flex.flex-col \"21:00W10 No Deposit Tsang Pending 4 pax \" @64,3494 302x224",
+    "detail": "1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,3625 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-3738ccda-f738-4c07-a646-652c4473c52e\"].flex.flex-col \"21:00W6d R2 Chan Declined 2 pax +8529123\" @64,3730 302x320",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,3837 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-7d0bbbac-0b27-48ad-9dc3-97e16d5b47f3\"].flex.flex-col \"21:30W6d R2 Ho Declined 2 pax +852912360\" @64,4062 302x204",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"Link member\" @73,4169 276x28"
+    ]
+   },
+   {
+    "check": "column-misaligned",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-c1417c75-45dc-410b-86c3-2a6d4281a66c\"].flex.flex-col \"19:30W7 Staff Hold Yip Confirmed 4 pax +\" @64,1576 302x281",
+    "detail": "stacked children share no common left/right/center edge (spread left 8px / center 8px / right 16px)",
+    "items": [
+     "div.flex.items-start \"19:30W7 Staff Hold Yip Confirmed\" @81,1593 268x48",
+     "p.flex.flex-wrap \"4 pax +85291234007 By staff · walk-admin\" @81,1649 268x49",
+     "div.-ml-2.flex \"Link member\" @73,1706 276x28",
+     "div.flex.flex-wrap \"Deposit paid HK$400\" @81,1742 268x20"
+    ]
+   },
+   {
+    "check": "column-misaligned",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-8b21c4cf-1c5e-4fec-b574-c5b764aea915\"].flex.flex-col \"20:00BOOK-017 Walk Chan Declined 2 pax +\" @64,2249 302x234",
+    "detail": "stacked children share no common left/right/center edge (spread left 8px / center 8px / right 16px)",
+    "items": [
+     "div.flex.items-start \"20:00BOOK-017 Walk Chan Declined\" @81,2266 268x48",
+     "p.flex.flex-wrap \"2 pax +85291236017 WhatsApp chat\" @81,2322 268x50",
+     "div.-ml-2.flex \"Link member\" @73,2380 276x28",
+     "div.flex.flex-wrap \"Refunded another way HK$200\" @81,2416 268x20"
+    ]
+   },
+   {
+    "check": "touch-target-under-44",
+    "sev": "info",
+    "el": null,
+    "detail": "63 interactive target(s) between 24 and 44px (below the 44px comfort size)"
+   }
+  ]
+ },
+ "clip": {
+  "viewport": 390,
+  "pageOverflow": 0,
+  "tableScroll": null,
+  "elements": 88,
+  "clipped": []
+ },
+ "occlusion": {
+  "checked": 38,
+  "occluded": []
+ }
+}
