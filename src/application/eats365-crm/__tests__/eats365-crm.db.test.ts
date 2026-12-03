@@ -61,12 +61,14 @@ const redeemSql = (t: { iid: string; rid: string; mid: string }, cid: string, to
 const redeem = (t: Parameters<typeof redeemSql>[0], cid: string, token: string): Redeem => JSON.parse(psql(redeemSql(t, cid, token)))
 const rollback = (t: { iid: string; rid: string }, ref: string) =>
   psql(asService(`SELECT public.eats365_rollback_coupon('${t.iid}', '${t.rid}', '${ref}')`))
-const close = (t: { iid: string; rid: string; mid: string | null }, ref: string, amount: number, points: number) =>
-  JSON.parse(psql(asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', ${t.mid ? `'${t.mid}'` : 'NULL'}, '${ref}', ${amount}, ${points}, '{"order":{"reference_id":"${ref}"}}')`)))
-const reverseSql = (t: { iid: string; rid: string }, type: string, ext: string, target: string, requested: number) =>
-  asService(`SELECT public.eats365_reverse_points('${t.iid}', '${t.rid}', '${type}', '${ext}', '${target}', ${requested}, NULL, '{"k":"v"}')`)
-const reverse = (t: { iid: string; rid: string }, type: string, ext: string, target: string, requested = 0) =>
-  JSON.parse(psql(reverseSql(t, type, ext, target, requested)))
+// POINTS_PER_DOLLAR (src/lib/constants.ts) as the app passes it.
+const PPD = 10
+const close = (t: { iid: string; rid: string; mid: string | null }, ref: string, amount: number) =>
+  JSON.parse(psql(asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', ${t.mid ? `'${t.mid}'` : 'NULL'}, '${ref}', ${amount}, ${PPD}, '{"order":{"reference_id":"${ref}"}}')`)))
+const reverseSql = (t: { iid: string; rid: string }, type: string, ext: string, target: string, amount: number | null) =>
+  asService(`SELECT public.eats365_reverse_points('${t.iid}', '${t.rid}', '${type}', '${ext}', '${target}', ${amount ?? 'NULL'}, ${PPD}, '{"k":"v"}')`)
+const reverse = (t: { iid: string; rid: string }, type: string, ext: string, target: string, amount: number | null = null) =>
+  JSON.parse(psql(reverseSql(t, type, ext, target, amount)))
 const balance = (mid: string) => Number(psql(`SELECT points_balance FROM members WHERE id = '${mid}'`))
 const couponState = (cid: string) => psql(`SELECT status || '|' || current_uses || '|' || (redeemed_at IS NOT NULL) FROM coupons WHERE id = '${cid}'`)
 
@@ -106,6 +108,35 @@ d('R10 + R11: redeem is atomic and idempotent per (integration, request_token)',
     redeem(t, coupon(t), 'x3')
     expect(redeem(t, coupon(t), 'x3').outcome).toBe('token_mismatch')
   })
+
+  it('review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused', () => {
+    const t = tenant(), cid = coupon(t)
+    const ref = redeem(t, cid, 'tok-rb').reference_id!
+    expect(rollback(t, ref)).toBe('rolled_back')
+    expect(redeem(t, cid, 'tok-rb')).toEqual({ outcome: 'used' })
+    expect(couponState(cid)).toBe('active|0|false')
+    expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_id = '${cid}' AND rolled_back_at IS NULL`)).toBe('0')
+  })
+
+  it('review F7 (spec AC-4): an unsubscribed member\'s coupon -> not_found (2000), nothing written', () => {
+    const t = tenant(), cid = coupon(t)
+    psql(`UPDATE members SET status = 'unsubscribed' WHERE id = '${t.mid}'`)
+    expect(redeem(t, cid, 'tok-unsub')).toEqual({ outcome: 'not_found' })
+    expect(couponState(cid)).toBe('active|0|false')
+    expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_id = '${cid}'`)).toBe('0')
+  })
+
+  it('review F4 (spec AC-3): a coupon with no till offer and no pos_discount_code -> unsupported; a POS code alone is enough', () => {
+    const t = tenant(), bare = coupon(t), posOnly = coupon(t)
+    psql(`UPDATE coupons SET discount_type = NULL, discount_value = NULL WHERE id IN ('${bare}', '${posOnly}')`)
+    psql(`UPDATE coupons SET pos_discount_code = 'ref_id' WHERE id = '${posOnly}'`)
+    expect(redeem(t, bare, 'tok-bare')).toEqual({ outcome: 'unsupported' })
+    expect(couponState(bare)).toBe('active|0|false')
+    const zero = coupon(t)
+    psql(`UPDATE coupons SET discount_value = 0 WHERE id = '${zero}'`)
+    expect(redeem(t, zero, 'tok-zero')).toEqual({ outcome: 'unsupported' })
+    expect(redeem(t, posOnly, 'tok-pos').outcome).toBe('redeemed')
+  })
 })
 
 d('AC-7: rollback gives the coupon back once, and the campaign counter with it', () => {
@@ -133,38 +164,55 @@ d('R3: another restaurant behaves as if it did not exist', () => {
     const bRef = redeem(b, bCoupon, 'b-own').reference_id!
     expect(rollback(a, bRef)).toBe('not_found')
     expect(couponState(bCoupon)).toBe('redeemed|1|true')
-    close(b, 'b-order', 200, 20)
-    expect(reverse(a, 'void', 'void:b-order', 'b-order')).toEqual({ outcome: 'unknown_target' })
+    close(b, 'b-order', 200)
+    // A's void can only ever wait for an A order with that reference (review F5); B's sale is untouched.
+    expect(reverse(a, 'void', 'void:b-order', 'b-order')).toMatchObject({ outcome: 'pending' })
     expect(balance(b.mid)).toBe(70)
+    expect(psql(`SELECT points_awarded FROM pos_transactions WHERE pos_integration_id = '${b.iid}' AND external_transaction_id = 'b-order'`)).toBe('20')
   })
 })
 
 d('AC-8..AC-10 + R9: points per order, reversals capped at what the order earned', () => {
   it('close once per reference; repeat changes nothing; no member -> 0 points recorded', () => {
     const t = tenant()
-    expect(close(t, 'o-1', 250, 25)).toMatchObject({ outcome: 'closed', points: 25, balance: 25 })
-    expect(close(t, 'o-1', 250, 25)).toEqual({ outcome: 'duplicate' })
+    expect(close(t, 'o-1', 250)).toMatchObject({ outcome: 'closed', points: 25, balance: 25 })
+    expect(close(t, 'o-1', 250)).toEqual({ outcome: 'duplicate' })
     expect(balance(t.mid)).toBe(25)
-    expect(close({ ...t, mid: null }, 'o-2', 100, 10)).toMatchObject({ outcome: 'closed', points: 0 })
+    expect(close({ ...t, mid: null }, 'o-2', 100)).toMatchObject({ outcome: 'closed', points: 0 })
     expect(balance(t.mid)).toBe(25)
   })
 
-  it('close earns 10; two refunds of 8 take 8 then 2; a void after that takes nothing', () => {
+  it('close earns floor(final_price / POINTS_PER_DOLLAR): 259.9 -> 25, 9.99 -> 0', () => {
     const t = tenant()
-    close(t, 'o-1', 100, 10)
-    expect(reverse(t, 'refund', 'r-1', 'o-1', 8)).toMatchObject({ outcome: 'reversed', points: 8 })
-    expect(reverse(t, 'refund', 'r-2', 'o-1', 8)).toMatchObject({ outcome: 'reversed', points: 2 })
-    expect(reverse(t, 'refund', 'r-2', 'o-1', 8)).toEqual({ outcome: 'duplicate' })
+    expect(close(t, 'o-a', 259.9)).toMatchObject({ points: 25 })
+    expect(close(t, 'o-b', 9.99)).toMatchObject({ points: 0 })
+    expect(balance(t.mid)).toBe(25)
+  })
+
+  it('close earns 10; two $80 refunds take 8 then 2; a void after that takes nothing', () => {
+    const t = tenant()
+    close(t, 'o-1', 100)
+    expect(reverse(t, 'refund', 'r-1', 'o-1', 80)).toMatchObject({ outcome: 'reversed', points: 8 })
+    expect(reverse(t, 'refund', 'r-2', 'o-1', 80)).toMatchObject({ outcome: 'reversed', points: 2 })
+    expect(reverse(t, 'refund', 'r-2', 'o-1', 80)).toEqual({ outcome: 'duplicate' })
     expect(reverse(t, 'void', 'void:o-1', 'o-1')).toMatchObject({ outcome: 'reversed', points: 0 })
     expect(balance(t.mid)).toBe(0)
     expect(psql(`SELECT string_agg(type || ':' || points_awarded || ':' || coalesce(target_external_transaction_id, '-') || ':' || (raw_payload <> '{}'), ',' ORDER BY processed_at, points_awarded)
                  FROM pos_transactions WHERE pos_integration_id = '${t.iid}'`)).toBe('sale:10:-:true,refund:-8:o-1:true,refund:-2:o-1:true,void:0:o-1:true')
   })
 
+  it('review F8: a $100 sale and ten $9.99 refunds reverse 9 points in total, not 0', () => {
+    const t = tenant()
+    close(t, 'o-1', 100)
+    for (let n = 1; n <= 10; n++) reverse(t, 'refund', `r-${n}`, 'o-1', 9.99)
+    expect(psql(`SELECT -sum(points_awarded) FROM pos_transactions WHERE target_external_transaction_id = 'o-1' AND pos_integration_id = '${t.iid}'`)).toBe('9')
+    expect(balance(t.mid)).toBe(1)
+  })
+
   it('a void after a partial refund removes only the remainder, once', () => {
     const t = tenant()
-    close(t, 'o-1', 250, 25)
-    reverse(t, 'refund', 'r-1', 'o-1', 5)
+    close(t, 'o-1', 250)
+    reverse(t, 'refund', 'r-1', 'o-1', 50)
     expect(reverse(t, 'void', 'void:o-1', 'o-1')).toMatchObject({ points: 20 })
     expect(reverse(t, 'void', 'void:o-1', 'o-1')).toEqual({ outcome: 'duplicate' })
     expect(balance(t.mid)).toBe(0)
@@ -172,25 +220,56 @@ d('AC-8..AC-10 + R9: points per order, reversals capped at what the order earned
 
   it('concurrent refunds never total more than the award', async () => {
     const t = tenant()
-    close(t, 'o-1', 100, 10)
-    await Promise.all([1, 2, 3, 4].map((n) => psqlAsync(reverseSql(t, 'refund', `rr-${n}`, 'o-1', 8))))
+    close(t, 'o-1', 100)
+    await Promise.all([1, 2, 3, 4].map((n) => psqlAsync(reverseSql(t, 'refund', `rr-${n}`, 'o-1', 80))))
     expect(psql(`SELECT -sum(points_awarded) FROM pos_transactions WHERE target_external_transaction_id = 'o-1' AND pos_integration_id = '${t.iid}'`)).toBe('10')
     expect(balance(t.mid)).toBe(0)
   })
 
   it('the balance never goes below 0 when the member already spent the points', () => {
     const t = tenant()
-    close(t, 'o-1', 250, 25)
+    close(t, 'o-1', 250)
     psql(`UPDATE members SET points_balance = 3 WHERE id = '${t.mid}'`)
     reverse(t, 'void', 'void:o-1', 'o-1')
     expect(balance(t.mid)).toBe(0)
   })
+})
 
-  it('a void of an unknown order is not recorded, so a later close stays voidable', () => {
+d('review F5: a void or refund that arrives before its close is kept and applied at the close', () => {
+  it('void X then close X -> the member keeps 0 points from X; a repeat void changes nothing', () => {
     const t = tenant()
-    expect(reverse(t, 'void', 'void:o-9', 'o-9')).toEqual({ outcome: 'unknown_target' })
-    close(t, 'o-9', 90, 9)
-    expect(reverse(t, 'void', 'void:o-9', 'o-9')).toMatchObject({ outcome: 'reversed', points: 9 })
+    expect(reverse(t, 'void', 'void:o-9', 'o-9')).toMatchObject({ outcome: 'pending' })
+    expect(close(t, 'o-9', 90)).toMatchObject({ outcome: 'closed', points: 9, reversed_points: 9 })
+    expect(balance(t.mid)).toBe(0)
+    expect(reverse(t, 'void', 'void:o-9', 'o-9')).toEqual({ outcome: 'duplicate' })
+    expect(psql(`SELECT type || ':' || points_awarded || ':' || pending_reversal || ':' || (member_id = '${t.mid}') FROM pos_transactions
+                 WHERE pos_integration_id = '${t.iid}' AND external_transaction_id = 'void:o-9'`)).toBe('void:-9:false:true')
+  })
+
+  it('a $50 refund then the $100 close -> net 5 points; a later void takes the other 5', () => {
+    const t = tenant()
+    expect(reverse(t, 'refund', 'r-early', 'o-7', 50)).toMatchObject({ outcome: 'pending' })
+    expect(balance(t.mid)).toBe(0)
+    expect(close(t, 'o-7', 100)).toMatchObject({ points: 10, reversed_points: 5, balance: 5 })
+    expect(reverse(t, 'void', 'void:o-7', 'o-7')).toMatchObject({ outcome: 'reversed', points: 5 })
+    expect(balance(t.mid)).toBe(0)
+  })
+
+  it('pending reversals keep the R9 cap: two early $80 refunds and a void against a $100 close remove 10, not 26', () => {
+    const t = tenant(30)
+    reverse(t, 'refund', 'r-1', 'o-5', 80)
+    reverse(t, 'refund', 'r-2', 'o-5', 80)
+    reverse(t, 'void', 'void:o-5', 'o-5')
+    expect(close(t, 'o-5', 100)).toMatchObject({ points: 10, reversed_points: 10, balance: 30 })
+    expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integration_id = '${t.iid}' AND pending_reversal`)).toBe('0')
+  })
+
+  it('a void racing its close is applied exactly once', async () => {
+    const t = tenant()
+    const closeSql = asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', '${t.mid}', 'o-r', 100, ${PPD}, '{}')`)
+    await Promise.all([psqlAsync(closeSql), psqlAsync(reverseSql(t, 'void', 'void:o-r', 'o-r', null))])
+    expect(balance(t.mid)).toBe(0)
+    expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integration_id = '${t.iid}' AND pending_reversal`)).toBe('0')
   })
 })
 

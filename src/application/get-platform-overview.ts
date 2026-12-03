@@ -64,6 +64,7 @@ async function countRecentRedemptions(
     .from('coupon_redemptions')
     .select('*', { count: 'exact', head: true })
     .gte('redeemed_at', thirtyDaysAgo())
+    .is('rolled_back_at', null) // EATS-001: a POS rollback undoes the redemption
 
   return count ?? 0
 }

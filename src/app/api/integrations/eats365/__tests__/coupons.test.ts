@@ -53,6 +53,7 @@ describe('AC-6: coupon not redeemable', () => {
     ['expired', { message_code: 2005, error_message: 'This coupon has expired.' }],
     ['inactive', { message_code: 2005, error_message: 'This coupon is no longer active.' }],
     ['token_mismatch', { message_code: 2005, error_message: 'This request_token was already used for another coupon.' }],
+    ['unsupported', { message_code: 2005, error_message: 'This coupon cannot be applied at the till.' }],
   ])('%s -> %o', async (outcome, expected) => {
     const ctx = withRpc('eats365_redeem_coupon', { outcome })
     expect(await (await redeem(post(REDEEM, authed(ctx)))).json()).toEqual(expected)

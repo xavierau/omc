@@ -11,7 +11,7 @@ vi.mock('@/application/emit-event', () => ({ emitEvent: vi.fn().mockResolvedValu
 import { getSortedRoutes } from 'next/dist/shared/lib/router/utils/sorted-routes'
 import { POST as memberQuery } from '../member/query/route'
 import { POST as close } from '../transaction/close/route'
-import { EATS365_SID_LIMIT } from '@/application/eats365-crm/authenticate'
+import { EATS365_SID_LIMIT, EATS365_IP_LIMIT, EATS365_SID_CEILING } from '@/application/eats365-crm/authenticate'
 import { UNAUTHORIZED_BODY } from '../handler'
 import { setup, post, authed, writes, memberRow, TEST_KEY, PHONE, db } from './fixture'
 
@@ -87,15 +87,51 @@ describe('R2: logs never carry the key, the Authorization header or a full phone
 })
 
 describe('R7: rate limit per Sid', () => {
-  it(`the ${EATS365_SID_LIMIT + 1}th call in a minute -> 429`, async () => {
+  it(`the ${EATS365_SID_LIMIT + 1}th authenticated call in a minute -> 429, before any member read`, async () => {
     const ctx = setup((q) => (q.table === 'members' ? { data: null } : undefined))
     for (let i = 0; i < EATS365_SID_LIMIT; i++) {
       const res = await memberQuery(post(QUERY, { ...authed(ctx), 'x-real-ip': `10.9.${i % 250}.${i}` }))
       expect(res.status).toBe(200)
     }
-    const before = db.current.queries.length
+    const members = () => db.current.queries.filter((q) => q.table === 'members').length
+    const before = members()
     const over = await memberQuery(post(QUERY, { ...authed(ctx), 'x-real-ip': '10.9.9.9' }))
     expect(over.status).toBe(429)
+    expect(members()).toBe(before)
+    expect(writes()).toEqual([])
+  })
+})
+
+describe('review F2 (R1 + R7): wrong-key floods cannot lock a restaurant\'s POS out', () => {
+  const WRONG = 'beef'.repeat(16)
+
+  it(`${EATS365_SID_LIMIT + 30} wrong-key calls with the victim Sid from one IP -> the POS on another IP still gets 200`, async () => {
+    const ctx = setup((q) => (q.table === 'members' ? { data: memberRow() } : q.table === 'coupons' ? { data: [] } : undefined))
+    for (let i = 0; i < EATS365_SID_LIMIT + 30; i++) {
+      const res = await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.66.6.6' }))
+      expect(res.status).toBe(401)
+    }
+    const pos = await memberQuery(post(QUERY, authed(ctx)))
+    expect(pos.status).toBe(200)
+  })
+
+  it(`the flooding IP itself is throttled after ${EATS365_IP_LIMIT} calls, without a DB read`, async () => {
+    const ctx = setup()
+    for (let i = 0; i < EATS365_IP_LIMIT; i++) {
+      await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.77.7.7' }))
+    }
+    const before = db.current.queries.length
+    expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.77.7.7' }))).status).toBe(429)
+    expect(db.current.queries.length).toBe(before)
+  })
+
+  it(`a Sid-wide ceiling of ${EATS365_SID_CEILING}/min still bounds a many-IP flood's DB reads`, async () => {
+    const ctx = setup()
+    for (let i = 0; i < EATS365_SID_CEILING; i++) {
+      await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': `10.${(i >> 8) & 255}.${i & 255}.1` }))
+    }
+    const before = db.current.queries.length
+    expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.250.250.250' }))).status).toBe(429)
     expect(db.current.queries.length).toBe(before)
   })
 })

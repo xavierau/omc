@@ -1,0 +1,2 @@
+# AC-3 2026-12-03T08:34:14Z python3 ~/.claude/bin/resource-lock.py heavy -- npx tsc --noEmit
+tsc exit=0

@@ -28,6 +28,14 @@ export interface Eats365Coupon {
   override_end_time?: boolean
 }
 
+/**
+ * Whether the till can apply this coupon: a POS discount code, or a whole-bill
+ * offer (review F4). Mirrors the 'unsupported' check in eats365_redeem_coupon.
+ */
+export function hasEats365Offer(coupon: Coupon): boolean {
+  return Boolean(coupon.posDiscountCode?.trim()) || offersOf(coupon).length > 0
+}
+
 export function toEats365Coupon(coupon: Coupon): Eats365Coupon {
   const storeCode = coupon.posDiscountCode?.trim() || null
   const endTime = coupon.expiresAt ? new Date(coupon.expiresAt).getTime() : null

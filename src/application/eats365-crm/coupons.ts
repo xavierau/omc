@@ -21,6 +21,7 @@ const NOT_FOUND = { message_code: Eats365Code.COUPON_NOT_EXIST, message: 'Coupon
 const CUSTOM_ERRORS = {
   expired: 'This coupon has expired.',
   inactive: 'This coupon is no longer active.',
+  unsupported: 'This coupon cannot be applied at the till.',
   token_mismatch: 'This request_token was already used for another coupon.',
 } as const
 

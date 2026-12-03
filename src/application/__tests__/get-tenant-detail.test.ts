@@ -28,11 +28,13 @@ function buildMockSupabase(counts: { members: number; receipts: number; redempti
     coupon_redemptions: { count: counts.redemptions },
   }
 
-  const mockFrom = vi.fn().mockImplementation((table: string) => ({
-    select: vi.fn().mockReturnValue({
-      eq: vi.fn().mockResolvedValue(tableResults[table] ?? { count: 0 }),
-    }),
-  }))
+  // EATS-001: the redemption count adds .is('rolled_back_at', null) after .eq; the others await .eq.
+  const isCalls: Array<[string, unknown[]]> = []
+  const mockFrom = vi.fn().mockImplementation((table: string) => {
+    const result = tableResults[table] ?? { count: 0 }
+    const is = vi.fn((...args: unknown[]) => (isCalls.push([table, args]), Promise.resolve(result)))
+    return { select: vi.fn().mockReturnValue({ eq: vi.fn(() => Object.assign(Promise.resolve(result), { is })) }) }
+  })
 
   const mockGetUserById = vi.fn()
 
@@ -40,6 +42,7 @@ function buildMockSupabase(counts: { members: number; receipts: number; redempti
     from: mockFrom,
     auth: { admin: { getUserById: mockGetUserById } },
     mockGetUserById,
+    isCalls,
   }
 }
 
@@ -92,6 +95,7 @@ describe('getTenantDetail', () => {
     expect(result!.metrics.memberCount).toBe(25)
     expect(result!.metrics.receiptCount).toBe(100)
     expect(result!.metrics.couponRedemptions).toBe(10)
+    expect(mock.isCalls).toEqual([['coupon_redemptions', ['rolled_back_at', null]]])
   })
 
   it('returns empty users array when no user-tenants exist', async () => {

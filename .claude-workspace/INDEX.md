@@ -21,6 +21,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-03-eats365-roadmap](plans/2026-12-03-eats365-roadmap.md) — Eats365 roadmap P1-P3 + owner decisions, earning settings (main)
 - [2026-12-03-eats365-crm-p1](plans/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 plan: migration, 7 routes, setup script, tunnel (main)
 - [2026-12-02-book-022-calendar-day-view-table](plans/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 plan: migration 102, tableClash, Day view layout (main)
 - [2026-12-02-book-019-seated-slot-limit](plans/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 plan: seatedAt domain rule, migration 099, SQL/TS parity (main)
@@ -125,6 +126,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-03-eats365-p1-r2](tests/evidence/2026-12-03-eats365-p1-r2/) — EATS-001 P1 r2 evidence: F1-F9 red/green, DB 21/21, dev-app local proof (dev)
 - [evidence/2026-12-03-eats365-p1](tests/evidence/2026-12-03-eats365-p1/) — EATS-001 P1 evidence: suites, mutation red, setup, tunnel e2e (dev)
 - [evidence/2026-11-20-book-009-w1](tests/evidence/2026-11-20-book-009-w1/w1-091-assert.log) — migration 091 on scratch Postgres: 7/7 constraint checks (dev)
 - [evidence/2026-11-20-book-009-w23](tests/evidence/2026-11-20-book-009-w23/) — W2/W3 harness screenshots D1–D3, A1–A2 + layout audits (dev)
@@ -145,6 +147,7 @@ no artifact files were lost._
 
 ### Artifacts
 - [2026-12-03-eats365-p1-impl](artifacts/2026-12-03-eats365-p1-impl.md) — EATS-001 P1 implementation note: mig 104, routes, tunnel (dev)
+- [2026-12-03-eats365-p1-r2-dev-handoff](artifacts/2026-12-03-eats365-p1-r2-dev-handoff.md) — EATS-001 P1 r2 dev handoff: /code-review F1-F9 (dev)
 - [2026-12-03-eats365-p1-dev-handoff](artifacts/2026-12-03-eats365-p1-dev-handoff.md) — EATS-001 P1 dev handoff (dev)
 - [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)
 - [2026-12-02-book-022-day-view-table-impl](artifacts/2026-12-02-book-022-day-view-table-impl.md) — BOOK-022 impl notes: Table, clash, Day view (dev)

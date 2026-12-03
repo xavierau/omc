@@ -1,0 +1,6 @@
+# review F5/F8 RED probe against the OLD migration-104 functions (before the r2 edit), local w4 DB 55622, 2026-12-03T07:32:12Z
+F5 void before close -> {"outcome": "unknown_target"}
+F5 close            -> {"points": 9, "balance": 9, "outcome": "closed", "transaction_id": "a19a961e-8533-49c8-a002-6976b1037b37"}
+F5 balance after void-then-close (expected 0; old code gives 9): 9
+F8 points reversed by ten $9.99 refunds of a $100 sale, p_requested=floor(9.99/10)=0 each (expected 9; old code gives): 0
+cleanup: deleted only restaurant c22d0a30-a31f-4e05-8223-2229c5c0e970 and its rows

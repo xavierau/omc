@@ -71,6 +71,20 @@ describe('AC-3: member by phone or id', () => {
   })
 })
 
+describe('review F4 (AC-3): only coupons the till can apply are listed', () => {
+  it('no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is', async () => {
+    const ctx = withMember(memberRow(), [
+      couponRow({ id: 'c-bare', discount_type: null, discount_value: null }),
+      couponRow({ id: 'c-zero', discount_type: 'fixed_amount', discount_value: 0 }),
+      couponRow({ id: 'c-blank-code', discount_type: null, discount_value: null, pos_discount_code: '  ' }),
+      couponRow({ id: 'c-code', discount_type: null, discount_value: null, pos_discount_code: 'ref_id' }),
+      couponRow({ id: 'c-pct', discount_type: 'percentage', discount_value: 15 }),
+    ])
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.member.coupon_list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['c-code', 'c-pct'])
+  })
+})
+
 describe('AC-4 + R3: not found, or another restaurant -> 1000', () => {
   it('no member in this restaurant (the query is scoped to it) -> 1000', async () => {
     const ctx = withMember(null)

@@ -1,5 +1,5 @@
 // EATS-001 spec AC-8..AC-10: close / void / refund call the migration-104 RPCs
-// with floor(final_price / 10) points and the integration's scope (R3); no
+// with POINTS_PER_DOLLAR and the integration's scope (R3); no
 // WhatsApp or other send (R4); bad totals change nothing (R8); events (R11).
 // The cap and idempotency inside the RPCs (R9) are proven on real Postgres in
 // src/application/eats365-crm/__tests__/eats365-crm.db.test.ts.
@@ -43,12 +43,12 @@ beforeEach(() => vi.mocked(emitEvent).mockClear())
 
 describe('AC-8: close', () => {
   it('member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4)', async () => {
-    const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 25, balance: 145 } })
+    const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 25, reversed_points: 0, balance: 145 } })
     const res = await close(post(CLOSE, authed(ctx)))
     expect(await res.json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_close_transaction')).toEqual({
       p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_member_id: MEMBER_ID,
-      p_reference_id: ORDER_REF, p_amount: 250, p_points: 25, p_payload: CLOSE,
+      p_reference_id: ORDER_REF, p_amount: 250, p_points_per_dollar: 10, p_payload: CLOSE,
     })
     const member = db.current.queries.find((q) => q.table === 'members')!
     expect(filtersOf(member)).toEqual(expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `eq:id=${MEMBER_ID}`, 'eq:status=active']))
@@ -69,10 +69,21 @@ describe('AC-8: close', () => {
     ['no member_id', { order: CLOSE.order }],
     ['unknown member (or another restaurant)', CLOSE],
   ])('%s -> recorded with 0 points, answers 0', async (_n, body) => {
-    const ctx = script(null, { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, balance: null } })
+    const ctx = script(null, { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: null } })
     expect(await (await close(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
-    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: null, p_points: 0 })
+    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: null, p_points_per_dollar: 10 })
     expect(emitEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe('review F5: a close that applies an earlier void or refund', () => {
+  it('emits the award and a pos_refund event for the points taken back at the close', async () => {
+    const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 25, reversed_points: 25, balance: 120 } })
+    expect(await (await close(post(CLOSE, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(vi.mocked(emitEvent).mock.calls.map(([e]) => e.type)).toEqual(['pos_transaction', 'points', 'pos_refund'])
+    expect(vi.mocked(emitEvent).mock.calls[2][0]).toMatchObject({
+      memberId: MEMBER_ID, dataJson: { points_deducted: 25, reason: 'pending_reversal', transaction_id: TX, balance_after: 120 },
+    })
   })
 })
 
@@ -82,25 +93,25 @@ describe('AC-9: void', () => {
     expect(await (await voidTx(post({ member_id: MEMBER_ID, reference_id: ORDER_REF }, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_reverse_points')).toEqual({
       p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_type: 'void', p_external_id: `void:${ORDER_REF}`,
-      p_target_id: ORDER_REF, p_requested: 0, p_amount: null, p_payload: { member_id: MEMBER_ID, reference_id: ORDER_REF },
+      p_target_id: ORDER_REF, p_amount: null, p_points_per_dollar: 10, p_payload: { member_id: MEMBER_ID, reference_id: ORDER_REF },
     })
     expect(emitEvent).toHaveBeenCalledWith(expect.objectContaining({ type: 'pos_refund', memberId: MEMBER_ID, dataJson: expect.objectContaining({ points_deducted: 25, reason: 'void' }) }))
   })
 
-  it.each(['unknown_target', 'duplicate'])('%s -> 0, no event', async (outcome) => {
-    const ctx = script(null, { eats365_reverse_points: { outcome } })
+  it.each(['pending', 'duplicate'])('%s -> 0, no event', async (outcome) => {
+    const ctx = script(null, { eats365_reverse_points: { outcome, ...(outcome === 'pending' ? { transaction_id: TX } : {}) } })
     expect(await (await voidTx(post({ reference_id: ORDER_REF }, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(emitEvent).not.toHaveBeenCalled()
   })
 })
 
 describe('AC-10: refund', () => {
-  it('asks for floor(final_price / 10) against the target, keyed by the refund reference', async () => {
+  it('sends the refund total and POINTS_PER_DOLLAR (the RPC sums refunds, review F8), keyed by the refund reference', async () => {
     const ctx = script(null, { eats365_reverse_points: { outcome: 'reversed', transaction_id: TX, member_id: MEMBER_ID, points: 8, balance: 0 } })
     const body = { member_id: MEMBER_ID, order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 89.5 } }
     expect(await (await refund(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_reverse_points')).toMatchObject({
-      p_type: 'refund', p_external_id: 'r-1', p_target_id: ORDER_REF, p_requested: 8, p_amount: 89.5, p_restaurant_id: REST_A,
+      p_type: 'refund', p_external_id: 'r-1', p_target_id: ORDER_REF, p_amount: 89.5, p_points_per_dollar: 10, p_restaurant_id: REST_A,
     })
   })
 })

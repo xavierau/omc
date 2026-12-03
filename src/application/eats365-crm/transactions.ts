@@ -2,14 +2,16 @@ import { closePosTransaction, reversePosPoints } from '@/infrastructure/supabase
 import { findActivePosMember } from '@/infrastructure/supabase/repositories/eats365-member-repository'
 import { updateMemberLastVisit } from '@/infrastructure/supabase/repositories/member-repository'
 import { emitEvent } from '@/application/emit-event'
-import { pointsForFinalPrice } from '@/domain/eats365/points'
+import { POINTS_PER_DOLLAR } from '@/lib/constants'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { TransactionCloseRequest, TransactionRefundRequest, TransactionVoidRequest } from './contract'
 import { isOurId } from './ids'
 
 // EATS-001 spec AC-8..AC-10, threat R4 R8 R9 R11: points from the bill. Each
 // answer is message_code 0 (the contract has no other); duplicates change
-// nothing. No WhatsApp or other send happens here (R4).
+// nothing. No WhatsApp or other send happens here (R4). The RPCs turn amounts
+// into points with POINTS_PER_DOLLAR, so refunds can be summed per order
+// (review F8) and a void/refund that came before its close applied by it (F5).
 
 export type TransactionResponse = { message_code: 0 }
 const OK: TransactionResponse = { message_code: 0 }
@@ -26,7 +28,7 @@ export async function closeEats365Transaction(
   const { reference_id, final_price } = req.order
   const out = await closePosTransaction(scopeOf(integration), {
     memberId: member?.id ?? null, referenceId: reference_id, amount: final_price,
-    points: member ? pointsForFinalPrice(final_price) : 0, payload: req,
+    pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   if (out.outcome !== 'closed' || !member || out.points <= 0) return OK
   await updateMemberLastVisit(member.id)
@@ -39,6 +41,15 @@ export async function closeEats365Transaction(
     restaurantId, memberId: member.id, type: 'points', source: 'eats365',
     dataJson: { amount: out.points, reason: 'pos_sale', transaction_id: out.transaction_id, source: 'eats365', balance_after: out.balance },
   })
+  if (out.reversed_points > 0) {
+    await emitEvent({
+      restaurantId, memberId: member.id, type: 'pos_refund', source: 'eats365',
+      dataJson: {
+        transaction_id: out.transaction_id, points_deducted: out.reversed_points, reason: 'pending_reversal',
+        source: 'eats365', balance_after: out.balance,
+      },
+    })
+  }
   return OK
 }
 
@@ -48,7 +59,7 @@ export async function voidEats365Transaction(
 ): Promise<TransactionResponse> {
   const out = await reversePosPoints(scopeOf(integration), {
     type: 'void', externalId: `void:${req.reference_id}`, targetId: req.reference_id,
-    requestedPoints: 0, amount: null, payload: req,
+    amount: null, pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   await logReversal(integration, out, 'void')
   return OK
@@ -61,7 +72,7 @@ export async function refundEats365Transaction(
   const { reference_id, target_reference_id, final_price } = req.order
   const out = await reversePosPoints(scopeOf(integration), {
     type: 'refund', externalId: reference_id, targetId: target_reference_id,
-    requestedPoints: pointsForFinalPrice(final_price), amount: final_price, payload: req,
+    amount: final_price, pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   await logReversal(integration, out, 'refund')
   return OK

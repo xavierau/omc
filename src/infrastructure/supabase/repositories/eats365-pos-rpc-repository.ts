@@ -12,17 +12,18 @@ export interface PosScope {
 export type RedeemOutcome =
   | { outcome: 'redeemed'; reference_id: string; coupon_code: string; coupon_type: string }
   | { outcome: 'replay'; reference_id: string }
-  | { outcome: 'not_found' | 'inactive' | 'expired' | 'used' | 'token_mismatch' }
+  | { outcome: 'not_found' | 'inactive' | 'expired' | 'unsupported' | 'used' | 'token_mismatch' }
 
 export type RollbackOutcome = 'rolled_back' | 'already_rolled_back' | 'not_found'
 
 export type CloseOutcome =
-  | { outcome: 'closed'; transaction_id: string; points: number; balance: number | null }
+  | { outcome: 'closed'; transaction_id: string; points: number; reversed_points: number; balance: number | null }
   | { outcome: 'duplicate' }
 
 export type ReverseOutcome =
   | { outcome: 'reversed'; transaction_id: string; member_id: string | null; points: number; balance: number | null }
-  | { outcome: 'duplicate' | 'unknown_target' }
+  | { outcome: 'pending'; transaction_id: string }
+  | { outcome: 'duplicate' }
 
 async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await createServerSupabaseClient().rpc(name, args)
@@ -48,11 +49,12 @@ export function rollbackCouponForPos(scope: PosScope, referenceId: string): Prom
 
 export function closePosTransaction(
   scope: PosScope,
-  input: { memberId: string | null; referenceId: string; amount: number; points: number; payload: unknown }
+  input: { memberId: string | null; referenceId: string; amount: number; pointsPerDollar: number; payload: unknown }
 ): Promise<CloseOutcome> {
   return rpc('eats365_close_transaction', {
     p_integration_id: scope.integrationId, p_restaurant_id: scope.restaurantId, p_member_id: input.memberId,
-    p_reference_id: input.referenceId, p_amount: input.amount, p_points: input.points, p_payload: input.payload,
+    p_reference_id: input.referenceId, p_amount: input.amount, p_points_per_dollar: input.pointsPerDollar,
+    p_payload: input.payload,
   })
 }
 
@@ -60,12 +62,12 @@ export function reversePosPoints(
   scope: PosScope,
   input: {
     type: 'void' | 'refund'; externalId: string; targetId: string
-    requestedPoints: number; amount: number | null; payload: unknown
+    amount: number | null; pointsPerDollar: number; payload: unknown
   }
 ): Promise<ReverseOutcome> {
   return rpc('eats365_reverse_points', {
     p_integration_id: scope.integrationId, p_restaurant_id: scope.restaurantId, p_type: input.type,
-    p_external_id: input.externalId, p_target_id: input.targetId, p_requested: input.requestedPoints,
-    p_amount: input.amount, p_payload: input.payload,
+    p_external_id: input.externalId, p_target_id: input.targetId, p_amount: input.amount,
+    p_points_per_dollar: input.pointsPerDollar, p_payload: input.payload,
   })
 }

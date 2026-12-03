@@ -12,9 +12,12 @@ function createChainable(overrides: Record<string, unknown> = {}) {
   chain.gte = vi.fn().mockResolvedValue({ data: [], count: 0, ...overrides })
   // BOOK-008 r1 F4: recentEvents filters out the relink audit row before ordering.
   chain.neq = vi.fn().mockReturnValue({ order: chain.order })
+  // EATS-001: the redemption count skips POS redemptions that were rolled back.
+  chain.is = vi.fn().mockResolvedValue({ data: [], count: 0, ...overrides })
   chain.eq = vi.fn().mockImplementation(() => ({
     eq: chain.eq,
     gte: chain.gte,
+    is: chain.is,
     neq: chain.neq,
     order: chain.order,
     ...({ data: [], count: 0, ...overrides }),
@@ -86,6 +89,7 @@ describe('getDashboardOverview', () => {
     expect(result.totalPointsIssued).toBe(150)
     expect(result.activeCampaigns).toBe(3)
     expect(result.redemptionRate).toBe(40)
+    expect(coupon_redemptions.is).toHaveBeenCalledWith('rolled_back_at', null)
     expect(result.recentEvents).toHaveLength(1)
     expect(result.recentEvents[0].memberName).toBe('Alice')
     expect(result.recentEvents[0].type).toBe('receipt')

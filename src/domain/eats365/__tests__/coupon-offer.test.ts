@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import fc from 'fast-check'
 import { toEats365Coupon } from '../coupon-offer'
-import { pointsForFinalPrice, MAX_FINAL_PRICE } from '../points'
 import type { Coupon } from '@/domain/entities/coupon'
 
 function coupon(over: Partial<Coupon> = {}): Coupon {
@@ -52,22 +50,5 @@ describe('toEats365Coupon (spec AC-3, coupon rows I-IV + IX)', () => {
       is_delivery_supported: true, is_verification_code_supported: false,
     })
     expect(out.name.default).toBe('Coupon ABC123')
-  })
-})
-
-describe('pointsForFinalPrice (spec AC-8, R8)', () => {
-  it('floor(final_price / 10)', () => {
-    expect(pointsForFinalPrice(250)).toBe(25)
-    expect(pointsForFinalPrice(259.9)).toBe(25)
-    expect(pointsForFinalPrice(9.99)).toBe(0)
-  })
-
-  it('never negative and never more than the price allows', () => {
-    fc.assert(fc.property(fc.double({ min: -1e6, max: MAX_FINAL_PRICE, noNaN: true }), (p) => {
-      const pts = pointsForFinalPrice(p)
-      return Number.isInteger(pts) && pts >= 0 && pts <= Math.max(0, p / 10)
-    }))
-    expect(pointsForFinalPrice(Number.NaN)).toBe(0)
-    expect(pointsForFinalPrice(Number.POSITIVE_INFINITY)).toBe(0)
   })
 })

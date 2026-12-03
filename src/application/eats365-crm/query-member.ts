@@ -8,7 +8,7 @@ import {
 import { parseE164Phone } from '@/infrastructure/phone/e164-parser'
 import { E164Phone } from '@/domain/value-objects/e164-phone'
 import { isCouponRedeemable, isSharedCoupon } from '@/domain/entities/coupon'
-import { toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
+import { hasEats365Offer, toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
 import { Eats365Code } from '@/domain/eats365/message-codes'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { MemberQueryRequest } from './contract'
@@ -53,7 +53,8 @@ function toLookup(req: MemberQueryRequest): PosMemberLookup | null {
 }
 
 async function redeemableCoupons(restaurantId: string, memberId: string): Promise<Eats365Coupon[]> {
-  const coupons = (await listActiveMemberCoupons(restaurantId, memberId)).filter(isCouponRedeemable)
+  const coupons = (await listActiveMemberCoupons(restaurantId, memberId))
+    .filter((c) => isCouponRedeemable(c) && hasEats365Offer(c))
   const shared = coupons.filter(isSharedCoupon).map((c) => c.id)
   const used = await findLiveRedemptionCouponIds(memberId, shared)
   return coupons.filter((c) => !used.has(c.id)).map(toEats365Coupon)
