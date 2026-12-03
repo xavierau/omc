@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-03-eats365-crm-p1](specs/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 PRD: Eats365 POS calls our CRM endpoints (main)
 - [2026-12-02-book-022-calendar-day-view-table](specs/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 PRD: calendar Day view + staff-only Table (main)
 - [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
 - [2026-12-02-book-020-special-date-overrides](specs/2026-12-02-book-020-special-date-overrides.md) — BOOK-020 PRD: special dates with their own booking settings (main)
@@ -20,6 +21,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-03-eats365-crm-p1](plans/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 plan: migration, 7 routes, setup script, tunnel (main)
 - [2026-12-02-book-022-calendar-day-view-table](plans/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 plan: migration 102, tableClash, Day view layout (main)
 - [2026-12-02-book-019-seated-slot-limit](plans/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 plan: seatedAt domain rule, migration 099, SQL/TS parity (main)
 - [2026-11-29-book-017-refunded-another-way](plans/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 plan: refunded_elsewhere status, failure reason, mig 098 (main)
@@ -42,6 +44,7 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-03-eats365-crm-p1](threats/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 threat model: R1-R13, CONDITIONAL (main)
 - [2026-12-02-book-016-link-existing-stripe](threats/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016 addendum: APPROVED, R71–R75 (main)
 - [2026-11-29-book-017-refunded-another-way](threats/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 addendum: APPROVED, R67–R70 (main)
 - [2026-11-27-book-014-booking-deposits](threats/2026-11-27-book-014-booking-deposits.md) — BOOK-014: CONDITIONAL, R47–R66 (main)
@@ -122,6 +125,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-03-eats365-p1](tests/evidence/2026-12-03-eats365-p1/) — EATS-001 P1 evidence: suites, mutation red, setup, tunnel e2e (dev)
 - [evidence/2026-11-20-book-009-w1](tests/evidence/2026-11-20-book-009-w1/w1-091-assert.log) — migration 091 on scratch Postgres: 7/7 constraint checks (dev)
 - [evidence/2026-11-20-book-009-w23](tests/evidence/2026-11-20-book-009-w23/) — W2/W3 harness screenshots D1–D3, A1–A2 + layout audits (dev)
 - [evidence/2026-11-20-book-009-w4](tests/evidence/2026-11-20-book-009-w4/w4-routes.log) — PAP availability + refused POST route-level log (dev)
@@ -140,6 +144,8 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-03-eats365-p1-impl](artifacts/2026-12-03-eats365-p1-impl.md) — EATS-001 P1 implementation note: mig 104, routes, tunnel (dev)
+- [2026-12-03-eats365-p1-dev-handoff](artifacts/2026-12-03-eats365-p1-dev-handoff.md) — EATS-001 P1 dev handoff (dev)
 - [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)
 - [2026-12-02-book-022-day-view-table-impl](artifacts/2026-12-02-book-022-day-view-table-impl.md) — BOOK-022 impl notes: Table, clash, Day view (dev)
 - [evidence/2026-12-02-book-022/walk-log](artifacts/evidence/2026-12-02-book-022/walk-log.md) — BOOK-022 local walk: zh/en at 1280/390, 300 blocks ~115 ms (dev)

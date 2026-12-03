@@ -17,6 +17,8 @@ export interface Coupon {
   description: string | null
   campaignId: string | null
   createdAt: string
+  /** EATS-001: a POS-defined discount the Eats365 POS applies (coupon row IX). */
+  posDiscountCode?: string | null
 }
 
 export function isSharedCoupon(coupon: Coupon): boolean {

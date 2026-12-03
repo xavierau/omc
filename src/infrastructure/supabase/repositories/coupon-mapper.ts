@@ -20,6 +20,7 @@ export function mapRowToCoupon(row: Record<string, unknown>): Coupon {
     description: (row.description as string) ?? null,
     campaignId: (row.campaign_id as string) ?? null,
     createdAt: row.created_at as string,
+    posDiscountCode: (row.pos_discount_code as string | null | undefined) ?? undefined,
   }
 }
 

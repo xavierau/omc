@@ -1,0 +1,118 @@
+// EATS-001 spec AC-2..AC-4, threat R3 (restaurant scoping in the query) and
+// R5 (allow-listed member fields only), R8 (bad body -> 400, no write).
+import { describe, it, expect, vi } from 'vitest'
+
+vi.mock('@/infrastructure/supabase/client', async () => {
+  const f = await import('./fixture')
+  return { createServerSupabaseClient: () => f.db.current.client }
+})
+vi.mock('@/application/emit-event', () => ({ emitEvent: vi.fn().mockResolvedValue('evt-1') }))
+
+import { filtersOf } from '@/test-utils/recording-supabase'
+import { POST } from '../member/query/route'
+import { setup, post, authed, writes, memberRow, couponRow, db, REST_A, MEMBER_ID, PHONE } from './fixture'
+
+const future = new Date(Date.now() + 86_400_000).toISOString()
+const past = new Date(Date.now() - 86_400_000).toISOString()
+
+function withMember(member: unknown, coupons: unknown[] = [], liveRedemptions: unknown[] = []) {
+  return setup((q) => {
+    if (q.table === 'members') return { data: member }
+    if (q.table === 'coupons') return { data: coupons }
+    if (q.table === 'coupon_redemptions') return { data: liveRedemptions }
+    return undefined
+  })
+}
+
+const membersQuery = () => db.current.queries.find((q) => q.table === 'members')!
+
+describe('AC-3: member by phone or id', () => {
+  it('phone with country code -> 0 with the member, points and redeemable coupons', async () => {
+    const ctx = withMember(memberRow(), [
+      couponRow({ id: 'c-10', discount_type: 'percentage', discount_value: 10, expires_at: future }),
+      couponRow({ id: 'c-20', discount_type: 'fixed_amount', discount_value: 20 }),
+      couponRow({ id: 'c-ix', discount_type: null, discount_value: null, pos_discount_code: 'ref_id' }),
+      couponRow({ id: 'c-old', expires_at: past }),
+      couponRow({ id: 'c-used', status: 'redeemed' }),
+      couponRow({ id: 'c-max', max_uses: 1, current_uses: 1 }),
+    ])
+    const res = await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.message_code).toBe(0)
+    expect(body.metadata).toEqual({})
+    expect(body.member).toMatchObject({
+      member_id: MEMBER_ID, phone_number: PHONE, first_name: 'Test Diner', last_name: '',
+      point_balance: 120, accumulated_points: 120,
+    })
+    const list = body.member.coupon_list
+    expect(list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['c-10', 'c-20', 'c-ix'])
+    expect(list[0]).toMatchObject({ offer_list: [{ offer_type: 1, discount_percentage: 10 }], has_end_time: true, end_time: Date.parse(future) })
+    expect(list[1].offer_list).toEqual([{ offer_type: 2, discount_amount: 20 }])
+    expect(list[2]).toMatchObject({ is_referring_store_defined_discount: true, discount_code: 'ref_id' })
+    expect(filtersOf(membersQuery())).toEqual(
+      expect.arrayContaining([`eq:restaurant_id=${REST_A}`, 'eq:status=active', `in:phone=${[PHONE, PHONE.slice(1)]}`])
+    )
+  })
+
+  it('member_id -> looked up by (restaurant_id, id)', async () => {
+    const ctx = withMember(memberRow())
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.message_code).toBe(0)
+    expect(filtersOf(membersQuery())).toEqual(expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `eq:id=${MEMBER_ID}`]))
+  })
+
+  it('a shared coupon this member already used is not listed; one rolled back is', async () => {
+    const ctx = withMember(memberRow(), [couponRow({ id: 's-used', type: 'shared' }), couponRow({ id: 's-free', type: 'shared' })], [{ coupon_id: 's-used' }])
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.member.coupon_list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['s-free'])
+    const red = db.current.queries.find((q) => q.table === 'coupon_redemptions')!
+    expect(filtersOf(red)).toEqual(expect.arrayContaining([`eq:member_id=${MEMBER_ID}`, 'is:rolled_back_at=null']))
+  })
+})
+
+describe('AC-4 + R3: not found, or another restaurant -> 1000', () => {
+  it('no member in this restaurant (the query is scoped to it) -> 1000', async () => {
+    const ctx = withMember(null)
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier: '+85261230000' }, authed(ctx)))).json()
+    expect(body).toEqual({ message_code: 1000, message: 'Member is not found' })
+    expect(filtersOf(membersQuery())).toContain(`eq:restaurant_id=${REST_A}`)
+  })
+
+  it('a phone that is not a phone, or a member_id that is not ours -> 1000 without a query', async () => {
+    const ctx = withMember(memberRow())
+    for (const body of [
+      { identifier_type: 'phone_number', identifier: 'abc' },
+      { identifier_type: 'member_id', identifier: 'M-123' },
+    ]) {
+      expect((await (await POST(post(body, authed(ctx)))).json()).message_code).toBe(1000)
+    }
+    expect(db.current.queries.filter((q) => q.table === 'members')).toEqual([])
+  })
+})
+
+describe('R5: only the allow-listed member fields', () => {
+  it('member keys are exactly the allow-list; no dob, gender, email, remarks, credit', async () => {
+    const ctx = withMember({ ...memberRow(), email: 'x@example.test', date_of_birth: '1990-01-01', gender: 'F', preferred_language: 'en' })
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(Object.keys(body).sort()).toEqual(['member', 'message_code', 'metadata'])
+    expect(Object.keys(body.member).sort()).toEqual([
+      'accumulated_points', 'coupon_list', 'first_name', 'last_name', 'member_id', 'phone_number', 'point_balance',
+    ])
+  })
+})
+
+describe('R8: a malformed body -> HTTP 400, nothing read or written', () => {
+  it.each([
+    ['not JSON', '{nope'],
+    ['bad identifier_type', { identifier_type: 'email', identifier: 'a@b.c' }],
+    ['missing identifier', { identifier_type: 'phone_number' }],
+    ['over 64 KB', { identifier_type: 'member_id', identifier: MEMBER_ID, pad: 'x'.repeat(70_000) }],
+  ])('%s', async (_n, body) => {
+    const ctx = withMember(memberRow())
+    const res = await POST(post(body, authed(ctx)))
+    expect(res.status).toBe(400)
+    expect(db.current.queries.filter((q) => q.table !== 'pos_integrations')).toEqual([])
+    expect(writes()).toEqual([])
+  })
+})

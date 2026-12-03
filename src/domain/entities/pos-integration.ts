@@ -1,6 +1,6 @@
 import type { PosFieldMapping } from '../value-objects/pos-field-mapping'
 
-export type PosProvider = 'generic' | 'ichef' | 'square'
+export type PosProvider = 'generic' | 'ichef' | 'square' | 'eats365'
 
 export interface PosIntegration {
   id: string
