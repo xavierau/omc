@@ -43,11 +43,12 @@ import type { AgentBookingSettingsDeps, AgentOpenApiDeps } from './agent-booking
 import type { BookingCapacityDeps } from './booking-capacity'
 import type { AgentBookingRoomDeps } from './agent-booking-full-reply'
 import { recordDecisionMessage } from '@/infrastructure/supabase/repositories/booking-request-repository'
-import { checkinStore, staffBookingStore } from '@/infrastructure/supabase/repositories/staff-booking-repository'
+import { bookingTableStore, checkinStore, staffBookingStore } from '@/infrastructure/supabase/repositories/staff-booking-repository'
 import { parseE164Phone } from '@/infrastructure/phone/e164-parser'
 import { isPhoneNormalizeError } from '@/domain/ports/phone-normalizer'
 import type { StaffBookingDeps } from './staff-booking-shared'
 import type { BookingCheckInDeps } from './booking-check-in'
+import type { SetBookingTableDeps } from './set-booking-table'
 import { depositChannelPorts, depositDecisionDeps, startDepositDeps } from '@/application/payments/payment-deps'
 import { bookingDepositStore } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { agentDepositPromoter } from '@/infrastructure/supabase/repositories/agent-booking-repository'
@@ -113,6 +114,11 @@ export function staffBookingDeps(): StaffBookingDeps {
 /** BOOK-013 S7: the Today view, Arrived / Undo. */
 export function bookingCheckInDeps(): BookingCheckInDeps {
   return { store: checkinStore, settings: bookingSettingsReader, now }
+}
+
+/** BOOK-022: the staff-only Table and its clash check. */
+export function setBookingTableDeps(): SetBookingTableDeps {
+  return { store: bookingTableStore, settings: bookingSettingsReader }
 }
 
 export function submitBookingDeps(): SubmitBookingDeps {

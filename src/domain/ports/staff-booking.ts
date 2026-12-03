@@ -9,6 +9,7 @@ import type { BookingRequest } from '@/domain/entities/booking-request'
 import type { BookingDeposit, NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { StaffBookingInput } from '@/domain/services/staff-booking-input'
 import type { Money } from '@/domain/value-objects/money'
+import type { TableBooking } from '@/domain/services/booking-table'
 
 export interface StaffCreateArgs {
   restaurantId: string
@@ -78,4 +79,17 @@ export interface CheckinStore {
   find(id: string, restaurantId: string): Promise<BookingRequest | null>
   checkIn(args: CheckInArgs): Promise<BookingRequest | null>
   undoCheckIn(args: { id: string; restaurantId: string; actorUserId: string }): Promise<BookingRequest | null>
+}
+
+/**
+ * BOOK-022 (spec AC-1, AC-3): the staff-only Table. Scoped by the session's
+ * restaurant inside each query (R2); the write is one conditional UPDATE of
+ * `table_label` only (no event row, no message: spec Not handled).
+ */
+export interface BookingTableStore {
+  find(id: string, restaurantId: string): Promise<BookingRequest | null>
+  /** The date's counted bookings (pending, confirmed, awaiting_deposit) that have a table. */
+  listTablesOn(restaurantId: string, date: string): Promise<TableBooking[]>
+  /** Null when no staff-visible booking of this restaurant has this id. */
+  setTable(args: { id: string; restaurantId: string; table: string | null }): Promise<BookingRequest | null>
 }

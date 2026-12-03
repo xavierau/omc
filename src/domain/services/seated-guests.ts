@@ -35,14 +35,34 @@ export function seatedAt(day: DayGuests, at: number, tableMinutes: number): numb
 export function slotLoad(day: DayGuests, time: string, tableMinutes: number | null): number {
   if (tableMinutes === null) return day[time] ?? 0
   const ix = indexOf(day)
-  const start = toMinutes(time)
-  const end = Math.min(start + tableMinutes, DAY_END_MINUTES)
+  const { start, end } = stayOf(time, tableMinutes)
   let peak = seatedIn(ix, start, tableMinutes)
   for (let i = firstAfter(ix.starts, start); i < ix.starts.length && ix.starts[i] < end; i++) {
     peak = Math.max(peak, seatedIn(ix, ix.starts[i], tableMinutes))
   }
   return peak
 }
+
+/** A booking's stay in minutes of its date, [start, end). */
+export interface Stay {
+  start: number
+  end: number
+}
+
+/**
+ * BOOK-022: the stay of a booking at `time`: [t, t + d) with dining time `d`, capped at 24:00 (nothing
+ * carries to the next date); with 不限 (`d` null) the one slot it was booked in, [t, t + slotMinutes).
+ * The one owner of "stay" for the seated count, the table clash and the Day view's blocks.
+ */
+export function stayOf(time: string, tableMinutes: number, slotMinutes?: number): Stay
+export function stayOf(time: string, tableMinutes: number | null, slotMinutes: number): Stay
+export function stayOf(time: string, tableMinutes: number | null, slotMinutes = 0): Stay {
+  const start = toMinutes(time)
+  return { start, end: Math.min(start + (tableMinutes ?? slotMinutes), DAY_END_MINUTES) }
+}
+
+/** Two stays share at least one minute. */
+export const staysOverlap = (a: Stay, b: Stay): boolean => a.start < b.end && b.start < a.end
 
 /** A date's booking starts in minutes, ascending, with running guest totals (`prefix[i]` = guests of starts[0..i-1]). */
 interface DayIndex {

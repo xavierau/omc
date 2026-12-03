@@ -116,6 +116,45 @@ export async function requestCheckIn(id: string, move: 'arrive' | 'undo'): Promi
   }
 }
 
+/** BOOK-022 (spec AC-3): what the clash warning names. */
+export interface TableClash {
+  id: string
+  time: string
+  name: string | null
+  partySize: number
+  table: string
+}
+
+export type TableSaveOutcome =
+  | { kind: 'saved'; booking: BookingItem }
+  | { kind: 'clash'; clashes: TableClash[] }
+  | { kind: 'too_long' }
+  | { kind: 'booking_off' }
+  | { kind: 'not_found' }
+  | { kind: 'error' }
+
+/** BOOK-022: how PATCH …/table answers maps to the Table control (spec UI Feedback States). */
+export function tableSaveOutcome(status: number, body: unknown): TableSaveOutcome {
+  const b = (body && typeof body === 'object' ? body : {}) as { saved?: boolean; booking?: BookingItem; error?: string; clashes?: unknown; fields?: { table?: string } }
+  if (status === 200 && b.saved === true && b.booking) return { kind: 'saved', booking: b.booking }
+  // A clash is a warning (200, nothing saved), so the browser logs no failed request.
+  if (status === 200 && b.saved === false && Array.isArray(b.clashes)) return { kind: 'clash', clashes: b.clashes as TableClash[] }
+  if (status === 409 && b.error === 'booking_off') return { kind: 'booking_off' }
+  if (status === 400 && b.fields?.table === 'too_long') return { kind: 'too_long' }
+  if (status === 404) return { kind: 'not_found' }
+  return { kind: 'error' }
+}
+
+/** BOOK-022: set, change or clear the table ('' clears); `confirmClash` = Save anyway. Never messages the guest. */
+export async function saveBookingTable(id: string, table: string, confirmClash = false): Promise<TableSaveOutcome> {
+  try {
+    const { status, json } = await call(`${BASE}/${encodeURIComponent(id)}/table`, 'PATCH', { table, ...(confirmClash ? { confirmClash: true } : {}) })
+    return tableSaveOutcome(status, json)
+  } catch {
+    return { kind: 'error' }
+  }
+}
+
 export interface TodayPayload {
   date: string
   bookings: BookingItem[]

@@ -11,7 +11,10 @@ import type { BookingRequest } from '@/domain/entities/booking-request'
 import type { NewDepositHold } from '@/domain/entities/booking-deposit'
 import type { Money } from '@/domain/value-objects/money'
 import type { FakeDepositLedger } from './fake-booking-deposit'
+import { isStaffVisible } from '@/domain/entities/booking-request'
+import { isCounted, type TableBooking } from '@/domain/services/booking-table'
 import type {
+  BookingTableStore,
   CheckInArgs,
   CheckinStore,
   StaffBookingStore,
@@ -68,7 +71,7 @@ export interface FakeWaiver {
   amount: Money
 }
 
-export class FakeStaffBookings implements StaffBookingStore, CheckinStore {
+export class FakeStaffBookings implements StaffBookingStore, CheckinStore, BookingTableStore {
   readonly rows: StaffRow[] = []
   readonly events: StaffEvent[] = []
   /** Every write the fake took, for "nothing written" assertions. */
@@ -108,6 +111,22 @@ export class FakeStaffBookings implements StaffBookingStore, CheckinStore {
   async find(id: string, restaurantId: string) {
     const row = this.mine(id, restaurantId)
     return row && row.status !== 'unverified' ? this.view(row) : null
+  }
+
+  /** BOOK-022 (102): counted bookings of the date with a table (restaurant in the WHERE). */
+  async listTablesOn(restaurantId: string, date: string): Promise<TableBooking[]> {
+    return this.rows
+      .filter((r) => r.restaurantId === restaurantId && r.bookingDate === date && isCounted(r.status) && r.tableLabel)
+      .map((r) => ({ id: r.id, bookingDate: r.bookingDate, bookingTime: r.bookingTime, status: r.status, name: r.name, partySize: r.partySize, tableLabel: r.tableLabel ?? null, replacesBookingId: r.replacesBookingId ?? null }))
+  }
+
+  /** BOOK-022: UPDATE table_label only, on a staff-visible row of this restaurant; no event (spec: no history). */
+  async setTable(args: { id: string; restaurantId: string; table: string | null }) {
+    const row = this.mine(args.id, args.restaurantId)
+    if (!row || !isStaffVisible(row)) return null
+    this.writes.push('table')
+    apply(row, { tableLabel: args.table })
+    return this.view(row)
   }
 
   async create(args: StaffCreateArgs) {

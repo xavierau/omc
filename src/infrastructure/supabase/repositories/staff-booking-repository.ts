@@ -9,6 +9,7 @@
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
 import { STAFF_HIDDEN_STATUS_FILTER, STAFF_HOLD_FILTER, staffStatusFilter, type BookingRequest } from '@/domain/entities/booking-request'
 import type {
+  BookingTableStore,
   CheckInArgs,
   CheckinStore,
   StaffBookingStore,
@@ -19,6 +20,7 @@ import type {
 import type { BookingDeposit, NewDepositHold } from '@/domain/entities/booking-deposit'
 import { STAFF_COLUMNS, toBookingRequest, withChangeSlots } from './booking-request-repository'
 import { depositInsertRow, toBookingDeposit } from './booking-deposit-repository'
+import { COUNTED_STATUSES, type TableBooking } from '@/domain/services/booking-table'
 
 type Row = Parameters<typeof toBookingRequest>[0]
 
@@ -195,3 +197,47 @@ async function undoCheckIn(args: { id: string; restaurantId: string; actorUserId
 }
 
 export const checkinStore: CheckinStore = { listForDate, find: findStaffBooking, checkIn, undoCheckIn }
+
+interface TableRow {
+  id: string
+  booking_date: string
+  booking_time: string
+  status: BookingRequest['status']
+  name: string | null
+  party_size: number
+  table_label: string | null
+  replaces_booking_id: string | null
+}
+
+/** BOOK-022 (AC-3): the date's counted bookings with a table, for the clash check. */
+async function listTablesOn(restaurantId: string, date: string): Promise<TableBooking[]> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('booking_requests')
+    .select('id, booking_date, booking_time, status, name, party_size, table_label, replaces_booking_id')
+    .eq('restaurant_id', restaurantId)
+    .eq('booking_date', date)
+    .in('status', [...COUNTED_STATUSES])
+    .not('table_label', 'is', null)
+  if (error) throw new Error(`listTablesOn: ${error.message}`)
+  return ((data ?? []) as TableRow[]).map((r) => ({
+    id: r.id, bookingDate: r.booking_date, bookingTime: r.booking_time.slice(0, 5), status: r.status,
+    name: r.name, partySize: r.party_size, tableLabel: r.table_label, replacesBookingId: r.replaces_booking_id,
+  }))
+}
+
+/** BOOK-022 (AC-1): one conditional UPDATE of the table, on a booking staff can see (R2: restaurant in the WHERE). */
+async function setTable(args: { id: string; restaurantId: string; table: string | null }): Promise<BookingRequest | null> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('booking_requests')
+    .update({ table_label: args.table })
+    .eq('id', args.id)
+    .eq('restaurant_id', args.restaurantId)
+    .not('status', 'in', STAFF_HIDDEN_STATUS_FILTER)
+    .or(STAFF_HOLD_FILTER)
+    .select(STAFF_COLUMNS)
+  if (error) throw new Error(`setBookingTable: ${error.message}`)
+  const booking = firstRow(data)
+  return booking ? (await withChangeSlots(args.restaurantId, [booking]))[0] : null
+}
+
+export const bookingTableStore: BookingTableStore = { find: findStaffBooking, listTablesOn, setTable }

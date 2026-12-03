@@ -1,0 +1,17 @@
+resource-lock: waiting for 'heavy' (held by PID 31428 CWD /Users/xavierau/Code/js/payment_management-role-to-permission/server CMD sh -c echo "__LOCAL_CI_LOCK_HELD_AT__ $(date +%s)"; pnpm typecheck && pnpm typecheck:tests && pnpm test)
+TSC_OK
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+Warning: best-effort deprecate of previous flow flow-old failed: deprecate boom
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+
+ Test Files  797 passed | 26 skipped (823)
+      Tests  9427 passed | 253 skipped | 2 todo (9682)
+   Start at  17:59:16
+   Duration  45.64s (transform 33.24s, setup 0ms, import 132.86s, tests 38.85s, environment 72ms)
+

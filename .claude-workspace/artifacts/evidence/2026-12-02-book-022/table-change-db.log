@@ -1,0 +1,9 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--book-022
+
+
+ Test Files  2 passed (2)
+      Tests  13 passed | 3 skipped (16)
+   Start at  18:11:05
+   Duration  3.40s (transform 157ms, setup 0ms, import 263ms, tests 4.46s, environment 0ms)
+

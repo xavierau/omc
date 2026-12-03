@@ -143,6 +143,11 @@ export interface BookingRequest {
   checkedInAt?: string | null
   /** BOOK-014 W4: the booking's deposit (dashboard lists only). */
   deposit?: BookingDepositView | null
+  /**
+   * BOOK-022 (migration 102): the staff-only free-text table ("T1+T2"); null = none.
+   * Read by the dashboard lists and staff paths only (undefined elsewhere); never in a guest-facing DTO.
+   */
+  tableLabel?: string | null
 }
 
 /** A booking that can be messaged: it has the diner's phone. */
