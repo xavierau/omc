@@ -4,10 +4,12 @@ import { Eats365Code } from '@/domain/eats365/message-codes'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { CouponRedeemRequest, CouponRollbackRequest } from './contract'
 import { isOurId } from './ids'
+import { afterCommit } from './after-commit'
 
 // EATS-001 spec AC-5..AC-7, threat R10 R11: redeem and roll back a member's
 // coupon from the till. The RPCs do the writes atomically; this maps outcomes
-// to Eats365 message codes and emits the same redeem event a staff scan does.
+// to Eats365 message codes and emits the same redeem event a staff scan does
+// (after the commit, so its failure never fails the redeem: review G4).
 
 export type RedeemResponse =
   | { reference_id: string; message_code: 0 }
@@ -33,10 +35,10 @@ export async function redeemEats365Coupon(req: CouponRedeemRequest, integration:
   })
   switch (out.outcome) {
     case 'redeemed':
-      await emitEvent({
+      await afterCommit({ route: 'coupon/redeem', sid: integration.id }, 'redeem event', () => emitEvent({
         restaurantId: integration.restaurantId, memberId: req.member_id, type: 'redeem', source: 'eats365',
         dataJson: { coupon_code: out.coupon_code, coupon_type: out.coupon_type, reference_id: out.reference_id, source: 'eats365' },
-      })
+      }))
       return { reference_id: out.reference_id, message_code: Eats365Code.OK }
     case 'replay':
       return { reference_id: out.reference_id, message_code: Eats365Code.OK }

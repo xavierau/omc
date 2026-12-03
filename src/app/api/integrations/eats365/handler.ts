@@ -15,11 +15,13 @@ export const MAX_BODY_BYTES = 64 * 1024
 export const UNAUTHORIZED_BODY = { message: 'Unauthorized' } as const
 const INVALID_400 = { message: 'Invalid request' } as const
 const INVALID_2005 = { message_code: 2005, error_message: 'Invalid request' } as const
+/** Coupon routes: the till shows 2005's error_message, so a failure there must stay in the contract (review G9). */
+const RETRY_2005 = { message_code: 2005, error_message: 'Temporarily unavailable, please retry' } as const
 
 export interface Eats365RouteSpec<Req, Res extends { message_code: number }> {
   name: string
   schema: ZodType<Req>
-  /** Coupon routes answer a bad body with message_code 2005; the others with HTTP 400. */
+  /** Coupon routes answer a bad body or an unexpected failure with message_code 2005; the others with HTTP 400 / 500. */
   invalidAs: 'http_400' | 'code_2005'
   run: (req: Req, integration: PosIntegration) => Promise<Res>
   describe?: (req: Req) => Record<string, string>
@@ -57,7 +59,9 @@ async function respond<Req, Res extends { message_code: number }>(
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'unknown'
     console.error(`[eats365] ${spec.name} sid=${integration.id} failed: ${reason}`)
-    return NextResponse.json({ message: 'Internal error' }, { status: 500 })
+    return spec.invalidAs === 'code_2005'
+      ? NextResponse.json(RETRY_2005)
+      : NextResponse.json({ message: 'Internal error' }, { status: 500 })
   }
 }
 

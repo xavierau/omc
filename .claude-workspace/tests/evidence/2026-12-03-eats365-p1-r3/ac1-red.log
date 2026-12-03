@@ -1,0 +1,1405 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stderr | src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G4: a redeem event failure after the RPC committed still answers 0 with the reference > emitEvent throws -> 200, reference_id, message_code 0
+[eats365] coupon/redeem sid=dadec9a3-043f-4ce9-8da7-1b968df14b9c failed: events insert failed
+
+stderr | src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G9: an unexpected failure on a coupon route -> 200 with message_code 2005 > redeem RPC error
+[eats365] coupon/redeem sid=473cda5a-e8b5-4846-831e-438aa7e2b4d1 failed: eats365_redeem_coupon: boom
+
+stderr | src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G9: an unexpected failure on a coupon route -> 200 with message_code 2005 > rollback RPC error
+[eats365] coupon/rollback sid=91fc2fa6-4995-44b6-b383-599f1a79b949 failed: eats365_rollback_coupon: boom
+
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts (20 tests | 3 failed) 31ms
+     × emitEvent throws -> 200, reference_id, message_code 0 5ms
+     × redeem RPC error 1ms
+     × rollback RPC error 1ms
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons
+[eats365] member/query sid=21fddd95-ccad-4402-aa29-212875dbf162 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > coupons come from eats365_member_coupons, scoped to this restaurant and member, at most 50
+[eats365] member/query sid=1c2a4868-65cf-4e93-ab91-c8e0f626b738 status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > review G3 (AC-3): the limit applies to redeemable coupons, not to every coupon the member holds > 60 unusable coupons ahead of 1 valid one -> the valid one is listed
+[eats365] member/query sid=836c59d9-1f37-47ff-ac63-14bd6e14ed79 status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > review G5: a phone held in both forms resolves to one member, deterministically > the "+" row wins even when the legacy row is older and listed first
+[eats365] member/query sid=2d88f4fc-c96b-4bf0-836f-12b05cb0b46e status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > review G5: a phone held in both forms resolves to one member, deterministically > only the legacy row -> that member
+[eats365] member/query sid=4a4274cc-2479-4cda-a143-38707285f184 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > review F4 (AC-3): only coupons the till can apply are listed > no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is
+[eats365] member/query sid=17ac9ed1-2a9b-47cf-a5e1-978ff3f3cd6d status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-4 + R3: not found, or another restaurant -> 1000 > no member in this restaurant (the query is scoped to it) -> 1000
+[eats365] member/query sid=c8d92647-379f-42d9-8bde-440a154035b9 status=200 code=0 by=phone_number phone=***0000
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > R5: only the allow-listed member fields > member keys are exactly the allow-list; no dob, gender, email, remarks, credit
+[eats365] member/query sid=ae4c0889-9077-44cc-be7f-809db811c0d8 status=200 code=0 by=member_id
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (14 tests | 8 failed) 35ms
+     × phone with country code -> 0 with the member, points and redeemable coupons 15ms
+     × coupons come from eats365_member_coupons, scoped to this restaurant and member, at most 50 2ms
+     × 60 unusable coupons ahead of 1 valid one -> the valid one is listed 2ms
+     × the "+" row wins even when the legacy row is older and listed first 4ms
+     × only the legacy row -> that member 1ms
+     × no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is 1ms
+     × no member in this restaurant (the query is scoped to it) -> 1000 1ms
+     × member keys are exactly the allow-list; no dob, gender, email, remarks, credit 1ms
+stdout | src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4)
+[eats365] transaction/close sid=bfe91a8d-f18f-498f-8971-5f4b35c70235 status=200 code=0
+
+stdout | src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G7: every close with a member is a visit, points or not > HK$8 close (0 points) -> last_visit_at updated, no points event
+[eats365] transaction/close sid=239de082-946f-475c-94cb-7372d72269cf status=200 code=0
+
+stderr | src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > close: emitEvent throws -> 200 code 0, the sale and last visit stand
+[eats365] transaction/close sid=98d82bd6-a055-4978-955d-bec555ed2b52 failed: events insert failed
+
+stderr | src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > void: emitEvent throws -> 200 code 0
+[eats365] transaction/void sid=7e82b61d-71d2-4de0-b542-b7bb94a86ee1 failed: events insert failed
+
+stderr | src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > refund: emitEvent throws -> 200 code 0
+[eats365] transaction/refund sid=0b2c4055-993b-457b-b8ef-50e5fa89f940 failed: events insert failed
+
+stdout | src/app/api/integrations/eats365/__tests__/transactions.test.ts > review F5: a close that applies an earlier void or refund > emits the award and a pos_refund event for the points taken back at the close
+[eats365] transaction/close sid=a00cb39f-13ca-4a73-875d-3496e93d52f9 status=200 code=0
+
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts (25 tests | 6 failed) 41ms
+     × member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4) 16ms
+     × HK$8 close (0 points) -> last_visit_at updated, no points event 3ms
+     × close: emitEvent throws -> 200 code 0, the sale and last visit stand 2ms
+     × void: emitEvent throws -> 200 code 0 1ms
+     × refund: emitEvent throws -> 200 code 0 3ms
+     × emits the award and a pos_refund event for the points taken back at the close 2ms
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > the flooding IP itself is throttled after undefined calls, without a DB read
+[eats365] member/query sid=76ee783f-55d5-4a65-be39-cf0edb3f3f2d status=401
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=a1c54bef-6583-4839-abde-2cbe7a8a3091 status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=c57e53b6-e511-49e3-8439-5dd78b9c39ee status=429
+
+stdout | src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+[eats365] member/query sid=792bb66f-cc31-4837-b86a-434b4a8f18a4 status=429
+
+ ❯ src/app/api/integrations/eats365/__tests__/auth.test.ts (18 tests | 2 failed) 244ms
+     × the flooding IP itself is throttled after undefined calls, without a DB read 4ms
+     × three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200 35ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > the flooding IP itself is throttled after undefined calls, without a DB read
+AssertionError: expected 401 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 401
+
+ ❯ src/app/api/integrations/eats365/__tests__/auth.test.ts:126:121
+    124|     }
+    125|     const before = db.current.queries.length
+    126|     expect((await memberQuery(post(QUERY, { ...authed(ctx), authorizat…
+       |                                                                                                                         ^
+    127|     expect(db.current.queries.length).toBe(before)
+    128|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/auth.test.ts > review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants > three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200
+AssertionError: expected 240 to be 300 // Object.is equality
+
+- Expected
++ Received
+
+- 300
++ 240
+
+ ❯ src/app/api/integrations/eats365/__tests__/auth.test.ts:157:16
+    155|       }
+    156|     }
+    157|     expect(ok).toBe(300)
+       |                ^
+    158|   })
+    159|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G4: a redeem event failure after the RPC committed still answers 0 with the reference > emitEvent throws -> 200, reference_id, message_code 0
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts:110:24
+    108|     const ctx = withRpc('eats365_redeem_coupon', { outcome: 'redeemed'…
+    109|     const res = await redeem(post(REDEEM, authed(ctx)))
+    110|     expect(res.status).toBe(200)
+       |                        ^
+    111|     expect(await res.json()).toEqual({ reference_id: REF, message_code…
+    112|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G4: a redeem event failure after the RPC committed still answers 0 with the reference > emitEvent throws -> 200, reference_id, message_code 0
+Error: events insert failed
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts:107:44
+    105| describe('review G4: a redeem event failure after the RPC committed st…
+    106|   it('emitEvent throws -> 200, reference_id, message_code 0', async ()…
+    107|     vi.mocked(emitEvent).mockRejectedValue(new Error('events insert fa…
+       |                                            ^
+    108|     const ctx = withRpc('eats365_redeem_coupon', { outcome: 'redeemed'…
+    109|     const res = await redeem(post(REDEEM, authed(ctx)))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G9: an unexpected failure on a coupon route -> 200 with message_code 2005 > redeem RPC error
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > review G9: an unexpected failure on a coupon route -> 200 with message_code 2005 > rollback RPC error
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts:122:24
+    120|     const ctx = setup((q) => (q.table === `rpc:${rpc}` ? { error: { me…
+    121|     const res = await route(post(body, authed(ctx)))
+    122|     expect(res.status).toBe(200)
+       |                        ^
+    123|     expect(await res.json()).toEqual({ message_code: 2005, error_messa…
+    124|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons
+AssertionError: expected { first_name: '', last_name: '', …(3) } to match object { …(6) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "accumulated_points": 120,
+-   "first_name": "Test Diner",
++   "accumulated_points": 0,
++   "first_name": "",
+    "last_name": "",
+-   "member_id": "1a000000-0000-4000-8000-000000000001",
+-   "phone_number": "+85261234567",
+-   "point_balance": 120,
++   "point_balance": 0,
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:48:25
+     46|     expect(body.message_code).toBe(0)
+     47|     expect(body.metadata).toEqual({})
+     48|     expect(body.member).toMatchObject({
+       |                         ^
+     49|       member_id: MEMBER_ID, phone_number: PHONE, first_name: 'Test Din…
+     50|       point_balance: 120, accumulated_points: 120,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > coupons come from eats365_member_coupons, scoped to this restaurant and member, at most 50
+AssertionError: expected [] to deeply equal [ 's-free' ]
+
+- Expected
++ Received
+
+- [
+-   "s-free",
+- ]
++ []
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:72:84
+     70|     const ctx = withMember(memberRow(), [couponRow({ id: 's-free', typ…
+     71|     const body = await (await POST(post({ identifier_type: 'member_id'…
+     72|     expect(body.member.coupon_list.map((c: { coupon_id: string }) => c…
+       |                                                                                    ^
+     73|     expect(rpcArgs('eats365_member_coupons')).toEqual({ p_restaurant_i…
+     74|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > review G3 (AC-3): the limit applies to redeemable coupons, not to every coupon the member holds > 60 unusable coupons ahead of 1 valid one -> the valid one is listed
+AssertionError: expected [] to deeply equal [ 'c-valid' ]
+
+- Expected
++ Received
+
+- [
+-   "c-valid",
+- ]
++ []
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:91:84
+     89|     })
+     90|     const body = await (await POST(post({ identifier_type: 'member_id'…
+     91|     expect(body.member.coupon_list.map((c: { coupon_id: string }) => c…
+       |                                                                                    ^
+     92|   })
+     93| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > review G5: a phone held in both forms resolves to one member, deterministically > the "+" row wins even when the legacy row is older and listed first
+AssertionError: expected undefined to be '1a000000-0000-4000-8000-000000000001' // Object.is equality
+
+- Expected:
+"1a000000-0000-4000-8000-000000000001"
+
++ Received:
+undefined
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:103:35
+    101|     const ctx = withMembers([legacy, plus])
+    102|     const body = await (await POST(post({ identifier_type: 'phone_numb…
+    103|     expect(body.member.member_id).toBe(MEMBER_ID)
+       |                                   ^
+    104|     expect(membersQuery().calls).toEqual(expect.arrayContaining([['ord…
+    105|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > review G5: a phone held in both forms resolves to one member, deterministically > only the legacy row -> that member
+AssertionError: expected undefined to be '1a000000-0000-4000-8000-0000000000aa' // Object.is equality
+
+- Expected:
+"1a000000-0000-4000-8000-0000000000aa"
+
++ Received:
+undefined
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:110:35
+    108|     const ctx = withMembers([legacy])
+    109|     const body = await (await POST(post({ identifier_type: 'phone_numb…
+    110|     expect(body.member.member_id).toBe(LEGACY_ID)
+       |                                   ^
+    111|   })
+    112| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > review F4 (AC-3): only coupons the till can apply are listed > no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is
+AssertionError: expected [] to deeply equal [ 'c-code', 'c-pct' ]
+
+- Expected
++ Received
+
+- [
+-   "c-code",
+-   "c-pct",
+- ]
++ []
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:124:84
+    122|     ])
+    123|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    124|     expect(body.member.coupon_list.map((c: { coupon_id: string }) => c…
+       |                                                                                    ^
+    125|   })
+    126| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-4 + R3: not found, or another restaurant -> 1000 > no member in this restaurant (the query is scoped to it) -> 1000
+AssertionError: expected { …(3) } to deeply equal { message_code: 1000, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "Member is not found",
+-   "message_code": 1000,
++   "member": {
++     "accumulated_points": 0,
++     "coupon_list": [],
++     "first_name": "",
++     "last_name": "",
++     "point_balance": 0,
++   },
++   "message_code": 0,
++   "metadata": {},
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:132:18
+    130|     const ctx = withMember(null)
+    131|     const body = await (await POST(post({ identifier_type: 'phone_numb…
+    132|     expect(body).toEqual({ message_code: 1000, message: 'Member is not…
+       |                  ^
+    133|     expect(filtersOf(membersQuery())).toContain(`eq:restaurant_id=${RE…
+    134|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > R5: only the allow-listed member fields > member keys are exactly the allow-list; no dob, gender, email, remarks, credit
+AssertionError: expected [ 'accumulated_points', …(4) ] to deeply equal [ 'accumulated_points', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "accumulated_points",
+    "coupon_list",
+    "first_name",
+    "last_name",
+-   "member_id",
+-   "phone_number",
+    "point_balance",
+  ]
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:153:45
+    151|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    152|     expect(Object.keys(body).sort()).toEqual(['member', 'message_code'…
+    153|     expect(Object.keys(body.member).sort()).toEqual([
+       |                                             ^
+    154|       'accumulated_points', 'coupon_list', 'first_name', 'last_name', …
+    155|     ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4)
+AssertionError: expected { …(7) } to deeply equal { …(7) }
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "p_amount": 250,
+    "p_integration_id": "bfe91a8d-f18f-498f-8971-5f4b35c70235",
+-   "p_member_id": "1a000000-0000-4000-8000-000000000001",
++   "p_member_id": null,
+    "p_payload": {
+      "member_id": "1a000000-0000-4000-8000-000000000001",
+      "order": {
+        "final_price": 250,
+        "order_number": "A12",
+
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:49:50
+     47|     const res = await close(post(CLOSE, authed(ctx)))
+     48|     expect(await res.json()).toEqual({ message_code: 0 })
+     49|     expect(rpcArgs('eats365_close_transaction')).toEqual({
+       |                                                  ^
+     50|       p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_member_id:…
+     51|       p_reference_id: ORDER_REF, p_amount: 250, p_points_per_dollar: 1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G7: every close with a member is a visit, points or not > HK$8 close (0 points) -> last_visit_at updated, no points event
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:87:32
+     85|     const body = { member_id: MEMBER_ID, order: { ...CLOSE.order, fina…
+     86|     expect(await (await close(post(body, authed(ctx)))).json()).toEqua…
+     87|     expect(lastVisitUpdates()).toHaveLength(1)
+       |                                ^
+     88|     expect(filtersOf(lastVisitUpdates()[0])).toContain(`eq:id=${MEMBER…
+     89|     expect(vi.mocked(emitEvent).mock.calls.map(([e]) => e.type)).not.t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > close: emitEvent throws -> 200 code 0, the sale and last visit stand
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:106:24
+    104|     const ctx = script(memberRow(), { eats365_close_transaction: { out…
+    105|     const res = await close(post(CLOSE, authed(ctx)))
+    106|     expect(res.status).toBe(200)
+       |                        ^
+    107|     expect(await res.json()).toEqual({ message_code: 0 })
+    108|     expect(rpcArgs('eats365_close_transaction')).toBeDefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > close: emitEvent throws -> 200 code 0, the sale and last visit stand
+Error: events insert failed
+ ❯ boom src/app/api/integrations/eats365/__tests__/transactions.test.ts:100:61
+     98|
+     99| describe('review G4: once the RPC has committed, an event failure cann…
+    100|   const boom = () => vi.mocked(emitEvent).mockRejectedValue(new Error(…
+       |                                                             ^
+    101|
+    102|   it('close: emitEvent throws -> 200 code 0, the sale and last visit s…
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:103:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > void: emitEvent throws -> 200 code 0
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > refund: emitEvent throws -> 200 code 0
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:119:24
+    117|     const ctx = script(null, { eats365_reverse_points: { outcome: 'rev…
+    118|     const res = await route()(post(body, authed(ctx)))
+    119|     expect(res.status).toBe(200)
+       |                        ^
+    120|     expect(await res.json()).toEqual({ message_code: 0 })
+    121|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > void: emitEvent throws -> 200 code 0
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review G4: once the RPC has committed, an event failure cannot turn the answer into an error > refund: emitEvent throws -> 200 code 0
+Error: events insert failed
+ ❯ boom src/app/api/integrations/eats365/__tests__/transactions.test.ts:100:61
+     98|
+     99| describe('review G4: once the RPC has committed, an event failure cann…
+    100|   const boom = () => vi.mocked(emitEvent).mockRejectedValue(new Error(…
+       |                                                             ^
+    101|
+    102|   it('close: emitEvent throws -> 200 code 0, the sale and last visit s…
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:116:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/23]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review F5: a close that applies an earlier void or refund > emits the award and a pos_refund event for the points taken back at the close
+AssertionError: expected { …(5) } to match object { …(2) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -3,7 +3,7 @@
+      "balance_after": 120,
+      "points_deducted": 25,
+      "reason": "pending_reversal",
+      "transaction_id": "4a000000-0000-4000-8000-000000000001",
+    },
+-   "memberId": "1a000000-0000-4000-8000-000000000001",
++   "memberId": undefined,
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/transactions.test.ts:129:51
+    127|     expect(await (await close(post(CLOSE, authed(ctx)))).json()).toEqu…
+    128|     expect(vi.mocked(emitEvent).mock.calls.map(([e]) => e.type)).toEqu…
+    129|     expect(vi.mocked(emitEvent).mock.calls[2][0]).toMatchObject({
+       |                                                   ^
+    130|       memberId: MEMBER_ID, dataJson: { points_deducted: 25, reason: 'p…
+    131|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/23]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  19 failed | 63 passed (82)
+   Start at  23:42:25
+   Duration  898ms (transform 781ms, setup 0ms, import 1.57s, tests 356ms, environment 0ms)
+

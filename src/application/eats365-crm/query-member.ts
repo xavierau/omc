@@ -1,13 +1,12 @@
 import {
   findActivePosMember,
-  findLiveRedemptionCouponIds,
-  listActiveMemberCoupons,
+  listRedeemableMemberCoupons,
   type PosMember,
   type PosMemberLookup,
 } from '@/infrastructure/supabase/repositories/eats365-member-repository'
 import { parseE164Phone } from '@/infrastructure/phone/e164-parser'
 import { E164Phone } from '@/domain/value-objects/e164-phone'
-import { isCouponRedeemable, isSharedCoupon } from '@/domain/entities/coupon'
+import { isCouponRedeemable } from '@/domain/entities/coupon'
 import { hasEats365Offer, toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
 import { Eats365Code } from '@/domain/eats365/message-codes'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
@@ -52,12 +51,11 @@ function toLookup(req: MemberQueryRequest): PosMemberLookup | null {
   return { by: 'phone', phones: [phone.value, phone.value.slice(1)] }
 }
 
+/** The RPC already filters (review G3); the domain rules run again as a guard against drift. */
 async function redeemableCoupons(restaurantId: string, memberId: string): Promise<Eats365Coupon[]> {
-  const coupons = (await listActiveMemberCoupons(restaurantId, memberId))
+  return (await listRedeemableMemberCoupons(restaurantId, memberId))
     .filter((c) => isCouponRedeemable(c) && hasEats365Offer(c))
-  const shared = coupons.filter(isSharedCoupon).map((c) => c.id)
-  const used = await findLiveRedemptionCouponIds(memberId, shared)
-  return coupons.filter((c) => !used.has(c.id)).map(toEats365Coupon)
+    .map(toEats365Coupon)
 }
 
 /** accumulated_points: no lifetime total is stored, so it is the current balance (spec OQ-4). */

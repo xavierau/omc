@@ -28,7 +28,7 @@ const CLOSE = { member_id: MEMBER_ID, order: { reference_id: ORDER_REF, final_pr
 
 function script(member: unknown, rpcs: Record<string, unknown>) {
   return setup((q) => {
-    if (q.table === 'members') return { data: member }
+    if (q.table === 'members') return { data: member ? [member] : [] }
     const name = q.table.replace('rpc:', '')
     return name in rpcs ? { data: rpcs[name] } : undefined
   })
@@ -39,7 +39,9 @@ const sends = () => [
   ...Object.values(posNotify).filter((f) => vi.isMockFunction(f)),
 ] as Array<ReturnType<typeof vi.fn>>
 
-beforeEach(() => vi.mocked(emitEvent).mockClear())
+beforeEach(() => {
+  vi.mocked(emitEvent).mockReset().mockResolvedValue('evt-1')
+})
 
 describe('AC-8: close', () => {
   it('member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4)', async () => {
@@ -73,6 +75,51 @@ describe('AC-8: close', () => {
     expect(await (await close(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: null, p_points_per_dollar: 10 })
     expect(emitEvent).not.toHaveBeenCalled()
+  })
+})
+
+const lastVisitUpdates = () =>
+  db.current.queries.filter((q) => q.table === 'members' && q.calls.some(([m]) => m === 'update'))
+
+describe('review G7: every close with a member is a visit, points or not', () => {
+  it('HK$8 close (0 points) -> last_visit_at updated, no points event', async () => {
+    const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: 120 } })
+    const body = { member_id: MEMBER_ID, order: { ...CLOSE.order, final_price: 8 } }
+    expect(await (await close(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(lastVisitUpdates()).toHaveLength(1)
+    expect(filtersOf(lastVisitUpdates()[0])).toContain(`eq:id=${MEMBER_ID}`)
+    expect(vi.mocked(emitEvent).mock.calls.map(([e]) => e.type)).not.toContain('points')
+  })
+
+  it('no member -> no last-visit write', async () => {
+    const ctx = script(null, { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: null } })
+    await close(post({ order: CLOSE.order }, authed(ctx)))
+    expect(lastVisitUpdates()).toEqual([])
+  })
+})
+
+describe('review G4: once the RPC has committed, an event failure cannot turn the answer into an error', () => {
+  const boom = () => vi.mocked(emitEvent).mockRejectedValue(new Error('events insert failed'))
+
+  it('close: emitEvent throws -> 200 code 0, the sale and last visit stand', async () => {
+    boom()
+    const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 25, reversed_points: 0, balance: 145 } })
+    const res = await close(post(CLOSE, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_close_transaction')).toBeDefined()
+    expect(lastVisitUpdates()).toHaveLength(1)
+  })
+
+  it.each([
+    ['void', () => voidTx, { reference_id: ORDER_REF }],
+    ['refund', () => refund, { order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 50 } }],
+  ])('%s: emitEvent throws -> 200 code 0', async (_n, route, body) => {
+    boom()
+    const ctx = script(null, { eats365_reverse_points: { outcome: 'reversed', transaction_id: TX, member_id: MEMBER_ID, points: 5, balance: 0 } })
+    const res = await route()(post(body, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 0 })
   })
 })
 
@@ -113,6 +160,13 @@ describe('AC-10: refund', () => {
     expect(rpcArgs('eats365_reverse_points')).toMatchObject({
       p_type: 'refund', p_external_id: 'r-1', p_target_id: ORDER_REF, p_amount: 89.5, p_points_per_dollar: 10, p_restaurant_id: REST_A,
     })
+  })
+})
+
+describe('review G9: an unexpected failure on a transaction route stays HTTP 500', () => {
+  it('close RPC error -> 500', async () => {
+    const ctx = setup((q) => (q.table === 'rpc:eats365_close_transaction' ? { error: { message: 'boom' } } : undefined))
+    expect((await close(post(CLOSE, authed(ctx)))).status).toBe(500)
   })
 })
 

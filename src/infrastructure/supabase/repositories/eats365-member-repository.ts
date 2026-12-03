@@ -23,46 +23,47 @@ export async function findActivePosMember(
 ): Promise<PosMember | null> {
   const base = createServerSupabaseClient()
     .from('members')
-    .select('id, phone, name, points_balance')
+    .select('id, phone, name, points_balance, created_at')
     .eq('restaurant_id', restaurantId)
     .eq('status', 'active')
-  const query = lookup.by === 'id' ? base.eq('id', lookup.memberId) : base.in('phone', lookup.phones)
-  const { data, error } = await query.limit(1).maybeSingle()
+  // (restaurant_id, phone) is unique, so at most one row per phone form. Ordered for a stable
+  // tie-break; then the first listed form (the '+' one) wins (review G5).
+  const query = lookup.by === 'id'
+    ? base.eq('id', lookup.memberId).limit(1)
+    : base.in('phone', lookup.phones).order('created_at', { ascending: true }).order('id', { ascending: true }).limit(lookup.phones.length)
+  const { data, error } = await query
   if (error) throw new Error(`findActivePosMember: ${error.code ?? error.message}`)
-  if (!data) return null
+  const rows = (data ?? []) as Array<Record<string, unknown>>
+  return toPosMember(lookup.by === 'phone' ? pickPhoneMatch(rows, lookup.phones) : rows[0])
+}
+
+function pickPhoneMatch(rows: Array<Record<string, unknown>>, phones: string[]): Record<string, unknown> | undefined {
+  for (const phone of phones) {
+    const row = rows.find((r) => r.phone === phone)
+    if (row) return row
+  }
+  return rows[0]
+}
+
+function toPosMember(row: Record<string, unknown> | undefined): PosMember | null {
+  if (!row) return null
   return {
-    id: data.id as string,
-    phone: data.phone as string,
-    name: (data.name as string | null) ?? null,
-    pointsBalance: Number(data.points_balance ?? 0),
+    id: row.id as string,
+    phone: row.phone as string,
+    name: (row.name as string | null) ?? null,
+    pointsBalance: Number(row.points_balance ?? 0),
   }
 }
 
-export async function listActiveMemberCoupons(restaurantId: string, memberId: string): Promise<Coupon[]> {
-  const { data, error } = await createServerSupabaseClient()
-    .from('coupons')
-    .select('*')
-    .eq('restaurant_id', restaurantId)
-    .eq('member_id', memberId)
-    .eq('is_active', true)
-    .order('expires_at', { ascending: true, nullsFirst: false })
-    .limit(POS_COUPON_LIMIT)
-  if (error) throw new Error(`listActiveMemberCoupons: ${error.code ?? error.message}`)
-  return (data ?? []).map(mapRowToCoupon)
-}
-
-/** Coupon ids this member holds a redemption for that was not rolled back. */
-export async function findLiveRedemptionCouponIds(
-  memberId: string,
-  couponIds: string[]
-): Promise<Set<string>> {
-  if (couponIds.length === 0) return new Set()
-  const { data, error } = await createServerSupabaseClient()
-    .from('coupon_redemptions')
-    .select('coupon_id')
-    .eq('member_id', memberId)
-    .in('coupon_id', couponIds)
-    .is('rolled_back_at', null)
-  if (error) throw new Error(`findLiveRedemptionCouponIds: ${error.code ?? error.message}`)
-  return new Set((data ?? []).map((row) => row.coupon_id as string))
+/**
+ * Up to POS_COUPON_LIMIT coupons the till could redeem for this member, soonest expiry first.
+ * The RPC filters for redeemability before it limits (review G3), with the same rules as
+ * eats365_redeem_coupon, live redemptions included.
+ */
+export async function listRedeemableMemberCoupons(restaurantId: string, memberId: string): Promise<Coupon[]> {
+  const { data, error } = await createServerSupabaseClient().rpc('eats365_member_coupons', {
+    p_restaurant_id: restaurantId, p_member_id: memberId, p_limit: POS_COUPON_LIMIT,
+  })
+  if (error) throw new Error(`listRedeemableMemberCoupons: ${error.code ?? error.message}`)
+  return ((data ?? []) as Array<Record<string, unknown>>).map(mapRowToCoupon)
 }

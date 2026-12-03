@@ -22,7 +22,9 @@ function withRpc(name: string, data: unknown) {
   return setup((q) => (q.table === `rpc:${name}` ? { data } : undefined))
 }
 
-beforeEach(() => vi.mocked(emitEvent).mockClear())
+beforeEach(() => {
+  vi.mocked(emitEvent).mockReset().mockResolvedValue('evt-1')
+})
 
 describe('AC-5: redeem', () => {
   it('redeemable -> 0 + reference_id, scoped to this integration and restaurant, one redeem event', async () => {
@@ -99,5 +101,27 @@ describe('R8: a malformed coupon body -> 200 with message_code 2005, no write', 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ message_code: 2005, error_message: 'Invalid request' })
     expect(writes()).toEqual([])
+  })
+})
+
+describe('review G4: a redeem event failure after the RPC committed still answers 0 with the reference', () => {
+  it('emitEvent throws -> 200, reference_id, message_code 0', async () => {
+    vi.mocked(emitEvent).mockRejectedValue(new Error('events insert failed'))
+    const ctx = withRpc('eats365_redeem_coupon', { outcome: 'redeemed', reference_id: REF, coupon_code: 'E365AA', coupon_type: 'promo' })
+    const res = await redeem(post(REDEEM, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ reference_id: REF, message_code: 0 })
+  })
+})
+
+describe('review G9: an unexpected failure on a coupon route -> 200 with message_code 2005', () => {
+  it.each([
+    ['redeem', redeem, 'eats365_redeem_coupon', REDEEM],
+    ['rollback', rollback, 'eats365_rollback_coupon', { member_id: MEMBER_ID, reference_id: REF }],
+  ])('%s RPC error', async (_n, route, rpc, body) => {
+    const ctx = setup((q) => (q.table === `rpc:${rpc}` ? { error: { message: 'boom' } } : undefined))
+    const res = await route(post(body, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 2005, error_message: 'Temporarily unavailable, please retry' })
   })
 })

@@ -139,6 +139,67 @@ d('R10 + R11: redeem is atomic and idempotent per (integration, request_token)',
   })
 })
 
+d('review G2 (R10): a token reused concurrently is judged like a sequential reuse', () => {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  it('two concurrent calls share a token on different coupons -> the loser gets token_mismatch, not the winner\'s reference', async () => {
+    const t = tenant(), first = coupon(t), second = coupon(t)
+    // A holds its redemption open, so B passes the token check, then hits the unique index and waits for A.
+    const a = psqlAsync(`BEGIN; ${redeemSql(t, first, 'tok-g2')}; SELECT pg_sleep(1.5); COMMIT;`)
+    await sleep(500)
+    const b = JSON.parse(await psqlAsync(redeemSql(t, second, 'tok-g2'))) as Redeem
+    const aOut = JSON.parse((await a).split('\n')[0]) as Redeem
+    expect(aOut.outcome).toBe('redeemed')
+    expect(b).toEqual({ outcome: 'token_mismatch' })
+    expect(couponState(second)).toBe('active|0|false')
+    expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE pos_integration_id = '${t.iid}' AND pos_request_token = 'tok-g2'`)).toBe('1')
+  })
+
+  it('the shared token rule: other coupon -> token_mismatch, rolled back -> used, live -> replay, unused -> null', () => {
+    const t = tenant(), cid = coupon(t), other = coupon(t)
+    const outcome = (token: string, c: string) =>
+      psql(asService(`SELECT coalesce(public.eats365_token_outcome('${t.iid}', '${token}', '${c}', '${t.mid}')::text, 'null')`))
+    const ref = redeem(t, cid, 'tok-rule').reference_id!
+    expect(JSON.parse(outcome('tok-rule', cid))).toEqual({ outcome: 'replay', reference_id: ref })
+    expect(JSON.parse(outcome('tok-rule', other))).toEqual({ outcome: 'token_mismatch' })
+    rollback(t, ref)
+    expect(JSON.parse(outcome('tok-rule', cid))).toEqual({ outcome: 'used' })
+    expect(outcome('tok-unused', cid)).toBe('null')
+  })
+})
+
+d('review G3 (spec AC-3): the listed coupons are filtered before the limit', () => {
+  const list = (t: { rid: string; mid: string }, limit = 50): string[] =>
+    psql(asService(`SELECT coalesce(string_agg(id::text, ',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eats365_member_coupons('${t.rid}', '${t.mid}', ${limit})`))
+      .split(',').filter(Boolean)
+
+  it('60 unusable coupons expiring sooner + 1 valid -> exactly the valid one', () => {
+    const t = tenant()
+    psql(`INSERT INTO coupons (restaurant_id, member_id, type, code, status, is_active, discount_type, discount_value, expires_at)
+          SELECT '${t.rid}', '${t.mid}', 'promo', 'G3' || substr(md5(random()::text), 1, 8), 'active', true, 'percentage', 10,
+                 now() - make_interval(days => g)
+            FROM generate_series(1, 56) g`)
+    const maxed = coupon(t, `max_uses=1`), redeemed = coupon(t), off = coupon(t), bare = coupon(t)
+    psql(`UPDATE coupons SET current_uses = 1, expires_at = now() + interval '1 day' WHERE id = '${maxed}';
+          UPDATE coupons SET status = 'redeemed', expires_at = now() + interval '1 day' WHERE id = '${redeemed}';
+          UPDATE coupons SET is_active = false, expires_at = now() + interval '1 day' WHERE id = '${off}';
+          UPDATE coupons SET discount_type = NULL, discount_value = NULL, expires_at = now() + interval '1 day' WHERE id = '${bare}'`)
+    const valid = coupon(t, `expires_at=now() + interval '30 days'`)
+    expect(list(t)).toEqual([valid])
+  })
+
+  it('a shared coupon with a live redemption is not listed; once rolled back it is; another restaurant sees nothing', () => {
+    const t = tenant(), other = tenant(), sh = randomUUID()
+    psql(`INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, discount_type, discount_value)
+          VALUES ('${sh}', '${t.rid}', '${t.mid}', 'shared', 'G3S${sh.slice(0, 5)}', 'active', true, 'fixed_amount', 20)`)
+    const ref = redeem(t, sh, 'tok-g3').reference_id!
+    expect(list(t)).not.toContain(sh)
+    rollback(t, ref)
+    expect(list(t)).toContain(sh)
+    expect(list({ rid: other.rid, mid: t.mid })).toEqual([])
+  })
+})
+
 d('AC-7: rollback gives the coupon back once, and the campaign counter with it', () => {
   it('0 -> already rolled back; coupon active again and redeemable with a new token', () => {
     const t = tenant()
@@ -262,6 +323,13 @@ d('review F5: a void or refund that arrives before its close is kept and applied
     reverse(t, 'void', 'void:o-5', 'o-5')
     expect(close(t, 'o-5', 100)).toMatchObject({ points: 10, reversed_points: 10, balance: 30 })
     expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integration_id = '${t.iid}' AND pending_reversal`)).toBe('0')
+  })
+
+  it('review G8: a pending void applied at the close records the sale amount', () => {
+    const t = tenant()
+    reverse(t, 'void', 'void:o-g8', 'o-g8')
+    close(t, 'o-g8', 88)
+    expect(Number(psql(`SELECT amount FROM pos_transactions WHERE pos_integration_id = '${t.iid}' AND external_transaction_id = 'void:o-g8'`))).toBe(88)
   })
 
   it('a void racing its close is applied exactly once', async () => {

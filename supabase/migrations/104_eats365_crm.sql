@@ -8,6 +8,7 @@
 -- unused" or "never reverse more than was earned" through PostgREST filters:
 --   eats365_redeem_coupon      conditional consume + idempotent on (pos_integration_id, token)
 --   eats365_rollback_coupon    conditional un-consume, once (rolled_back_at)
+--   eats365_member_coupons     the redeemable coupons /member/query lists, filtered before the limit
 --   eats365_close_transaction  one sale row per order reference + its points, in one txn,
 --                              applying any void/refund that arrived before it
 --   eats365_reverse_points     void/refund capped at what the original earned, once per ref
@@ -46,6 +47,28 @@ CREATE INDEX IF NOT EXISTS idx_pos_transactions_target
 -- A void or refund whose order has not closed yet waits here, 0 points, until that close (review F5).
 ALTER TABLE pos_transactions ADD COLUMN IF NOT EXISTS pending_reversal BOOLEAN NOT NULL DEFAULT false;
 
+-- 4a. What a request_token already used by this integration means for a redeem of (coupon, member):
+-- NULL when the token is unused. The same rule for the main path and the unique_violation path
+-- (review G2), so a concurrent call sharing a token never gets another coupon's reference.
+CREATE OR REPLACE FUNCTION public.eats365_token_outcome(
+  p_integration_id UUID, p_request_token TEXT, p_coupon_id UUID, p_member_id UUID
+) RETURNS JSONB AS $$
+DECLARE
+  v_prior coupon_redemptions%ROWTYPE;
+BEGIN
+  SELECT * INTO v_prior FROM coupon_redemptions
+   WHERE pos_integration_id = p_integration_id AND pos_request_token = p_request_token;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  IF v_prior.coupon_id <> p_coupon_id OR v_prior.member_id <> p_member_id THEN
+    RETURN jsonb_build_object('outcome', 'token_mismatch');
+  END IF;
+  -- A rolled-back redemption is never replayed as a success: the till would apply a discount
+  -- the member no longer holds (review F3). Answer 'used' (2001) and write nothing.
+  IF v_prior.rolled_back_at IS NOT NULL THEN RETURN jsonb_build_object('outcome', 'used'); END IF;
+  RETURN jsonb_build_object('outcome', 'replay', 'reference_id', v_prior.id);
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
 -- 4. Redeem. Outcomes: redeemed | replay | not_found | inactive | expired | unsupported | used | token_mismatch.
 -- Only an active member's coupon (spec AC-4, review F7) that the till can apply (spec AC-3, review F4:
 -- a POS discount code, or a positive percentage / fixed-amount discount; src/domain/eats365/coupon-offer.ts).
@@ -54,24 +77,15 @@ CREATE OR REPLACE FUNCTION public.eats365_redeem_coupon(
 ) RETURNS JSONB AS $$
 DECLARE
   v_coupon coupons%ROWTYPE;
-  v_prior coupon_redemptions%ROWTYPE;
+  v_prior JSONB;
   v_id UUID;
 BEGIN
   SELECT * INTO v_coupon FROM coupons
    WHERE id = p_coupon_id AND restaurant_id = p_restaurant_id AND member_id = p_member_id
    FOR UPDATE;
   -- Checked after the coupon lock, so a concurrent replay of the same token sees the first commit.
-  SELECT * INTO v_prior FROM coupon_redemptions
-   WHERE pos_integration_id = p_integration_id AND pos_request_token = p_request_token;
-  IF FOUND THEN
-    IF v_prior.coupon_id <> p_coupon_id OR v_prior.member_id <> p_member_id THEN
-      RETURN jsonb_build_object('outcome', 'token_mismatch');
-    END IF;
-    -- A rolled-back redemption is never replayed as a success: the till would apply a discount
-    -- the member no longer holds (review F3). Answer 'used' (2001) and write nothing.
-    IF v_prior.rolled_back_at IS NOT NULL THEN RETURN jsonb_build_object('outcome', 'used'); END IF;
-    RETURN jsonb_build_object('outcome', 'replay', 'reference_id', v_prior.id);
-  END IF;
+  v_prior := public.eats365_token_outcome(p_integration_id, p_request_token, p_coupon_id, p_member_id);
+  IF v_prior IS NOT NULL THEN RETURN v_prior; END IF;
   IF v_coupon.id IS NULL OR NOT EXISTS (
        SELECT 1 FROM members WHERE id = p_member_id AND restaurant_id = p_restaurant_id AND status = 'active') THEN
     RETURN jsonb_build_object('outcome', 'not_found');
@@ -106,10 +120,10 @@ BEGIN
   RETURN jsonb_build_object('outcome', 'redeemed', 'reference_id', v_id,
                             'coupon_code', v_coupon.code, 'coupon_type', v_coupon.type);
 EXCEPTION WHEN unique_violation THEN
-  SELECT id INTO v_id FROM coupon_redemptions
-   WHERE pos_integration_id = p_integration_id AND pos_request_token = p_request_token;
-  IF v_id IS NOT NULL THEN RETURN jsonb_build_object('outcome', 'replay', 'reference_id', v_id); END IF;
-  RETURN jsonb_build_object('outcome', 'used');
+  -- A concurrent call committed this token (or this coupon for this member) first; this block's
+  -- writes are already undone. Judge the token exactly as the main path does (review G2).
+  RETURN COALESCE(public.eats365_token_outcome(p_integration_id, p_request_token, p_coupon_id, p_member_id),
+                  jsonb_build_object('outcome', 'used'));
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -146,6 +160,26 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- 5a. The coupons /member/query lists (spec AC-3, review G3): the member's coupons the till could
+-- redeem right now, filtered BEFORE the limit so expired or used ones never crowd out a valid one.
+-- Same rules as eats365_redeem_coupon's refusals (and isCouponRedeemable + hasEats365Offer in TS).
+CREATE OR REPLACE FUNCTION public.eats365_member_coupons(
+  p_restaurant_id UUID, p_member_id UUID, p_limit INTEGER
+) RETURNS SETOF coupons AS $$
+  SELECT c.* FROM coupons c
+   WHERE c.restaurant_id = p_restaurant_id AND c.member_id = p_member_id
+     AND c.is_active
+     AND (c.type = 'shared' OR c.status = 'active')
+     AND (c.expires_at IS NULL OR c.expires_at >= now())
+     AND (c.max_uses IS NULL OR c.current_uses < c.max_uses)
+     AND (NULLIF(btrim(c.pos_discount_code), '') IS NOT NULL
+          OR COALESCE(c.discount_type IN ('percentage', 'fixed_amount') AND c.discount_value > 0, false))
+     AND NOT EXISTS (SELECT 1 FROM coupon_redemptions r
+                      WHERE r.coupon_id = c.id AND r.member_id = p_member_id AND r.rolled_back_at IS NULL)
+   ORDER BY c.expires_at ASC NULLS LAST, c.id
+   LIMIT LEAST(GREATEST(COALESCE(p_limit, 0), 0), 200);
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
 -- 6. Shared pieces of close and void/refund.
 -- One order reference of one integration is handled by one transaction at a time, so a void
 -- racing its own close is either applied by the close or finds the sale (review F5).
@@ -168,8 +202,11 @@ $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- Applies the voids/refunds that arrived before this order's close (oldest first, same cap) to the
 -- new sale row; returns the points they take back. Runs inside eats365_close_transaction's lock.
+-- A pending void was stored with amount 0 (its own call carries none); it takes the sale's p_amount
+-- here, as a void that finds its sale does (review G8).
 CREATE OR REPLACE FUNCTION public.eats365_apply_pending_reversals(
-  p_integration_id UUID, p_reference_id TEXT, p_member_id UUID, p_award INTEGER, p_points_per_dollar NUMERIC
+  p_integration_id UUID, p_reference_id TEXT, p_member_id UUID, p_award INTEGER, p_points_per_dollar NUMERIC,
+  p_amount NUMERIC
 ) RETURNS INTEGER AS $$
 DECLARE
   r RECORD;
@@ -184,7 +221,8 @@ BEGIN
             FOR UPDATE LOOP
     IF r.type = 'refund' THEN v_refunded := v_refunded + r.amount; END IF;
     v_points := public.eats365_reversal_points(p_award, v_reversed, r.type, v_refunded, p_points_per_dollar);
-    UPDATE pos_transactions SET pending_reversal = false, member_id = p_member_id, points_awarded = -v_points
+    UPDATE pos_transactions SET pending_reversal = false, member_id = p_member_id, points_awarded = -v_points,
+                                amount = CASE WHEN r.type = 'void' THEN COALESCE(p_amount, amount) ELSE amount END
      WHERE id = r.id;
     v_reversed := v_reversed + v_points;
   END LOOP;
@@ -217,7 +255,8 @@ BEGIN
   ON CONFLICT (pos_integration_id, external_transaction_id) DO NOTHING
   RETURNING id INTO v_tx;
   IF v_tx IS NULL THEN RETURN jsonb_build_object('outcome', 'duplicate'); END IF;
-  v_reversed := public.eats365_apply_pending_reversals(p_integration_id, p_reference_id, p_member_id, v_points, p_points_per_dollar);
+  v_reversed := public.eats365_apply_pending_reversals(p_integration_id, p_reference_id, p_member_id, v_points,
+                                                       p_points_per_dollar, p_amount);
   IF v_points - v_reversed > 0 THEN
     v_balance := public.adjust_member_points(p_member_id, v_points - v_reversed);
   ELSIF p_member_id IS NOT NULL THEN
@@ -300,5 +339,9 @@ REVOKE ALL ON FUNCTION public.eats365_lock_order(UUID, TEXT) FROM PUBLIC, anon, 
 GRANT EXECUTE ON FUNCTION public.eats365_lock_order(UUID, TEXT) TO service_role;
 REVOKE ALL ON FUNCTION public.eats365_reversal_points(INTEGER, INTEGER, TEXT, NUMERIC, NUMERIC) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.eats365_reversal_points(INTEGER, INTEGER, TEXT, NUMERIC, NUMERIC) TO service_role;
-REVOKE ALL ON FUNCTION public.eats365_apply_pending_reversals(UUID, TEXT, UUID, INTEGER, NUMERIC) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.eats365_apply_pending_reversals(UUID, TEXT, UUID, INTEGER, NUMERIC) TO service_role;
+REVOKE ALL ON FUNCTION public.eats365_apply_pending_reversals(UUID, TEXT, UUID, INTEGER, NUMERIC, NUMERIC) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.eats365_apply_pending_reversals(UUID, TEXT, UUID, INTEGER, NUMERIC, NUMERIC) TO service_role;
+REVOKE ALL ON FUNCTION public.eats365_token_outcome(UUID, TEXT, UUID, UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.eats365_token_outcome(UUID, TEXT, UUID, UUID) TO service_role;
+REVOKE ALL ON FUNCTION public.eats365_member_coupons(UUID, UUID, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.eats365_member_coupons(UUID, UUID, INTEGER) TO service_role;

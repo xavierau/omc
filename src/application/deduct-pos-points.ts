@@ -24,7 +24,7 @@ export async function deductPosPoints(
     restaurantId: integration.restaurantId,
     memberId: member?.id ?? null,
     externalTransactionId: event.externalTransactionId,
-    type: 'refund',
+    type: event.type === 'void' ? 'void' : 'refund',
     amount: event.amount,
     currency: event.currency,
     customerPhone: event.customerPhone,

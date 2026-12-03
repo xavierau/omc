@@ -11,9 +11,11 @@ vi.mock('@/application/emit-event', () => ({ emitEvent: vi.fn().mockResolvedValu
 import { getSortedRoutes } from 'next/dist/shared/lib/router/utils/sorted-routes'
 import { POST as memberQuery } from '../member/query/route'
 import { POST as close } from '../transaction/close/route'
-import { EATS365_SID_LIMIT, EATS365_IP_LIMIT, EATS365_SID_CEILING } from '@/application/eats365-crm/authenticate'
+import { EATS365_SID_LIMIT, EATS365_SID_IP_LIMIT, EATS365_SID_CEILING } from '@/application/eats365-crm/authenticate'
 import { UNAUTHORIZED_BODY } from '../handler'
-import { setup, post, authed, writes, memberRow, TEST_KEY, PHONE, db } from './fixture'
+import { randomUUID } from 'node:crypto'
+import type { RecordedQuery } from '@/test-utils/recording-supabase'
+import { setup, post, authed, writes, memberRow, integrationRow, TEST_KEY, PHONE, db } from './fixture'
 
 const QUERY = { identifier_type: 'phone_number', identifier: PHONE }
 
@@ -47,7 +49,7 @@ describe('R1: every auth failure is the same 401 and writes nothing', () => {
   })
 
   it('correct key, raw or Bearer-prefixed -> 200', async () => {
-    const ctx = setup((q) => (q.table === 'members' ? { data: memberRow() } : q.table === 'coupons' ? { data: [] } : undefined))
+    const ctx = setup((q) => (q.table === 'members' ? { data: [memberRow()] } : undefined))
     expect((await memberQuery(post(QUERY, authed(ctx)))).status).toBe(200)
     const bearer = await memberQuery(post(QUERY, authed(ctx, { authorization: `Bearer ${TEST_KEY}` })))
     expect(bearer.status).toBe(200)
@@ -65,7 +67,7 @@ describe('R2: logs never carry the key, the Authorization header or a full phone
   afterEach(() => vi.restoreAllMocks())
 
   it('a failed and a successful call log a masked phone only', async () => {
-    const ctx = setup((q) => (q.table === 'members' ? { data: memberRow() } : q.table === 'coupons' ? { data: [] } : undefined))
+    const ctx = setup((q) => (q.table === 'members' ? { data: [memberRow()] } : undefined))
     await memberQuery(post(QUERY, { ...authed(ctx), authorization: `Bearer ${'beef'.repeat(16)}` }))
     await memberQuery(post(QUERY, authed(ctx)))
     await memberQuery(post(QUERY, { ...authed(ctx), authorization: `Bearer ${TEST_KEY}` }))
@@ -88,7 +90,7 @@ describe('R2: logs never carry the key, the Authorization header or a full phone
 
 describe('R7: rate limit per Sid', () => {
   it(`the ${EATS365_SID_LIMIT + 1}th authenticated call in a minute -> 429, before any member read`, async () => {
-    const ctx = setup((q) => (q.table === 'members' ? { data: null } : undefined))
+    const ctx = setup((q) => (q.table === 'members' ? { data: [] } : undefined))
     for (let i = 0; i < EATS365_SID_LIMIT; i++) {
       const res = await memberQuery(post(QUERY, { ...authed(ctx), 'x-real-ip': `10.9.${i % 250}.${i}` }))
       expect(res.status).toBe(200)
@@ -106,7 +108,7 @@ describe('review F2 (R1 + R7): wrong-key floods cannot lock a restaurant\'s POS 
   const WRONG = 'beef'.repeat(16)
 
   it(`${EATS365_SID_LIMIT + 30} wrong-key calls with the victim Sid from one IP -> the POS on another IP still gets 200`, async () => {
-    const ctx = setup((q) => (q.table === 'members' ? { data: memberRow() } : q.table === 'coupons' ? { data: [] } : undefined))
+    const ctx = setup((q) => (q.table === 'members' ? { data: [memberRow()] } : undefined))
     for (let i = 0; i < EATS365_SID_LIMIT + 30; i++) {
       const res = await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.66.6.6' }))
       expect(res.status).toBe(401)
@@ -115,9 +117,9 @@ describe('review F2 (R1 + R7): wrong-key floods cannot lock a restaurant\'s POS 
     expect(pos.status).toBe(200)
   })
 
-  it(`the flooding IP itself is throttled after ${EATS365_IP_LIMIT} calls, without a DB read`, async () => {
+  it(`the flooding IP itself is throttled after ${EATS365_SID_IP_LIMIT} calls, without a DB read`, async () => {
     const ctx = setup()
-    for (let i = 0; i < EATS365_IP_LIMIT; i++) {
+    for (let i = 0; i < EATS365_SID_IP_LIMIT; i++) {
       await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.77.7.7' }))
     }
     const before = db.current.queries.length
@@ -133,6 +135,36 @@ describe('review F2 (R1 + R7): wrong-key floods cannot lock a restaurant\'s POS 
     const before = db.current.queries.length
     expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.250.250.250' }))).status).toBe(429)
     expect(db.current.queries.length).toBe(before)
+  })
+})
+
+describe('review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared across restaurants', () => {
+  const WRONG = 'beef'.repeat(16)
+  const okScript = (q: { table: string }) => (q.table === 'members' ? { data: [memberRow()] } : undefined)
+
+  it('three restaurants at 100 calls/min each from one Eats365 egress IP -> all 300 get 200', async () => {
+    const egress = '10.123.45.67'
+    const idOf = (q: RecordedQuery) => String(q.calls.find(([m, col]) => m === 'eq' && col === 'id')?.[2])
+    const ctx = setup((q) => (q.table === 'pos_integrations' ? { data: integrationRow(idOf(q)) } : okScript(q)))
+    const sids = [ctx.sid, randomUUID(), randomUUID()]
+    let ok = 0
+    for (let i = 0; i < 100; i++) {
+      for (const sid of sids) {
+        const res = await memberQuery(post(QUERY, { sid, authorization: TEST_KEY, 'x-real-ip': egress }))
+        if (res.status === 200) ok++
+      }
+    }
+    expect(ok).toBe(300)
+  })
+
+  it(`${EATS365_SID_LIMIT * 2} wrong-key calls with the victim Sid -> the victim's ${EATS365_SID_LIMIT - 20} correct-key calls all get 200`, async () => {
+    const ctx = setup(okScript)
+    for (let i = 0; i < EATS365_SID_LIMIT * 2; i++) {
+      expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.66.1.1' }))).status).toBe(401)
+    }
+    for (let i = 0; i < EATS365_SID_LIMIT - 20; i++) {
+      expect((await memberQuery(post(QUERY, authed(ctx)))).status).toBe(200)
+    }
   })
 })
 

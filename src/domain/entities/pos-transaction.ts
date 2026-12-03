@@ -1,4 +1,5 @@
-export type PosTransactionType = 'sale' | 'refund'
+/** 'void' rows come from Eats365 (migration 104 allows it); a void reverses its whole sale. */
+export type PosTransactionType = 'sale' | 'refund' | 'void'
 
 export interface PosTransaction {
   id: string

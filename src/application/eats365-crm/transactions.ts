@@ -1,4 +1,8 @@
-import { closePosTransaction, reversePosPoints } from '@/infrastructure/supabase/repositories/eats365-pos-rpc-repository'
+import {
+  closePosTransaction,
+  reversePosPoints,
+  type CloseOutcome,
+} from '@/infrastructure/supabase/repositories/eats365-pos-rpc-repository'
 import { findActivePosMember } from '@/infrastructure/supabase/repositories/eats365-member-repository'
 import { updateMemberLastVisit } from '@/infrastructure/supabase/repositories/member-repository'
 import { emitEvent } from '@/application/emit-event'
@@ -6,12 +10,14 @@ import { POINTS_PER_DOLLAR } from '@/lib/constants'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { TransactionCloseRequest, TransactionRefundRequest, TransactionVoidRequest } from './contract'
 import { isOurId } from './ids'
+import { afterCommit } from './after-commit'
 
 // EATS-001 spec AC-8..AC-10, threat R4 R8 R9 R11: points from the bill. Each
 // answer is message_code 0 (the contract has no other); duplicates change
 // nothing. No WhatsApp or other send happens here (R4). The RPCs turn amounts
 // into points with POINTS_PER_DOLLAR, so refunds can be summed per order
 // (review F8) and a void/refund that came before its close applied by it (F5).
+// What follows a committed RPC (events, last visit) is best effort (G4).
 
 export type TransactionResponse = { message_code: 0 }
 const OK: TransactionResponse = { message_code: 0 }
@@ -30,27 +36,38 @@ export async function closeEats365Transaction(
     memberId: member?.id ?? null, referenceId: reference_id, amount: final_price,
     pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
-  if (out.outcome !== 'closed' || !member || out.points <= 0) return OK
-  await updateMemberLastVisit(member.id)
-  const restaurantId = integration.restaurantId
-  await emitEvent({
-    restaurantId, memberId: member.id, type: 'pos_transaction', source: 'eats365',
-    dataJson: { transaction_id: out.transaction_id, amount: final_price, source: 'eats365' },
-  })
-  await emitEvent({
-    restaurantId, memberId: member.id, type: 'points', source: 'eats365',
-    dataJson: { amount: out.points, reason: 'pos_sale', transaction_id: out.transaction_id, source: 'eats365', balance_after: out.balance },
-  })
+  if (out.outcome !== 'closed' || !member) return OK
+  const at = { route: 'transaction/close', sid: integration.id }
+  await afterCommit(at, 'last visit', () => updateMemberLastVisit(member.id))
+  for (const event of closeEvents(integration.restaurantId, member.id, final_price, out)) {
+    await afterCommit(at, `${event.type} event`, () => emitEvent(event))
+  }
+  return OK
+}
+
+/** Every close with a member is a visit (review G7); the events only when the order earned points. */
+function closeEvents(
+  restaurantId: string, memberId: string, amount: number, out: Extract<CloseOutcome, { outcome: 'closed' }>
+): Array<Parameters<typeof emitEvent>[0]> {
+  if (out.points <= 0) return []
+  const base = { restaurantId, memberId, source: 'eats365' }
+  const events: Array<Parameters<typeof emitEvent>[0]> = [
+    { ...base, type: 'pos_transaction', dataJson: { transaction_id: out.transaction_id, amount, source: 'eats365' } },
+    {
+      ...base, type: 'points',
+      dataJson: { amount: out.points, reason: 'pos_sale', transaction_id: out.transaction_id, source: 'eats365', balance_after: out.balance },
+    },
+  ]
   if (out.reversed_points > 0) {
-    await emitEvent({
-      restaurantId, memberId: member.id, type: 'pos_refund', source: 'eats365',
+    events.push({
+      ...base, type: 'pos_refund',
       dataJson: {
         transaction_id: out.transaction_id, points_deducted: out.reversed_points, reason: 'pending_reversal',
         source: 'eats365', balance_after: out.balance,
       },
     })
   }
-  return OK
+  return events
 }
 
 export async function voidEats365Transaction(
@@ -84,8 +101,9 @@ async function logReversal(
   reason: 'void' | 'refund'
 ): Promise<void> {
   if (out.outcome !== 'reversed' || !out.member_id || out.points <= 0) return
-  await emitEvent({
-    restaurantId: integration.restaurantId, memberId: out.member_id, type: 'pos_refund', source: 'eats365',
+  const memberId = out.member_id
+  await afterCommit({ route: `transaction/${reason}`, sid: integration.id }, `${reason} event`, () => emitEvent({
+    restaurantId: integration.restaurantId, memberId, type: 'pos_refund', source: 'eats365',
     dataJson: { transaction_id: out.transaction_id, points_deducted: out.points, reason, source: 'eats365', balance_after: out.balance },
-  })
+  }))
 }

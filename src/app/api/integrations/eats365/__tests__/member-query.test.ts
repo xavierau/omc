@@ -8,20 +8,24 @@ vi.mock('@/infrastructure/supabase/client', async () => {
 })
 vi.mock('@/application/emit-event', () => ({ emitEvent: vi.fn().mockResolvedValue('evt-1') }))
 
-import { filtersOf } from '@/test-utils/recording-supabase'
+import { filtersOf, type RecordedQuery } from '@/test-utils/recording-supabase'
 import { POST } from '../member/query/route'
-import { setup, post, authed, writes, memberRow, couponRow, db, REST_A, MEMBER_ID, PHONE } from './fixture'
+import { setup, post, authed, writes, memberRow, couponRow, rpcArgs, db, REST_A, MEMBER_ID, PHONE } from './fixture'
 
 const future = new Date(Date.now() + 86_400_000).toISOString()
 const past = new Date(Date.now() - 86_400_000).toISOString()
 
-function withMember(member: unknown, coupons: unknown[] = [], liveRedemptions: unknown[] = []) {
+/** `coupons` is what eats365_member_coupons returns: the DB has already filtered and limited them (review G3). */
+function withMember(member: unknown, coupons: unknown[] = []) {
   return setup((q) => {
-    if (q.table === 'members') return { data: member }
-    if (q.table === 'coupons') return { data: coupons }
-    if (q.table === 'coupon_redemptions') return { data: liveRedemptions }
+    if (q.table === 'members') return { data: member ? [member] : [] }
+    if (q.table === 'rpc:eats365_member_coupons') return { data: coupons }
     return undefined
   })
+}
+
+function withMembers(rows: unknown[]) {
+  return setup((q) => (q.table === 'members' ? { data: rows } : undefined))
 }
 
 const membersQuery = () => db.current.queries.find((q) => q.table === 'members')!
@@ -62,12 +66,48 @@ describe('AC-3: member by phone or id', () => {
     expect(filtersOf(membersQuery())).toEqual(expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `eq:id=${MEMBER_ID}`]))
   })
 
-  it('a shared coupon this member already used is not listed; one rolled back is', async () => {
-    const ctx = withMember(memberRow(), [couponRow({ id: 's-used', type: 'shared' }), couponRow({ id: 's-free', type: 'shared' })], [{ coupon_id: 's-used' }])
+  it('coupons come from eats365_member_coupons, scoped to this restaurant and member, at most 50', async () => {
+    const ctx = withMember(memberRow(), [couponRow({ id: 's-free', type: 'shared' })])
     const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
     expect(body.member.coupon_list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['s-free'])
-    const red = db.current.queries.find((q) => q.table === 'coupon_redemptions')!
-    expect(filtersOf(red)).toEqual(expect.arrayContaining([`eq:member_id=${MEMBER_ID}`, 'is:rolled_back_at=null']))
+    expect(rpcArgs('eats365_member_coupons')).toEqual({ p_restaurant_id: REST_A, p_member_id: MEMBER_ID, p_limit: 50 })
+  })
+})
+
+describe('review G3 (AC-3): the limit applies to redeemable coupons, not to every coupon the member holds', () => {
+  it('60 unusable coupons ahead of 1 valid one -> the valid one is listed', async () => {
+    const unusable = Array.from({ length: 60 }, (_, i) => couponRow({ id: `dead-${i}`, expires_at: past }))
+    const valid = couponRow({ id: 'c-valid', expires_at: future })
+    const limitOf = (q: RecordedQuery) => Number(q.calls.find(([m]) => m === 'limit')?.[1] ?? Infinity)
+    const ctx = setup((q) => {
+      if (q.table === 'members') return { data: [memberRow()] }
+      // Postgres semantics of each path: a raw table read returns the first `limit` rows as stored;
+      // the RPC filters for redeemability before it limits.
+      if (q.table === 'coupons') return { data: [...unusable, valid].slice(0, limitOf(q)) }
+      if (q.table === 'rpc:eats365_member_coupons') return { data: [valid] }
+      return undefined
+    })
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.member.coupon_list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['c-valid'])
+  })
+})
+
+describe('review G5: a phone held in both forms resolves to one member, deterministically', () => {
+  const LEGACY_ID = '1a000000-0000-4000-8000-0000000000aa'
+  const legacy = memberRow({ id: LEGACY_ID, phone: PHONE.slice(1), created_at: '2025-01-01T00:00:00Z' })
+  const plus = memberRow({ created_at: '2026-01-01T00:00:00Z' })
+
+  it('the "+" row wins even when the legacy row is older and listed first', async () => {
+    const ctx = withMembers([legacy, plus])
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))).json()
+    expect(body.member.member_id).toBe(MEMBER_ID)
+    expect(membersQuery().calls).toEqual(expect.arrayContaining([['order', 'created_at', { ascending: true }]]))
+  })
+
+  it('only the legacy row -> that member', async () => {
+    const ctx = withMembers([legacy])
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))).json()
+    expect(body.member.member_id).toBe(LEGACY_ID)
   })
 })
 
