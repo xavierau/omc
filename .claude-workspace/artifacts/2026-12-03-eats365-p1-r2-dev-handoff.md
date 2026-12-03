@@ -9,7 +9,7 @@ item: EATS-001
 state: done
 brief: inline (EATS-001 P1 r2 brief-v1, main 2026-12-03, /code-review F1-F9 on PR #259)
 base: f4c37b2704d9d614dd65b44ab64751ca25087069
-head: (the r2 commit on feature/eats365-p1-crm-core; see PR #259)
+head: 7a9ccfbe
 branch: feature/eats365-p1-crm-core
 pushed: true
 stage: poc
