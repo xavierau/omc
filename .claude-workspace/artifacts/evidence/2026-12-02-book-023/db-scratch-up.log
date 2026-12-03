@@ -15,5 +15,6 @@ psql:/Users/xavierau/Code/js/whatsapp-crm--book-023/supabase/migrations/096_book
 psql:/Users/xavierau/Code/js/whatsapp-crm--book-023/supabase/migrations/096_booking_staff_phone_optional.sql:25: NOTICE:  constraint "booking_requests_no_phone_no_notify" of relation "booking_requests" does not exist, skipping
 psql:/Users/xavierau/Code/js/whatsapp-crm--book-023/supabase/migrations/097_booking_deposits.sql:208: NOTICE:  trigger "deposit_events_no_update" for relation "deposit_events" does not exist, skipping
 psql:/Users/xavierau/Code/js/whatsapp-crm--book-023/supabase/migrations/098_booking_deposit_refunded_elsewhere.sql:41: NOTICE:  constraint "booking_deposit_refund_attempts_failure_reason" of relation "booking_deposit_refund_attempts" does not exist, skipping
-applied 102 migrations
+psql:/Users/xavierau/Code/js/whatsapp-crm--book-023/supabase/migrations/102_booking_table_label.sql:18: NOTICE:  constraint "booking_requests_table_label_length" of relation "booking_requests" does not exist, skipping
+applied 103 migrations
 BOOK023_PG_URL=postgresql://postgres:postgres@127.0.0.1:55539/postgres
