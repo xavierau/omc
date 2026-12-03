@@ -1,0 +1,35 @@
+site command 14950152 at 07:19:42Z
+status finished
+2026-12-03T07:19:45Z
+daemon-746791:daemon-746791_00   RUNNING   pid 1962697, uptime 0:13:53
+daemon-801730:daemon-801730_00   RUNNING   pid 1962774, uptime 0:13:50
+health 200
+MemAvailable: 1898164 kB SwapFree: 256 kB 
+== /home/forge/.forge/daemon-746791.log
+banner at line 25322 of 25330
+lines since banner: 9
+error-level lines: 3
+-- error-level lines grouped (masked):
+      2 [Kapso] Error listing templates: WhatsApp configuration not found
+      1 [AgentBooking] rate limiter unavailable, allowing: Error
+-- deposit/payment lines: 0
+-- first 6 lines since banner:
+▲ Next.js 16.4.6
+- Local:         http://localhost:3100
+- Network:       http://10.148.0.3:3100
+✓ Ready in 464ms
+✓ Running next.config.ts took 595ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+== /home/forge/.forge/daemon-801730.log
+banner at line 1059 of 1062
+lines since banner: 4
+error-level lines: 3
+-- error-level lines grouped (masked):
+      3 [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+-- deposit/payment lines: 0
+-- first 6 lines since banner:
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply
+[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+
