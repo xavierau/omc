@@ -3,15 +3,16 @@
 /**
  * BOOK-004: page title, the "N requests need a reply · Show" pill, and the Calendar | Table toggle.
  * BOOK-013: Today | Calendar | Table, the "+ New booking" button, and the Today heading line.
+ * BOOK-022: Today | Calendar | Day | Table.
  */
 import { useLocale, useTranslations } from 'next-intl'
-import { CalendarDays, ListChecks, Plus, Table2 } from 'lucide-react'
+import { CalendarClock, CalendarDays, ListChecks, Plus, Table2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { BOOKINGS_VIEWS, type BookingsView } from './bookings-view-state'
 import { formatDate } from './booking-dates'
 
-const VIEW_ICON = { today: ListChecks, calendar: CalendarDays, table: Table2 } as const
+const VIEW_ICON = { today: ListChecks, calendar: CalendarDays, day: CalendarClock, table: Table2 } as const
 
 function NeedsReplyPill({ count, onShow }: { count: number; onShow: () => void }) {
   const t = useTranslations('bookings.views')
@@ -20,7 +21,7 @@ function NeedsReplyPill({ count, onShow }: { count: number; onShow: () => void }
       type="button"
       onClick={onShow}
       data-testid="bookings-needs-reply"
-      className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-accent/40 bg-pending-soft px-3 text-sm font-medium text-pending-foreground hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-ring"
+      className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-accent/40 bg-pending-soft px-3 text-sm font-medium text-pending-foreground hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <span aria-hidden className="size-2 rounded-full bg-accent" />
       <span className="hidden sm:inline">{t('needsReply', { count })}</span>
@@ -33,7 +34,7 @@ function NeedsReplyPill({ count, onShow }: { count: number; onShow: () => void }
 function ViewToggle({ view, onView }: { view: BookingsView; onView: (view: BookingsView) => void }) {
   const t = useTranslations('bookings.views')
   return (
-    <div role="group" aria-label={t('viewLabel')} className="grid w-full grid-cols-3 gap-1 rounded-lg border border-border bg-muted p-1 md:inline-grid md:w-auto">
+    <div role="group" aria-label={t('viewLabel')} className="grid w-full grid-cols-4 gap-1 rounded-lg border border-border bg-muted p-1 md:inline-flex md:w-auto md:shrink-0">
       {BOOKINGS_VIEWS.map((v) => {
         const Icon = VIEW_ICON[v]
         const active = v === view
@@ -45,11 +46,12 @@ function ViewToggle({ view, onView }: { view: BookingsView; onView: (view: Booki
             onClick={() => onView(v)}
             data-testid={`bookings-view-${v}`}
             className={cn(
-              'inline-flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-sm sm:px-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+              'inline-flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 text-sm sm:px-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring',
               active ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Icon aria-hidden className="size-4 shrink-0" />
+            {/* BOOK-022: four views fit a phone row by their labels; the icons join from sm up. */}
+            <Icon aria-hidden className="hidden size-4 shrink-0 sm:block" />
             {t(v)}
           </button>
         )

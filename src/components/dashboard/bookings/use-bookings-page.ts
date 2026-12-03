@@ -5,6 +5,7 @@
  * calendar), the selected day, the table range, status filter and search
  * (search stays in memory, never in the URL: R6), and the dates to fetch.
  * BOOK-013 AC-25: the Today sort lives in the URL (`&sort=`, `&dir=`).
+ * BOOK-022: the Day view shares the selected day with the Calendar and steps a day at a time.
  */
 import { useState, useSyncExternalStore } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -57,8 +58,13 @@ export function useBookingsPage() {
     setView, setStatus, setQuery, setTableRange, setTodaySort,
     sortTodayBy: (key: TodaySortKey) => setTodaySort(nextTodaySort(todaySort, key)),
     select: setSelected,
-    shift: (direction: 1 | -1) => setSelected((s) => stepSelected(s, direction, isPhone, today)),
+    shift: (direction: 1 | -1) => setSelected((s) => stepSelected(s, direction, isPhone, today, view === 'day')),
     goToday: () => setSelected(today),
+    /** BOOK-022 (spec AC-4): a month day opens the Day view on that date. */
+    openDay: (date: string) => {
+      setSelected(date)
+      setView('day')
+    },
     showPending: () => {
       setStatus(SHOW_PENDING.status)
       setTableRange(SHOW_PENDING.tableRange)

@@ -1589,7 +1589,10 @@
         "campaign": "推廣活動",
         "agent": "AI 助理",
         "staff": "職員"
-      }
+      },
+      "day": "單日",
+      "prevDay": "前一日",
+      "nextDay": "後一日"
     },
     "viewMember": "查看會員資料",
     "linkMember": "連結會員",
@@ -1828,6 +1831,30 @@
       "done": "已標記為已退款",
       "closed": "已經處理",
       "failed": "未能儲存，請再試"
+    },
+    "day": {
+      "open": "打開 {date} 的單日檢視",
+      "dayView": "單日檢視",
+      "showCancelled": "顯示已取消",
+      "closed": "今日休息",
+      "noBookings": "未有訂座",
+      "detail": "訂座",
+      "closeDetail": "關閉訂座"
+    },
+    "table": {
+      "label": "枱",
+      "set": "枱號",
+      "change": "更改枱號 {table}",
+      "inputLabel": "枱號",
+      "placeholder": "例如 T3 或 T1+T2",
+      "save": "儲存",
+      "cancel": "取消",
+      "saved": "已儲存枱號",
+      "tooLong": "最多 {max} 個字（現有 {count} 個）",
+      "clash": "{table} 已有 {time} {name}（{party} 位）的訂座",
+      "noName": "客人",
+      "saveAnyway": "仍然儲存",
+      "gone": "這個訂座已更改或已不存在，枱號未儲存。"
     }
   },
   "bookingSettings": {

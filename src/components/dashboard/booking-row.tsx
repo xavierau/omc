@@ -23,6 +23,7 @@
  * BOOK-013: the ⋯ menu (Edit / Cancel), the "By staff · name" badge, and
  * Arrived / Undo on today's confirmed bookings.
  * BOOK-014 W4: the deposit badge and its Refund / Keep / Retry / Copy link.
+ * BOOK-022: the staff-only Table, set / changed / cleared inline.
  */
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -37,6 +38,7 @@ import type { NoShowFn } from './bookings/use-booking-no-show'
 import { BookingGuestName, MemberLinkControl } from './bookings/booking-member'
 import { ArrivedAction, BookingRowMenu, CheckInRefusedLine, StaffSourceBadge } from './bookings/booking-staff-controls'
 import { DepositActions, DepositBadge } from './bookings/booking-deposit'
+import { TableControl } from './bookings/booking-table-control'
 
 export type DecideFn = (id: string, decision: 'confirm' | 'decline', reason?: string) => void
 
@@ -256,6 +258,7 @@ export function BookingRow({ booking, busy, undelivered, onDecide, onNoShow }: B
         <p className="text-sm text-muted-foreground">
           <PhoneLink phone={booking.phone} />
         </p>
+        <TableControl booking={booking} className="-ml-1.5" />
         <MemberLinkControl booking={booking} />
         <BookingNotes booking={booking} />
         <TermsAccepted booking={booking} />

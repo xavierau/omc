@@ -103,6 +103,15 @@ describe('GET capacity for a day (spec S3)', () => {
     expect(body.periods.find((p: { key: string }) => p.key === '午市').guests).toBe(0)
   })
 
+  it('BOOK-022: the day carries its dining time and slot length for the Day view; BOOK-020: a special date’s own dining time', async () => {
+    settings.setConfig(A, { mode: 'simple', bookingHours: { ...HOURS, tableMinutes: 120 } })
+    expect(await (await get(`date=${DAY}`)).json()).toMatchObject({ tableMinutes: 120, slotMinutes: 30 })
+    const special = { date: DAY, periods: lunchDinner, tableMinutes: 90 }
+    settings.setConfig(A, { mode: 'simple', bookingHours: { ...HOURS, tableMinutes: 120, special: [special] } as BookingHours })
+    expect(await (await get(`date=${DAY}`)).json()).toMatchObject({ tableMinutes: 90, slotMinutes: 30 })
+    expect(await (await get('date=2026-11-20')).json()).toMatchObject({ tableMinutes: 120 })
+  })
+
   it('hours not set → hoursSet false, no periods', async () => {
     settings.setConfig(A, { mode: 'simple' })
     expect(await (await get(`date=${DAY}`)).json()).toMatchObject({ hoursSet: false, periods: [] })

@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-02 | dev | BOOK-022 Day view + Table | done | artifacts/2026-12-02-book-022-handoff | main: review PR; merge after #252; apply 102 after 099–101 | none |
 | 2026-12-02 | dev | BOOK-019 seated slot limit | done | artifacts/2026-12-02-book-019-handoff | main: review PR; apply 099 after 098 before deploy | none |
 | 2026-12-02 | dev | BOOK-016 Link existing Stripe | done | artifacts/2026-12-02-book-016-handoff | main: review PR #250; owner: OAuth setup + client id (real walk deferred) | none |
 | 2026-11-29 | dev | BOOK-017 Refunded another way | done | artifacts/2026-11-29-book-017-handoff · artifacts/evidence/2026-11-29-book-017 | main: review the PR; apply 098 after 097 before deploy | none |

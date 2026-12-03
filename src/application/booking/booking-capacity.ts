@@ -19,8 +19,9 @@ import { capacityBadge, capacityDay, type CapacityBadge, type CapacityDay } from
 import { periodsOn } from '@/domain/services/booking-hours'
 import { EMPTY_ROOM, periodKey, periodSlotTimes, roomApplies, type StopScope, type StopTarget } from '@/domain/services/booking-room'
 import { hongKongTime, hongKongToday, type BookingFieldErrors } from '@/domain/services/booking-submission'
-import { isBookingTime, isCalendarDate, type BookingHours } from '@/domain/value-objects/booking-hours'
+import { hoursOn, isBookingTime, isCalendarDate, type BookingHours } from '@/domain/value-objects/booking-hours'
 import type { BookingConfig } from '@/domain/value-objects/booking-config'
+import { DEFAULT_SLOT_MINUTES } from '@/domain/services/booking-table'
 
 export interface BookingCapacityDeps {
   getConfig(restaurantId: string): Promise<BookingConfig>
@@ -36,8 +37,11 @@ export const CAPACITY_MAX_DAYS = 62
 
 export type CapacityQuery = { date: string | null; from: string | null; to: string | null }
 
-/** `hoursOff`: hours stored with BOOK-009's schedule switch off (no limits or stops apply; the block says so). */
-export type DayCapacityBody = CapacityDay & { hoursSet: boolean; hoursOff?: boolean }
+/**
+ * `hoursOff`: hours stored with BOOK-009's schedule switch off (no limits or stops apply; the block says so).
+ * BOOK-022: `tableMinutes` (每枱用餐時間, null = 不限) and `slotMinutes` (the slot interval) size the Day view's blocks.
+ */
+export type DayCapacityBody = CapacityDay & { hoursSet: boolean; hoursOff?: boolean; tableMinutes?: number | null; slotMinutes?: number }
 export type CapacityResult =
   | { ok: true; body: DayCapacityBody | { from: string; to: string; days: Record<string, CapacityBadge> } }
   | { ok: false; errors: BookingFieldErrors }
@@ -71,8 +75,10 @@ export async function getBookingCapacity(deps: BookingCapacityDeps, input: { res
   const hours = (await deps.getConfig(input.restaurantId)).bookingHours
   const room = roomApplies(hours) ? await deps.room.readRoom(input.restaurantId, range.from, range.to) : EMPTY_ROOM
   if (input.query.date !== null) {
-    if (roomApplies(hours)) return { ok: true, body: { ...capacityDay(hours, range.from, room, clock), hoursSet: true } }
-    return { ok: true, body: hours ? { ...NO_CAPACITY(range.from), hoursSet: true, hoursOff: true } : NO_CAPACITY(range.from) }
+    // BOOK-020: the date's own dining time (a special date's override).
+    const stay = { tableMinutes: hours ? hoursOn(hours, range.from).tableMinutes : null, slotMinutes: hours?.intervalMinutes ?? DEFAULT_SLOT_MINUTES }
+    if (roomApplies(hours)) return { ok: true, body: { ...capacityDay(hours, range.from, room, clock), hoursSet: true, ...stay } }
+    return { ok: true, body: hours ? { ...NO_CAPACITY(range.from), hoursSet: true, hoursOff: true, ...stay } : { ...NO_CAPACITY(range.from), ...stay } }
   }
   const badge = (date: string): CapacityBadge => (roomApplies(hours) ? capacityBadge(hours, date, room, clock) : { full: false, stopped: false })
   return { ok: true, body: { ...range, days: Object.fromEntries(datesIn(range.from, range.to).map((d) => [d, badge(d)])) } }

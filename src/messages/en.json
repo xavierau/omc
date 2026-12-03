@@ -1589,7 +1589,10 @@
         "campaign": "Campaign",
         "agent": "AI agent",
         "staff": "Staff"
-      }
+      },
+      "day": "Day",
+      "prevDay": "Previous day",
+      "nextDay": "Next day"
     },
     "viewMember": "Open member profile",
     "linkMember": "Link member",
@@ -1828,6 +1831,30 @@
       "done": "Marked as refunded",
       "closed": "Already closed",
       "failed": "Couldn't save, try again"
+    },
+    "day": {
+      "open": "Open the day view of {date}",
+      "dayView": "Day view",
+      "showCancelled": "Show cancelled",
+      "closed": "Closed today",
+      "noBookings": "No bookings yet",
+      "detail": "Booking",
+      "closeDetail": "Close the booking"
+    },
+    "table": {
+      "label": "Table",
+      "set": "Table",
+      "change": "Change table {table}",
+      "inputLabel": "Table",
+      "placeholder": "e.g. T3 or T1+T2",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Table saved",
+      "tooLong": "Up to {max} characters ({count} now)",
+      "clash": "{table} is also booked {time} for {name} ({party})",
+      "noName": "a guest",
+      "saveAnyway": "Save anyway",
+      "gone": "This booking changed or no longer exists. The table was not saved."
     }
   },
   "bookingSettings": {
