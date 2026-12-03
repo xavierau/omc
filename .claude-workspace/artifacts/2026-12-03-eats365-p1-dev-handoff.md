@@ -9,7 +9,7 @@ item: EATS-001
 state: done
 brief: inline (EATS-001 P1 brief-v1, main 2026-12-03)
 base: 88edd42e
-head: __HEAD__
+head: d392edd5
 branch: feature/eats365-p1-crm-core
 pushed: true
 stage: poc
@@ -25,7 +25,7 @@ ac:
   AC-4: {result: pass, evidence: "tests/evidence/2026-12-03-eats365-p1/ac4-setup-local.log (SID logged, Key redacted, only key_sha256 stored, coupons I II III IV IX); ac4-setup-refusal.log (non-local URL exit 2, row counts unchanged)"}
   AC-5: {result: pass, evidence: "tests/evidence/2026-12-03-eats365-p1/ac5-tunnel-e2e.log (40/40 through https://omc-eats365-dev.activedevelopment.cloud, bare paths and /api/integrations/eats365 prefix); ac5-logs-and-hosts.log (0 key / 0 full-phone occurrences in app log; /coupon/<code> page 200 on other hosts)"}
   AC-6: {result: pass, evidence: "~/Code/.claude/rules/cloudflare.md Change log 2026-12-03 omc-eats365-dev (tunnel 7b2478e9-8bd1-4d8f-9947-895fe383a14c, DNS 71a8c8f9d6ef6373455ee486214dd409, ingress, GET-before path, rollback); ~/.config/omc-eats365-tunnel dir 700, files 600"}
-  AC-7: {result: pass, evidence: "PR __PR__ into develop; rtk proxy git ls-remote SHA = HEAD; body maps R1-R13 to tests"}
+  AC-7: {result: pass, evidence: "PR #259 into develop; rtk proxy git ls-remote SHA = HEAD; body maps R1-R13 to tests"}
 decisions:
   - "Redeem, rollback, close and void/refund are plpgsql RPCs (service_role only) — conditional consume and the refund cap need row locks PostgREST cannot express; close in an RPC so the sale row and points commit together [impl note]"
   - "idx_coupon_redemptions_coupon_member made partial on rolled_back_at IS NULL — otherwise a rolled-back coupon can never be redeemed again (spec AC-7)"

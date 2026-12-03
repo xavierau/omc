@@ -1667,7 +1667,7 @@
             "artifacts/2026-12-03-eats365-p1-dev-handoff",
             "tests/evidence/2026-12-03-eats365-p1"
           ],
-          "status_note": "2026-12-03: implemented in worktree whatsapp-crm--eats365 (slot 13, port 3130); endpoints pass end to end through the tunnel against local Supabase. Next: owner runs the Eats365 test center (spec AC-12)."
+          "status_note": "2026-12-03: implemented in worktree whatsapp-crm--eats365 (slot 13, port 3130); endpoints pass end to end through the tunnel against local Supabase. Next: owner runs the Eats365 test center (spec AC-12). PR #259 into develop (head d392edd5)."
         },
         {
           "id": "BOOK-014",
