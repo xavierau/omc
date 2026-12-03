@@ -24,6 +24,8 @@ base c2e6907c (BOOK-019 PR #252 head). Merges after BOOK-019; migration 102 appl
   bookings — pending, confirmed, awaiting_deposit — on the same date with the same table whose stays overlap; a booking
   and its change request are one party). The stay is BOOK-019's: `stayOf` / `staysOverlap`, added to
   `src/domain/services/seated-guests.ts`, which `slotLoad` now uses too (one owner of "stay").
+- **BOOK-020**: the clash and the capacity day's `tableMinutes` use `hoursOn(hours, date)`, so a special date's own dining
+  time applies on that date.
 - **Use case** `src/application/booking/set-booking-table.ts`, route `PATCH /api/dashboard/bookings/[id]/table`
   (`staffContext()` guard as the staff edit; restaurant only from the session; reads and the UPDATE scoped by it in
   `staff-booking-repository.ts` `listTablesOn` / `setTable`, staff-visible rows only). Answers: 200 `{saved: true, booking}`;

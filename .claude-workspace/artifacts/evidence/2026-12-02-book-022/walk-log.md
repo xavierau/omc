@@ -98,6 +98,8 @@ header on that day (review finding 4 trade-off, reported to main).
 - `gate-r3.log`: typecheck + 9427 tests green on f26a53ed, the merge of develop (BOOK-019 round 2, BOOK-016,
   BOOK-018). The walk above was rerun after that merge and the round-2 fixes.
 - `gate-r4.log`: typecheck + 9428 tests green after the round-2 fixes (main's rulings).
+- `gate-r5.log`: typecheck + 9591 tests green after merging BOOK-021 (#254) and BOOK-020 (#256). The walk was not
+  repeated after these two merges.
 - One en-390 run in between hit a transient local Kong/PostgREST "invalid response from upstream" (500) on the
   12-06 capacity read while the machine was under another repo's test load; re-run clean. Not code: the same route
   answered 200 for every other date.
