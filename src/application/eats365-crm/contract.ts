@@ -17,9 +17,10 @@ const refundPrice = z.number().finite().min(-MAX_FINAL_PRICE).max(MAX_FINAL_PRIC
 /** Optional member_id: absent, null, empty or whitespace all mean "no member" (a guest order, review H7). */
 const memberId = z.string().trim().max(200).nullish().transform((v) => v || null)
 
+/** r7: an empty or whitespace identifier is a lookup that finds no one (1000), not a bad request. */
 export const MemberQueryRequest = z.object({
   identifier_type: z.enum(['phone_number', 'member_id']),
-  identifier: id,
+  identifier: z.string().trim().max(200),
 })
 
 export const CouponRedeemRequest = z.object({

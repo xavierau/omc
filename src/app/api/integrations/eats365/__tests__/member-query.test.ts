@@ -46,7 +46,7 @@ describe('AC-3: member by phone or id', () => {
     expect(body.message_code).toBe(0)
     expect(body.metadata).toEqual({})
     expect(body.member).toMatchObject({
-      member_id: MEMBER_ID, phone_number: PHONE, first_name: 'Test Diner', last_name: '',
+      member_id: MEMBER_ID, phone_number: '+852 61234567', first_name: 'Test Diner', last_name: '',
       point_balance: 120, accumulated_points: 120,
     })
     const list = body.member.coupon_list
@@ -140,6 +140,56 @@ describe('r6 bug B (AC-3): a possible but unassigned HK number is looked up, sti
     const body = await (await POST(post({ identifier_type: 'phone_number', identifier: '+852 9000' }, authed(ctx)))).json()
     expect(body.message_code).toBe(1000)
     expect(db.current.queries.filter((q) => q.table === 'members')).toEqual([])
+  })
+})
+
+describe('r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>"', () => {
+  // The test center enters its member as '+852 90000000' and its data check compares the string.
+  it.each([
+    ['+85290000000', '+852 90000000'],
+    ['+85261234567', '+852 61234567'],
+    ['+447700900123', '+44 7700900123'],
+  ])('stored %s -> %s', async (stored, shown) => {
+    const ctx = withMember(memberRow({ phone: stored }))
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.member.phone_number).toBe(shown)
+  })
+
+  it.each(['85290000000', 'not-a-phone', ''])('unparseable stored %j -> unchanged', async (stored) => {
+    const ctx = withMember(memberRow({ phone: stored }))
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.member.phone_number).toBe(stored)
+  })
+
+  it('the lookup still matches the stored E.164 forms', async () => {
+    const ctx = withMember(memberRow({ phone: '+85290000000' }))
+    await POST(post({ identifier_type: 'phone_number', identifier: '+852 90000000' }, authed(ctx)))
+    expect(filtersOf(membersQuery())).toContain('in:phone=+85290000000,85290000000')
+  })
+})
+
+describe('r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request', () => {
+  it.each([
+    ['phone_number', ''], ['phone_number', '   '], ['member_id', ''], ['member_id', ' \t '],
+  ])('%s %j -> HTTP 200 code 1000, no member, no query', async (identifier_type, identifier) => {
+    const ctx = withMember(memberRow())
+    const res = await POST(post({ identifier_type, identifier }, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 1000, message: 'Member is not found' })
+    expect(db.current.queries.filter((q) => q.table === 'members')).toEqual([])
+  })
+
+  it('auth still runs first: no key -> 401', async () => {
+    const ctx = withMember(memberRow())
+    const res = await POST(post({ identifier_type: 'member_id', identifier: '' }, { sid: ctx.sid, 'x-real-ip': ctx.ip }))
+    expect(res.status).toBe(401)
+  })
+
+  it('other schema failures stay 400: identifier null, or over 200 characters', async () => {
+    for (const identifier of [null, 'x'.repeat(201)]) {
+      const ctx = withMember(memberRow())
+      expect((await POST(post({ identifier_type: 'member_id', identifier }, authed(ctx)))).status).toBe(400)
+    }
   })
 })
 
