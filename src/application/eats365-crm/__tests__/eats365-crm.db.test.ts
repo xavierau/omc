@@ -454,3 +454,42 @@ d('grants: the RPCs are service_role only', () => {
     }
   })
 })
+
+d('r10 (migration 105): a stored POS offer list makes a coupon one the till can apply', () => {
+  /** A coupon with no discount of its own, only the given stored lists (SQL literals). */
+  function storedCoupon(t: { rid: string; mid: string }, offers: string, conditions = 'NULL') {
+    const id = randomUUID()
+    psql(`INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, discount_type, discount_value,
+                               expires_at, pos_offer_list, pos_condition_list)
+          VALUES ('${id}', '${t.rid}', '${t.mid}', 'promo', 'E${id.slice(0, 5).toUpperCase()}', 'active', true, NULL, NULL,
+                  now() + interval '1 day', ${offers}, ${conditions})`)
+    return id
+  }
+  const listed = (t: { rid: string; mid: string }) => psql(asService(
+    `SELECT string_agg(id || '|' || COALESCE(pos_offer_list::text, '-') || '|' || COALESCE(pos_condition_list::text, '-'), ';')
+       FROM public.eats365_member_coupons('${t.rid}', '${t.mid}', 50)`))
+
+  it('free item (offer_type 5) with a condition: listed with both lists as stored, then redeemed once', () => {
+    const t = tenant()
+    const offers = '[{"offer_type": 5, "product_code_list": ["000001"]}]'
+    const conditions = '[{"quantity": 5, "condition_type": 3}]'
+    const cid = storedCoupon(t, `'${offers}'::jsonb`, `'${conditions}'::jsonb`)
+    expect(listed(t)).toBe(`${cid}|[{"offer_type": 5, "product_code_list": ["000001"]}]|[{"quantity": 5, "condition_type": 3}]`)
+    expect(redeem(t, cid, 'r10-a').outcome).toBe('redeemed')
+    expect(redeem(t, cid, 'r10-b').outcome).toBe('used')
+  })
+
+  it('an empty stored offer list and no discount -> not listed, redeem unsupported', () => {
+    const t = tenant()
+    const cid = storedCoupon(t, `'[]'::jsonb`)
+    expect(listed(t)).toBe('')
+    expect(redeem(t, cid, null).outcome).toBe('unsupported')
+  })
+
+  it('a stored value that is not an array is refused by the table', () => {
+    const t = tenant()
+    expect(() => storedCoupon(t, `'{"offer_type": 1}'::jsonb`)).toThrow(/coupons_pos_offer_list_is_array/)
+    expect(() => storedCoupon(t, `'[{"offer_type": 1, "discount_percentage": 10}]'::jsonb`, `'"x"'::jsonb`))
+      .toThrow(/coupons_pos_condition_list_is_array/)
+  })
+})

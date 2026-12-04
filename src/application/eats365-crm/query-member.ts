@@ -13,6 +13,7 @@ import { STANDARD_MEMBER_PLAN, type Eats365MemberPlan } from '@/domain/eats365/m
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { MemberQueryRequest } from './contract'
 import { isOurId } from './ids'
+import { parseStoredPosTerms } from './pos-terms'
 
 // EATS-001 spec AC-3/AC-4, threat R3 + R5: one member of the calling
 // integration's restaurant, with exactly the allow-listed fields.
@@ -55,11 +56,15 @@ function toLookup(req: MemberQueryRequest): PosMemberLookup | null {
   return { by: 'phone', phones: [phone.value, phone.value.slice(1)] }
 }
 
-/** The RPC already filters (review G3); the domain rules run again as a guard against drift. */
+/**
+ * The RPC already filters (review G3); the domain rules run again as a guard against drift.
+ * r10: stored offer / condition lists are validated here; an invalid one is dropped (and logged).
+ */
 async function redeemableCoupons(restaurantId: string, memberId: string): Promise<Eats365Coupon[]> {
   return (await listRedeemableMemberCoupons(restaurantId, memberId))
-    .filter((c) => isCouponRedeemable(c) && hasEats365Offer(c))
-    .map(toEats365Coupon)
+    .map(({ coupon, posTerms }) => ({ coupon, stored: parseStoredPosTerms(coupon.id, posTerms) }))
+    .filter(({ coupon, stored }) => isCouponRedeemable(coupon) && hasEats365Offer(coupon, stored))
+    .map(({ coupon, stored }) => toEats365Coupon(coupon, stored))
 }
 
 /**

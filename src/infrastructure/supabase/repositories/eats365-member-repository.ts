@@ -55,15 +55,24 @@ function toPosMember(row: Record<string, unknown> | undefined): PosMember | null
   }
 }
 
+/** A coupon with its stored Eats365 offer / condition lists as stored (r10, migration 105); unvalidated. */
+export interface PosCoupon {
+  coupon: Coupon
+  posTerms: { offers: unknown; conditions: unknown }
+}
+
 /**
  * Up to POS_COUPON_LIMIT coupons the till could redeem for this member, soonest expiry first.
  * The RPC filters for redeemability before it limits (review G3), with the same rules as
  * eats365_redeem_coupon, live redemptions included.
  */
-export async function listRedeemableMemberCoupons(restaurantId: string, memberId: string): Promise<Coupon[]> {
+export async function listRedeemableMemberCoupons(restaurantId: string, memberId: string): Promise<PosCoupon[]> {
   const { data, error } = await createServerSupabaseClient().rpc('eats365_member_coupons', {
     p_restaurant_id: restaurantId, p_member_id: memberId, p_limit: POS_COUPON_LIMIT,
   })
   if (error) throw new Error(`listRedeemableMemberCoupons: ${error.code ?? error.message}`)
-  return ((data ?? []) as Array<Record<string, unknown>>).map(mapRowToCoupon)
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    coupon: mapRowToCoupon(row),
+    posTerms: { offers: row.pos_offer_list, conditions: row.pos_condition_list },
+  }))
 }

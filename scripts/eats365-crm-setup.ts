@@ -7,12 +7,13 @@
 // --phone is the fake test member's number (no default, so no plausible real number lives
 // in this public repo); it is only stored locally and never messaged (R4).
 // Default: prints the SID and the Key ONCE (only the Key's SHA-256 is stored; copy it into
-// the test center now, it cannot be shown again). Seeds a fake test member with
-// coupons I 10%, II 15%, III $20, IV $25 and IX (POS discount code `ref_id`), each
+// the test center now, it cannot be shown again). Seeds a fake test member with the
+// test center's nine coupons I-IX (r10: I-VIII with its exact offer_list / condition_list,
+// IX the POS discount code `ref_id`; scripts/eats365-crm-setup-coupons.ts), each
 // expiring in 30 days. Re-running creates a NEW integration (new SID + Key) and reuses
 // the member and its active coupons.
 // --reset-coupons (r8): for the existing integration and test member, retires the
-// script's own unused coupons of that member (redeemed ones stay redeemed) and seeds five
+// script's own unused coupons of that member (redeemed ones stay redeemed) and seeds nine
 // fresh ones. Mints and prints no Key. Never deletes a row.
 // Refuses (exit 2, writes nothing) unless every Supabase URL in env is local.
 import './load-env'

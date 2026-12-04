@@ -303,3 +303,67 @@ describe('r6 diagnostics: a schema failure logs its shape in one line, never a v
     expect(await invalidLine('{nope')).toContain('reason=not_json')
   })
 })
+
+describe('r10 (owner 1a): a coupon\'s stored POS offer and condition lists are returned as stored', () => {
+  const itemOffer = [{ offer_type: 3, discount_percentage: 25, product_code_list: ['000001'] }]
+  const qtyCondition = [{ condition_type: 3, quantity: 5 }]
+  const freeItem = [{ offer_type: 5, product_code_list: ['000001'] }]
+  const listed = (body: { member: { coupon_list: Array<Record<string, unknown>> } }) =>
+    Object.fromEntries(body.member.coupon_list.map((c) => [c.coupon_id, c]))
+
+  it('stored offer_list + condition_list verbatim; a coupon without them is unchanged', async () => {
+    const ctx = withMember(memberRow(), [
+      couponRow({ id: 'c-vi', discount_type: 'percentage', discount_value: 25, pos_offer_list: itemOffer, pos_condition_list: qtyCondition }),
+      couponRow({ id: 'c-viii', discount_type: null, discount_value: null, pos_offer_list: freeItem, pos_condition_list: null }),
+      couponRow({ id: 'c-plain', discount_type: 'fixed_amount', discount_value: 20 }),
+    ])
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    const byId = listed(body)
+    expect(Object.keys(byId)).toEqual(['c-vi', 'c-viii', 'c-plain'])
+    expect(byId['c-vi']).toMatchObject({ offer_list: itemOffer, condition_list: qtyCondition })
+    expect(byId['c-viii']).toMatchObject({ offer_list: freeItem, condition_list: [] })
+    expect(byId['c-plain']).toMatchObject({ offer_list: [{ offer_type: 2, discount_amount: 20 }], condition_list: [] })
+  })
+
+  it('invalid stored JSON is dropped for that coupon, logged by coupon id, and the query still answers 0', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = withMember(memberRow(), [
+      couponRow({ id: 'c-bad-offer', discount_type: 'percentage', discount_value: 10, pos_offer_list: [{ offer_type: 'x' }], pos_condition_list: { nope: 1 } }),
+      couponRow({ id: 'c-bad-only', discount_type: null, discount_value: null, pos_offer_list: 'garbage' }),
+      couponRow({ id: 'c-ok', pos_offer_list: freeItem }),
+    ])
+    const res = await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.message_code).toBe(0)
+    const byId = listed(body)
+    // Falls back to the derived offer; a coupon whose only offer was invalid is not listed (nothing to apply).
+    expect(Object.keys(byId)).toEqual(['c-bad-offer', 'c-ok'])
+    expect(byId['c-bad-offer']).toMatchObject({ offer_list: [{ offer_type: 1, discount_percentage: 10 }], condition_list: [] })
+    const lines = info.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('pos_'))
+    expect(lines.some((l) => l.includes('coupon=c-bad-offer') && l.includes('pos_offer_list'))).toBe(true)
+    expect(lines.some((l) => l.includes('coupon=c-bad-offer') && l.includes('pos_condition_list'))).toBe(true)
+    expect(lines.some((l) => l.includes('coupon=c-bad-only'))).toBe(true)
+    for (const l of lines) expect(l).not.toContain(PHONE.slice(-8))
+    info.mockRestore()
+  })
+})
+
+describe('R5: coupon entries carry only the YAML coupon_list fields', () => {
+  it('coupon keys are allow-listed; stored offers with extra keys are dropped', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = withMember(memberRow(), [
+      couponRow({ id: 'c-1', expires_at: future, pos_offer_list: [{ offer_type: 2, discount_amount: 20, member_phone: PHONE }],
+        pos_condition_list: [{ condition_type: 2, total_price: 100 }] }),
+    ])
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    const [c] = body.member.coupon_list
+    expect(Object.keys(c).sort()).toEqual([
+      'condition_list', 'coupon_id', 'end_time', 'has_end_time', 'is_delivery_supported', 'is_dine_in_supported',
+      'is_pick_up_supported', 'is_referring_store_defined_discount', 'is_verification_code_supported', 'name', 'offer_list',
+    ])
+    expect(c.offer_list).toEqual([{ offer_type: 1, discount_percentage: 10 }])
+    expect(c.condition_list).toEqual([{ condition_type: 2, total_price: 100 }])
+    expect(JSON.stringify(body)).not.toContain('member_phone')
+  })
+})

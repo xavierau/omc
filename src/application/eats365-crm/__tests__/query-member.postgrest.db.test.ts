@@ -59,4 +59,19 @@ d('EATS-001 r6: queryEats365Member through a real PostgREST', { timeout: 30_000 
     expect(out.message_code).toBe(0)
     if (out.message_code === 0) expect(out.member.member_id).toBe(mid)
   })
+
+  it('r10: stored offer_list and condition_list come back through PostgREST as stored', async () => {
+    const sid = randomUUID()
+    const offers = [{ offer_type: 5, product_code_list: ['000001'] }]
+    const conditions = [{ condition_type: 1, quantity: 2, product_code_list: ['000001'] }]
+    psql(`INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, pos_offer_list, pos_condition_list)
+          VALUES ('${sid}', '${rid}', '${mid}', 'promo', 'R10${sid.slice(0, 3).toUpperCase()}', 'active', true,
+                  '${JSON.stringify(offers)}', '${JSON.stringify(conditions)}')`)
+    const out = await queryEats365Member({ identifier_type: 'member_id', identifier: mid }, integration)
+    expect(out.message_code).toBe(0)
+    if (out.message_code !== 0) return
+    const stored = out.member.coupon_list.find((c) => c.coupon_id === sid)
+    expect(stored).toMatchObject({ offer_list: offers, condition_list: conditions })
+    expect(out.member.coupon_list.find((c) => c.coupon_id === cid)).toMatchObject({ offer_list: [{ offer_type: 1, discount_percentage: 10 }], condition_list: [] })
+  })
 })

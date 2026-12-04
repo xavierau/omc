@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { toEats365Coupon } from '../coupon-offer'
+import { hasEats365Offer, toEats365Coupon } from '../coupon-offer'
 import type { Coupon } from '@/domain/entities/coupon'
 
 function coupon(over: Partial<Coupon> = {}): Coupon {
@@ -50,5 +50,34 @@ describe('toEats365Coupon (spec AC-3, coupon rows I-IV + IX)', () => {
       is_delivery_supported: true, is_verification_code_supported: false,
     })
     expect(out.name.default).toBe('Coupon ABC123')
+  })
+})
+
+describe('r10 (owner 1a): a stored POS offer / condition list is returned as stored', () => {
+  const offers = [{ offer_type: 3 as const, discount_percentage: 25, product_code_list: ['000001'] }]
+  const conditions = [{ condition_type: 3 as const, quantity: 5 }]
+
+  it('stored offers replace the derived ones; stored conditions become condition_list', () => {
+    const out = toEats365Coupon(coupon({ discountType: 'percentage', discountValue: 10 }), { offers, conditions })
+    expect(out.offer_list).toEqual(offers)
+    expect(out.condition_list).toEqual(conditions)
+  })
+
+  it('stored offers without conditions -> condition_list []', () => {
+    const out = toEats365Coupon(coupon(), { offers, conditions: null })
+    expect(out.offer_list).toEqual(offers)
+    expect(out.condition_list).toEqual([])
+  })
+
+  it('stored conditions only -> derived offers kept, conditions returned', () => {
+    const out = toEats365Coupon(coupon({ discountType: 'fixed_amount', discountValue: 25 }), { offers: null, conditions: [{ condition_type: 2, total_price: 100 }] })
+    expect(out.offer_list).toEqual([{ offer_type: 2, discount_amount: 25 }])
+    expect(out.condition_list).toEqual([{ condition_type: 2, total_price: 100 }])
+  })
+
+  it('a free-item coupon with no discount of its own can be applied at the till', () => {
+    const free = coupon({ title: 'Free item' })
+    expect(hasEats365Offer(free)).toBe(false)
+    expect(hasEats365Offer(free, { offers: [{ offer_type: 5, product_code_list: ['000001'] }], conditions: null })).toBe(true)
   })
 })

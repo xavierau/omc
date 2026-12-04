@@ -1,22 +1,22 @@
 import type { Coupon } from '@/domain/entities/coupon'
+import { NO_STORED_POS_TERMS, type Eats365Condition, type Eats365Offer, type StoredPosTerms } from './pos-terms'
 
 // EATS-001 spec AC-3: one of our coupons as an entry of the Eats365
-// `member.coupon_list` (API 20250410, /member/query response). Only whole-bill
-// offers (types 1 and 2) and the store-defined discount (row IX) are mapped;
-// item offers 3-6 and conditions are out of scope.
+// `member.coupon_list` (API 20250410, /member/query response). A coupon's own
+// discount maps to whole-bill offers (types 1 and 2) or the store-defined
+// discount (row IX). r10 (owner 1a): a coupon's stored POS offer list replaces
+// that derived one, and its stored condition list is returned as condition_list.
 
 export const OFFER_PERCENTAGE_WHOLE_BILL = 1
 export const OFFER_AMOUNT_WHOLE_BILL = 2
 
-export type Eats365Offer =
-  | { offer_type: typeof OFFER_PERCENTAGE_WHOLE_BILL; discount_percentage: number }
-  | { offer_type: typeof OFFER_AMOUNT_WHOLE_BILL; discount_amount: number }
+export type { Eats365Offer, Eats365Condition } from './pos-terms'
 
 export interface Eats365Coupon {
   coupon_id: string
   name: { default: string }
   offer_list: Eats365Offer[]
-  condition_list: []
+  condition_list: Eats365Condition[]
   is_dine_in_supported: true
   is_pick_up_supported: true
   is_delivery_supported: true
@@ -29,21 +29,22 @@ export interface Eats365Coupon {
 }
 
 /**
- * Whether the till can apply this coupon: a POS discount code, or a whole-bill
- * offer (review F4). Mirrors the 'unsupported' check in eats365_redeem_coupon.
+ * Whether the till can apply this coupon: a POS discount code, a whole-bill
+ * offer (review F4), or a stored POS offer (r10). Mirrors the 'unsupported'
+ * check in eats365_redeem_coupon.
  */
-export function hasEats365Offer(coupon: Coupon): boolean {
-  return Boolean(coupon.posDiscountCode?.trim()) || offersOf(coupon).length > 0
+export function hasEats365Offer(coupon: Coupon, stored: StoredPosTerms = NO_STORED_POS_TERMS): boolean {
+  return Boolean(coupon.posDiscountCode?.trim()) || (stored.offers?.length ?? 0) > 0 || offersOf(coupon).length > 0
 }
 
-export function toEats365Coupon(coupon: Coupon): Eats365Coupon {
+export function toEats365Coupon(coupon: Coupon, stored: StoredPosTerms = NO_STORED_POS_TERMS): Eats365Coupon {
   const storeCode = coupon.posDiscountCode?.trim() || null
   const endTime = coupon.expiresAt ? new Date(coupon.expiresAt).getTime() : null
   return {
     coupon_id: coupon.id,
     name: { default: couponName(coupon, storeCode) },
-    offer_list: storeCode ? [] : offersOf(coupon),
-    condition_list: [],
+    offer_list: stored.offers ?? (storeCode ? [] : offersOf(coupon)),
+    condition_list: stored.conditions ?? [],
     is_dine_in_supported: true,
     is_pick_up_supported: true,
     is_delivery_supported: true,
