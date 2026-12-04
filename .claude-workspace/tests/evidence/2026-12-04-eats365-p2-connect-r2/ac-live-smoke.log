@@ -1,0 +1,8 @@
+# r2 smoke against the owner's app on :3130 (this tree, hot reload), 05:51:43Z. SID 00000000-0000-4000-8000-0000000000e2 is made up (no such row); no real key; nothing written
+P1 POST /api/integrations/eats365/member/query, unknown sid -> 401
+P1 POST /member/query via the tunnel Host header, unknown sid -> 401
+no session DELETE /api/dashboard/pos-integrations/00000000-0000-4000-8000-0000000000e2 -> 401
+no session POST /api/dashboard/pos-integrations/00000000-0000-4000-8000-0000000000e2/rotate-inbound-secret -> 401
+no session PATCH /api/dashboard/pos-integrations/00000000-0000-4000-8000-0000000000e2/settings -> 401
+no session POST /api/dashboard/pos-integrations/00000000-0000-4000-8000-0000000000e2/eats365/rotate-key -> 401
+no session POST /api/dashboard/pos-integrations/00000000-0000-4000-8000-0000000000e2/eats365/status -> 401

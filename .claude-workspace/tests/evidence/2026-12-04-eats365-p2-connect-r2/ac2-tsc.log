@@ -1,0 +1,3 @@
+resource-lock: waiting for 'heavy' (held by PID 25707 CWD /Users/xavierau/Code/js/payment_management-fix-org-credit-sub/client CMD sh -c echo "__LOCAL_CI_LOCK_HELD_AT__ $(date +%s)"; pnpm typecheck && pnpm lint && pnpm test)
+exit=0
+exit=0 (npx tsc --noEmit, no diagnostics; run under resource-lock heavy, finished 05:55Z)
