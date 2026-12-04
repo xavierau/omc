@@ -47,9 +47,37 @@ cases failed before the fix (200 instead of 404).
   `restaurantId` from `getTenantContext()` and every id-based repository
   call receives it.
 - `await getTenantContext()` with the result discarded, followed by an
-  id-based lookup, is the signature of this bug. Three more handlers match it
-  and are tracked under SEC-003, not changed here:
-  `coupons/[id]/toggle` PATCH, `coupons/[id]/redemptions` GET,
-  `receipts/flagged` PATCH.
+  id-based lookup, is the signature of this bug. After r2 no dashboard
+  handler under `src/app/api/dashboard` discards it
+  (`grep -rnE '^\s*await getTenantContext\(\)' src/app/api/dashboard` is empty).
+- An id taken from the request body (not only the URL) is a lookup too: check
+  it belongs to the caller's restaurant before writing a row that links to it.
 - Route tests for id-based handlers include a second restaurant's row and
   assert it is unchanged, not only that a mock was called.
+
+## r2 (same PR, after review)
+The review listed four more handlers with the same gap. All are now scoped
+the same way:
+- `PATCH /api/dashboard/coupons/[id]/toggle` uses
+  `findCouponByIdForRestaurant` + `updateCouponForRestaurant`; no match → 404.
+  The unscoped `findCouponById` and `updateCoupon` had no other caller and are
+  removed.
+- `GET /api/dashboard/coupons/[id]/redemptions` resolves the coupon with
+  `findCouponByIdForRestaurant` first; no match → 404 and no rows.
+- `PATCH /api/dashboard/receipts/flagged` uses the new
+  `updateReceiptStatusForRestaurant(receiptId, restaurantId, status)`, which
+  filters on `restaurant_id` and reports whether a row matched; no match →
+  404. `updateReceipt` keeps its other (non-dashboard) callers unchanged.
+- `POST /api/dashboard/coupons`: when `memberId` is given,
+  `createCouponUseCase` checks it with `findMemberByIdAndRestaurant` before
+  the insert; a member outside the restaurant (or a missing one) → 400
+  `Member not found.` and no coupon. No `memberId` behaves as before.
+- Reward PUT/DELETE answer 404 for an id that is not a UUID, instead of 500
+  (the coupon routes already answered 404 for the same input).
+
+Tests: `coupons/[id]/__tests__/coupon-toggle-redemptions-tenant-scope.route.test.ts`,
+`receipts/flagged/__tests__/flagged-tenant-scope.route.test.ts`,
+`coupons/__tests__/coupon-create-tenant-scope.route.test.ts`, plus two
+malformed-id cases in the rewards route test. The in-memory fake gained
+`order`, `range`, `insert` and an opt-in uuid-column type error. All six new
+cross-restaurant / malformed cases failed before the fix (200, 201 or 500).

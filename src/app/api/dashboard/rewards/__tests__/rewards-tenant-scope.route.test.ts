@@ -20,6 +20,9 @@ function rewardRow(id: string, restaurantId: string): Row {
   }
 }
 
+const RW_A = 'aaaaaaaa-0000-4000-8000-00000000000a'
+const RW_B = 'bbbbbbbb-0000-4000-8000-00000000000b'
+
 let rewards: Row[]
 
 function req(method: 'PUT' | 'DELETE', body: unknown): NextRequest {
@@ -31,8 +34,8 @@ function req(method: 'PUT' | 'DELETE', body: unknown): NextRequest {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  rewards = [rewardRow('rw-a', 'rest-a'), rewardRow('rw-b', 'rest-b')]
-  db.client = inMemorySupabase({ rewards })
+  rewards = [rewardRow(RW_A, 'rest-a'), rewardRow(RW_B, 'rest-b')]
+  db.client = inMemorySupabase({ rewards }, { uuidColumns: ['id'] })
   vi.mocked(getTenantContext).mockResolvedValue({
     userId: 'user-a', restaurantId: 'rest-a', role: 'admin', tenantStatus: 'active',
   } as never)
@@ -42,35 +45,49 @@ describe('PUT /api/dashboard/rewards — tenant scope', () => {
   it('404s for another restaurant\'s reward and leaves it unchanged', async () => {
     const before = { ...rewards[1] }
 
-    const res = await PUT(req('PUT', { id: 'rw-b', name: 'Hijacked', pointsCost: 1 }))
+    const res = await PUT(req('PUT', { id: RW_B, name: 'Hijacked', pointsCost: 1 }))
 
     expect(res.status).toBe(404)
     expect(rewards[1]).toEqual(before)
   })
 
   it('updates the caller\'s own reward as before', async () => {
-    const res = await PUT(req('PUT', { id: 'rw-a', name: 'Renamed' }))
+    const res = await PUT(req('PUT', { id: RW_A, name: 'Renamed' }))
     const json = await res.json()
 
     expect(res.status).toBe(200)
-    expect(json).toMatchObject({ id: 'rw-a', restaurantId: 'rest-a', name: 'Renamed' })
+    expect(json).toMatchObject({ id: RW_A, restaurantId: 'rest-a', name: 'Renamed' })
     expect(rewards[0].name).toBe('Renamed')
   })
 })
 
 describe('DELETE /api/dashboard/rewards — tenant scope', () => {
   it('404s for another restaurant\'s reward and leaves it active', async () => {
-    const res = await DELETE(req('DELETE', { id: 'rw-b' }))
+    const res = await DELETE(req('DELETE', { id: RW_B }))
 
     expect(res.status).toBe(404)
     expect(rewards[1].is_active).toBe(true)
   })
 
   it('deactivates the caller\'s own reward as before', async () => {
-    const res = await DELETE(req('DELETE', { id: 'rw-a' }))
+    const res = await DELETE(req('DELETE', { id: RW_A }))
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ success: true })
     expect(rewards[0].is_active).toBe(false)
+  })
+})
+
+describe('PUT/DELETE /api/dashboard/rewards — malformed id', () => {
+  it('PUT answers 404 for a non-uuid id', async () => {
+    const res = await PUT(req('PUT', { id: 'not-a-uuid', name: 'X' }))
+
+    expect(res.status).toBe(404)
+  })
+
+  it('DELETE answers 404 for a non-uuid id', async () => {
+    const res = await DELETE(req('DELETE', { id: 'not-a-uuid' }))
+
+    expect(res.status).toBe(404)
   })
 })

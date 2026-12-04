@@ -6,6 +6,7 @@ import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 
 const DISCOUNT_TYPES = ['percentage', 'fixed_amount'] as const
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function handleError(error: unknown, context: string) {
   if (error instanceof AuthError) {
@@ -88,6 +89,7 @@ export async function PUT(request: NextRequest) {
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
+    if (!UUID_REGEX.test(body.id)) return rewardNotFound()
 
     const changes: Partial<Omit<Reward, 'id' | 'restaurantId'>> = {}
     const fields = ['name', 'pointsCost', 'discountType', 'discountValue', 'couponExpiryDays', 'sortOrder', 'isActive'] as const
@@ -110,6 +112,7 @@ export async function DELETE(request: NextRequest) {
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
+    if (!UUID_REGEX.test(body.id)) return rewardNotFound()
     const reward = await updateReward(body.id, restaurantId, { isActive: false })
     if (!reward) return rewardNotFound()
     return NextResponse.json({ success: true })

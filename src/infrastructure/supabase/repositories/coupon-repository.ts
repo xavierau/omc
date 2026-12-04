@@ -45,15 +45,6 @@ export async function createCoupon(params: CreateCouponParams): Promise<Coupon> 
   return mapRowToCoupon(data)
 }
 
-export async function findCouponById(id: string): Promise<Coupon | null> {
-  const supabase = createServerSupabaseClient()
-  const { data, error } = await supabase
-    .from('coupons').select('*').eq('id', id).single()
-
-  if (error || !data) return null
-  return mapRowToCoupon(data)
-}
-
 // Tenant-scoped lookup for dashboard routes: another restaurant's id → null.
 export async function findCouponByIdForRestaurant(
   id: string,
@@ -199,18 +190,6 @@ function toCouponUpdate(changes: CouponChanges): Record<string, unknown> {
   if (changes.expiresAt !== undefined) update.expires_at = changes.expiresAt
   if (changes.isActive !== undefined) update.is_active = changes.isActive
   return update
-}
-
-export async function updateCoupon(
-  id: string,
-  changes: CouponChanges
-): Promise<Coupon> {
-  const supabase = createServerSupabaseClient()
-  const { data, error } = await supabase
-    .from('coupons').update(toCouponUpdate(changes)).eq('id', id).select('*').single()
-
-  if (error || !data) throw new Error(`updateCoupon: ${error?.message}`)
-  return mapRowToCoupon(data)
 }
 
 // Tenant-scoped update for dashboard routes: another restaurant's id matches
