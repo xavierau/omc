@@ -149,6 +149,7 @@ no artifact files were lost._
 ### Artifacts
 - [2026-12-03-eats365-p1-impl](artifacts/2026-12-03-eats365-p1-impl.md) — EATS-001 P1 implementation note: mig 104, routes, tunnel (dev)
 - [2026-12-03-eats365-p1-r3-dev-handoff](artifacts/2026-12-03-eats365-p1-r3-dev-handoff.md) — EATS-001 P1 r3 dev handoff: second /code-review G1-G9 (dev)
+- [2026-12-04-eats365-p1-r4-dev-handoff](artifacts/2026-12-04-eats365-p1-r4-dev-handoff.md) — EATS-001 P1 r4 dev handoff: third /code-review H1-H8 (dev)
 - [2026-12-03-eats365-p1-r2-dev-handoff](artifacts/2026-12-03-eats365-p1-r2-dev-handoff.md) — EATS-001 P1 r2 dev handoff: /code-review F1-F9 (dev)
 - [2026-12-03-eats365-p1-dev-handoff](artifacts/2026-12-03-eats365-p1-dev-handoff.md) — EATS-001 P1 dev handoff (dev)
 - [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)
