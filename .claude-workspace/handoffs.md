@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-03 | dev | EATS-001 P1 r3 second review fixes | done | artifacts/2026-12-03-eats365-p1-r3-dev-handoff | main: re-review 98400fab..head | none |
 | 2026-12-03 | dev | EATS-001 P1 r2 review fixes | done | artifacts/2026-12-03-eats365-p1-r2-dev-handoff | main: F1 104-to-PROD/DEV ruling, F9 accept-false; re-review f4c37b27..head | none |
 | 2026-12-03 | dev | EATS-001 P1 Eats365 CRM core | done | artifacts/2026-12-03-eats365-p1-dev-handoff | main: /code-review mig 104 + coupon/points; owner: test center run | none |
 | 2026-12-02 | dev | BOOK-022 Day view + Table | done | artifacts/2026-12-02-book-022-handoff | main: review PR; merge after #252; apply 102 after 099–101 | none |
