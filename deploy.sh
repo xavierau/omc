@@ -273,6 +273,34 @@ echo "→ Applying pending migrations"
 echo "→ Seeding platform admin (idempotent)"
 ./node_modules/.bin/tsx --env-file-if-exists=.env scripts/seed-platform-admin.ts
 
+# Next 16.4 persists prerendered pages on disk under <distDir>/server/route-cache/,
+# keyed by route only (next/dist/server/lib/route-cache-key.js hashes the route;
+# no build id). The release branch never carries this directory, and the
+# `reset --hard` sync above keeps untracked files, so the previous build's pages
+# survive the deploy and are served by the new one. On 2026-12-03 /login kept
+# serving 2026-12-01 HTML that linked a CSS chunk the new build no longer had
+# (404, unstyled login). Clear both distDirs — the site root's (`next start`)
+# and the standalone server's — as the last step before the app restarts, and
+# fail loud if either survives (debugging_journals/2026-12-04-stale-route-cache-after-deploy.md).
+clear_route_cache() {
+  local dir
+  for dir in "$@"; do
+    if [ ! -e "$dir" ]; then
+      echo "  ${dir}: none"
+      continue
+    fi
+    if ! rm -rf -- "$dir" || [ -e "$dir" ]; then
+      echo "  ✗ Could not remove ${dir} — the app would serve pages from an older build." >&2
+      echo "    Fix its ownership/permissions or remove it by hand, then redeploy." >&2
+      exit 1
+    fi
+    echo "  cleared ${dir}"
+  done
+}
+
+echo "→ Clearing Next's route cache (pages from the previous build)"
+clear_route_cache .next/server/route-cache .next/standalone/.next/server/route-cache
+
 echo "→ Restarting daemons"
 # The app + worker run under Forge/supervisor with AUTO-GENERATED numeric program
 # names (daemon-NNNNNN) that change if a daemon is recreated — so we resolve the
