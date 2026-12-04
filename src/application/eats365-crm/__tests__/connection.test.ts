@@ -20,9 +20,17 @@ vi.mock('@/infrastructure/supabase/repositories/pos-integration-repository', () 
     const row = rows.get(id)
     return row && row.restaurantId === restaurantId ? row : null
   }),
-  updatePosIntegration: vi.fn(async (id: string, restaurantId: string, updates: Partial<PosIntegration>) => {
+  // r2 (M1, M2): compare-and-set, as the real repository does it in one UPDATE.
+  updatePosIntegrationIfMatches: vi.fn(async (
+    id: string, restaurantId: string, updates: Partial<PosIntegration>,
+    expected: { status?: PosIntegration['status']; keySha256?: string | null },
+  ) => {
     const row = rows.get(id)
-    if (row && row.restaurantId === restaurantId) rows.set(id, { ...row, ...updates })
+    if (!row || row.restaurantId !== restaurantId) return false
+    if (expected.status !== undefined && row.status !== expected.status) return false
+    if ('keySha256' in expected && (row.credentials?.key_sha256 ?? null) !== expected.keySha256) return false
+    rows.set(id, { ...row, ...updates })
+    return true
   }),
 }))
 
@@ -31,7 +39,7 @@ vi.mock('@/infrastructure/supabase/repositories/integration-settings-audit-repos
 }))
 
 import { recordIntegrationSettingsAudit } from '@/infrastructure/supabase/repositories/integration-settings-audit-repository'
-import { updatePosIntegration } from '@/infrastructure/supabase/repositories/pos-integration-repository'
+import { findPosIntegrationByIdForRestaurant, updatePosIntegrationIfMatches } from '@/infrastructure/supabase/repositories/pos-integration-repository'
 import { authenticateEats365 } from '../authenticate'
 import { connectEats365, rotateEats365Key, setEats365Status } from '../connection'
 
@@ -73,15 +81,18 @@ describe('rotateEats365Key', () => {
 
     const rotated = await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a' })
 
-    expect(rotated!.key).not.toBe(oldKey)
+    if (!rotated.ok) throw new Error('rotate failed')
+    expect(rotated.key).not.toBe(oldKey)
     expect(await auth(sid, oldKey)).toEqual({ ok: false, status: 401 })
-    expect((await auth(sid, rotated!.key)).ok).toBe(true)
-    expect(rows.get(sid)!.credentials!.key_last4).toBe(rotated!.key.slice(-4))
+    expect((await auth(sid, rotated.key)).ok).toBe(true)
+    expect(rows.get(sid)!.credentials!.key_last4).toBe(rotated.key.slice(-4))
   })
 
   it('R5: records old and new last4 with the actor, never either key', async () => {
     const { sid, key: oldKey } = await connectEats365({ restaurantId: 'rest-a', name: 'Central', actorUserId: 'admin-a' })
-    const { key } = (await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-b' }))!
+    const rotated = await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-b' })
+    if (!rotated.ok) throw new Error('rotate failed')
+    const { key } = rotated
 
     expect(audit()[1]).toMatchObject({
       integrationId: sid, actorUserId: 'admin-b', field: 'eats365_key', oldValue: oldKey.slice(-4), newValue: key.slice(-4),
@@ -92,13 +103,41 @@ describe('rotateEats365Key', () => {
 
   it('R3: another restaurant\'s integration id is not found and is left unchanged', async () => {
     const { sid, key } = await connectEats365({ restaurantId: 'rest-b', name: 'B', actorUserId: 'admin-b' })
-    vi.mocked(updatePosIntegration).mockClear()
+    vi.mocked(updatePosIntegrationIfMatches).mockClear()
 
     const result = await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a' })
 
-    expect(result).toBeNull()
-    expect(updatePosIntegration).not.toHaveBeenCalled()
+    expect(result).toEqual({ ok: false, reason: 'not_found' })
+    expect(updatePosIntegrationIfMatches).not.toHaveBeenCalled()
     expect((await auth(sid, key)).ok).toBe(true)
+  })
+
+  it('M1: a key replaced between the read and the write -> conflict, no key returned, no audit, the other key still works', async () => {
+    const { sid } = await connectEats365({ restaurantId: 'rest-a', name: 'Central', actorUserId: 'admin-a' })
+    const stale = rows.get(sid)!
+    const winner = await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-b' })
+    if (!winner.ok) throw new Error('rotate failed')
+    vi.mocked(findPosIntegrationByIdForRestaurant).mockResolvedValueOnce(stale)
+    vi.mocked(recordIntegrationSettingsAudit).mockClear()
+
+    const loser = await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a' })
+
+    expect(loser).toEqual({ ok: false, reason: 'conflict' })
+    expect(recordIntegrationSettingsAudit).not.toHaveBeenCalled()
+    expect((await auth(sid, winner.key)).ok).toBe(true)
+  })
+
+  it('M2: an integration deleted between the read and the write -> not_found, no key, no audit', async () => {
+    const { sid } = await connectEats365({ restaurantId: 'rest-a', name: 'Central', actorUserId: 'admin-a' })
+    const read = rows.get(sid)!
+    rows.delete(sid)
+    vi.mocked(findPosIntegrationByIdForRestaurant).mockResolvedValueOnce(read)
+    vi.mocked(recordIntegrationSettingsAudit).mockClear()
+
+    const result = await rotateEats365Key({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a' })
+
+    expect(result).toEqual({ ok: false, reason: 'not_found' })
+    expect(recordIntegrationSettingsAudit).not.toHaveBeenCalled()
   })
 
   it('a non-eats365 integration of the same restaurant is not found', async () => {
@@ -107,7 +146,7 @@ describe('rotateEats365Key', () => {
       webhookSecret: 'x', fieldMapping: null, credentials: null, createdAt: 'c', updatedAt: 'u',
     })
 
-    expect(await rotateEats365Key({ integrationId: 'gen-1', restaurantId: 'rest-a', actorUserId: 'admin-a' })).toBeNull()
+    expect(await rotateEats365Key({ integrationId: 'gen-1', restaurantId: 'rest-a', actorUserId: 'admin-a' })).toEqual({ ok: false, reason: 'not_found' })
     expect(rows.get('gen-1')!.credentials).toBeNull()
   })
 })
@@ -138,7 +177,33 @@ describe('setEats365Status', () => {
 
     const result = await setEats365Status({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a', status: 'inactive' })
 
-    expect(result).toBeNull()
+    expect(result).toEqual({ ok: false, reason: 'not_found' })
     expect(rows.get(sid)!.status).toBe('active')
+  })
+
+  it('M1: a status changed between the read and the write -> conflict, no audit', async () => {
+    const { sid } = await connectEats365({ restaurantId: 'rest-a', name: 'Central', actorUserId: 'admin-a' })
+    const stale = rows.get(sid)!
+    rows.set(sid, { ...stale, status: 'inactive' })
+    vi.mocked(findPosIntegrationByIdForRestaurant).mockResolvedValueOnce(stale)
+    vi.mocked(recordIntegrationSettingsAudit).mockClear()
+
+    const result = await setEats365Status({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a', status: 'inactive' })
+
+    expect(result).toEqual({ ok: false, reason: 'conflict' })
+    expect(recordIntegrationSettingsAudit).not.toHaveBeenCalled()
+  })
+
+  it('M2: an integration deleted between the read and the write -> not_found, no audit', async () => {
+    const { sid } = await connectEats365({ restaurantId: 'rest-a', name: 'Central', actorUserId: 'admin-a' })
+    const read = rows.get(sid)!
+    rows.delete(sid)
+    vi.mocked(findPosIntegrationByIdForRestaurant).mockResolvedValueOnce(read)
+    vi.mocked(recordIntegrationSettingsAudit).mockClear()
+
+    const result = await setEats365Status({ integrationId: sid, restaurantId: 'rest-a', actorUserId: 'admin-a', status: 'inactive' })
+
+    expect(result).toEqual({ ok: false, reason: 'not_found' })
+    expect(recordIntegrationSettingsAudit).not.toHaveBeenCalled()
   })
 })

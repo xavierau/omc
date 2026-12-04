@@ -78,6 +78,12 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
+    // EATS-002 r2 (review M4): deleting an eats365 row cuts the POS off with no
+    // audit row and cascades away its audit trail; switching it off is the way.
+    if (integration.provider === 'eats365') {
+      return NextResponse.json({ error: 'eats365_managed_field', field: 'delete' }, { status: 400 })
+    }
+
     await deleteIntegration(id, ctx.restaurantId)
     return NextResponse.json({ status: 'ok' })
   } catch (error) {

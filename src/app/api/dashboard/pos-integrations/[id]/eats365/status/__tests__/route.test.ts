@@ -47,7 +47,7 @@ describe('POST /api/dashboard/pos-integrations/[id]/eats365/status', () => {
   })
 
   it('R3: an id the caller\'s restaurant does not own answers 404', async () => {
-    vi.mocked(setEats365Status).mockResolvedValue(null)
+    vi.mocked(setEats365Status).mockResolvedValue({ ok: false, reason: 'not_found' })
 
     const res = await POST(req({ status: 'inactive' }), params())
 
@@ -55,7 +55,7 @@ describe('POST /api/dashboard/pos-integrations/[id]/eats365/status', () => {
   })
 
   it('admin switches it, scoped to the caller\'s restaurant and actor', async () => {
-    vi.mocked(setEats365Status).mockResolvedValue({ status: 'inactive' })
+    vi.mocked(setEats365Status).mockResolvedValue({ ok: true, status: 'inactive' })
 
     const res = await POST(req({ status: 'inactive' }), params())
 
@@ -64,5 +64,14 @@ describe('POST /api/dashboard/pos-integrations/[id]/eats365/status', () => {
     expect(setEats365Status).toHaveBeenCalledWith({
       integrationId: SID, restaurantId: 'rest-1', actorUserId: 'user-1', status: 'inactive',
     })
+  })
+
+  it('M1: a concurrent change answers 409 and nothing is changed', async () => {
+    vi.mocked(setEats365Status).mockResolvedValue({ ok: false, reason: 'conflict' })
+
+    const res = await POST(req({ status: 'inactive' }), params())
+
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ error: 'conflict' })
   })
 })

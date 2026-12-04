@@ -38,7 +38,7 @@ describe('POST /api/dashboard/pos-integrations/[id]/eats365/rotate-key', () => {
   })
 
   it('R3: an id the caller\'s restaurant does not own answers 404', async () => {
-    vi.mocked(rotateEats365Key).mockResolvedValue(null)
+    vi.mocked(rotateEats365Key).mockResolvedValue({ ok: false, reason: 'not_found' })
 
     const res = await POST(req(), params())
 
@@ -48,7 +48,7 @@ describe('POST /api/dashboard/pos-integrations/[id]/eats365/rotate-key', () => {
 
   it('R2: admin gets the new key once, no-store; logs never carry it', async () => {
     const spies = (['log', 'info', 'warn', 'error'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}))
-    vi.mocked(rotateEats365Key).mockResolvedValue({ sid: SID, key: KEY })
+    vi.mocked(rotateEats365Key).mockResolvedValue({ ok: true, sid: SID, key: KEY })
 
     const res = await POST(req(), params())
 
@@ -66,5 +66,16 @@ describe('POST /api/dashboard/pos-integrations/[id]/eats365/rotate-key', () => {
 
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: 'rotate_failed' })
+  })
+
+  it('M1: a concurrent replace answers 409 with no key in the body', async () => {
+    vi.mocked(rotateEats365Key).mockResolvedValue({ ok: false, reason: 'conflict' })
+
+    const res = await POST(req(), params())
+
+    expect(res.status).toBe(409)
+    const body = await res.json()
+    expect(body).toEqual({ error: 'conflict' })
+    expect(res.headers.get('cache-control')).toBe('no-store')
   })
 })

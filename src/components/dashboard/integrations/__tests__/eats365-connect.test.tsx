@@ -6,7 +6,7 @@ vi.mock('next-intl', () => ({
 }))
 vi.mock('@/hooks/integrations-client', () => ({ fetchIntegrations: vi.fn(), createIntegrationRequest: vi.fn() }))
 
-import { Eats365ConnectView, type Eats365ConnectViewProps } from '@/components/dashboard/integrations/eats365-connect'
+import { Eats365ConnectView, holdsUnsavedKey, type Eats365ConnectViewProps } from '@/components/dashboard/integrations/eats365-connect'
 import { IntegrationListView, type IntegrationListViewProps } from '@/components/dashboard/integrations/integration-list'
 import { renderTree, byTestId, textOf } from './render-tree-test-utils'
 
@@ -70,5 +70,32 @@ describe('IntegrationListView — Connect Eats365 slot', () => {
   it('admin sees it; staff never do (AC-5)', () => {
     expect(byTestId(renderTree(<IntegrationListView {...base} />), 'eats365-connect-slot')).toBeDefined()
     expect(byTestId(renderTree(<IntegrationListView {...base} isAdmin={false} />), 'eats365-connect-slot')).toBeUndefined()
+  })
+})
+
+// r2 (review M3): the generic create form reloads the list on success, and a
+// reload unmounts the connect panel. While a key is on its way or on screen,
+// that form is not offered.
+describe('M3: the generic create form while an Eats365 key is unsaved', () => {
+  const base: IntegrationListViewProps = {
+    integrations: [], isAdmin: true, name: '', onNameChange: vi.fn(), onCreate: vi.fn(), creating: false, createError: null,
+    connectEats365: <div data-testid="eats365-connect-slot" />,
+  }
+
+  it('connecting and revealed hold an unsaved key; idle and naming do not', () => {
+    expect(holdsUnsavedKey('idle')).toBe(false)
+    expect(holdsUnsavedKey('naming')).toBe(false)
+    expect(holdsUnsavedKey('connecting')).toBe(true)
+    expect(holdsUnsavedKey('revealed')).toBe(true)
+  })
+
+  it('the list hides the create form but keeps the panel while locked', () => {
+    const tree = renderTree(<IntegrationListView {...base} createLocked />)
+    expect(byTestId(tree, 'integration-create-form')).toBeUndefined()
+    expect(byTestId(tree, 'eats365-connect-slot')).toBeDefined()
+  })
+
+  it('the create form is back once unlocked', () => {
+    expect(byTestId(renderTree(<IntegrationListView {...base} createLocked={false} />), 'integration-create-form')).toBeDefined()
   })
 })

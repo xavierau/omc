@@ -15,6 +15,12 @@ import { Eats365KeyRevealView, useEats365Reveal } from '@/components/dashboard/i
 
 export type Eats365ConnectStep = 'idle' | 'naming' | 'connecting' | 'revealed'
 
+/** r2 (review M3): from the connect request until the panel is closed, a list
+ * reload would unmount this component and lose the key. */
+export function holdsUnsavedKey(step: Eats365ConnectStep): boolean {
+  return step === 'connecting' || step === 'revealed'
+}
+
 export interface Eats365ConnectViewProps {
   step: Eats365ConnectStep
   name: string
@@ -69,11 +75,19 @@ export function Eats365ConnectView(props: Eats365ConnectViewProps) {
   )
 }
 
-export function Eats365Connect({ onConnected }: { onConnected: () => void }) {
+export function Eats365Connect({ onConnected, onHoldChange }: {
+  onConnected: () => void
+  /** Told when the key starts and stops being unsaved, so the list holds its reloads. */
+  onHoldChange?: (holding: boolean) => void
+}) {
   const t = useTranslations('integrations.eats365')
-  const [step, setStep] = useState<Eats365ConnectStep>('idle')
+  const [step, setStepState] = useState<Eats365ConnectStep>('idle')
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const setStep = (next: Eats365ConnectStep) => {
+    setStepState(next)
+    onHoldChange?.(holdsUnsavedKey(next))
+  }
   // The list reloads only once the panel is closed: its reload shows a
   // loading state that would unmount this panel and lose the key.
   const { show, viewProps } = useEats365Reveal(() => {

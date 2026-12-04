@@ -1383,7 +1383,8 @@
       "switchOffConfirm": "停用",
       "switching": "儲存中…",
       "statusFailed": "未能更改狀態，狀態維持不變。",
-      "readOnlyNote": "只有管理員可以更換金鑰或啟用／停用 Eats365。"
+      "readOnlyNote": "只有管理員可以更換金鑰或啟用／停用 Eats365。",
+      "changedElsewhere": "剛才有其他人更改了這個設定，請重新載入頁面查看最新的金鑰和狀態。"
     }
   },
   "booking": {

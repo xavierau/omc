@@ -6,7 +6,7 @@ vi.mock('next-intl', () => ({
     vars ? `t:${key}:${JSON.stringify(vars)}` : `t:${key}`,
 }))
 
-import { Eats365ConnectionView, type Eats365ConnectionViewProps } from '@/components/dashboard/integrations/eats365-connection-card'
+import { Eats365ConnectionView, eats365ErrorKey, type Eats365ConnectionViewProps } from '@/components/dashboard/integrations/eats365-connection-card'
 import { renderTree, byTestId, textOf } from './render-tree-test-utils'
 
 function props(overrides: Partial<Eats365ConnectionViewProps> = {}): Eats365ConnectionViewProps {
@@ -105,5 +105,16 @@ describe('Eats365ConnectionView — admin (AC-3, AC-4)', () => {
     const tree = renderTree(<Eats365ConnectionView {...props({ revealSlot: <p data-testid="slot" />, error: 'Nope' })} />)
     expect(byTestId(tree, 'slot')).toBeDefined()
     expect(textOf(byTestId(tree, 'eats365-error'))).toBe('Nope')
+  })
+})
+
+// r2 (review M1): a 409 means another admin changed it first; say so instead
+// of the generic failure.
+describe('eats365ErrorKey', () => {
+  it('conflict reads "changed elsewhere"; anything else keeps its own failure text', () => {
+    expect(eats365ErrorKey('conflict', 'rotateFailed')).toBe('changedElsewhere')
+    expect(eats365ErrorKey('conflict', 'statusFailed')).toBe('changedElsewhere')
+    expect(eats365ErrorKey('rotate_failed', 'rotateFailed')).toBe('rotateFailed')
+    expect(eats365ErrorKey('network_error', 'statusFailed')).toBe('statusFailed')
   })
 })

@@ -206,6 +206,7 @@ const REQUIRED_KEYS = [
   'eats365.switching',
   'eats365.statusFailed',
   'eats365.readOnlyNote',
+  'eats365.changedElsewhere',
 ] as const
 
 function readPath(root: unknown, path: string): unknown {

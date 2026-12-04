@@ -225,3 +225,17 @@ describe('PATCH/GET /api/dashboard/pos-integrations/[id] — EATS-002 eats365 ro
     expect(json.data.credentials).toBeUndefined()
   })
 })
+
+// EATS-002 r2 (review M4): deleting an eats365 row would cut the POS off with
+// no audit and cascade away its audit trail; switching it off is the way.
+describe('DELETE /api/dashboard/pos-integrations/[id] — EATS-002 eats365 rows', () => {
+  it('refuses with 400 eats365_managed_field and never deletes', async () => {
+    vi.mocked(getIntegration).mockResolvedValue({ ...INTEGRATION, provider: 'eats365', credentials: { key_last4: '9f9f' } })
+
+    const res = await DELETE(new NextRequest('http://localhost/x'), ctxParams())
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'eats365_managed_field', field: 'delete' })
+    expect(deleteIntegration).not.toHaveBeenCalled()
+  })
+})

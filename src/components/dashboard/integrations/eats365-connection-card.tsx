@@ -17,6 +17,11 @@ import { rotateEats365KeyRequest, setEats365StatusRequest, type Eats365Status } 
 import { Eats365KeyRevealView, useEats365Reveal } from '@/components/dashboard/integrations/eats365-key-reveal'
 
 export type Eats365CardAction = 'idle' | 'confirmRotate' | 'rotating' | 'confirmOff' | 'switching'
+
+/** r2 (review M1): a 409 means another admin changed it first; say so. */
+export function eats365ErrorKey<K extends 'rotateFailed' | 'statusFailed'>(error: string, fallback: K): K | 'changedElsewhere' {
+  return error === 'conflict' ? 'changedElsewhere' : fallback
+}
 type CopyField = 'sid' | 'hostUrl'
 
 export interface Eats365ConnectionViewProps {
@@ -145,7 +150,7 @@ export function Eats365ConnectionCard(props: {
     const result = await rotateEats365KeyRequest(integration.id)
     if (!result.ok) {
       setAction('idle')
-      return setError(t('rotateFailed'))
+      return setError(t(eats365ErrorKey(result.error, 'rotateFailed')))
     }
     setKey({ last4: result.key.slice(-4), rotatedAt: new Date().toISOString() })
     show({ sid: result.sid, key: result.key, hostUrl })
@@ -155,8 +160,9 @@ export function Eats365ConnectionCard(props: {
     setAction('switching')
     const result = await setEats365StatusRequest(integration.id, status)
     setAction('idle')
-    if (!result.ok) return setError(t('statusFailed'))
-    props.onStatusChanged()
+    if (!result.ok) setError(t(eats365ErrorKey(result.error, 'statusFailed')))
+    // A conflict refreshes too: someone else just changed the status.
+    if (result.ok || result.error === 'conflict') props.onStatusChanged()
   }
 
   return (

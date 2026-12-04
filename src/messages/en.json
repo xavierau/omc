@@ -1383,7 +1383,8 @@
       "switchOffConfirm": "Switch off",
       "switching": "Saving…",
       "statusFailed": "Couldn't change the status. Nothing changed.",
-      "readOnlyNote": "Only admins can replace the key or switch Eats365 on or off."
+      "readOnlyNote": "Only admins can replace the key or switch Eats365 on or off.",
+      "changedElsewhere": "Someone else changed this just now. Reload the page to see the current key and status."
     }
   },
   "booking": {

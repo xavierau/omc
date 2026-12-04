@@ -39,6 +39,9 @@ export interface IntegrationListViewProps {
   createError: string | null
   /** EATS-002: the "Connect Eats365" control, rendered for admins only. */
   connectEats365?: ReactNode
+  /** EATS-002 r2 (review M3): an Eats365 key is unsaved; the create form's
+   * reload would unmount its panel, so the form is not offered meanwhile. */
+  createLocked?: boolean
 }
 
 /** Pure/props-driven: the admin-only create form + the row list. */
@@ -51,6 +54,7 @@ export function IntegrationListView({
   creating,
   createError,
   connectEats365,
+  createLocked = false,
 }: IntegrationListViewProps) {
   const t = useTranslations('integrations')
   const tc = useTranslations('common')
@@ -58,7 +62,7 @@ export function IntegrationListView({
   return (
     <div className="space-y-4">
       {isAdmin && connectEats365}
-      {isAdmin && (
+      {isAdmin && !createLocked && (
         <Card data-testid="integration-create-form">
           <CardContent className="flex items-end gap-3 pt-4">
             <div className="flex-1">
@@ -119,6 +123,7 @@ export function IntegrationList({ isAdmin }: { isAdmin: boolean }) {
   const [name, setName] = useState('')
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState<string | null>(null)
+  const [eats365KeyUnsaved, setEats365KeyUnsaved] = useState(false)
 
   const applyListResult = useCallback((result: Awaited<ReturnType<typeof fetchIntegrations>>) => {
     if (result.ok) {
@@ -191,7 +196,8 @@ export function IntegrationList({ isAdmin }: { isAdmin: boolean }) {
       onCreate={onCreate}
       creating={creating}
       createError={createError}
-      connectEats365={<Eats365Connect onConnected={load} />}
+      connectEats365={<Eats365Connect onConnected={load} onHoldChange={setEats365KeyUnsaved} />}
+      createLocked={eats365KeyUnsaved}
     />
   )
 }

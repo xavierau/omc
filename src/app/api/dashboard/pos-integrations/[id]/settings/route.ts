@@ -43,6 +43,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
+    // EATS-002 r2 (review M5): welcome template, consent and outbound webhook
+    // do not apply to an eats365 row (its card hides them; so does the API).
+    if (integration.provider === 'eats365') {
+      return NextResponse.json({ error: 'eats365_managed_field', field: 'settings' }, { status: 400 })
+    }
+
     const body = await request.json()
     const parsed = parseSettingsPatch(body)
     if (!parsed.ok) {
