@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1670,6 +1670,30 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "SEC-006",
+          "title": "Scope reward and coupon dashboard routes by restaurant",
+          "description": "Reward PUT/DELETE (/api/dashboard/rewards) and coupon GET/PATCH (/api/dashboard/coupons/[id]) called getTenantContext() but did not pass the restaurant id down, so the repository looked rows up by id alone. Now updateReward(id, restaurantId, changes), findCouponByIdForRestaurant and updateCouponForRestaurant filter by restaurant_id; an id outside the caller's restaurant gives 404 and changes nothing. Same class as SEC-001/SEC-004. Three sibling handlers with the same pattern are listed in the dev handoff for SEC-003 and not changed here: coupons/[id]/toggle PATCH, coupons/[id]/redemptions GET, receipts/flagged PATCH.",
+          "priority": "high",
+          "labels": [
+            "security",
+            "backend",
+            "dashboard",
+            "multi-tenant"
+          ],
+          "branch": "fix/scope-reward-coupon-by-restaurant",
+          "related": [
+            "kanban:SEC-001",
+            "kanban:SEC-003",
+            "kanban:SEC-004"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-04-sec-reward-coupon-scope-dev-handoff.md"
+          ],
+          "status": "review",
+          "updated": "2026-12-04",
+          "notes": "PR into develop; not merged, not released. Journal: debugging_journals/2026-12-04-reward-coupon-tenant-scope.md."
+        },
         {
           "id": "BOOK-004",
           "title": "Bookings page: Calendar view (default) + Table view",

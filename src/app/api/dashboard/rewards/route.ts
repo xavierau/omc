@@ -77,21 +77,26 @@ export async function POST(request: NextRequest) {
   }
 }
 
+function rewardNotFound() {
+  return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
+}
+
 export async function PUT(request: NextRequest) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const body = await request.json()
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
 
-    const changes: Partial<Omit<Reward, 'id'>> = {}
+    const changes: Partial<Omit<Reward, 'id' | 'restaurantId'>> = {}
     const fields = ['name', 'pointsCost', 'discountType', 'discountValue', 'couponExpiryDays', 'sortOrder', 'isActive'] as const
     for (const f of fields) {
       if (body[f] !== undefined) (changes as Record<string, unknown>)[f] = body[f]
     }
 
-    const reward = await updateReward(body.id, changes)
+    const reward = await updateReward(body.id, restaurantId, changes)
+    if (!reward) return rewardNotFound()
     return NextResponse.json(reward)
   } catch (error) {
     return handleError(error, 'Failed to update reward')
@@ -100,12 +105,13 @@ export async function PUT(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const body = await request.json()
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
-    await updateReward(body.id, { isActive: false })
+    const reward = await updateReward(body.id, restaurantId, { isActive: false })
+    if (!reward) return rewardNotFound()
     return NextResponse.json({ success: true })
   } catch (error) {
     return handleError(error, 'Failed to delete reward')
