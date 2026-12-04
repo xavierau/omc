@@ -23,14 +23,14 @@ export async function findActivePosMember(
 ): Promise<PosMember | null> {
   const base = createServerSupabaseClient()
     .from('members')
-    .select('id, phone, name, points_balance, created_at')
+    .select('id, phone, name, points_balance, joined_at')
     .eq('restaurant_id', restaurantId)
     .eq('status', 'active')
   // (restaurant_id, phone) is unique, so at most one row per phone form. Ordered for a stable
   // tie-break; then the first listed form (the '+' one) wins (review G5).
   const query = lookup.by === 'id'
     ? base.eq('id', lookup.memberId).limit(1)
-    : base.in('phone', lookup.phones).order('created_at', { ascending: true }).order('id', { ascending: true }).limit(lookup.phones.length)
+    : base.in('phone', lookup.phones).order('joined_at', { ascending: true }).order('id', { ascending: true }).limit(lookup.phones.length)
   const { data, error } = await query
   if (error) throw new Error(`findActivePosMember: ${error.code ?? error.message}`)
   const rows = (data ?? []) as Array<Record<string, unknown>>

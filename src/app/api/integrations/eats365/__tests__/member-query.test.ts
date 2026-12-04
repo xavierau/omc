@@ -94,14 +94,14 @@ describe('review G3 (AC-3): the limit applies to redeemable coupons, not to ever
 
 describe('review G5: a phone held in both forms resolves to one member, deterministically', () => {
   const LEGACY_ID = '1a000000-0000-4000-8000-0000000000aa'
-  const legacy = memberRow({ id: LEGACY_ID, phone: PHONE.slice(1), created_at: '2025-01-01T00:00:00Z' })
-  const plus = memberRow({ created_at: '2026-01-01T00:00:00Z' })
+  const legacy = memberRow({ id: LEGACY_ID, phone: PHONE.slice(1), joined_at: '2025-01-01T00:00:00Z' })
+  const plus = memberRow({ joined_at: '2026-01-01T00:00:00Z' })
 
   it('the "+" row wins even when the legacy row is older and listed first', async () => {
     const ctx = withMembers([legacy, plus])
     const body = await (await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))).json()
     expect(body.member.member_id).toBe(MEMBER_ID)
-    expect(membersQuery().calls).toEqual(expect.arrayContaining([['order', 'created_at', { ascending: true }]]))
+    expect(membersQuery().calls).toEqual(expect.arrayContaining([['order', 'joined_at', { ascending: true }]]))
   })
 
   it('only the legacy row -> that member', async () => {
@@ -122,6 +122,24 @@ describe('review F4 (AC-3): only coupons the till can apply are listed', () => {
     ])
     const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
     expect(body.member.coupon_list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['c-code', 'c-pct'])
+  })
+})
+
+describe('r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match', () => {
+  // The Eats365 test center's member: +852 90000000 is possible (8 digits after 852) but not
+  // valid in libphonenumber's metadata (unassigned range), so a validity check returned 1000.
+  it.each(['+85290000000', '+852 90000000', '85290000000'])('%s -> the member stored as +85290000000', async (identifier) => {
+    const ctx = withMember(memberRow({ phone: '+85290000000' }))
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier }, authed(ctx)))).json()
+    expect(body.message_code).toBe(0)
+    expect(filtersOf(membersQuery())).toContain('in:phone=+85290000000,85290000000')
+  })
+
+  it('an impossible length is still not looked up', async () => {
+    const ctx = withMember(memberRow())
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier: '+852 9000' }, authed(ctx)))).json()
+    expect(body.message_code).toBe(1000)
+    expect(db.current.queries.filter((q) => q.table === 'members')).toEqual([])
   })
 })
 
@@ -194,5 +212,48 @@ describe('R8: a malformed body -> HTTP 400, nothing read or written', () => {
     expect(res.status).toBe(400)
     expect(db.current.queries.filter((q) => q.table !== 'pos_integrations')).toEqual([])
     expect(writes()).toEqual([])
+  })
+})
+
+describe('r6 diagnostics: a schema failure logs its shape in one line, never a value', () => {
+  async function invalidLine(body: unknown): Promise<string> {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    try {
+      const ctx = withMember(memberRow())
+      expect((await POST(post(body, authed(ctx)))).status).toBe(400)
+      const lines = info.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('status=invalid'))
+      expect(lines).toHaveLength(1)
+      expect(lines[0]).not.toContain(ctx.sid)
+      return lines[0]
+    } finally {
+      info.mockRestore()
+    }
+  }
+
+  it('identifier 12345 -> zod path + code, the JSON type of each top-level key, identifier_type, no value', async () => {
+    const line = await invalidLine({ identifier_type: 'member_id', identifier: 12345 })
+    expect(line).toContain('[eats365] member/query ')
+    expect(line).toContain('reason=schema')
+    expect(line).toContain('issues=identifier:invalid_type')
+    expect(line).toContain('types=identifier:number,identifier_type:string')
+    expect(line).toContain('identifier_type=member_id')
+    expect(line).toContain('ctype=application/json')
+    expect(line).not.toContain('12345')
+  })
+
+  it('unknown keys and nested objects show as types; phones, names and long identifier_types never appear', async () => {
+    const line = await invalidLine({
+      identifier_type: 'x'.repeat(33), identifier: { phone: '+85261234567' }, name: 'Chan Tai Man', 'bad key\n': 1,
+    })
+    expect(line).toContain('identifier:object')
+    expect(line).toContain('name:string')
+    expect(line).not.toContain('x'.repeat(33))
+    expect(line).not.toMatch(/61234567|Chan|\n/)
+    expect(line).toContain('identifier_type=-')
+  })
+
+  it('a non-object body -> its type; not JSON -> reason=not_json', async () => {
+    expect(await invalidLine([1, 2])).toContain('types=(body):array')
+    expect(await invalidLine('{nope')).toContain('reason=not_json')
   })
 })

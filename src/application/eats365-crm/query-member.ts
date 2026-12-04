@@ -4,7 +4,7 @@ import {
   type PosMember,
   type PosMemberLookup,
 } from '@/infrastructure/supabase/repositories/eats365-member-repository'
-import { parseE164Phone } from '@/infrastructure/phone/e164-parser'
+import { parsePossibleE164Phone } from '@/infrastructure/phone/e164-parser'
 import { E164Phone } from '@/domain/value-objects/e164-phone'
 import { isCouponRedeemable } from '@/domain/entities/coupon'
 import { hasEats365Offer, toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
@@ -47,7 +47,8 @@ function toLookup(req: MemberQueryRequest): PosMemberLookup | null {
   if (req.identifier_type === 'member_id') {
     return isOurId(req.identifier) ? { by: 'id', memberId: req.identifier } : null
   }
-  const phone = parseE164Phone(req.identifier)
+  // Possible, not valid: the test center's +852 90000000 is in an unassigned range (r6). The match below is exact.
+  const phone = parsePossibleE164Phone(req.identifier)
   if (!(phone instanceof E164Phone)) return null
   // Members are stored as E.164 with '+'; a legacy row may lack it (spec OQ-3).
   return { by: 'phone', phones: [phone.value, phone.value.slice(1)] }

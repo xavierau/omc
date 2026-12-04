@@ -3,6 +3,7 @@ import type { ZodType } from 'zod'
 import { authenticateEats365 } from '@/application/eats365-crm/authenticate'
 import { extractTrustedClientIp } from '@/application/integration-inbound-guard'
 import { logEats365 } from '@/application/eats365-crm/log'
+import { describeInvalidBody, mediaType, type InvalidShape } from '@/application/eats365-crm/invalid-shape'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 
 // EATS-001: shared plumbing for the seven Eats365 CRM routes. Order: rate
@@ -40,7 +41,11 @@ export function eats365Route<Req, Res extends { message_code: number }>(spec: Ea
     }
     const parsed = await readBody(request, spec.schema)
     if (!parsed.ok) {
-      logEats365(spec.name, { sid: auth.integration.id, status: 'invalid', reason: parsed.reason })
+      // r6: the body's shape, never its values; the Sid cut to 8 characters.
+      logEats365(spec.name, {
+        sid: auth.integration.id.slice(0, 8), status: 'invalid', reason: parsed.reason,
+        ...parsed.shape, ctype: mediaType(request.headers.get('content-type')),
+      })
       return spec.invalidAs === 'code_2005'
         ? NextResponse.json(INVALID_2005)
         : NextResponse.json(INVALID_400, { status: 400 })
@@ -65,7 +70,10 @@ async function respond<Req, Res extends { message_code: number }>(
   }
 }
 
-type Parsed<T> = { ok: true; value: T } | { ok: false; reason: 'too_large' | 'not_json' | 'schema' }
+type Parsed<T> =
+  | { ok: true; value: T }
+  | { ok: false; reason: 'too_large' | 'not_json'; shape?: undefined }
+  | { ok: false; reason: 'schema'; shape: InvalidShape }
 
 async function readBody<T>(request: NextRequest, schema: ZodType<T>): Promise<Parsed<T>> {
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return { ok: false, reason: 'too_large' }
@@ -78,7 +86,9 @@ async function readBody<T>(request: NextRequest, schema: ZodType<T>): Promise<Pa
     return { ok: false, reason: 'not_json' }
   }
   const result = schema.safeParse(json)
-  return result.success ? { ok: true, value: result.data } : { ok: false, reason: 'schema' }
+  return result.success
+    ? { ok: true, value: result.data }
+    : { ok: false, reason: 'schema', shape: describeInvalidBody(json, result.error) }
 }
 
 /** A caller-supplied Sid, cut to what a UUID can contain, so logs can't be forged. */

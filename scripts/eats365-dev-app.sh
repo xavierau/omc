@@ -33,4 +33,11 @@ for k in KAPSO_API_KEY KAPSO_WEBHOOK_SECRET STRIPE_SECRET_KEY GEMINI_API_KEY FLO
 done
 unset REDIS_URL SUPABASE_URL 2>/dev/null || true
 cd "$(dirname "$0")/.."
-exec npx next dev -p "${PORT:-3130}"
+# r6: keep this run's output for diagnosis (Eats365 log lines carry no key, value or full Sid).
+# Dir 700, file 600, emptied at each start.
+LOG_DIR="$HOME/.config/omc-eats365-tunnel/logs"
+LOG="$LOG_DIR/dev-app.log"
+mkdir -p "$LOG_DIR" && chmod 700 "$LOG_DIR"
+( umask 077 && : > "$LOG" ) && chmod 600 "$LOG"
+echo "eats365-dev-app: logging to $LOG"
+npx next dev -p "${PORT:-3130}" 2>&1 | tee -a "$LOG"
