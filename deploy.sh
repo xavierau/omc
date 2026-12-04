@@ -280,8 +280,10 @@ echo "→ Seeding platform admin (idempotent)"
 # survive the deploy and are served by the new one. On 2026-12-03 /login kept
 # serving 2026-12-01 HTML that linked a CSS chunk the new build no longer had
 # (404, unstyled login). Clear both distDirs — the site root's (`next start`)
-# and the standalone server's — as the last step before the app restarts, and
-# fail loud if either survives (debugging_journals/2026-12-04-stale-route-cache-after-deploy.md).
+# and the standalone server's — while the app is STOPPED (restart_daemon runs
+# clear_app_route_cache between `stop` and `start`, so the old app cannot write
+# an old page back in between), and fail loud if either survives
+# (debugging_journals/2026-12-04-stale-route-cache-after-deploy.md).
 clear_route_cache() {
   local dir
   for dir in "$@"; do
@@ -298,8 +300,10 @@ clear_route_cache() {
   done
 }
 
-echo "→ Clearing Next's route cache (pages from the previous build)"
-clear_route_cache .next/server/route-cache .next/standalone/.next/server/route-cache
+clear_app_route_cache() {
+  echo "  → Clearing Next's route cache (pages from the previous build)"
+  clear_route_cache .next/server/route-cache .next/standalone/.next/server/route-cache
+}
 
 echo "→ Restarting daemons"
 # The app + worker run under Forge/supervisor with AUTO-GENERATED numeric program
@@ -358,8 +362,13 @@ resolve_daemon() {
 # (rather than an HTTP probe) is deliberate: it makes no assumption about the
 # app's port or whether Node vs nginx serves /_next/static — a program that
 # reaches RUNNING after the restart is serving the freshly built .next.
+#
+# Optional 4th argument: a function to run while the daemon is stopped. Then a
+# RUNNING daemon gets `stop` → hook → `start` instead of `restart`, and a
+# stopped one gets hook → `start`. If the hook fails the deploy exits 1 and the
+# daemon stays down — for the app that beats serving an older build's pages.
 restart_daemon() {
-  local label="$1" cmd_pattern="$2" fallback="$3" name status verb
+  local label="$1" cmd_pattern="$2" fallback="$3" while_stopped="${4:-}" name status verb
   name=$(resolve_daemon "$cmd_pattern" "$fallback")
   if [ -z "$name" ]; then
     echo "  ✗ Supervisor has no program for the ${label} (command /${cmd_pattern}/, fallback ${fallback})." >&2
@@ -377,6 +386,26 @@ restart_daemon() {
   else
     verb=start
     echo "  ${label} (${name}) is not running: $(printf '%s' "$status" | awk '{print $2}' | head -n1)"
+  fi
+
+  if [ -n "$while_stopped" ]; then
+    if [ "$verb" = restart ]; then
+      echo "  stopping ${label} → ${name}"
+      sudo -n /usr/bin/supervisorctl stop "${name}:*" || true
+      status=$(sudo -n /usr/bin/supervisorctl status "${name}:*" 2>&1 || true)
+      if printf '%s' "$status" | grep -qE '\bRUNNING\b'; then
+        echo "  ✗ ${label} (${name}) is still RUNNING after stop: ${status}" >&2
+        echo "    Nothing was cleared; the previous build is still serving." >&2
+        exit 1
+      fi
+    fi
+    verb=start
+    # Subshell: a hook that calls `exit 1` lands here, so the stopped state is reported.
+    if ! ( "$while_stopped" ); then
+      echo "  ✗ ${label} (${name}) is STOPPED: ${while_stopped} failed while it was down." >&2
+      echo "    Fix the error above, then bring it back: sudo supervisorctl start ${name}:*" >&2
+      exit 1
+    fi
   fi
 
   echo "  ${verb}ing ${label} → ${name}"
@@ -406,7 +435,7 @@ restart_daemon() {
   exit 1
 }
 
-restart_daemon "app"    "standalone/server\.js|npm start|next start" "daemon-746791"
+restart_daemon "app"    "standalone/server\.js|npm start|next start" "daemon-746791" clear_app_route_cache
 restart_daemon "worker" "start-worker"                               "daemon-801730"
 
 echo "✓ Deploy complete"

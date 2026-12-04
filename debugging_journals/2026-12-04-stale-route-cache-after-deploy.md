@@ -27,18 +27,31 @@ Any deploy that removes or renames a hashed asset breaks every cached page
 that references it.
 
 ## Fix
-`deploy.sh` gained `clear_route_cache`, called with both directories right
-before `restart_daemon "app"` (after the RELEASE.json, BUILD_ID and
-standalone checks, the install, migrations and the seeder). A missing
-directory is fine; a directory that `rm -rf` cannot remove, or that still
-exists afterwards, fails the deploy with the path and the consequence, as
-the other ops steps do since PR #57. `.next/cache`, the static directory, env
-handling, the worker restart and `release.sh` are unchanged.
+`deploy.sh` gained `clear_route_cache`, which removes both directories. It
+runs while the app is stopped, never while it serves: `restart_daemon` takes
+an optional function to run while the daemon is down, and the app passes
+`clear_app_route_cache`. A RUNNING app gets `supervisorctl stop` → clear →
+`supervisorctl start`; an app that is not running gets clear → `start`. The
+old build can therefore never write a page between the clear and the new
+start. The existing FATAL/RUNNING poll still decides whether the start worked.
+If `stop` leaves the app RUNNING, the deploy fails before clearing anything.
 
-Test: `bash scripts/deploy-clear-route-cache.test.sh` extracts the function
-from `deploy.sh` and runs it on a temp tree (both caches removed with the
+A missing directory is fine; a directory that `rm -rf` cannot remove, or that
+still exists afterwards, fails the deploy with the path and the consequence,
+as the other ops steps do since PR #57. That failure happens with the app
+stopped, and it stays stopped (serving the older build is the failure being
+prevented); the message says so and gives the recovery: remove the directory,
+then `sudo supervisorctl start <name>:*`. The worker keeps its plain
+`restart`. `.next/cache`, the static directory, env handling and
+`release.sh` are unchanged.
+
+Test: `bash scripts/deploy-clear-route-cache.test.sh` extracts the functions
+from `deploy.sh` and runs them on a temp tree: both caches removed with the
 build output beside them kept; absent caches exit 0; a read-only parent exits
-non-zero with the message).
+non-zero with the message. A `sudo` PATH shim stands in for supervisorctl and
+logs each call with whether the cache existed at that moment, proving
+stop (cache present) → start (cache gone) for a running app, start only for a
+stopped app, no start after a failed clear, and a plain restart for the worker.
 
 ## Prevention
 - Anything a server writes at runtime under the build directory belongs to
@@ -48,6 +61,6 @@ non-zero with the message).
   caches under `distDir` and whether their keys include the build id.
 - Post-deploy check worth adding to the release runbook: fetch a prerendered
   page (/login) and confirm every `/_next/static/` asset it links answers 200.
-- Residual window: the old app keeps running until the restart, so it could
-  write an entry between the clear and the stop. That window is the
-  `supervisorctl` call itself; the next deploy clears it again.
+- Clear a runtime cache only while its writer is stopped (stop → clear →
+  start). Clearing before a `restart` leaves the old process a window to
+  write the stale entry back.
