@@ -78,3 +78,16 @@ describe('POST /api/dashboard/pos-integrations/[id]/rotate-inbound-secret', () =
     expect(rotateInboundSecret).not.toHaveBeenCalled()
   })
 })
+
+// EATS-002 r2 (review M5): an eats365 row's only credential is its Key.
+describe('POST …/rotate-inbound-secret — EATS-002 eats365 rows', () => {
+  it('refuses with 400 eats365_managed_field and mints no secret', async () => {
+    vi.mocked(getIntegration).mockResolvedValue({ ...INTEGRATION, provider: 'eats365' })
+
+    const res = await POST(req(), ctxParams())
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'eats365_managed_field', field: 'webhookSecret' })
+    expect(rotateInboundSecret).not.toHaveBeenCalled()
+  })
+})

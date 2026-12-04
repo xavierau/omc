@@ -26,13 +26,20 @@ export async function POST(request: NextRequest) {
     if (!body.name) {
       return NextResponse.json({ error: 'name is required' }, { status: 400 })
     }
+    // EATS-002 R1: an Eats365 integration and its key come only from the
+    // admin route POST /api/dashboard/pos-integrations/eats365.
+    if (body.provider === 'eats365') {
+      return NextResponse.json({ error: 'provider_not_allowed' }, { status: 400 })
+    }
+    if (body.credentials !== undefined) {
+      return NextResponse.json({ error: 'credentials_not_allowed' }, { status: 400 })
+    }
 
     const result = await createIntegration({
       restaurantId,
       provider: body.provider,
       name: body.name,
       fieldMapping: body.fieldMapping,
-      credentials: body.credentials,
     })
 
     return NextResponse.json({ data: result }, { status: 201 })

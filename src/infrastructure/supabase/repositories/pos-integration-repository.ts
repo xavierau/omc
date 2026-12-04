@@ -82,6 +82,34 @@ export async function updatePosIntegration(
   if (error) throw new Error(`updatePosIntegration: ${error.message}`)
 }
 
+/** EATS-002 r2 (review M1, M2): compare-and-set. The same tenant-scoped write
+ * as `updatePosIntegration`, applied only while the row still holds what the
+ * caller read (`status`, and/or the eats365 `credentials.key_sha256`). Returns
+ * whether a row changed: false = it was changed or deleted in between. */
+export async function updatePosIntegrationIfMatches(
+  id: string,
+  restaurantId: string,
+  updates: Partial<Pick<PosIntegration, 'status' | 'credentials'>>,
+  expected: { status?: PosIntegration['status']; keySha256?: string | null }
+): Promise<boolean> {
+  const supabase = createServerSupabaseClient()
+  let query = supabase
+    .from('pos_integrations')
+    .update(toUpdateRow(updates))
+    .eq('id', id)
+    .eq('restaurant_id', restaurantId)
+  if (expected.status !== undefined) query = query.eq('status', expected.status)
+  if (expected.keySha256 !== undefined) {
+    query = expected.keySha256 === null
+      ? query.is('credentials->>key_sha256', null)
+      : query.eq('credentials->>key_sha256', expected.keySha256)
+  }
+  const { data, error } = await query.select('id')
+
+  if (error) throw new Error(`updatePosIntegrationIfMatches: ${error.message}`)
+  return (data ?? []).length > 0
+}
+
 /** WI-14 (G-5): same tenant-scoped write as `updatePosIntegration` above. */
 export async function deletePosIntegration(
   id: string,

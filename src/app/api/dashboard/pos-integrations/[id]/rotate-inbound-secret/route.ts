@@ -23,6 +23,12 @@ export async function POST(_request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
+    // EATS-002 r2 (review M5): an eats365 row's only credential is its Key,
+    // replaced (and audited) through …/[id]/eats365/rotate-key.
+    if (integration.provider === 'eats365') {
+      return NextResponse.json({ error: 'eats365_managed_field', field: 'webhookSecret' }, { status: 400 })
+    }
+
     const webhookSecret = await rotateInboundSecret(id, ctx.restaurantId, ctx.userId)
     return NextResponse.json({ webhookSecret })
   } catch (error) {

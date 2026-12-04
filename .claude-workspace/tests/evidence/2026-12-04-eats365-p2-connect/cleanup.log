@@ -1,0 +1,13 @@
+integrations of my restaurants before: [('a50d44e1', 'B till'), ('dbb51878', '銅鑼灣'), ('c8a901a1', 'Central')]
+deleted integration a50d44e1 1
+deleted integration dbb51878 1
+deleted integration c8a901a1 1
+deleted restaurant f2232d8d 1
+deleted restaurant 7ba29954 1
+deleted user admin 200
+deleted user staff 200
+restaurants left: 0
+integrations left: 0
+audit rows left: 0
+user_tenants left: 0
+owner's integration 5db591fd present (read-only check): [{'id': '5db591fd-31f0-4f7a-a74b-d1f5e6106e9c', 'status': 'active'}]

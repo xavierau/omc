@@ -16,6 +16,7 @@ import { DeliveryLogTable } from '@/components/dashboard/integrations/delivery-l
 import { ActivityLogTable } from '@/components/dashboard/integrations/activity-log-table'
 import { SettingsErrorPanel } from '@/components/dashboard/integrations/settings-error-panel'
 import { resolveSettingsPanelState } from '@/components/dashboard/integrations/settings-panel-state'
+import { Eats365ConnectionCard } from '@/components/dashboard/integrations/eats365-connection-card'
 
 type DetailTab = 'settings' | 'deliveries' | 'activity'
 
@@ -52,6 +53,17 @@ export default function IntegrationDetailPage({ params }: { params: Promise<{ id
         <Button asChild variant="outline" className="mt-4">
           <Link href="/dashboard/integrations">{t('backToList')}</Link>
         </Button>
+      </div>
+    )
+  }
+
+  // EATS-002 AC-2: an Eats365 integration shows only its own card; the
+  // webhook-secret, welcome, consent and outbound cards don't apply to it.
+  if (integration.provider === 'eats365') {
+    return (
+      <div className="space-y-6">
+        <IntegrationDetailHeader integration={integration} />
+        <Eats365ConnectionCard integration={integration} isAdmin={isAdmin} onStatusChanged={mutate} />
       </div>
     )
   }
