@@ -46,7 +46,7 @@ describe('AC-3: member by phone or id', () => {
     expect(body.message_code).toBe(0)
     expect(body.metadata).toEqual({})
     expect(body.member).toMatchObject({
-      member_id: MEMBER_ID, phone_number: '+852 61234567', first_name: 'Test Diner', last_name: '',
+      member_id: MEMBER_ID, phone_number: PHONE, first_name: 'Test Diner', last_name: '',
       point_balance: 120, accumulated_points: 120,
     })
     const list = body.member.coupon_list
@@ -143,16 +143,12 @@ describe('r6 bug B (AC-3): a possible but unassigned HK number is looked up, sti
   })
 })
 
-describe('r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>"', () => {
-  // The test center enters its member as '+852 90000000' and its data check compares the string.
-  it.each([
-    ['+85290000000', '+852 90000000'],
-    ['+85261234567', '+852 61234567'],
-    ['+447700900123', '+44 7700900123'],
-  ])('stored %s -> %s', async (stored, shown) => {
+describe('r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space', () => {
+  // runTest builds the expected phone as '+' + dial code + national number, with no space.
+  it.each(['+85290000000', '+85261234567', '+447700900123'])('stored %s -> returned unchanged', async (stored) => {
     const ctx = withMember(memberRow({ phone: stored }))
     const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
-    expect(body.member.phone_number).toBe(shown)
+    expect(body.member.phone_number).toBe(stored)
   })
 
   it.each(['85290000000', 'not-a-phone', ''])('unparseable stored %j -> unchanged', async (stored) => {

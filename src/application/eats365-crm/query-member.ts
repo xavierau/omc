@@ -5,7 +5,6 @@ import {
   type PosMemberLookup,
 } from '@/infrastructure/supabase/repositories/eats365-member-repository'
 import { parsePossibleE164Phone } from '@/infrastructure/phone/e164-parser'
-import { formatCountryCodeSpaced } from '@/infrastructure/phone/country-code-spaced'
 import { E164Phone } from '@/domain/value-objects/e164-phone'
 import { isCouponRedeemable } from '@/domain/entities/coupon'
 import { hasEats365Offer, toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
@@ -66,12 +65,12 @@ async function redeemableCoupons(restaurantId: string, memberId: string): Promis
 /**
  * accumulated_points: no lifetime total is stored, so it is the current balance (spec OQ-4).
  * member_plan: one fixed plan, no discount (owner 2026-12-04).
- * phone_number: '+852 90000000', the form the test center compares (r7).
+ * phone_number: the stored E.164, no space; the test center compares '+' + dial code + national number (r9).
  */
 function toEats365Member(member: PosMember, coupon_list: Eats365Coupon[]): Eats365Member {
   return {
     member_id: member.id,
-    phone_number: formatCountryCodeSpaced(member.phone),
+    phone_number: member.phone,
     first_name: member.name ?? '',
     last_name: '',
     point_balance: member.pointsBalance,
