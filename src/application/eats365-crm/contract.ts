@@ -23,10 +23,16 @@ export const MemberQueryRequest = z.object({
   identifier: z.string().trim().max(200),
 })
 
+/**
+ * r8: request_token is optional (the YAML's /coupon/redeem schema requires no field). Absent, null,
+ * empty or blank = no token: the redeem is still atomic but has no idempotent replay.
+ */
+const requestToken = z.string().trim().max(200).nullish().transform((v) => v || null)
+
 export const CouponRedeemRequest = z.object({
   member_id: id,
   coupon_id: id,
-  request_token: id,
+  request_token: requestToken,
 })
 
 export const CouponRollbackRequest = z.object({

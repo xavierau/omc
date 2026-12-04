@@ -109,11 +109,34 @@ describe('review H6: rollback member_id is nullish and, when given, must be the 
   })
 })
 
+describe('r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token', () => {
+  const NO_TOKEN = { member_id: MEMBER_ID, coupon_id: COUPON_ID }
+  it.each([
+    ['absent', NO_TOKEN],
+    ['null', { ...NO_TOKEN, request_token: null }],
+    ['empty', { ...NO_TOKEN, request_token: '' }],
+    ['blank', { ...NO_TOKEN, request_token: '   ' }],
+  ])('token %s -> redeemed with p_request_token null, 0 + reference_id', async (_n, body) => {
+    const ctx = withRpc('eats365_redeem_coupon', { outcome: 'redeemed', reference_id: REF, coupon_code: 'E365AA', coupon_type: 'promo' })
+    const res = await redeem(post(body, authed(ctx)))
+    expect(await res.json()).toEqual({ reference_id: REF, message_code: 0 })
+    expect(rpcArgs('eats365_redeem_coupon')).toEqual({
+      p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_member_id: MEMBER_ID, p_coupon_id: COUPON_ID, p_request_token: null,
+    })
+  })
+
+  it('no token on an already-redeemed coupon -> 2001', async () => {
+    const ctx = withRpc('eats365_redeem_coupon', { outcome: 'used' })
+    expect(await (await redeem(post(NO_TOKEN, authed(ctx)))).json()).toEqual({ message_code: 2001, message: 'Coupon is redeemed' })
+    expect(emitEvent).not.toHaveBeenCalled()
+  })
+})
+
 describe('R8: a malformed coupon body -> 200 with message_code 2005, no write', () => {
   it.each([
     ['not JSON', redeem, '{'],
-    ['no request_token', redeem, { member_id: MEMBER_ID, coupon_id: COUPON_ID }],
-    ['empty token', redeem, { ...REDEEM, request_token: '' }],
+    ['token not a string', redeem, { ...REDEEM, request_token: 12345 }],
+    ['no coupon_id', redeem, { member_id: MEMBER_ID, request_token: 'tok-1' }],
     ['rollback without reference', rollback, { member_id: MEMBER_ID }],
   ])('%s', async (_n, route, body) => {
     const ctx = setup()

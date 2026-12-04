@@ -56,9 +56,10 @@ function coupon(t: { rid: string; mid: string }, over = '') {
 }
 
 type Redeem = { outcome: string; reference_id?: string }
-const redeemSql = (t: { iid: string; rid: string; mid: string }, cid: string, token: string) =>
-  asService(`SELECT public.eats365_redeem_coupon('${t.iid}', '${t.rid}', '${t.mid}', '${cid}', '${token}')`)
-const redeem = (t: Parameters<typeof redeemSql>[0], cid: string, token: string): Redeem => JSON.parse(psql(redeemSql(t, cid, token)))
+/** token null = the POS sent no request_token (r8). */
+const redeemSql = (t: { iid: string; rid: string; mid: string }, cid: string, token: string | null) =>
+  asService(`SELECT public.eats365_redeem_coupon('${t.iid}', '${t.rid}', '${t.mid}', '${cid}', ${token === null ? 'NULL' : `'${token}'`})`)
+const redeem = (t: Parameters<typeof redeemSql>[0], cid: string, token: string | null): Redeem => JSON.parse(psql(redeemSql(t, cid, token)))
 const rollback = (t: { iid: string; rid: string }, ref: string, member: string | null = null) =>
   psql(asService(`SELECT public.eats365_rollback_coupon('${t.iid}', '${t.rid}', '${ref}', ${member ? `'${member}'` : 'NULL'})`))
 // POINTS_PER_DOLLAR (src/lib/constants.ts) as the app passes it.
@@ -71,6 +72,46 @@ const reverse = (t: { iid: string; rid: string }, type: string, ext: string, tar
   JSON.parse(psql(reverseSql(t, type, ext, target, amount)))
 const balance = (mid: string) => Number(psql(`SELECT points_balance FROM members WHERE id = '${mid}'`))
 const couponState = (cid: string) => psql(`SELECT status || '|' || current_uses || '|' || (redeemed_at IS NOT NULL) FROM coupons WHERE id = '${cid}'`)
+
+d('r8: request_token optional; an already-redeemed coupon is "used" (2001) with or without a token', () => {
+  it('no token -> redeemed once (row has no token), then used; the coupon is consumed once', () => {
+    const t = tenant(), cid = coupon(t)
+    const first = redeem(t, cid, null)
+    expect(first.outcome).toBe('redeemed')
+    expect(redeem(t, cid, null)).toEqual({ outcome: 'used' })
+    expect(couponState(cid)).toBe('redeemed|1|true')
+    expect(psql(`SELECT count(*) || '|' || count(pos_request_token) FROM coupon_redemptions WHERE coupon_id = '${cid}'`)).toBe('1|0')
+  })
+
+  it('redeemed with a token -> a new token or no token is used; the same token still replays', () => {
+    const t = tenant(), cid = coupon(t)
+    const ref = redeem(t, cid, 'tok-r8').reference_id
+    expect(redeem(t, cid, 'tok-r8-other')).toEqual({ outcome: 'used' })
+    expect(redeem(t, cid, null)).toEqual({ outcome: 'used' })
+    expect(redeem(t, cid, 'tok-r8')).toEqual({ outcome: 'replay', reference_id: ref })
+    expect(couponState(cid)).toBe('redeemed|1|true')
+  })
+
+  it('status redeemed (staff scan) or uses exhausted -> used, with and without a token', () => {
+    const t = tenant()
+    const scanned = coupon(t), shared = coupon(t)
+    psql(`UPDATE coupons SET status = 'redeemed', redeemed_at = now() WHERE id = '${scanned}'`)
+    psql(`UPDATE coupons SET type = 'shared', max_uses = 1, current_uses = 1 WHERE id = '${shared}'`)
+    for (const cid of [scanned, shared]) {
+      expect(redeem(t, cid, null)).toEqual({ outcome: 'used' })
+      expect(redeem(t, cid, `fresh-${cid}`)).toEqual({ outcome: 'used' })
+    }
+    expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE restaurant_id = '${t.rid}'`)).toBe('0')
+  })
+
+  it('tokenless calls racing on one personal coupon -> exactly one redeemed', async () => {
+    const t = tenant(), cid = coupon(t)
+    const results = (await Promise.all([1, 2, 3].map(() => psqlAsync(redeemSql(t, cid, null))))).map((r) => JSON.parse(r) as Redeem)
+    expect(results.filter((r) => r.outcome === 'redeemed')).toHaveLength(1)
+    expect(results.filter((r) => r.outcome === 'used')).toHaveLength(2)
+    expect(couponState(cid)).toBe('redeemed|1|true')
+  })
+})
 
 d('R10 + R11: redeem is atomic and idempotent per (integration, request_token)', () => {
   it('same token twice -> same reference, used once, redemption row carries integration + token', () => {

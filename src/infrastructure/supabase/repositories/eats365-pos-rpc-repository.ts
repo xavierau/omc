@@ -31,9 +31,10 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   return data as T
 }
 
+/** requestToken null = the POS sent none: no replay; the member still redeems the coupon at most once. */
 export function redeemCouponForPos(
   scope: PosScope,
-  input: { memberId: string; couponId: string; requestToken: string }
+  input: { memberId: string; couponId: string; requestToken: string | null }
 ): Promise<RedeemOutcome> {
   return rpc('eats365_redeem_coupon', {
     p_integration_id: scope.integrationId, p_restaurant_id: scope.restaurantId,
