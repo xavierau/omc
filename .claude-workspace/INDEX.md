@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-04-eats365-dashboard-connect](specs/2026-12-04-eats365-dashboard-connect.md) — EATS-002 PRD: restaurant connects Eats365 from the dashboard (main)
 - [2026-12-03-eats365-crm-p1](specs/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 PRD: Eats365 POS calls our CRM endpoints (main)
 - [2026-12-02-book-022-calendar-day-view-table](specs/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 PRD: calendar Day view + staff-only Table (main)
 - [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
@@ -21,6 +22,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-04-eats365-dashboard-connect](plans/2026-12-04-eats365-dashboard-connect.md) — EATS-002 plan: connect card, rotate, on/off, 6 steps (main)
 - [2026-12-03-eats365-roadmap](plans/2026-12-03-eats365-roadmap.md) — Eats365 roadmap P1-P3 + owner decisions, earning settings (main)
 - [2026-12-03-eats365-crm-p1](plans/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 plan: migration, 7 routes, setup script, tunnel (main)
 - [2026-12-02-book-022-calendar-day-view-table](plans/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 plan: migration 102, tableClash, Day view layout (main)
@@ -45,6 +47,7 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-04-eats365-dashboard-connect](threats/2026-12-04-eats365-dashboard-connect.md) — EATS-002 threat model: R1-R5, APPROVED (main)
 - [2026-12-03-eats365-crm-p1](threats/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 threat model: R1-R13, CONDITIONAL (main)
 - [2026-12-02-book-016-link-existing-stripe](threats/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016 addendum: APPROVED, R71–R75 (main)
 - [2026-11-29-book-017-refunded-another-way](threats/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 addendum: APPROVED, R67–R70 (main)
