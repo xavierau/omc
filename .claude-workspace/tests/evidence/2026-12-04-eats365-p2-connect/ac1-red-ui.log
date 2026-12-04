@@ -1,0 +1,51 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/components/dashboard/integrations/__tests__/eats365-key-reveal.test.tsx (0 test)
+ ❯ src/components/dashboard/integrations/__tests__/eats365-connection-card.test.tsx (0 test)
+ ❯ src/components/dashboard/integrations/__tests__/eats365-connect.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/dashboard/integrations/__tests__/eats365-connect.test.tsx [ src/components/dashboard/integrations/__tests__/eats365-connect.test.tsx ]
+Error: Cannot find package '@/components/dashboard/integrations/eats365-connect' imported from /Users/xavierau/Code/js/whatsapp-crm--eats365/src/components/dashboard/integrations/__tests__/eats365-connect.test.tsx
+ ❯ src/components/dashboard/integrations/__tests__/eats365-connect.test.tsx:9:1
+      7| vi.mock('@/hooks/integrations-client', () => ({ fetchIntegrations: vi.…
+      8|
+      9| import { Eats365ConnectView, type Eats365ConnectViewProps } from '@/co…
+       | ^
+     10| import { IntegrationListView, type IntegrationListViewProps } from '@/…
+     11| import { renderTree, byTestId, textOf } from './render-tree-test-utils'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/dashboard/integrations/__tests__/eats365-connection-card.test.tsx [ src/components/dashboard/integrations/__tests__/eats365-connection-card.test.tsx ]
+Error: Cannot find package '@/components/dashboard/integrations/eats365-connection-card' imported from /Users/xavierau/Code/js/whatsapp-crm--eats365/src/components/dashboard/integrations/__tests__/eats365-connection-card.test.tsx
+ ❯ src/components/dashboard/integrations/__tests__/eats365-connection-card.test.tsx:9:1
+      7| }))
+      8|
+      9| import { Eats365ConnectionView, type Eats365ConnectionViewProps } from…
+       | ^
+     10| import { renderTree, byTestId, textOf } from './render-tree-test-utils'
+     11|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/dashboard/integrations/__tests__/eats365-key-reveal.test.tsx [ src/components/dashboard/integrations/__tests__/eats365-key-reveal.test.tsx ]
+Error: Cannot find package '@/components/dashboard/integrations/eats365-key-reveal' imported from /Users/xavierau/Code/js/whatsapp-crm--eats365/src/components/dashboard/integrations/__tests__/eats365-key-reveal.test.tsx
+ ❯ src/components/dashboard/integrations/__tests__/eats365-key-reveal.test.tsx:10:1
+      8| }))
+      9|
+     10| import { Eats365KeyRevealView, type Eats365KeyRevealViewProps } from '…
+       | ^
+     11| import { renderTree, byTestId, textOf } from './render-tree-test-utils'
+     12|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  13:06:20
+   Duration  633ms (transform 262ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
