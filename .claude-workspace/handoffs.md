@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | dev | EATS-001 P1 r9 phone_number back to plain E.164 | done | artifacts/2026-12-04-eats365-p1-r9-dev-handoff | main: re-review 04e7fb61..head; owner: test-center rerun | none |
 | 2026-12-04 | dev | EATS-001 P1 r8 optional request_token, 2001, coupon reset | done | artifacts/2026-12-04-eats365-p1-r8-dev-handoff | main: re-review 61a563ae..head; owner: --reset-coupons, test-center rerun | none |
 | 2026-12-04 | dev | EATS-001 P1 r7 phone format + empty identifier | done | artifacts/2026-12-04-eats365-p1-r7-dev-handoff | main: re-review 8b9891e2..head; owner: test-center rerun | none |
 | 2026-12-04 | dev | EATS-001 P1 r6 test-center fixes | done | artifacts/2026-12-04-eats365-p1-r6-dev-handoff | main: re-review 527fd43e..head; owner: restart dev app, test-center rerun | none |
