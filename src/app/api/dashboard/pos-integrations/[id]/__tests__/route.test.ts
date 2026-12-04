@@ -168,3 +168,60 @@ describe('DELETE /api/dashboard/pos-integrations/[id]', () => {
     expect(deleteIntegration).not.toHaveBeenCalled()
   })
 })
+
+// EATS-002 R1 + R2: on an eats365 row the generic PATCH refuses the fields only
+// the dedicated routes may set (key = credentials, on/off = status); GET never
+// carries the key hash.
+describe('PATCH/GET /api/dashboard/pos-integrations/[id] — EATS-002 eats365 rows', () => {
+  const HASH = 'd'.repeat(64)
+  const EATS365: PosIntegration = {
+    ...INTEGRATION,
+    provider: 'eats365',
+    credentials: { key_sha256: HASH, key_last4: '9f9f', key_rotated_at: '2026-12-04T02:00:00.000Z' },
+  }
+
+  it('refuses credentials with 400 and never writes', async () => {
+    vi.mocked(getIntegration).mockResolvedValue(EATS365)
+
+    const res = await PATCH(patchReq({ credentials: { key_sha256: 'e'.repeat(64) } }), ctxParams())
+    const json = await res.json()
+
+    expect(res.status).toBe(400)
+    expect(json).toEqual({ error: 'eats365_managed_field', field: 'credentials' })
+    expect(updateIntegration).not.toHaveBeenCalled()
+  })
+
+  it('refuses status with 400 and never writes (on/off goes through the eats365 status route)', async () => {
+    vi.mocked(getIntegration).mockResolvedValue(EATS365)
+
+    const res = await PATCH(patchReq({ status: 'inactive' }), ctxParams())
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).field).toBe('status')
+    expect(updateIntegration).not.toHaveBeenCalled()
+  })
+
+  it('still lets an admin rename it', async () => {
+    vi.mocked(getIntegration).mockResolvedValue(EATS365)
+    vi.mocked(updateIntegration).mockResolvedValue(undefined)
+
+    const res = await PATCH(patchReq({ name: 'Causeway Bay' }), ctxParams())
+
+    expect(res.status).toBe(200)
+    expect(updateIntegration).toHaveBeenCalledWith('int-1', 'rest-1', { name: 'Causeway Bay' })
+  })
+
+  it('GET (staff) shows last4, rotated-at and host URL, never the hash', async () => {
+    mockRole('staff')
+    vi.mocked(getIntegration).mockResolvedValue(EATS365)
+
+    const res = await GET(new NextRequest('http://localhost/x'), ctxParams())
+    const json = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(json.data.eats365.keyLast4).toBe('9f9f')
+    expect(json.data.eats365.keyRotatedAt).toBe('2026-12-04T02:00:00.000Z')
+    expect(JSON.stringify(json)).not.toContain(HASH)
+    expect(json.data.credentials).toBeUndefined()
+  })
+})
