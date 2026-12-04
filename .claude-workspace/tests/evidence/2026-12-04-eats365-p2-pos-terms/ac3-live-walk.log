@@ -1,0 +1,8 @@
+# EATS-003 AC-3 live walk, 2026-12-04T07:35:06Z: own next dev :3197, local Supabase, restaurant 'EATS-003 walk A'.
+# H36FLG (minted from the free-item reward) edited through the coupon form's new row Edit action to 20% off ICE01 + buy 2 of BUN1 (screenshot 04).
+# WALKAMT5 created through the coupon form as a shared coupon with $5 off CAKE1/CAKE2 (screenshot 05). Shared coupons have no member, so /member/query does not list them (existing behaviour).
+stored H36FLG (type reward, member-bound true): {"pos_discount_code":null,"pos_offer_list":[{"offer_type":3,"product_code_list":["ICE01"],"discount_percentage":20}],"pos_condition_list":[{"quantity":2,"condition_type":1,"product_code_list":["BUN1"]}]}
+stored WALKAMT5 (type shared, member-bound false): {"pos_discount_code":null,"pos_offer_list":[{"offer_type":4,"discount_amount":5,"product_code_list":["CAKE1","CAKE2"]}],"pos_condition_list":null}
+POST http://localhost:3197/api/integrations/eats365/member/query (own Sid, Key rotated in-process) -> 200 message_code 0
+coupon_list entry for H36FLG (edited in the coupon form): {"coupon_id":"fcc058bd-35d9-4f3b-a179-53015b267829","name":{"default":"$1 off"},"offer_list":[{"offer_type":3,"discount_percentage":20,"product_code_list":["ICE01"]}],"condition_list":[{"condition_type":1,"quantity":2,"product_code_list":["BUN1"]}],"is_dine_in_supported":true,"is_pick_up_supported":true,"is_delivery_supported":true,"is_verification_code_supported":false,"is_referring_store_defined_discount":false,"has_end_time":true,"end_time":1798934400000}
+      Tests  1 passed (1)

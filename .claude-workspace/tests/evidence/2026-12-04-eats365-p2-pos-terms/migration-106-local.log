@@ -1,0 +1,13 @@
+NOTICE:  constraint "rewards_pos_offer_list_is_array" of relation "rewards" does not exist, skipping
+NOTICE:  constraint "rewards_pos_condition_list_is_array" of relation "rewards" does not exist, skipping
+NOTICE:  constraint "rewards_pos_offer_list_or_discount_code" of relation "rewards" does not exist, skipping
+apply 1 ok
+NOTICE:  column "pos_discount_code" of relation "rewards" already exists, skipping
+NOTICE:  column "pos_offer_list" of relation "rewards" already exists, skipping
+NOTICE:  column "pos_condition_list" of relation "rewards" already exists, skipping
+apply 2 ok
+INSERT 0 1
+rewards_pos_condition_list_is_array
+rewards_pos_offer_list_is_array
+rewards_pos_offer_list_or_discount_code
+0

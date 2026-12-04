@@ -1,0 +1,345 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/domain/eats365/__tests__/pos-terms-form.test.ts (0 test)
+ ❯ src/application/__tests__/update-coupon.test.ts (6 tests | 6 failed) 9ms
+     × returns not_found when no coupon of this restaurant has the id (EATS-003 R1) 6ms
+     × returns failure when discount value is negative 1ms
+     × returns failure when max uses is less than 1 0ms
+     × returns failure for invalid till terms and writes nothing (EATS-003 R2) 0ms
+     × updates coupon and returns success on happy path 0ms
+     × passes validated till terms to the scoped write 0ms
+ ❯ src/application/__tests__/create-coupon.test.ts (8 tests | 2 failed) 10ms
+     × refuses invalid till terms and writes nothing 3ms
+     × passes validated till terms to the write 1ms
+ ❯ src/application/__tests__/mint-and-deliver-reward.test.ts (8 tests | 2 failed) 13ms
+       × points: the coupon is minted with the reward's terms 3ms
+       × stamp_campaign: the coupon is minted with the reward's terms 1ms
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts (16 tests | 16 failed) 7ms
+     × null clears every term 3ms
+     × a free item with a minimum spend and a buy-N condition 1ms
+     × a discount code is trimmed; a blank one is none 0ms
+     × an empty condition list is stored as none 0ms
+     × a discount code and an item offer together 0ms
+     × an item offer with no product code 0ms
+     × % off items of 0 0ms
+     × % off items over 100 0ms
+     × $ off items of 0 1ms
+     × $ off items below 0 0ms
+     × a minimum spend of 0 0ms
+     × a buy-N condition with quantity 0 0ms
+     × an unknown field on an offer 0ms
+     × an unknown field on the terms 0ms
+     × missing fields 0ms
+     × not an object 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/eats365/__tests__/pos-terms-form.test.ts [ src/domain/eats365/__tests__/pos-terms-form.test.ts ]
+Error: Cannot find module '../pos-terms-form' imported from /Users/xavierau/Code/js/whatsapp-crm--eats365/src/domain/eats365/__tests__/pos-terms-form.test.ts
+ ❯ src/domain/eats365/__tests__/pos-terms-form.test.ts:3:1
+      1| // EATS-003 AC-1/AC-3/AC-4: the "At the Eats365 till" form section <->…
+      2| import { describe, it, expect } from 'vitest'
+      3| import { EMPTY_POS_TERMS_FORM, fromPosTermsForm, parseProductCodes, po…
+       | ^
+      4| import { NO_POS_TERMS, type PosTerms } from '../pos-terms'
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/27]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/__tests__/create-coupon.test.ts > createCouponUseCase > refuses invalid till terms and writes nothing
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/application/__tests__/create-coupon.test.ts:102:28
+    100|     }))
+    101|
+    102|     expect(result.success).toBe(false)
+       |                            ^
+    103|     expect(createCoupon).not.toHaveBeenCalled()
+    104|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/27]⎯
+
+ FAIL  src/application/__tests__/create-coupon.test.ts > createCouponUseCase > passes validated till terms to the write
+AssertionError: expected undefined to deeply equal { posDiscountCode: 'VIP10', …(2) }
+
+- Expected:
+{
+  "conditions": null,
+  "offers": null,
+  "posDiscountCode": "VIP10",
+}
+
++ Received:
+undefined
+
+ ❯ src/application/__tests__/create-coupon.test.ts:112:63
+    110|     await createCouponUseCase(buildInput({ posTerms }))
+    111|
+    112|     expect(vi.mocked(createCoupon).mock.calls[0][0].posTerms).toEqual(…
+       |                                                               ^
+    113|   })
+    114|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/27]⎯
+
+ FAIL  src/application/__tests__/mint-and-deliver-reward.test.ts > mintAndDeliverReward > Eats365 till terms > points: the coupon is minted with the reward's terms
+ FAIL  src/application/__tests__/mint-and-deliver-reward.test.ts > mintAndDeliverReward > Eats365 till terms > stamp_campaign: the coupon is minted with the reward's terms
+AssertionError: expected undefined to deeply equal { posDiscountCode: null, …(2) }
+
+- Expected:
+{
+  "conditions": [
+    {
+      "condition_type": 2,
+      "total_price": 80,
+    },
+  ],
+  "offers": [
+    {
+      "offer_type": 5,
+      "product_code_list": [
+        "ICE01",
+      ],
+    },
+  ],
+  "posDiscountCode": null,
+}
+
++ Received:
+undefined
+
+ ❯ src/application/__tests__/mint-and-deliver-reward.test.ts:155:65
+    153|       await mintAndDeliverReward(build({ reward: buildReward({ posTerm…
+    154|
+    155|       expect(vi.mocked(createCoupon).mock.calls[0][0].posTerms).toEqua…
+       |                                                                 ^
+    156|     })
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/27]⎯
+
+ FAIL  src/application/__tests__/update-coupon.test.ts > updateCouponUseCase > returns not_found when no coupon of this restaurant has the id (EATS-003 R1)
+Error: [vitest] No "findCouponById" export is defined on the "@/infrastructure/supabase/repositories/coupon-repository" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("@/infrastructure/supabase/repositories/coupon-repository"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ Module.updateCouponUseCase src/application/update-coupon.ts:21:26
+     19|   input: UpdateCouponInput
+     20| ): Promise<UpdateCouponResult> {
+     21|   const existing = await findCouponById(input.id)
+       |                          ^
+     22|   if (!existing) {
+     23|     return { success: false, message: 'Coupon not found.' }
+ ❯ src/application/__tests__/update-coupon.test.ts:30:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/27]⎯
+
+ FAIL  src/application/__tests__/update-coupon.test.ts > updateCouponUseCase > returns failure when discount value is negative
+Error: [vitest] No "findCouponById" export is defined on the "@/infrastructure/supabase/repositories/coupon-repository" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("@/infrastructure/supabase/repositories/coupon-repository"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ Module.updateCouponUseCase src/application/update-coupon.ts:21:26
+     19|   input: UpdateCouponInput
+     20| ): Promise<UpdateCouponResult> {
+     21|   const existing = await findCouponById(input.id)
+       |                          ^
+     22|   if (!existing) {
+     23|     return { success: false, message: 'Coupon not found.' }
+ ❯ src/application/__tests__/update-coupon.test.ts:37:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/27]⎯
+
+ FAIL  src/application/__tests__/update-coupon.test.ts > updateCouponUseCase > returns failure when max uses is less than 1
+Error: [vitest] No "findCouponById" export is defined on the "@/infrastructure/supabase/repositories/coupon-repository" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("@/infrastructure/supabase/repositories/coupon-repository"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ Module.updateCouponUseCase src/application/update-coupon.ts:21:26
+     19|   input: UpdateCouponInput
+     20| ): Promise<UpdateCouponResult> {
+     21|   const existing = await findCouponById(input.id)
+       |                          ^
+     22|   if (!existing) {
+     23|     return { success: false, message: 'Coupon not found.' }
+ ❯ src/application/__tests__/update-coupon.test.ts:52:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/27]⎯
+
+ FAIL  src/application/__tests__/update-coupon.test.ts > updateCouponUseCase > returns failure for invalid till terms and writes nothing (EATS-003 R2)
+Error: [vitest] No "findCouponById" export is defined on the "@/infrastructure/supabase/repositories/coupon-repository" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("@/infrastructure/supabase/repositories/coupon-repository"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ Module.updateCouponUseCase src/application/update-coupon.ts:21:26
+     19|   input: UpdateCouponInput
+     20| ): Promise<UpdateCouponResult> {
+     21|   const existing = await findCouponById(input.id)
+       |                          ^
+     22|   if (!existing) {
+     23|     return { success: false, message: 'Coupon not found.' }
+ ❯ src/application/__tests__/update-coupon.test.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/27]⎯
+
+ FAIL  src/application/__tests__/update-coupon.test.ts > updateCouponUseCase > updates coupon and returns success on happy path
+Error: [vitest] No "findCouponById" export is defined on the "@/infrastructure/supabase/repositories/coupon-repository" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("@/infrastructure/supabase/repositories/coupon-repository"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ Module.updateCouponUseCase src/application/update-coupon.ts:21:26
+     19|   input: UpdateCouponInput
+     20| ): Promise<UpdateCouponResult> {
+     21|   const existing = await findCouponById(input.id)
+       |                          ^
+     22|   if (!existing) {
+     23|     return { success: false, message: 'Coupon not found.' }
+ ❯ src/application/__tests__/update-coupon.test.ts:77:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/27]⎯
+
+ FAIL  src/application/__tests__/update-coupon.test.ts > updateCouponUseCase > passes validated till terms to the scoped write
+Error: [vitest] No "findCouponById" export is defined on the "@/infrastructure/supabase/repositories/coupon-repository" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("@/infrastructure/supabase/repositories/coupon-repository"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ Module.updateCouponUseCase src/application/update-coupon.ts:21:26
+     19|   input: UpdateCouponInput
+     20| ): Promise<UpdateCouponResult> {
+     21|   const existing = await findCouponById(input.id)
+       |                          ^
+     22|   if (!existing) {
+     23|     return { success: false, message: 'Coupon not found.' }
+ ❯ src/application/__tests__/update-coupon.test.ts:93:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/27]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: accepted > null clears every term
+TypeError: parsePosTermsInput is not a function
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts:12:12
+     10| describe('parsePosTermsInput: accepted', () => {
+     11|   it('null clears every term', () => {
+     12|     expect(parsePosTermsInput(null)).toEqual({ ok: true, terms: NO_POS…
+       |            ^
+     13|   })
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/27]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: accepted > a free item with a minimum spend and a buy-N condition
+TypeError: parsePosTermsInput is not a function
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts:17:12
+     15|   it('a free item with a minimum spend and a buy-N condition', () => {
+     16|     const conditions = [{ condition_type: 2, total_price: 80 }, { cond…
+     17|     expect(parsePosTermsInput(terms({ offers: [freeItem], conditions }…
+       |            ^
+     18|       ok: true, terms: { posDiscountCode: null, offers: [freeItem], co…
+     19|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/27]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: accepted > a discount code is trimmed; a blank one is none
+TypeError: parsePosTermsInput is not a function
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts:23:12
+     21|
+     22|   it('a discount code is trimmed; a blank one is none', () => {
+     23|     expect(parsePosTermsInput(terms({ posDiscountCode: '  VIP10 ' })))…
+       |            ^
+     24|     expect(parsePosTermsInput(terms({ posDiscountCode: '   ' }))).toEq…
+     25|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/27]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: accepted > an empty condition list is stored as none
+TypeError: parsePosTermsInput is not a function
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts:28:12
+     26|
+     27|   it('an empty condition list is stored as none', () => {
+     28|     expect(parsePosTermsInput(terms({ offers: [freeItem], conditions: …
+       |            ^
+     29|       ok: true, terms: { posDiscountCode: null, offers: [freeItem], co…
+     30|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/27]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code and an item offer together
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > an item offer with no product code
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > % off items of 0
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > % off items over 100
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > $ off items of 0
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > $ off items below 0
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a minimum spend of 0
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a buy-N condition with quantity 0
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > an unknown field on an offer
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > an unknown field on the terms
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > missing fields
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > not an object
+TypeError: parsePosTermsInput is not a function
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts:49:17
+     47|     ['not an object', 'free'],
+     48|   ])('%s', (_label, raw) => {
+     49|     const out = parsePosTermsInput(raw)
+       |                 ^
+     50|     expect(out.ok).toBe(false)
+     51|     if (!out.ok) expect(out.message).toMatch(/\S/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/27]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  26 failed | 12 passed (38)
+   Start at  15:22:16
+   Duration  441ms (transform 476ms, setup 0ms, import 605ms, tests 39ms, environment 0ms)
+

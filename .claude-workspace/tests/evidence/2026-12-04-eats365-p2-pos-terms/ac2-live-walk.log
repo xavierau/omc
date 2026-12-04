@@ -1,0 +1,11 @@
+# EATS-003 AC-2 live walk, 2026-12-04T07:33:52Z: own next dev :3197 (APFS clone, no .env files), local Supabase whatsapp-crm-w4, own restaurant 'EATS-003 walk A'.
+# Rewards saved through the reward form in the browser (screenshots 02, 03). Redeemed with points via redeemRewardUseCase; QR upload faked (no local storage service), WhatsApp sends skipped (no Kapso key).
+# An earlier attempt without the QR fake minted coupon GK95R5 and then stopped at the upload; it is left in the walk data and deleted with it.
+rewards as saved by the UI: [{"id":"af58555b","name":"免費凍飲","pos_discount_code":null,"pos_offer_list":[{"offer_type":5,"product_code_list":["ICE01","ICE02"]}],"pos_condition_list":[{"total_price":80,"condition_type":2}]},{"id":"ce737e0a","name":"VIP 九折","pos_discount_code":"VIP10","pos_offer_list":null,"pos_condition_list":null}]
+redeem "免費凍飲" with points: ok, coupon H36FLG
+redeem "VIP 九折" with points: ok, coupon 9QSWXY
+member points after both redeems: 30 (reset to 100 before)
+POST http://localhost:3197/api/integrations/eats365/member/query (own Sid, Key rotated in-process) -> 200 message_code 0
+coupon_list entry for "免費凍飲" (H36FLG): {"coupon_id":"fcc058bd-35d9-4f3b-a179-53015b267829","name":{"default":"$1 off"},"offer_list":[{"offer_type":5,"product_code_list":["ICE01","ICE02"]}],"condition_list":[{"condition_type":2,"total_price":80}],"is_dine_in_supported":true,"is_pick_up_supported":true,"is_delivery_supported":true,"is_verification_code_supported":false,"is_referring_store_defined_discount":false,"has_end_time":true,"end_time":1798961619748}
+coupon_list entry for "VIP 九折" (9QSWXY): {"coupon_id":"72bdb379-bfa1-4f8a-9602-2cbce2730523","name":{"default":"Store discount VIP10"},"offer_list":[],"condition_list":[],"is_dine_in_supported":true,"is_pick_up_supported":true,"is_delivery_supported":true,"is_verification_code_supported":false,"is_referring_store_defined_discount":true,"discount_code":"VIP10","override_end_time":true,"has_end_time":true,"end_time":1798961619786}
+      Tests  1 passed (1)
