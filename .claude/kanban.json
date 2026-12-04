@@ -1713,7 +1713,7 @@
             "artifacts/2026-12-04-eats365-p2-connect-dev-handoff",
             "tests/evidence/2026-12-04-eats365-p2-connect"
           ],
-          "status_note": "2026-12-04: implemented on feature/eats365-p2-dashboard-connect, PR stacked on #259 (base feature/eats365-p1-crm-core). Live walk on local Supabase: create, P1 200, rotate old 401 new 200, off 401, on 200. Not deployed."
+          "status_note": "2026-12-04: implemented on feature/eats365-p2-dashboard-connect, PR #262 stacked on #259 (base feature/eats365-p1-crm-core). Live walk on local Supabase: create, P1 200, rotate old 401 new 200, off 401, on 200. Not deployed."
         },
         {
           "id": "BOOK-014",

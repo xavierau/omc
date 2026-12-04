@@ -12,7 +12,7 @@ related: [artifacts/2026-12-04-eats365-p2-connect-impl, specs/2026-12-04-eats365
 # EATS-002 P2 slice 1 dev handoff
 
 - stage: POC (WT_STAGE=poc)
-- branch: feature/eats365-p2-dashboard-connect (from f05fbad1), PR stacked on #259 (base feature/eats365-p1-crm-core)
+- branch: feature/eats365-p2-dashboard-connect (from f05fbad1), PR #262 https://github.com/xavierau/omc/pull/262 stacked on #259 (base feature/eats365-p1-crm-core)
 - primary artifact: artifacts/2026-12-04-eats365-p2-connect-impl
 - evidence: tests/evidence/2026-12-04-eats365-p2-connect/ (ac1-red-backend.log, ac1-red-ui.log, ac1-green.log, ac2-tsc.log, ac3-live-walk.log, cleanup.log, design-detector.log, layout-audit.md, 01-09 screenshots)
 - suite changed after freeze: the P1 `create-integration.test.ts` credentials assertion now expects last4 + rotated-at (plan step 1); `integrations-i18n-keys.test.ts` extra-keys check now compares leaf paths (stricter); my own view tests changed `statusActive` to `active` when the card moved to common status words. No case removed or weakened.
