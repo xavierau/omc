@@ -2,7 +2,7 @@
 // validated against the YAML coupon_list item schema on read; an invalid value is
 // dropped for that coupon and logged by coupon id only.
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { PosOfferList, PosConditionList, parseStoredPosTerms } from '../pos-terms'
+import { CouponPosTermsWrite, PosOfferList, PosConditionList, parseStoredPosTerms } from '../pos-terms'
 
 // The nine Eats365 test-center coupons (main's read of its page script, 2026-12-04). IX has none.
 const TEST_CENTER = {
@@ -69,5 +69,25 @@ describe('invalid stored values are dropped (null), logged by coupon id, never t
     const log = vi.spyOn(console, 'info').mockImplementation(() => {})
     expect(parseStoredPosTerms('c-1', { offers: null, conditions: undefined })).toEqual({ offers: null, conditions: null })
     expect(log).not.toHaveBeenCalled()
+  })
+})
+
+describe('review N2 (r11): a coupon is written with a stored offer list or a POS discount code, never both', () => {
+  const offers = TEST_CENTER.I.offers
+
+  it('both -> refused, so the till is never handed two discounts', () => {
+    const out = CouponPosTermsWrite.safeParse({ posDiscountCode: 'ref_id', offers, conditions: null })
+    expect(out.success).toBe(false)
+  })
+
+  it('either one alone, or neither -> accepted as given; a blank code counts as none', () => {
+    expect(CouponPosTermsWrite.parse({ posDiscountCode: null, offers, conditions: null })).toEqual({ posDiscountCode: null, offers, conditions: null })
+    expect(CouponPosTermsWrite.parse({ posDiscountCode: 'ref_id', offers: null, conditions: null }).posDiscountCode).toBe('ref_id')
+    expect(CouponPosTermsWrite.parse({ posDiscountCode: '  ', offers, conditions: null }).offers).toEqual(offers)
+    expect(CouponPosTermsWrite.parse({ posDiscountCode: null, offers: null, conditions: null }).offers).toBeNull()
+  })
+
+  it('the lists are still checked against the YAML schema on write', () => {
+    expect(CouponPosTermsWrite.safeParse({ posDiscountCode: null, offers: [], conditions: null }).success).toBe(false)
   })
 })

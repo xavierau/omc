@@ -50,7 +50,7 @@ describe('AC-8: close', () => {
     expect(await res.json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_close_transaction')).toEqual({
       p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_member_id: MEMBER_ID,
-      p_reference_id: ORDER_REF, p_amount: 250, p_points_per_dollar: 10, p_payload: CLOSE,
+      p_reference_id: `sale:${ORDER_REF}`, p_amount: 250, p_points_per_dollar: 10, p_payload: CLOSE,
     })
     const member = db.current.queries.find((q) => q.table === 'members')!
     expect(filtersOf(member)).toEqual(expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `eq:id=${MEMBER_ID}`, 'eq:status=active']))
@@ -140,7 +140,7 @@ describe('AC-9: void', () => {
     expect(await (await voidTx(post({ member_id: MEMBER_ID, reference_id: ORDER_REF }, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_reverse_points')).toEqual({
       p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_type: 'void', p_external_id: `void:${ORDER_REF}`,
-      p_target_id: ORDER_REF, p_amount: null, p_points_per_dollar: 10, p_payload: { member_id: MEMBER_ID, reference_id: ORDER_REF },
+      p_target_id: `sale:${ORDER_REF}`, p_amount: null, p_points_per_dollar: 10, p_payload: { member_id: MEMBER_ID, reference_id: ORDER_REF },
     })
     expect(emitEvent).toHaveBeenCalledWith(expect.objectContaining({ type: 'pos_refund', memberId: MEMBER_ID, dataJson: expect.objectContaining({ points_deducted: 25, reason: 'void' }) }))
   })
@@ -158,7 +158,7 @@ describe('AC-10: refund', () => {
     const body = { member_id: MEMBER_ID, order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 89.5 } }
     expect(await (await refund(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_reverse_points')).toMatchObject({
-      p_type: 'refund', p_external_id: 'refund:r-1', p_target_id: ORDER_REF, p_amount: 89.5, p_points_per_dollar: 10, p_restaurant_id: REST_A,
+      p_type: 'refund', p_external_id: 'refund:r-1', p_target_id: `sale:${ORDER_REF}`, p_amount: 89.5, p_points_per_dollar: 10, p_restaurant_id: REST_A,
     })
   })
 })
@@ -170,7 +170,21 @@ describe('review H2: a refund is keyed refund:<reference_id>, never in the sale 
     const ctx = script(null, REVERSED)
     const body = { order: { reference_id: ORDER_REF, target_reference_id: ORDER_REF, final_price: 50 } }
     expect(await (await refund(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
-    expect(rpcArgs('eats365_reverse_points')).toMatchObject({ p_type: 'refund', p_external_id: `refund:${ORDER_REF}`, p_target_id: ORDER_REF })
+    expect(rpcArgs('eats365_reverse_points')).toMatchObject({ p_type: 'refund', p_external_id: `refund:${ORDER_REF}`, p_target_id: `sale:${ORDER_REF}` })
+  })
+})
+
+describe('review S1 (r11): a sale is keyed sale:<reference_id>, so no reference can look like a reversal key', () => {
+  it('a close whose reference_id is refund:r-9 -> p_reference_id sale:refund:r-9', async () => {
+    const ctx = script(null, { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: null } })
+    expect(await (await close(post({ order: { reference_id: 'refund:r-9', final_price: 50 } }, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_reference_id: 'sale:refund:r-9' })
+  })
+
+  it('a void of void:o-1 -> its own key void:void:o-1, target sale:void:o-1', async () => {
+    const ctx = script(null, { eats365_reverse_points: { outcome: 'pending', transaction_id: TX } })
+    expect(await (await voidTx(post({ reference_id: 'void:o-1' }, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_reverse_points')).toMatchObject({ p_external_id: 'void:void:o-1', p_target_id: 'sale:void:o-1' })
   })
 })
 
@@ -196,7 +210,7 @@ describe('review H7: a blank member_id is a guest order', () => {
     const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: null } })
     const res = await close(post({ member_id: blank, order: CLOSE.order }, authed(ctx)))
     expect(await res.json()).toEqual({ message_code: 0 })
-    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: null, p_reference_id: ORDER_REF })
+    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: null, p_reference_id: `sale:${ORDER_REF}` })
     expect(db.current.queries.some((q) => q.table === 'members')).toBe(false)
   })
 

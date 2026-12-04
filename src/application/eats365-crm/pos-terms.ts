@@ -55,3 +55,17 @@ function parseOrDrop<T>(schema: z.ZodType<T>, value: unknown, couponId: string, 
   logEats365('member/query', { status: 'stored_invalid', coupon: couponId, column })
   return null
 }
+
+/**
+ * Review N2 (r11): the POS terms one coupon is written with. A stored offer list and a POS discount
+ * code are refused together, so the till is never handed two discounts; the DB CHECK
+ * coupons_pos_offer_list_or_discount_code (migration 105) holds the same rule.
+ */
+export const CouponPosTermsWrite = z.object({
+  posDiscountCode: z.string().nullable(),
+  offers: PosOfferList.nullable(),
+  conditions: PosConditionList.nullable(),
+}).refine((t) => t.offers === null || !t.posDiscountCode?.trim(), {
+  message: 'a coupon carries a stored offer list or a POS discount code, not both',
+  path: ['offers'],
+})

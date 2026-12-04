@@ -8,6 +8,7 @@ import { updateMemberLastVisit } from '@/infrastructure/supabase/repositories/me
 import { emitEvent } from '@/application/emit-event'
 import { POINTS_PER_DOLLAR } from '@/lib/constants'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
+import { reversalKey, saleKey } from '@/domain/eats365/transaction-keys'
 import type { TransactionCloseRequest, TransactionRefundRequest, TransactionVoidRequest } from './contract'
 import { isOurId } from './ids'
 import { afterCommit } from './after-commit'
@@ -18,10 +19,10 @@ import { afterCommit } from './after-commit'
 // into points with POINTS_PER_DOLLAR, so refunds can be summed per order
 // (review F8) and a void/refund that came before its close applied by it (F5).
 // What follows a committed RPC (events, last visit) is best effort (G4).
-// Voids and refunds are keyed `void:<ref>` / `refund:<ref>`, so they never
-// share the sale namespace of order references (review H2; the RPC refuses an
-// unprefixed key). A refund's final_price may be negative: the RPC uses its
-// absolute value (review H3).
+// Sales are keyed `sale:<ref>`, voids and refunds `void:<ref>` / `refund:<ref>`,
+// and a reversal targets `sale:<target>`, so no reference can collide across
+// kinds (review H2, S1; the RPCs refuse an unprefixed key or target). A refund's
+// final_price may be negative: the RPC uses its absolute value (review H3).
 
 export type TransactionResponse = { message_code: 0 }
 const OK: TransactionResponse = { message_code: 0 }
@@ -37,7 +38,7 @@ export async function closeEats365Transaction(
     : null
   const { reference_id, final_price } = req.order
   const out = await closePosTransaction(scopeOf(integration), {
-    memberId: member?.id ?? null, referenceId: reference_id, amount: final_price,
+    memberId: member?.id ?? null, referenceId: saleKey(reference_id), amount: final_price,
     pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   if (out.outcome !== 'closed' || !member) return OK
@@ -79,7 +80,7 @@ export async function voidEats365Transaction(
   integration: PosIntegration
 ): Promise<TransactionResponse> {
   const out = await reversePosPoints(scopeOf(integration), {
-    type: 'void', externalId: `void:${req.reference_id}`, targetId: req.reference_id,
+    type: 'void', externalId: reversalKey('void', req.reference_id), targetId: saleKey(req.reference_id),
     amount: null, pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   await logReversal(integration, out, 'void')
@@ -92,7 +93,7 @@ export async function refundEats365Transaction(
 ): Promise<TransactionResponse> {
   const { reference_id, target_reference_id, final_price } = req.order
   const out = await reversePosPoints(scopeOf(integration), {
-    type: 'refund', externalId: `refund:${reference_id}`, targetId: target_reference_id,
+    type: 'refund', externalId: reversalKey('refund', reference_id), targetId: saleKey(target_reference_id),
     amount: final_price, pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   await logReversal(integration, out, 'refund')

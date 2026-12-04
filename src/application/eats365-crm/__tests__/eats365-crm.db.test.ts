@@ -12,6 +12,7 @@ import { execFile, execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { promisify } from 'node:util'
 import { describe, it, expect, afterAll } from 'vitest'
+import { reversalKey, saleKey } from '@/domain/eats365/transaction-keys'
 
 const RUN = process.env.RUN_DB_TESTS === '1'
 // Each test spawns many psql processes; on a loaded shared machine that outlasts vitest's 5 s default.
@@ -64,12 +65,15 @@ const rollback = (t: { iid: string; rid: string }, ref: string, member: string |
   psql(asService(`SELECT public.eats365_rollback_coupon('${t.iid}', '${t.rid}', '${ref}', ${member ? `'${member}'` : 'NULL'})`))
 // POINTS_PER_DOLLAR (src/lib/constants.ts) as the app passes it.
 const PPD = 10
+// r11 (review S1): close and reverse key a POS order reference as the app does
+// (transactions.ts): the sale and a reversal's target are saleKey(ref). reverseSql takes raw RPC keys.
 const close = (t: { iid: string; rid: string; mid: string | null }, ref: string, amount: number) =>
-  JSON.parse(psql(asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', ${t.mid ? `'${t.mid}'` : 'NULL'}, '${ref}', ${amount}, ${PPD}, '{"order":{"reference_id":"${ref}"}}')`)))
+  JSON.parse(psql(asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', ${t.mid ? `'${t.mid}'` : 'NULL'}, '${saleKey(ref)}', ${amount}, ${PPD}, '{"order":{"reference_id":"${ref}"}}')`)))
 const reverseSql = (t: { iid: string; rid: string }, type: string, ext: string, target: string, amount: number | null) =>
   asService(`SELECT public.eats365_reverse_points('${t.iid}', '${t.rid}', '${type}', '${ext}', '${target}', ${amount ?? 'NULL'}, ${PPD}, '{"k":"v"}')`)
+/** ext = the reversal's own key ('refund:r-1'); target = the order reference, keyed saleKey(target). */
 const reverse = (t: { iid: string; rid: string }, type: string, ext: string, target: string, amount: number | null = null) =>
-  JSON.parse(psql(reverseSql(t, type, ext, target, amount)))
+  JSON.parse(psql(reverseSql(t, type, ext, saleKey(target), amount)))
 const balance = (mid: string) => Number(psql(`SELECT points_balance FROM members WHERE id = '${mid}'`))
 const couponState = (cid: string) => psql(`SELECT status || '|' || current_uses || '|' || (redeemed_at IS NOT NULL) FROM coupons WHERE id = '${cid}'`)
 
@@ -270,7 +274,7 @@ d('R3: another restaurant behaves as if it did not exist', () => {
     // A's void can only ever wait for an A order with that reference (review F5); B's sale is untouched.
     expect(reverse(a, 'void', 'void:b-order', 'b-order')).toMatchObject({ outcome: 'pending' })
     expect(balance(b.mid)).toBe(70)
-    expect(psql(`SELECT points_awarded FROM pos_transactions WHERE pos_integration_id = '${b.iid}' AND external_transaction_id = 'b-order'`)).toBe('20')
+    expect(psql(`SELECT points_awarded FROM pos_transactions WHERE pos_integration_id = '${b.iid}' AND external_transaction_id = 'sale:b-order'`)).toBe('20')
   })
 })
 
@@ -300,14 +304,14 @@ d('AC-8..AC-10 + R9: points per order, reversals capped at what the order earned
     expect(reverse(t, 'void', 'void:o-1', 'o-1')).toMatchObject({ outcome: 'reversed', points: 0 })
     expect(balance(t.mid)).toBe(0)
     expect(psql(`SELECT string_agg(type || ':' || points_awarded || ':' || coalesce(target_external_transaction_id, '-') || ':' || (raw_payload <> '{}'), ',' ORDER BY processed_at, points_awarded)
-                 FROM pos_transactions WHERE pos_integration_id = '${t.iid}'`)).toBe('sale:10:-:true,refund:-8:o-1:true,refund:-2:o-1:true,void:0:o-1:true')
+                 FROM pos_transactions WHERE pos_integration_id = '${t.iid}'`)).toBe('sale:10:-:true,refund:-8:sale:o-1:true,refund:-2:sale:o-1:true,void:0:sale:o-1:true')
   })
 
   it('review F8: a $100 sale and ten $9.99 refunds reverse 9 points in total, not 0', () => {
     const t = tenant()
     close(t, 'o-1', 100)
     for (let n = 1; n <= 10; n++) reverse(t, 'refund', `refund:r-${n}`, 'o-1', 9.99)
-    expect(psql(`SELECT -sum(points_awarded) FROM pos_transactions WHERE target_external_transaction_id = 'o-1' AND pos_integration_id = '${t.iid}'`)).toBe('9')
+    expect(psql(`SELECT -sum(points_awarded) FROM pos_transactions WHERE target_external_transaction_id = 'sale:o-1' AND pos_integration_id = '${t.iid}'`)).toBe('9')
     expect(balance(t.mid)).toBe(1)
   })
 
@@ -323,8 +327,8 @@ d('AC-8..AC-10 + R9: points per order, reversals capped at what the order earned
   it('concurrent refunds never total more than the award', async () => {
     const t = tenant()
     close(t, 'o-1', 100)
-    await Promise.all([1, 2, 3, 4].map((n) => psqlAsync(reverseSql(t, 'refund', `refund:rr-${n}`, 'o-1', 80))))
-    expect(psql(`SELECT -sum(points_awarded) FROM pos_transactions WHERE target_external_transaction_id = 'o-1' AND pos_integration_id = '${t.iid}'`)).toBe('10')
+    await Promise.all([1, 2, 3, 4].map((n) => psqlAsync(reverseSql(t, 'refund', `refund:rr-${n}`, saleKey('o-1'), 80))))
+    expect(psql(`SELECT -sum(points_awarded) FROM pos_transactions WHERE target_external_transaction_id = 'sale:o-1' AND pos_integration_id = '${t.iid}'`)).toBe('10')
     expect(balance(t.mid)).toBe(0)
   })
 
@@ -375,8 +379,8 @@ d('review F5: a void or refund that arrives before its close is kept and applied
 
   it('a void racing its close is applied exactly once', async () => {
     const t = tenant()
-    const closeSql = asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', '${t.mid}', 'o-r', 100, ${PPD}, '{}')`)
-    await Promise.all([psqlAsync(closeSql), psqlAsync(reverseSql(t, 'void', 'void:o-r', 'o-r', null))])
+    const closeSql = asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', '${t.mid}', '${saleKey('o-r')}', 100, ${PPD}, '{}')`)
+    await Promise.all([psqlAsync(closeSql), psqlAsync(reverseSql(t, 'void', 'void:o-r', saleKey('o-r'), null))])
     expect(balance(t.mid)).toBe(0)
     expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integration_id = '${t.iid}' AND pending_reversal`)).toBe('0')
   })
@@ -401,12 +405,48 @@ d('review H2: void and refund keys live in their own namespace, never the sale o
   it('an unprefixed or bare key is refused, nothing written', () => {
     const t = tenant(0)
     close(t, 'o-b', 100)
-    expect(() => psql(reverseSql(t, 'refund', 'r-raw', 'o-b', 50))).toThrow(/key must be refund:<reference>/)
-    expect(() => psql(reverseSql(t, 'void', 'o-b', 'o-b', null))).toThrow(/key must be void:<reference>/)
-    expect(() => psql(reverseSql(t, 'refund', 'refund:', 'o-b', 50))).toThrow(/key must be/)
-    expect(() => psql(reverseSql(t, 'refund', 'void:r-1', 'o-b', 50))).toThrow(/key must be/)
+    const sale = saleKey('o-b')
+    expect(() => psql(reverseSql(t, 'refund', 'r-raw', sale, 50))).toThrow(/key must be refund:<reference>/)
+    expect(() => psql(reverseSql(t, 'void', 'o-b', sale, null))).toThrow(/key must be void:<reference>/)
+    expect(() => psql(reverseSql(t, 'refund', 'refund:', sale, 50))).toThrow(/key must be/)
+    expect(() => psql(reverseSql(t, 'refund', 'void:r-1', sale, 50))).toThrow(/key must be/)
     expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integration_id = '${t.iid}'`)).toBe('1')
     expect(balance(t.mid)).toBe(10)
+  })
+})
+
+d('review S1 (r11): a sale reference that looks like a reversal key never collides with one', () => {
+  // POS-level calls, keyed exactly as src/application/eats365-crm/transactions.ts keys them.
+  const posClose = (t: { iid: string; rid: string; mid: string | null }, ref: string, amount: number) => close(t, ref, amount)
+  const posRefund = (t: { iid: string; rid: string }, ref: string, target: string, amount: number) =>
+    reverse(t, 'refund', reversalKey('refund', ref), target, amount)
+  const posVoid = (t: { iid: string; rid: string }, ref: string) => reverse(t, 'void', reversalKey('void', ref), ref)
+
+  it("close 'refund:r-9', then refund r-9 of o-2 -> the reversal is written and the points come back", () => {
+    const t = tenant(0)
+    expect(posClose(t, 'o-2', 200)).toMatchObject({ outcome: 'closed', points: 20 })
+    expect(posClose(t, 'refund:r-9', 50)).toMatchObject({ outcome: 'closed', points: 5 })
+    expect(posRefund(t, 'r-9', 'o-2', 200)).toMatchObject({ outcome: 'reversed', points: 20 })
+    expect(balance(t.mid)).toBe(5)
+  })
+
+  it("void o-1 first (pending), then close 'void:o-1' -> that order earns", () => {
+    const t = tenant(0)
+    expect(posVoid(t, 'o-1')).toMatchObject({ outcome: 'pending' })
+    expect(posClose(t, 'void:o-1', 100)).toMatchObject({ outcome: 'closed', points: 10, reversed_points: 0 })
+    expect(balance(t.mid)).toBe(10)
+  })
+
+  it('an unprefixed or bare sale key, as close key or reversal target, is refused; nothing written', () => {
+    const t = tenant(0)
+    const closeSql = (key: string) => asService(`SELECT public.eats365_close_transaction('${t.iid}', '${t.rid}', '${t.mid}', '${key}', 100, ${PPD}, '{}')`)
+    expect(() => psql(closeSql('o-raw'))).toThrow(/key must be sale:<reference>/)
+    expect(() => psql(closeSql('sale:'))).toThrow(/key must be sale:<reference>/)
+    expect(() => psql(closeSql('refund:o-raw'))).toThrow(/key must be sale:<reference>/)
+    expect(() => psql(reverseSql(t, 'void', 'void:o-raw', 'o-raw', null))).toThrow(/target must be sale:<reference>/)
+    expect(() => psql(reverseSql(t, 'refund', 'refund:r-1', 'sale:', 5))).toThrow(/target must be sale:<reference>/)
+    expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integration_id = '${t.iid}'`)).toBe('0')
+    expect(balance(t.mid)).toBe(0)
   })
 })
 
@@ -491,5 +531,16 @@ d('r10 (migration 105): a stored POS offer list makes a coupon one the till can 
     expect(() => storedCoupon(t, `'{"offer_type": 1}'::jsonb`)).toThrow(/coupons_pos_offer_list_is_array/)
     expect(() => storedCoupon(t, `'[{"offer_type": 1, "discount_percentage": 10}]'::jsonb`, `'"x"'::jsonb`))
       .toThrow(/coupons_pos_condition_list_is_array/)
+  })
+
+  it('review N2 (r11): a stored offer list and a POS discount code on one coupon are refused by the table', () => {
+    const t = tenant()
+    const offers = `'[{"offer_type": 1, "discount_percentage": 10}]'::jsonb`
+    expect(() => psql(`INSERT INTO coupons (restaurant_id, member_id, type, code, status, is_active, pos_discount_code, pos_offer_list)
+                       VALUES ('${t.rid}', '${t.mid}', 'promo', 'EN2${randomUUID().slice(0, 4)}', 'active', true, 'ref_id', ${offers})`))
+      .toThrow(/coupons_pos_offer_list_or_discount_code/)
+    const cid = storedCoupon(t, offers)
+    expect(() => psql(`UPDATE coupons SET pos_discount_code = 'ref_id' WHERE id = '${cid}'`)).toThrow(/coupons_pos_offer_list_or_discount_code/)
+    psql(`UPDATE coupons SET pos_discount_code = '  ' WHERE id = '${cid}'`)
   })
 })

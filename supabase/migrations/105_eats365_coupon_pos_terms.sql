@@ -18,6 +18,11 @@ ALTER TABLE coupons ADD CONSTRAINT coupons_pos_offer_list_is_array
 ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_pos_condition_list_is_array;
 ALTER TABLE coupons ADD CONSTRAINT coupons_pos_condition_list_is_array
   CHECK (pos_condition_list IS NULL OR jsonb_typeof(pos_condition_list) = 'array');
+-- r11 (review N2): a stored offer list or a POS discount code, not both, so the till is never handed
+-- two discounts. The app's write path refuses it too (CouponPosTermsWrite).
+ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_pos_offer_list_or_discount_code;
+ALTER TABLE coupons ADD CONSTRAINT coupons_pos_offer_list_or_discount_code
+  CHECK (pos_offer_list IS NULL OR NULLIF(btrim(pos_discount_code), '') IS NULL);
 
 -- Redeem: 104 section 4, plus a stored POS offer list counts as an offer.
 CREATE OR REPLACE FUNCTION public.eats365_redeem_coupon(

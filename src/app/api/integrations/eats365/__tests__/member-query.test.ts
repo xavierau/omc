@@ -292,10 +292,30 @@ describe('r6 diagnostics: a schema failure logs its shape in one line, never a v
       identifier_type: 'x'.repeat(33), identifier: { phone: '+85261234567' }, name: 'Chan Tai Man', 'bad key\n': 1,
     })
     expect(line).toContain('identifier:object')
-    expect(line).toContain('name:string')
+    // r11 (review S2): keys the schema does not know show as (other); a non-enum identifier_type as other.
+    expect(line).toContain('types=(other):number,(other):string,identifier:object,identifier_type:string')
     expect(line).not.toContain('x'.repeat(33))
-    expect(line).not.toMatch(/61234567|Chan|\n/)
-    expect(line).toContain('identifier_type=-')
+    expect(line).not.toMatch(/61234567|Chan|name|bad|\n/)
+    expect(line).toContain('identifier_type=other')
+  })
+
+  it('review S2: a phone-shaped identifier_type is logged as other, never its digits', async () => {
+    const line = await invalidLine({ identifier_type: '+852 6123 4567', identifier: 'phone_number' })
+    expect(line).toContain('identifier_type=other')
+    expect(line).not.toMatch(/6123|4567|852/)
+  })
+
+  it('review S2: a name-shaped identifier_type is logged as other', async () => {
+    const line = await invalidLine({ identifier_type: 'Chan Tai Man', identifier: 'x' })
+    expect(line).toContain('identifier_type=other')
+    expect(line).not.toMatch(/Chan|Tai|Man/)
+  })
+
+  it('review S2: a key the schema does not know shows as (other), never its name', async () => {
+    const line = await invalidLine({ '+85261234567': 'x', identifier_type: 'member_id' })
+    expect(line).toContain('types=(other):string,identifier_type:string')
+    expect(line).toContain('identifier_type=member_id')
+    expect(line).not.toMatch(/61234567|852/)
   })
 
   it('a non-object body -> its type; not JSON -> reason=not_json', async () => {

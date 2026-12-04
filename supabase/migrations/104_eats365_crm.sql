@@ -36,7 +36,7 @@ CREATE UNIQUE INDEX idx_coupon_redemptions_coupon_member
   ON coupon_redemptions(coupon_id, member_id)
   WHERE rolled_back_at IS NULL;
 
--- 3. Void and refund rows point at the order they reverse (R9).
+-- 3. Void and refund rows point at the order they reverse (R9), by its sale key 'sale:<reference>'.
 ALTER TABLE pos_transactions ADD COLUMN IF NOT EXISTS target_external_transaction_id TEXT;
 ALTER TABLE pos_transactions DROP CONSTRAINT IF EXISTS pos_transactions_type_check;
 ALTER TABLE pos_transactions ADD CONSTRAINT pos_transactions_type_check
@@ -234,6 +234,8 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- 7. Close. One sale row per (integration, order reference); points only with a member.
+-- p_reference_id is the sale's key, 'sale:<reference>', so it can never equal a void/refund key
+-- (review S1, r11); anything else is refused.
 -- Outcomes: closed (points = earned, reversed_points = taken back by earlier voids/refunds) | duplicate.
 CREATE OR REPLACE FUNCTION public.eats365_close_transaction(
   p_integration_id UUID, p_restaurant_id UUID, p_member_id UUID, p_reference_id TEXT,
@@ -245,6 +247,9 @@ DECLARE
   v_tx UUID;
   v_balance INTEGER;
 BEGIN
+  IF p_reference_id IS NULL OR left(p_reference_id, 5) <> 'sale:' OR length(p_reference_id) = 5 THEN
+    RAISE EXCEPTION 'eats365_close_transaction: key must be sale:<reference>';
+  END IF;
   IF p_points_per_dollar IS NULL OR p_points_per_dollar <= 0 THEN
     RAISE EXCEPTION 'eats365_close_transaction: bad points_per_dollar %', p_points_per_dollar;
   END IF;
@@ -273,8 +278,9 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 -- 8. Void / refund. The order lock and the locked sale row serialize reversals, so their total never
 -- exceeds what the sale earned (R9); the balance is clamped at 0 by adjust_member_points. One whose
 -- order has not closed is kept as a pending reversal and applied by that close (review F5).
--- p_external_id is this reversal's own key, '<type>:<reference>' ('void:o-1', 'refund:r-1'), so it can
--- never collide with an order reference in the sale namespace (review H2); anything else is refused.
+-- p_external_id is this reversal's own key, '<type>:<reference>' ('void:o-1', 'refund:r-1'), and
+-- p_target_id the sale's key, 'sale:<reference>', so the two kinds can never collide (review H2, S1);
+-- anything else is refused.
 -- A refund amount counts by its absolute value: the spec gives final_price no sign rule (review H3).
 -- Outcomes: reversed | pending | duplicate.
 CREATE OR REPLACE FUNCTION public.eats365_reverse_points(
@@ -294,6 +300,9 @@ BEGIN
   IF p_external_id IS NULL OR left(p_external_id, length(p_type) + 1) <> p_type || ':'
      OR length(p_external_id) = length(p_type) + 1 THEN
     RAISE EXCEPTION 'eats365_reverse_points: % key must be %:<reference>', p_type, p_type;
+  END IF;
+  IF p_target_id IS NULL OR left(p_target_id, 5) <> 'sale:' OR length(p_target_id) = 5 THEN
+    RAISE EXCEPTION 'eats365_reverse_points: target must be sale:<reference>';
   END IF;
   IF p_points_per_dollar IS NULL OR p_points_per_dollar <= 0 THEN
     RAISE EXCEPTION 'eats365_reverse_points: bad points_per_dollar %', p_points_per_dollar;

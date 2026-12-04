@@ -3,7 +3,7 @@ import type { ZodType } from 'zod'
 import { authenticateEats365 } from '@/application/eats365-crm/authenticate'
 import { extractTrustedClientIp } from '@/application/integration-inbound-guard'
 import { logEats365 } from '@/application/eats365-crm/log'
-import { describeInvalidBody, mediaType, type InvalidShape } from '@/application/eats365-crm/invalid-shape'
+import { describeInvalidBody, knownKeysOf, mediaType, type InvalidShape } from '@/application/eats365-crm/invalid-shape'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 
 // EATS-001: shared plumbing for the seven Eats365 CRM routes. Order: rate
@@ -88,7 +88,7 @@ async function readBody<T>(request: NextRequest, schema: ZodType<T>): Promise<Pa
   const result = schema.safeParse(json)
   return result.success
     ? { ok: true, value: result.data }
-    : { ok: false, reason: 'schema', shape: describeInvalidBody(json, result.error) }
+    : { ok: false, reason: 'schema', shape: describeInvalidBody(json, result.error, knownKeysOf(schema)) }
 }
 
 /** A caller-supplied Sid, cut to what a UUID can contain, so logs can't be forged. */
