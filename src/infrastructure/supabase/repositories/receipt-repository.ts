@@ -67,6 +67,25 @@ export async function updateReceipt(
   if (error) throw new Error(`updateReceipt: ${error.message}`)
 }
 
+// Tenant-scoped status write for dashboard routes: another restaurant's
+// receipt matches no row, nothing changes, and the caller gets false.
+export async function updateReceiptStatusForRestaurant(
+  receiptId: string,
+  restaurantId: string,
+  status: string
+): Promise<boolean> {
+  const supabase = createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('receipts')
+    .update({ status })
+    .eq('id', receiptId)
+    .eq('restaurant_id', restaurantId)
+    .select('id')
+
+  if (error) throw new Error(`updateReceiptStatusForRestaurant: ${error.message}`)
+  return (data?.length ?? 0) > 0
+}
+
 /** Head count of a tenant's flagged receipts (CAMP-016 Settings pill): reads no rows. */
 export async function countFlaggedReceipts(restaurantId: string): Promise<number> {
   const supabase = createServerSupabaseClient()

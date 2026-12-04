@@ -97,16 +97,17 @@ export async function createReward(
   return mapRowToReward(data)
 }
 
+// Scoped by restaurant: an id from another tenant matches no row → null.
 export async function updateReward(
   id: string,
-  changes: Partial<Omit<Reward, 'id'>>
-): Promise<Reward> {
+  restaurantId: string,
+  changes: Partial<Omit<Reward, 'id' | 'restaurantId'>>
+): Promise<Reward | null> {
   const supabase = createServerSupabaseClient()
   const update: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
   }
 
-  if (changes.restaurantId !== undefined) update.restaurant_id = changes.restaurantId
   if (changes.name !== undefined) update.name = changes.name
   if (changes.pointsCost !== undefined) update.points_cost = changes.pointsCost
   if (changes.discountType !== undefined) update.discount_type = changes.discountType
@@ -116,8 +117,10 @@ export async function updateReward(
   if (changes.sortOrder !== undefined) update.sort_order = changes.sortOrder
 
   const { data, error } = await supabase
-    .from('rewards').update(update).eq('id', id).select('*').single()
+    .from('rewards').update(update)
+    .eq('id', id).eq('restaurant_id', restaurantId)
+    .select('*').maybeSingle()
 
-  if (error || !data) throw new Error(`updateReward: ${error?.message}`)
-  return mapRowToReward(data)
+  if (error) throw new Error(`updateReward: ${error.message}`)
+  return data ? mapRowToReward(data) : null
 }
