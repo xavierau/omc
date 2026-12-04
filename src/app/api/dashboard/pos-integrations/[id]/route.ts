@@ -8,6 +8,8 @@ import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
+const EATS365_MANAGED_FIELDS = ['credentials', 'status'] as const
+
 export async function GET(_request: NextRequest, context: RouteContext) {
   try {
     const { restaurantId } = await getTenantContext()
@@ -45,6 +47,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       const responseBody: Record<string, unknown> = { error: parsed.error }
       if (parsed.error === 'unknown_field') responseBody.field = parsed.field
       return NextResponse.json(responseBody, { status: 400 })
+    }
+
+    // EATS-002 R1: an eats365 row's key and on/off belong to its own routes
+    // (…/[id]/eats365/rotate-key, …/[id]/eats365/status), which audit them.
+    const managed = integration.provider === 'eats365' ? EATS365_MANAGED_FIELDS.find((f) => f in parsed.data) : undefined
+    if (managed) {
+      return NextResponse.json({ error: 'eats365_managed_field', field: managed }, { status: 400 })
     }
 
     await updateIntegration(id, ctx.restaurantId, parsed.data)
