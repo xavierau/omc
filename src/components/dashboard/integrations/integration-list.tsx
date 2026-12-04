@@ -14,7 +14,7 @@
 // jsdom/RTL and can only render-tree-test stateless components (see
 // `contact-redirect-section.test.tsx`'s own documented limitation).
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Card, CardContent } from '@/components/ui/card'
@@ -27,6 +27,7 @@ import {
   createIntegrationRequest,
   type PublicIntegration,
 } from '@/hooks/integrations-client'
+import { Eats365Connect } from '@/components/dashboard/integrations/eats365-connect'
 
 export interface IntegrationListViewProps {
   integrations: PublicIntegration[]
@@ -36,6 +37,8 @@ export interface IntegrationListViewProps {
   onCreate: () => void
   creating: boolean
   createError: string | null
+  /** EATS-002: the "Connect Eats365" control, rendered for admins only. */
+  connectEats365?: ReactNode
 }
 
 /** Pure/props-driven: the admin-only create form + the row list. */
@@ -47,12 +50,14 @@ export function IntegrationListView({
   onCreate,
   creating,
   createError,
+  connectEats365,
 }: IntegrationListViewProps) {
   const t = useTranslations('integrations')
   const tc = useTranslations('common')
 
   return (
     <div className="space-y-4">
+      {isAdmin && connectEats365}
       {isAdmin && (
         <Card data-testid="integration-create-form">
           <CardContent className="flex items-end gap-3 pt-4">
@@ -186,6 +191,7 @@ export function IntegrationList({ isAdmin }: { isAdmin: boolean }) {
       onCreate={onCreate}
       creating={creating}
       createError={createError}
+      connectEats365={<Eats365Connect onConnected={load} />}
     />
   )
 }
