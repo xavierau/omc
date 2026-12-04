@@ -1,0 +1,13 @@
+# coupon II, no request_token: first redeem, then again
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"69511582-1438-41c1-9b25-cccf619c7da6"}  ->  {"reference_id":"24aa4553-813a-45ef-ba31-471ca4edd376","message_code":0}  [HTTP 200]
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"69511582-1438-41c1-9b25-cccf619c7da6"}  ->  {"message_code":2001,"message":"Coupon is redeemed"}  [HTTP 200]
+# coupon IV, empty-string token (= absent): first, then again
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"47595f18-bad4-46ad-bdd7-b5b0aefc9a96","request_token":""}  ->  {"reference_id":"b16bf23c-0a9e-4df9-b10a-715d497d3edb","message_code":0}  [HTTP 200]
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"47595f18-bad4-46ad-bdd7-b5b0aefc9a96","request_token":""}  ->  {"message_code":2001,"message":"Coupon is redeemed"}  [HTTP 200]
+# coupon III: token r8-a, then a new token r8-b, then no token, then same token r8-a (replay)
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"7081aa5c-354d-4da1-acd9-90849f9b2536","request_token":"r8-a"}  ->  {"reference_id":"fede18fe-2dab-4a84-9ecb-a811d20d0443","message_code":0}  [HTTP 200]
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"7081aa5c-354d-4da1-acd9-90849f9b2536","request_token":"r8-b"}  ->  {"message_code":2001,"message":"Coupon is redeemed"}  [HTTP 200]
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"7081aa5c-354d-4da1-acd9-90849f9b2536"}  ->  {"message_code":2001,"message":"Coupon is redeemed"}  [HTTP 200]
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"7081aa5c-354d-4da1-acd9-90849f9b2536","request_token":"r8-a"}  ->  {"reference_id":"fede18fe-2dab-4a84-9ecb-a811d20d0443","message_code":0}  [HTTP 200]
+# a non-string token stays a bad request
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"7081aa5c-354d-4da1-acd9-90849f9b2536","request_token":12345}  ->  {"message_code":2005,"error_message":"Invalid request"}  [HTTP 200]

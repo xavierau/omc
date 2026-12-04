@@ -1,0 +1,37 @@
+# reset 1 (first version: retired redeemed coupons too; superseded, see reset 2)
+Restaurant: Eats365 Test Kitchen (28359e91-cb14-4db5-b187-00fdd9484cd2)
+Test member: d07ce752-45b8-4ae1-b04e-be2bd16c4f05 phone +852 9000xxxx
+Coupon I: 494bc151-93b4-4e4f-a673-9bdb6bcfe744
+Coupon II: c3247e39-fa13-485d-87a8-b350057c895c
+Coupon III: 05c5f1b4-8322-4b24-a5d3-dabf9290fb72
+Coupon IV: 3909a575-9806-44c3-8a04-91afbeb3746b
+Coupon IX: 04ef725a-5b7e-4bec-8d1e-1f3c9b2820ce
+Retired 5 earlier test coupon(s) of this member (inactive and expired, not deleted)
+SID unchanged, Key unchanged: fdb1c289-ef74-4376-9f09-157c118e0ed0
+exit 0
+
+# reset 2 (final code: retires only unused coupons)
+# before reset 2: redeem the current coupon II with no token
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"c3247e39-fa13-485d-87a8-b350057c895c"}  ->  {"reference_id":"0da9b120-73b2-4861-b2c5-acb7733eb877","message_code":0}  [HTTP 200]
+# --reset-coupons (run 2, code that retires only unused coupons)
+Restaurant: Eats365 Test Kitchen (28359e91-cb14-4db5-b187-00fdd9484cd2)
+Test member: d07ce752-45b8-4ae1-b04e-be2bd16c4f05 phone +852 9000xxxx
+Coupon I: dd509816-2bc6-49f0-9df4-d17ca2145cbf
+Coupon II: 959fb912-df72-4033-9eda-898b04d39e4f
+Coupon III: e3c1c4ce-2eeb-45d5-a5fb-01d67ae39b71
+Coupon IV: f9b3da76-2600-47cb-a283-969052f8dbd5
+Coupon IX: 6100ff76-4939-4b65-9195-7a98b8e5083d
+Retired 4 unused earlier test coupon(s) of this member (inactive and expired, not deleted)
+SID unchanged, Key unchanged: fdb1c289-ef74-4376-9f09-157c118e0ed0
+exit 0
+# old redeemed II -> expect 2001; old unused I -> expect 2005 inactive
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"c3247e39-fa13-485d-87a8-b350057c895c"}  ->  {"message_code":2001,"message":"Coupon is redeemed"}  [HTTP 200]
+coupon/redeem  {"member_id":"d07ce752-45b8-4ae1-b04e-be2bd16c4f05","coupon_id":"494bc151-93b4-4e4f-a673-9bdb6bcfe744","request_token":"r8-old-i"}  ->  {"message_code":2005,"error_message":"This coupon is no longer active."}  [HTTP 200]
+
+# member/query by phone after reset 2:
+message_code 0 coupons 5
+dd509816-2bc6-49f0-9df4-d17ca2145cbf EATS365 I 10% off has_end_time True
+959fb912-df72-4033-9eda-898b04d39e4f EATS365 II 15% off has_end_time True
+e3c1c4ce-2eeb-45d5-a5fb-01d67ae39b71 EATS365 III $20 off has_end_time True
+f9b3da76-2600-47cb-a283-969052f8dbd5 EATS365 IV $25 off has_end_time True
+6100ff76-4939-4b65-9195-7a98b8e5083d EATS365 IX store discount has_end_time True

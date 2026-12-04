@@ -1,0 +1,17 @@
+[eats365] member/query sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0 by=member_id
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2001
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2001
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2001
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2001
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0
+[eats365] coupon/redeem sid=fdb1c289 status=invalid reason=schema issues=request_token:invalid_type types=coupon_id:string,member_id:string,request_token:number identifier_type=- ctype=application/json
+[eats365] member/query sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0 by=member_id
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2005
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2005
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2001
+[eats365] coupon/redeem sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=2005
+[eats365] member/query sid=fdb1c289-ef74-4376-9f09-157c118e0ed0 status=200 code=0 by=phone_number phone=***xxxx
