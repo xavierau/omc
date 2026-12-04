@@ -1,0 +1,18 @@
+Restaurant: Eats365 Test Kitchen (0720f731-2bbc-4f83-adf2-7dd9ba5a4a49)
+Test member: 700f375b-c84b-4bb6-b20d-9b49289bfaf4 phone +85290000010
+Coupon I: 808be310-ae8d-43a5-b058-70e244795e0b
+Coupon II: ccd21ec3-e8f8-436b-bdc8-613018a5ed01
+Coupon III: 996e9032-7d18-4977-9377-71303afcfe6d
+Coupon IV: 0e1863d0-fdfe-4ba9-908d-3fd7af85b80b
+Coupon V: 81c5d84d-dd00-49a5-a075-d1114cdeb971
+Coupon VI: 5d2e6311-f5d9-47d1-a9ab-047067cfe421
+Coupon VII: 0ef16e7b-4ef5-4baf-8479-818602b772c5
+Coupon VIII: 7b488949-f4c2-442e-804c-e310eddfd860
+Coupon IX: ce2225fc-1415-4f95-8b3e-0344d9680023
+Retired 7 unused earlier test coupon(s) of this member (inactive and expired, not deleted)
+SID unchanged, Key unchanged: 9305184c-49f8-4470-8acb-c8d15e02c75a
+member/query after reset: 0 9 coupons; equal to the 9 new ids: True
+lists per coupon: [('I', [{'offer_type': 1, 'discount_percentage': 10}], []), ('II', [{'offer_type': 1, 'discount_percentage': 15}], [{'condition_type': 1, 'quantity': 2, 'product_code_list': ['000001']}]), ('III', [{'offer_type': 2, 'discount_amount': 20}], []), ('IV', [{'offer_type': 2, 'discount_amount': 25}], [{'condition_type': 2, 'total_price': 100}]), ('V', [{'offer_type': 3, 'discount_percentage': 20, 'product_code_list': ['000001']}], []), ('VI', [{'offer_type': 3, 'discount_percentage': 25, 'product_code_list': ['000001']}], [{'condition_type': 3, 'quantity': 5}]), ('VII', [{'offer_type': 4, 'discount_amount': 10, 'product_code_list': ['000001', '000002']}], []), ('VIII', [{'offer_type': 5, 'product_code_list': ['000001']}], []), ('IX', [], [])]
+old II (redeemed) again: {"message_code":2001,"message":"Coupon is redeemed"}
+old V (unused, retired): {"message_code":2005,"error_message":"This coupon is no longer active."}
+new VIII: {"reference_id":"e0d61fe8-390e-446a-92e2-92321dafdc66","message_code":0}

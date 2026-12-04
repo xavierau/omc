@@ -1,0 +1,11 @@
+message_code 0 coupons 9
+EATS365 I 10% off            b6452d4c-8610-4050-bbd6-9aedf78875c7 match=True has_end_time=True store=False offer_list=[{"offer_type": 1, "discount_percentage": 10}] condition_list=[]
+EATS365 II 15% off           e91af4d4-524f-4a6f-b8c4-f6b6edd5072a match=True has_end_time=True store=False offer_list=[{"offer_type": 1, "discount_percentage": 15}] condition_list=[{"condition_type": 1, "quantity": 2, "product_code_list": ["000001"]}]
+EATS365 III $20 off          f4ce5253-4ce6-436c-9af7-6a63c999b3a1 match=True has_end_time=True store=False offer_list=[{"offer_type": 2, "discount_amount": 20}] condition_list=[]
+EATS365 IV $25 off           5fc55f57-e90f-47e4-b53b-431b7fc3b7da match=True has_end_time=True store=False offer_list=[{"offer_type": 2, "discount_amount": 25}] condition_list=[{"condition_type": 2, "total_price": 100}]
+EATS365 V 20% off item       22fd439a-7a71-4a85-a562-ff6bac60fd45 match=True has_end_time=True store=False offer_list=[{"offer_type": 3, "discount_percentage": 20, "product_code_list": ["000001"]}] condition_list=[]
+EATS365 VI 25% off item      ccc844af-3474-468a-85a9-5a1d3b00f5d0 match=True has_end_time=True store=False offer_list=[{"offer_type": 3, "discount_percentage": 25, "product_code_list": ["000001"]}] condition_list=[{"condition_type": 3, "quantity": 5}]
+EATS365 VII $10 off items    87d55cdc-5bde-4011-9674-ae940f55f61f match=True has_end_time=True store=False offer_list=[{"offer_type": 4, "discount_amount": 10, "product_code_list": ["000001", "000002"]}] condition_list=[]
+EATS365 VIII free item       ba0d5d65-6f13-48c5-a494-c6f6741c7637 match=True has_end_time=True store=False offer_list=[{"offer_type": 5, "product_code_list": ["000001"]}] condition_list=[]
+EATS365 IX store discount    8fd9ba7c-ed25-49c2-a84e-058f37826fd3 match=True has_end_time=True store=True offer_list=[] condition_list=[] discount_code=ref_id
+all nine equal the definitions: True

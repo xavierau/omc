@@ -1,0 +1,8 @@
+Connecting to remote database...
+Applying migration 105_eats365_coupon_pos_terms.sql...
+{"applied":["/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/105_eats365_coupon_pos_terms.sql"],"message":"Migrations applied"}
+105|eats365_coupon_pos_terms
+104|eats365_crm
+pos_condition_list:jsonb
+pos_offer_list:jsonb
+pos_discount_code:text
