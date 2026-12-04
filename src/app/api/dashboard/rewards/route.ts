@@ -5,6 +5,7 @@ import { Reward } from '@/domain/entities/reward'
 import { parsePosTermsInput } from '@/application/eats365-crm/pos-terms'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
+import { isValidUUID } from '@/infrastructure/validation/validators'
 
 const DISCOUNT_TYPES = ['percentage', 'fixed_amount'] as const
 
@@ -75,6 +76,8 @@ export async function PUT(request: NextRequest) {
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
+    // EATS-003 r2 (review minor 3): an id that cannot be a reward is not found, not a 500.
+    if (!isValidUUID(body.id)) return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
 
     const changes: Partial<Omit<Reward, 'id' | 'restaurantId'>> = {}
     const fields = ['name', 'pointsCost', 'discountType', 'discountValue', 'couponExpiryDays', 'sortOrder', 'isActive'] as const

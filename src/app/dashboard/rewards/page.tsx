@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { PosTermsFields } from '@/components/dashboard/pos-terms-fields'
 import { PosTermsTag } from '@/components/dashboard/pos-terms-tag'
 import { useHasEats365Integration } from '@/hooks/use-has-eats365'
+import { SavedToast, useSavedToast } from '@/components/dashboard/saved-toast'
 import { EMPTY_POS_TERMS_FORM, fromPosTermsForm, toPosTermsForm, type PosTermsError } from '@/domain/eats365/pos-terms-form'
 
 interface FormState {
@@ -28,6 +29,7 @@ export default function RewardsPage() {
   const { data, isLoading, error, refetch } = useRewards()
   const [formOpen, setFormOpen] = useState(false)
   const [editReward, setEditReward] = useState<RewardItem | null>(null)
+  const saved = useSavedToast()
 
   const handleCreate = () => { setEditReward(null); setFormOpen(true) }
   const handleEdit = (r: RewardItem) => { setEditReward(r); setFormOpen(true) }
@@ -62,7 +64,8 @@ export default function RewardsPage() {
         <Button onClick={handleCreate}>{t('addReward')}</Button>
       </div>
       <RewardsContent rewards={data} isLoading={isLoading} onEdit={handleEdit} onToggle={handleToggle} />
-      <RewardFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={refetch} reward={editReward} />
+      <RewardFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={() => { refetch(); saved.show() }} reward={editReward} />
+      <SavedToast visible={saved.visible} />
     </div>
   )
 }

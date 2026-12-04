@@ -19,9 +19,10 @@ describe('parsePosTermsInput: accepted', () => {
     })
   })
 
-  it('a discount code is trimmed; a blank one is none', () => {
+  it('a discount code is trimmed; 64 printable characters is the most (r2, review S2)', () => {
     expect(parsePosTermsInput(terms({ posDiscountCode: '  VIP10 ' }))).toEqual({ ok: true, terms: { ...NO_POS_TERMS, posDiscountCode: 'VIP10' } })
-    expect(parsePosTermsInput(terms({ posDiscountCode: '   ' }))).toEqual({ ok: true, terms: NO_POS_TERMS })
+    expect(parsePosTermsInput(terms({ posDiscountCode: ` ${'C'.repeat(64)} ` }))).toEqual({ ok: true, terms: { ...NO_POS_TERMS, posDiscountCode: 'C'.repeat(64) } })
+    expect(parsePosTermsInput(terms({ posDiscountCode: '會員 VIP-10%' }))).toEqual({ ok: true, terms: { ...NO_POS_TERMS, posDiscountCode: '會員 VIP-10%' } })
   })
 
   it('an empty condition list is stored as none', () => {
@@ -45,6 +46,12 @@ describe('parsePosTermsInput: refused (AC-4)', () => {
     ['an unknown field on the terms', { ...terms(), extra: true }],
     ['missing fields', { offers: [freeItem] }],
     ['not an object', 'free'],
+    ['a discount code blank after trim (r2, review S2)', terms({ posDiscountCode: '   ' })],
+    ['a discount code of 65 characters (r2, review S2)', terms({ posDiscountCode: 'A'.repeat(65) })],
+    ['a discount code of 1 MB (r2, review S2)', terms({ posDiscountCode: 'A'.repeat(1_000_000) })],
+    ['a discount code with a control character (r2, review S2)', terms({ posDiscountCode: 'VIP\u000710' })],
+    ['a discount code with a line break inside (r2, review S2)', terms({ posDiscountCode: 'VIP\n10' })],
+    ['a discount code with DEL (r2, review S2)', terms({ posDiscountCode: 'VIP\u007f' })],
   ])('%s', (_label, raw) => {
     const out = parsePosTermsInput(raw)
     expect(out.ok).toBe(false)

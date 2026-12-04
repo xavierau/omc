@@ -57,15 +57,21 @@ function parseOrDrop<T>(schema: z.ZodType<T>, value: unknown, couponId: string, 
 }
 
 /**
+ * EATS-003 r2 (review S2, threat R2 size caps): the code the till receives verbatim as discount_code.
+ * Trimmed, 1..64 characters, no control characters. api.yaml gives discount_code no length limit.
+ */
+const discountCode = z.string().trim().min(1).max(64).regex(/^\P{Cc}+$/u, 'control characters are not allowed')
+
+/**
  * Review N2 (r11): the POS terms one coupon is written with. A stored offer list and a POS discount
  * code are refused together, so the till is never handed two discounts; the DB CHECK
  * coupons_pos_offer_list_or_discount_code (migration 105) holds the same rule.
  */
 export const CouponPosTermsWrite = z.strictObject({
-  posDiscountCode: z.string().nullable(),
+  posDiscountCode: discountCode.nullable(),
   offers: PosOfferList.nullable(),
   conditions: PosConditionList.nullable(),
-}).refine((t) => t.offers === null || !t.posDiscountCode?.trim(), {
+}).refine((t) => t.offers === null || t.posDiscountCode === null, {
   message: 'a coupon carries a stored offer list or a POS discount code, not both',
   path: ['offers'],
 })
@@ -74,7 +80,7 @@ export type PosTermsInput = { ok: true; terms: PosTerms } | { ok: false; message
 
 /**
  * EATS-003 (threat R2): till terms sent by the dashboard reward and coupon forms. null clears
- * them. A blank discount code and an empty condition list are stored as none.
+ * them. An empty condition list is stored as none; a blank discount code is refused (r2).
  */
 export function parsePosTermsInput(raw: unknown): PosTermsInput {
   if (raw === null) return { ok: true, terms: NO_POS_TERMS }
@@ -84,7 +90,7 @@ export function parsePosTermsInput(raw: unknown): PosTermsInput {
     return { ok: false, message: `posTerms${issue.path.map((k) => `.${String(k)}`).join('')}: ${issue.message}` }
   }
   const { posDiscountCode, offers, conditions } = parsed.data
-  return { ok: true, terms: { posDiscountCode: posDiscountCode?.trim() || null, offers, conditions: conditions?.length ? conditions : null } }
+  return { ok: true, terms: { posDiscountCode, offers, conditions: conditions?.length ? conditions : null } }
 }
 
 /** A stored row's terms for the dashboard and for minting; a list that fails the schema reads as none. */

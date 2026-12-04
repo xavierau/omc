@@ -6,6 +6,7 @@ import { useCoupons } from '@/hooks/use-coupons'
 import { CouponTable } from '@/components/dashboard/coupon-table'
 import { CouponFormDialog } from '@/components/dashboard/coupon-form-dialog'
 import { CouponDetailPanel } from '@/components/dashboard/coupon-detail-panel'
+import { SavedToast, useSavedToast } from '@/components/dashboard/saved-toast'
 import { EmptyState } from '@/components/shared/empty-state'
 import { Button } from '@/components/ui/button'
 import type { CouponListItem } from '@/hooks/use-coupons'
@@ -21,6 +22,7 @@ export default function CouponsPage() {
   const [detailOpen, setDetailOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [editCoupon, setEditCoupon] = useState<CouponListItem | null>(null)
+  const saved = useSavedToast()
 
   const { data, isLoading, error, refetch } = useCoupons({ type: typeFilter, active: activeFilter, page })
 
@@ -81,7 +83,8 @@ export default function CouponsPage() {
       {data && data.totalPages > 1 && (
         <Pagination data={data} page={page} onPageChange={setPage} />
       )}
-      <CouponFormDialog open={formOpen} onClose={() => setFormOpen(false)} onSaved={refetch} coupon={editCoupon} />
+      <CouponFormDialog open={formOpen} onClose={() => setFormOpen(false)} onSaved={() => { refetch(); saved.show() }} coupon={editCoupon} />
+      <SavedToast visible={saved.visible} />
       <CouponDetailPanel couponId={selectedCouponId} open={detailOpen} onClose={() => setDetailOpen(false)} />
     </div>
   )

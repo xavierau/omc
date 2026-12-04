@@ -1,0 +1,79 @@
+{
+ "url": "http://localhost:3197/dashboard/coupons",
+ "viewport": {
+  "w": 390,
+  "h": 844,
+  "dpr": 2,
+  "mobile": true,
+  "consistent": true,
+  "inner": [
+   390,
+   844
+  ]
+ },
+ "page": {
+  "scrollW": 390,
+  "scrollH": 844,
+  "scrollable": false,
+  "overlaysOpen": [
+   "div.fixed.inset-0 @0,0 390x844",
+   "div#radix-_R_29bn5rl5rlb_.fixed.z-50 \"Edit Coupon Type Shared Promo Reward Cod\" @98,0 293x844"
+  ]
+ },
+ "scanned": {
+  "elements": 79,
+  "domNodes": 227,
+  "capped": false
+ },
+ "cls": 0,
+ "summary": {
+  "blocking": 0,
+  "warning": 4,
+  "info": 3
+ },
+ "truncated": false,
+ "findings": [
+  {
+   "check": "content-spill",
+   "sev": "warning",
+   "el": "div.flex.gap-2 \"All Status Active Only Inactive Only Cre\" @168,24 259x32",
+   "detail": "extends past its parent's right edge by 61px (parent: div.flex.items-center \"Coupons All Status Active Only Inactive \" @64,24 302x32)"
+  },
+  {
+   "check": "touch-target-small",
+   "sev": "warning",
+   "el": "input.size-4.accent-primary \"none\" @128,735 16x16",
+   "detail": "interactive target below 24x24px (WCAG 2.5.8 minimum)"
+  },
+  {
+   "check": "touch-target-small",
+   "sev": "warning",
+   "el": "input.size-4.accent-primary \"code\" @128,763 16x16",
+   "detail": "interactive target below 24x24px (WCAG 2.5.8 minimum)"
+  },
+  {
+   "check": "touch-target-small",
+   "sev": "warning",
+   "el": "input.size-4.accent-primary \"item\" @128,791 16x16",
+   "detail": "interactive target below 24x24px (WCAG 2.5.8 minimum)"
+  },
+  {
+   "check": "horizontal-scroll-region",
+   "sev": "info",
+   "el": "main.flex-1.bg-background \"Coupons All Status Active Only Inactive \" @0,0 390x844",
+   "detail": "horizontally scrollable by 37px (verify intentional; on mobile check the affordance is discoverable)"
+  },
+  {
+   "check": "horizontal-scroll-region",
+   "sev": "info",
+   "el": "div.relative.w-full \"Code Type Discount Uses Active Expires A\" @65,129 300x101",
+   "detail": "horizontally scrollable by 346px (verify intentional; on mobile check the affordance is discoverable)"
+  },
+  {
+   "check": "touch-target-under-44",
+   "sev": "info",
+   "el": null,
+   "detail": "12 interactive target(s) between 24 and 44px (below the 44px comfort size)"
+  }
+ ]
+}

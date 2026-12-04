@@ -4,6 +4,8 @@
  * AC-3: create and edit set the terms; /member/query returns them.
  * AC-4 (threat R2): invalid terms -> 400, nothing written.
  * AC-5 (threat R1): a PATCH is scoped by the caller's restaurant; another restaurant's id -> 404.
+ * r2 (review S1): an edit saved from the form keeps expires_at unless the date was changed.
+ * r2 (review S2, minor 3): discount code caps -> 400; a non-UUID id -> 404.
  *
  *   set -a; . ~/.config/omc-eats365-tunnel/local-supabase.env; set +a
  *   RUN_DB_TESTS=1 PGPORT=<local supabase db port> \
@@ -21,10 +23,12 @@ import { localSupabaseUrl } from '../../../../../../scripts/eats365-crm-setup-gu
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
 
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
-import { POST } from '../route'
+import { GET, POST } from '../route'
 import { PATCH } from '../[id]/route'
 import { queryEats365Member } from '@/application/eats365-crm/query-member'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
+import type { CouponListItem } from '@/hooks/use-coupons'
+import { couponFormOf, couponRequestBody } from '@/components/dashboard/coupon-form-model'
 
 const RUN = process.env.RUN_DB_TESTS === '1' && localSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) !== null
 const d = RUN ? describe : describe.skip
@@ -46,6 +50,17 @@ const patch = (id: string, body: unknown) =>
   PATCH(new NextRequest(`http://localhost/api/dashboard/coupons/${id}`, { method: 'PATCH', body: JSON.stringify(body) }), { params: Promise.resolve({ id }) })
 const terms = (over: Record<string, unknown> = {}) => ({ posDiscountCode: null, offers: null, conditions: null, ...over })
 const rowOf = (id: string) => psql(`SELECT row_to_json(c)::text FROM (SELECT description, is_active, pos_discount_code, pos_offer_list, pos_condition_list FROM coupons WHERE id = '${id}') c`)
+const expiryOf = (id: string) => psql(`SELECT expires_at::text FROM coupons WHERE id = '${id}'`)
+const listed = async (id: string): Promise<CouponListItem> => {
+  const res = await GET(new NextRequest('http://localhost/api/dashboard/coupons?page=1'))
+  return (await res.json()).coupons.find((c: CouponListItem) => c.id === id)
+}
+const ownCouponExpiring = (expiresAt: string) => {
+  const id = randomUUID()
+  psql(`INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, description, discount_type, discount_value, expires_at)
+        VALUES ('${id}', '${ridA}', '${memberA}', 'reward', '${code()}', 'active', true, '$1 off', 'fixed_amount', 1, '${expiresAt}')`)
+  return id
+}
 const countA = () => Number(psql(`SELECT count(*) FROM coupons WHERE restaurant_id = '${ridA}'`))
 const tillCoupon = async (id: string) => {
   const out = await queryEats365Member({ identifier_type: 'member_id', identifier: memberA }, { id: randomUUID(), restaurantId: ridA } as PosIntegration)
@@ -60,6 +75,9 @@ const INVALID: Array<[string, unknown]> = [
   ['amount below 0', terms({ offers: [{ offer_type: 4, discount_amount: -1, product_code_list: ['A'] }] })],
   ['condition quantity 0', terms({ offers: FREE_ICE, conditions: [{ condition_type: 1, quantity: 0, product_code_list: ['A'] }] })],
   ['unknown extra field', { ...terms({ offers: FREE_ICE }), extra: 1 }],
+  ['discount code blank after trim', terms({ posDiscountCode: '   ' })],
+  ['discount code of 65 characters', terms({ posDiscountCode: 'A'.repeat(65) })],
+  ['discount code with a control character', terms({ posDiscountCode: 'VIP\u000710' })],
 ]
 
 d('EATS-003: coupon till terms through a real PostgREST', { timeout: 30_000 }, () => {
@@ -134,5 +152,34 @@ d('EATS-003: coupon till terms through a real PostgREST', { timeout: 30_000 }, (
 
     expect(res.status).toBe(200)
     expect(JSON.parse(rowOf(own))).toMatchObject({ description: 'renamed', pos_offer_list: FREE_ICE })
+  })
+
+  it('S1: an edit saved from the form without a date change keeps expires_at byte-identical', async () => {
+    const id = ownCouponExpiring('2026-12-31T15:59:59Z')
+    const before = expiryOf(id)
+    const loaded = await listed(id)
+
+    const res = await patch(id, { ...couponRequestBody(couponFormOf(loaded), loaded), posTerms: terms({ offers: FREE_ICE }) })
+
+    expect(res.status).toBe(200)
+    expect(expiryOf(id)).toBe(before)
+    expect(psql(`SELECT expires_at = '2026-12-31T15:59:59Z'::timestamptz FROM coupons WHERE id = '${id}'`)).toBe('t')
+    expect(JSON.parse(rowOf(id))).toMatchObject({ pos_offer_list: FREE_ICE })
+  })
+
+  it('S1: an edit saved from the form with a changed date updates expires_at', async () => {
+    const id = ownCouponExpiring('2026-12-31T15:59:59Z')
+    const loaded = await listed(id)
+
+    const res = await patch(id, couponRequestBody({ ...couponFormOf(loaded), expiresAt: '2027-01-15' }, loaded))
+
+    expect(res.status).toBe(200)
+    expect(psql(`SELECT expires_at = '2027-01-15T00:00:00Z'::timestamptz FROM coupons WHERE id = '${id}'`)).toBe('t')
+  })
+
+  it('minor 3: PATCH with a non-UUID id -> 404', async () => {
+    const res = await patch('not-a-uuid', { description: 'x' })
+
+    expect(res.status).toBe(404)
   })
 })

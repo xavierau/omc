@@ -3,6 +3,7 @@
  * PostgREST on a LOCAL Supabase. Only the tenant guard is faked.
  * AC-4 (threat R2): invalid terms -> 400, nothing written; the DB CHECK refuses code + offer.
  * AC-5 (threat R1): a PUT is scoped by the caller's restaurant; another restaurant's id -> 404.
+ * r2 (review S2, minor 3): discount code caps -> 400; a non-UUID id -> 404.
  *
  *   set -a; . ~/.config/omc-eats365-tunnel/local-supabase.env; set +a
  *   RUN_DB_TESTS=1 PGPORT=<local supabase db port> \
@@ -50,6 +51,9 @@ const INVALID: Array<[string, unknown]> = [
   ['amount 0', terms({ offers: [{ offer_type: 4, discount_amount: 0, product_code_list: ['A'] }] })],
   ['condition quantity 0', terms({ offers: FREE_ICE, conditions: [{ condition_type: 1, quantity: 0, product_code_list: ['A'] }] })],
   ['unknown extra field', terms({ offers: [{ ...FREE_ICE[0], note: 'x' }] })],
+  ['discount code blank after trim', terms({ posDiscountCode: '   ' })],
+  ['discount code of 65 characters', terms({ posDiscountCode: 'A'.repeat(65) })],
+  ['discount code with a control character', terms({ posDiscountCode: 'VIP\u000710' })],
 ]
 
 d('EATS-003: reward till terms through a real PostgREST', { timeout: 30_000 }, () => {
@@ -124,5 +128,18 @@ d('EATS-003: reward till terms through a real PostgREST', { timeout: 30_000 }, (
 
     expect((await PUT(req('PUT', { id: own, posTerms: null }))).status).toBe(200)
     expect(JSON.parse(rowOf(own))).toMatchObject({ pos_discount_code: null, pos_offer_list: null, pos_condition_list: null })
+  })
+
+  it('S2: a 64-character discount code is accepted on POST', async () => {
+    const res = await POST(req('POST', { ...base, posTerms: terms({ posDiscountCode: 'C'.repeat(64) }) }))
+
+    expect(res.status).toBe(201)
+    expect(JSON.parse(rowOf((await res.json()).id))).toMatchObject({ pos_discount_code: 'C'.repeat(64) })
+  })
+
+  it('minor 3: PUT with a non-UUID id -> 404', async () => {
+    const res = await PUT(req('PUT', { id: 'not-a-uuid', name: 'x' }))
+
+    expect(res.status).toBe(404)
   })
 })
