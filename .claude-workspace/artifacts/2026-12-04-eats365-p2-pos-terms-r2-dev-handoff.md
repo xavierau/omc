@@ -13,7 +13,7 @@ stage: poc
 state: done
 brief: inline (EATS-003 r2, review fixes)
 base: 93180dfb63a046d8614efdb5d1cfde3293cc392c
-head: see ac5-push.log (the fix commit)
+head: 3d939ed4 (fix); the docs commit that adds ac5-push.log follows it
 branch: feature/eats365-p2-pos-terms-forms
 pushed: true
 gate: {result: "pass (no gate script: tsc + full suite, heavy lock)", at: 2026-12-04T08:47:14Z}

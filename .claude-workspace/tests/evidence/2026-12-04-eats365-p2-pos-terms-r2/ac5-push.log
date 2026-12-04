@@ -1,0 +1,3 @@
+# 2026-12-04T08:58:30Z EATS-003 r2 push
+fix commit 3d939ed495f26bc450f60a207420dbd8fc2c15b5 pushed to origin feature/eats365-p2-pos-terms-forms (93180dfb..3d939ed4); ls-remote == HEAD: MATCH
+PR #264 body: '## r2: review fixes' section added (gh pr edit), line 38
