@@ -11,7 +11,7 @@ vi.mock('@/application/emit-event', () => ({ emitEvent: vi.fn().mockResolvedValu
 import { getSortedRoutes } from 'next/dist/shared/lib/router/utils/sorted-routes'
 import { POST as memberQuery } from '../member/query/route'
 import { POST as close } from '../transaction/close/route'
-import { EATS365_SID_LIMIT, EATS365_SID_IP_LIMIT, EATS365_SID_CEILING } from '@/application/eats365-crm/authenticate'
+import { EATS365_SID_LIMIT, EATS365_SID_IP_LIMIT, EATS365_AUTH_FAILURE_LIMIT } from '@/application/eats365-crm/authenticate'
 import { UNAUTHORIZED_BODY } from '../handler'
 import { randomUUID } from 'node:crypto'
 import type { RecordedQuery } from '@/test-utils/recording-supabase'
@@ -111,7 +111,7 @@ describe('review F2 (R1 + R7): wrong-key floods cannot lock a restaurant\'s POS 
     const ctx = setup((q) => (q.table === 'members' ? { data: [memberRow()] } : undefined))
     for (let i = 0; i < EATS365_SID_LIMIT + 30; i++) {
       const res = await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.66.6.6' }))
-      expect(res.status).toBe(401)
+      expect([401, 429]).toContain(res.status) // 429 once the failure-only bucket fills (review H1)
     }
     const pos = await memberQuery(post(QUERY, authed(ctx)))
     expect(pos.status).toBe(200)
@@ -124,16 +124,6 @@ describe('review F2 (R1 + R7): wrong-key floods cannot lock a restaurant\'s POS 
     }
     const before = db.current.queries.length
     expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.77.7.7' }))).status).toBe(429)
-    expect(db.current.queries.length).toBe(before)
-  })
-
-  it(`a Sid-wide ceiling of ${EATS365_SID_CEILING}/min still bounds a many-IP flood's DB reads`, async () => {
-    const ctx = setup()
-    for (let i = 0; i < EATS365_SID_CEILING; i++) {
-      await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': `10.${(i >> 8) & 255}.${i & 255}.1` }))
-    }
-    const before = db.current.queries.length
-    expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.250.250.250' }))).status).toBe(429)
     expect(db.current.queries.length).toBe(before)
   })
 })
@@ -160,11 +150,34 @@ describe('review G1 (R7): the pre-auth bucket is per (Sid, IP), never shared acr
   it(`${EATS365_SID_LIMIT * 2} wrong-key calls with the victim Sid -> the victim's ${EATS365_SID_LIMIT - 20} correct-key calls all get 200`, async () => {
     const ctx = setup(okScript)
     for (let i = 0; i < EATS365_SID_LIMIT * 2; i++) {
-      expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.66.1.1' }))).status).toBe(401)
+      expect([401, 429]).toContain((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.66.1.1' }))).status)
     }
     for (let i = 0; i < EATS365_SID_LIMIT - 20; i++) {
       expect((await memberQuery(post(QUERY, authed(ctx)))).status).toBe(200)
     }
+  })
+})
+
+describe('review H1 (R7): no bucket a wrong-key caller fills is consulted for a call whose key matches', () => {
+  const WRONG = 'beef'.repeat(16)
+  const okScript = (q: { table: string }) => (q.table === 'members' ? { data: [memberRow()] } : undefined)
+
+  it('1300 wrong-key calls with the victim Sid from 6 IPs -> the POS\'s correct-key call still gets 200', async () => {
+    const ctx = setup(okScript)
+    for (let i = 0; i < 1300; i++) {
+      const res = await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': `10.61.0.${i % 6}` }))
+      expect([401, 429]).toContain(res.status)
+    }
+    expect((await memberQuery(post(QUERY, authed(ctx)))).status).toBe(200)
+  })
+
+  it(`after ${EATS365_AUTH_FAILURE_LIMIT} failures in a minute a wrong key gets 429; a correct key on the same IP still gets 200`, async () => {
+    const ctx = setup(okScript)
+    for (let i = 0; i < EATS365_AUTH_FAILURE_LIMIT; i++) {
+      expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': `10.62.0.${i % 6}` }))).status).toBe(401)
+    }
+    expect((await memberQuery(post(QUERY, { ...authed(ctx), authorization: WRONG, 'x-real-ip': '10.62.0.9' }))).status).toBe(429)
+    expect((await memberQuery(post(QUERY, { ...authed(ctx), 'x-real-ip': '10.62.0.9' }))).status).toBe(200)
   })
 })
 

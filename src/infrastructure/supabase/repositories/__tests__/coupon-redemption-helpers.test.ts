@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   aggregateRedemptionsByTenant,
   getRedemptionCountsByTenantForMonth,
+  getRedemptionsForCoupon,
 } from '../coupon-redemption-repository'
 
 vi.mock('../../client', () => ({
@@ -105,5 +106,25 @@ describe('getRedemptionCountsByTenantForMonth', () => {
     await expect(
       getRedemptionCountsByTenantForMonth('2026-04-01T00:00:00Z', '2026-05-01T00:00:00Z')
     ).rejects.toThrow('getRedemptionCountsByTenantForMonth: boom')
+  })
+})
+
+describe('getRedemptionsForCoupon (EATS-001 review H4)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('lists and counts only live redemptions, so the coupon detail matches the redemption counts', async () => {
+    const calls: Array<[string, ...unknown[]]> = []
+    const chain: Record<string, unknown> = {}
+    for (const m of ['select', 'eq', 'is', 'order', 'range']) {
+      chain[m] = (...args: unknown[]) => (calls.push([m, ...args]), chain)
+    }
+    chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null, count: 0 })
+    vi.mocked(createServerSupabaseClient).mockReturnValue({ from: () => chain } as never)
+
+    await getRedemptionsForCoupon({ couponId: 'c-1', page: 1, pageSize: 20 })
+
+    expect(calls).toContainEqual(['eq', 'coupon_id', 'c-1'])
+    expect(calls).toContainEqual(['is', 'rolled_back_at', null])
+    expect(calls.find(([m]) => m === 'select')?.[2]).toEqual({ count: 'exact' })
   })
 })

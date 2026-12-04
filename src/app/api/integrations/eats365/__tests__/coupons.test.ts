@@ -79,12 +79,32 @@ describe('AC-7: rollback', () => {
     const ctx = withRpc('eats365_rollback_coupon', outcome)
     const body = await (await rollback(post({ member_id: MEMBER_ID, reference_id: REF }, authed(ctx)))).json()
     expect(body.message_code).toBe(code)
-    expect(rpcArgs('eats365_rollback_coupon')).toEqual({ p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_reference_id: REF })
+    expect(rpcArgs('eats365_rollback_coupon')).toEqual({ p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_reference_id: REF, p_member_id: MEMBER_ID })
   })
 
   it('a reference that is not ours -> 2000 without touching the DB', async () => {
     const ctx = setup()
     expect((await (await rollback(post({ reference_id: 'abc' }, authed(ctx)))).json()).message_code).toBe(2000)
+    expect(writes()).toEqual([])
+  })
+})
+
+describe('review H6: rollback member_id is nullish and, when given, must be the redemption\'s member', () => {
+  it.each([
+    ['absent', {}],
+    ['null', { member_id: null }],
+    ['blank', { member_id: '  ' }],
+  ])('member_id %s -> rolled back with p_member_id null', async (_n, extra) => {
+    const ctx = withRpc('eats365_rollback_coupon', 'rolled_back')
+    const res = await rollback(post({ ...extra, reference_id: REF }, authed(ctx)))
+    expect(await res.json()).toEqual({ message_code: 0, message: 'Normal' })
+    expect(rpcArgs('eats365_rollback_coupon')).toMatchObject({ p_reference_id: REF, p_member_id: null })
+  })
+
+  it('a member_id that cannot be ours -> 2000 without touching the DB', async () => {
+    const ctx = setup()
+    const body = await (await rollback(post({ member_id: 'M-1', reference_id: REF }, authed(ctx)))).json()
+    expect(body.message_code).toBe(2000)
     expect(writes()).toEqual([])
   })
 })

@@ -56,8 +56,10 @@ export async function rollbackEats365Coupon(
   integration: PosIntegration
 ): Promise<RollbackResponse> {
   if (!isOurId(req.reference_id)) return NOT_FOUND
+  // A given member_id must be the redemption's member (review H6); none of ours is a non-UUID.
+  if (req.member_id !== null && !isOurId(req.member_id)) return NOT_FOUND
   const scope = { integrationId: integration.id, restaurantId: integration.restaurantId }
-  const out = await rollbackCouponForPos(scope, req.reference_id)
+  const out = await rollbackCouponForPos(scope, { referenceId: req.reference_id, memberId: req.member_id })
   if (out === 'rolled_back') return { message_code: Eats365Code.OK, message: 'Normal' }
   if (out === 'already_rolled_back') return { message_code: Eats365Code.COUPON_ROLLED_BACK, message: 'Coupon rollbacked' }
   return NOT_FOUND

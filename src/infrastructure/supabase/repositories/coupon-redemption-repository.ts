@@ -72,6 +72,7 @@ export async function getRedemptionsForCoupon(
     .from('coupon_redemptions')
     .select('*, members(name)', { count: 'exact' })
     .eq('coupon_id', couponId)
+    .is('rolled_back_at', null)
     .order('redeemed_at', { ascending: false })
     .range(from, to)
 

@@ -11,6 +11,12 @@ const id = z.string().trim().min(1).max(200)
 /** R8: finite, >= 0 and <= 100,000. */
 const finalPrice = z.number().finite().min(0).max(MAX_FINAL_PRICE)
 
+/** A refund's final_price may be negative (the spec types it double with no sign rule, review H3); the RPC uses its absolute value. */
+const refundPrice = z.number().finite().min(-MAX_FINAL_PRICE).max(MAX_FINAL_PRICE)
+
+/** Optional member_id: absent, null, empty or whitespace all mean "no member" (a guest order, review H7). */
+const memberId = z.string().trim().max(200).nullish().transform((v) => v || null)
+
 export const MemberQueryRequest = z.object({
   identifier_type: z.enum(['phone_number', 'member_id']),
   identifier: id,
@@ -23,23 +29,23 @@ export const CouponRedeemRequest = z.object({
 })
 
 export const CouponRollbackRequest = z.object({
-  member_id: id.optional(),
+  member_id: memberId,
   reference_id: id,
 })
 
 export const TransactionCloseRequest = z.object({
-  member_id: id.nullish(),
+  member_id: memberId,
   order: z.looseObject({ reference_id: id, final_price: finalPrice }),
 })
 
 export const TransactionVoidRequest = z.object({
-  member_id: id.nullish(),
+  member_id: memberId,
   reference_id: id,
 })
 
 export const TransactionRefundRequest = z.object({
-  member_id: id.nullish(),
-  order: z.looseObject({ reference_id: id, target_reference_id: id, final_price: finalPrice }),
+  member_id: memberId,
+  order: z.looseObject({ reference_id: id, target_reference_id: id, final_price: refundPrice }),
 })
 
 export type MemberQueryRequest = z.infer<typeof MemberQueryRequest>

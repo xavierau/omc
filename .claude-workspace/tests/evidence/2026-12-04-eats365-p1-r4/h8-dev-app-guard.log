@@ -1,0 +1,9 @@
+# 2026-12-04T01:56:15Z review H8: scripts/eats365-dev-app.sh local-Supabase guard (fake env files, no keys; PORT 3199 so a pass could never touch the owner's :3130)
+http://localhost:1@remote.example.com -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase
+http://127.0.0.1:1@remote.example.com -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase
+http://localhost:54321@evil.test -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase
+https://abcdefghijklmnop.supabase.co -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase
+http://localhost.example.com:54321 -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase
+http://127.0.0.1.nip.io:54321 -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase
+http://localhost:54321 -> exit 0: STUB npx next dev -p 3199
+http://localhost:notaport/ -> exit 2: eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase (passes the shell prefix match, refused by the TS guard: unparsable URL)

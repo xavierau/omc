@@ -41,9 +41,14 @@ export function redeemCouponForPos(
   })
 }
 
-export function rollbackCouponForPos(scope: PosScope, referenceId: string): Promise<RollbackOutcome> {
+/** memberId null = any member; otherwise the redemption must be that member's (else not_found). */
+export function rollbackCouponForPos(
+  scope: PosScope,
+  input: { referenceId: string; memberId: string | null }
+): Promise<RollbackOutcome> {
   return rpc('eats365_rollback_coupon', {
-    p_integration_id: scope.integrationId, p_restaurant_id: scope.restaurantId, p_reference_id: referenceId,
+    p_integration_id: scope.integrationId, p_restaurant_id: scope.restaurantId,
+    p_reference_id: input.referenceId, p_member_id: input.memberId,
   })
 }
 

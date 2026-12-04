@@ -14,10 +14,19 @@ ENV_FILE="${EATS365_LOCAL_ENV:-$HOME/.config/omc-eats365-tunnel/local-supabase.e
 set -a
 . "$ENV_FILE"
 set +a
+refuse() { echo "eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase" >&2; exit 2; }
+# A prefix match alone passes http://localhost:1@remote.example.com (host remote.example.com), so
+# refuse any '@' and then judge the parsed host with the setup script's own guard (review H8).
+# Node strips the guard's types; any failure there refuses too.
 case "${NEXT_PUBLIC_SUPABASE_URL:-}" in
+  *@*) refuse ;;
   http://127.0.0.1:*|http://localhost:*) ;;
-  *) echo "eats365-dev-app: refusing, NEXT_PUBLIC_SUPABASE_URL is not a local Supabase" >&2; exit 2 ;;
+  *) refuse ;;
 esac
+GUARD="$(cd "$(dirname "$0")" && pwd)/eats365-crm-setup-guard.ts"
+node --no-warnings --input-type=module -e \
+  'const { localSupabaseUrl } = await import(process.argv[1]); process.exit(localSupabaseUrl(process.argv[2]) ? 0 : 1)' \
+  "$GUARD" "$NEXT_PUBLIC_SUPABASE_URL" || refuse
 export EATS365_CRM_HOSTS="${EATS365_CRM_HOSTS:-omc-eats365-dev.activedevelopment.cloud}"
 for k in KAPSO_API_KEY KAPSO_WEBHOOK_SECRET STRIPE_SECRET_KEY GEMINI_API_KEY FLOWFORGE_API_TOKEN LAYOUT_SERVICE_API_KEY; do
   export "$k=eats365-p1-disabled"

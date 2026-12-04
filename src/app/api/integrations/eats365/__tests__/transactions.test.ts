@@ -158,8 +158,56 @@ describe('AC-10: refund', () => {
     const body = { member_id: MEMBER_ID, order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 89.5 } }
     expect(await (await refund(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
     expect(rpcArgs('eats365_reverse_points')).toMatchObject({
-      p_type: 'refund', p_external_id: 'r-1', p_target_id: ORDER_REF, p_amount: 89.5, p_points_per_dollar: 10, p_restaurant_id: REST_A,
+      p_type: 'refund', p_external_id: 'refund:r-1', p_target_id: ORDER_REF, p_amount: 89.5, p_points_per_dollar: 10, p_restaurant_id: REST_A,
     })
+  })
+})
+
+const REVERSED = { eats365_reverse_points: { outcome: 'reversed', transaction_id: TX, member_id: MEMBER_ID, points: 12, balance: 0 } }
+
+describe('review H2: a refund is keyed refund:<reference_id>, never in the sale namespace', () => {
+  it('a refund whose reference_id equals its target -> p_external_id refund:<ref>, target the order', async () => {
+    const ctx = script(null, REVERSED)
+    const body = { order: { reference_id: ORDER_REF, target_reference_id: ORDER_REF, final_price: 50 } }
+    expect(await (await refund(post(body, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_reverse_points')).toMatchObject({ p_type: 'refund', p_external_id: `refund:${ORDER_REF}`, p_target_id: ORDER_REF })
+  })
+})
+
+describe('review H3: a refund may carry a negative final_price (the spec gives no sign rule)', () => {
+  it('final_price -120 -> 0, sent to the RPC (which takes its absolute value)', async () => {
+    const ctx = script(null, REVERSED)
+    const body = { order: { reference_id: 'r-neg', target_reference_id: ORDER_REF, final_price: -120 } }
+    const res = await refund(post(body, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_reverse_points')).toMatchObject({ p_type: 'refund', p_amount: -120 })
+  })
+
+  it('a close still refuses a negative final_price', async () => {
+    const ctx = script(memberRow(), {})
+    expect((await close(post({ order: { reference_id: ORDER_REF, final_price: -120 } }, authed(ctx)))).status).toBe(400)
+    expect(writes()).toEqual([])
+  })
+})
+
+describe('review H7: a blank member_id is a guest order', () => {
+  it.each(['', '   '])('close with member_id %j -> sale recorded with no member (0 points), answers 0', async (blank) => {
+    const ctx = script(memberRow(), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: null } })
+    const res = await close(post({ member_id: blank, order: CLOSE.order }, authed(ctx)))
+    expect(await res.json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: null, p_reference_id: ORDER_REF })
+    expect(db.current.queries.some((q) => q.table === 'members')).toBe(false)
+  })
+
+  it.each([
+    ['void', () => voidTx, { member_id: '', reference_id: ORDER_REF }],
+    ['refund', () => refund, { member_id: ' ', order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 50 } }],
+  ])('%s with a blank member_id -> 0', async (_n, route, body) => {
+    const ctx = script(null, REVERSED)
+    const res = await route()(post(body, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 0 })
   })
 })
 
@@ -188,7 +236,10 @@ describe('R8: bad totals -> HTTP 400, no points, no write', () => {
     expect(writes()).toEqual([])
   })
 
-  it.each(orders)('refund with %s final_price', async (_n, price) => {
+  const refundOrders: Array<[string, unknown]> = [
+    ['huge', 100_000.01], ['huge negative', -100_000.01], ['missing', undefined], ['string', '250'],
+  ]
+  it.each(refundOrders)('refund with %s final_price', async (_n, price) => {
     const ctx = script(null, {})
     const res = await refund(post({ order: { reference_id: 'r', target_reference_id: ORDER_REF, final_price: price } }, authed(ctx)))
     expect(res.status).toBe(400)
