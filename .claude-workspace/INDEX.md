@@ -151,6 +151,7 @@ no artifact files were lost._
 - [2026-12-03-eats365-p1-r3-dev-handoff](artifacts/2026-12-03-eats365-p1-r3-dev-handoff.md) — EATS-001 P1 r3 dev handoff: second /code-review G1-G9 (dev)
 - [2026-12-04-eats365-p1-r4-dev-handoff](artifacts/2026-12-04-eats365-p1-r4-dev-handoff.md) — EATS-001 P1 r4 dev handoff: third /code-review H1-H8 (dev)
 - [2026-12-04-eats365-p1-r5-dev-handoff](artifacts/2026-12-04-eats365-p1-r5-dev-handoff.md) — EATS-001 P1 r5 dev handoff: fixed member plan, leaked SID off (dev)
+- [2026-12-04-eats365-p1-r6-dev-handoff](artifacts/2026-12-04-eats365-p1-r6-dev-handoff.md) — EATS-001 P1 r6: member query 500 (joined_at), possible phones, invalid-body log (dev)
 - [2026-12-03-eats365-p1-r2-dev-handoff](artifacts/2026-12-03-eats365-p1-r2-dev-handoff.md) — EATS-001 P1 r2 dev handoff: /code-review F1-F9 (dev)
 - [2026-12-03-eats365-p1-dev-handoff](artifacts/2026-12-03-eats365-p1-dev-handoff.md) — EATS-001 P1 dev handoff (dev)
 - [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)

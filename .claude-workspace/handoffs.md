@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | dev | EATS-001 P1 r6 test-center fixes | done | artifacts/2026-12-04-eats365-p1-r6-dev-handoff | main: re-review 527fd43e..head; owner: restart dev app, test-center rerun | none |
 | 2026-12-04 | dev | EATS-001 P1 r5 member plan + leaked SID | done | artifacts/2026-12-04-eats365-p1-r5-dev-handoff | main: re-review fbe4007e..head; owner: test-center rerun | none |
 | 2026-12-04 | dev | EATS-001 P1 r4 third review fixes | done | artifacts/2026-12-04-eats365-p1-r4-dev-handoff | main: re-review b8b229ac..head | none |
 | 2026-12-03 | dev | EATS-001 P1 r3 second review fixes | done | artifacts/2026-12-03-eats365-p1-r3-dev-handoff | main: re-review 98400fab..head | none |
