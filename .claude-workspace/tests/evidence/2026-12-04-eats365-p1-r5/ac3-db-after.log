@@ -1,0 +1,12 @@
+# after 2026-12-04T02:02:57Z
+id|status|provider|restaurant_id|has_key|updated_at|row_md5
+d357a2d2-4ef7-40cf-a4fe-fc37494063e4|inactive|eats365|b187c7ac-4f74-45fc-9d20-1d1497168a12|t|2026-12-03 06:53:39.376711+00|c086ee34cd63333785e85077ed4f52c8
+8a0512b8-c86d-4689-8fe0-3e3b884c718e|inactive|eats365|aae811f8-e647-4ad0-88f1-6705e94e39fa|f|2026-12-04 02:02:57.07843+00|9eec599123aede3889dad8cd33af6f7c
+5db591fd-31f0-4f7a-a74b-d1f5e6106e9c|active|eats365|911067e6-d8d8-4ef4-ad75-079efd7b42f5|t|2026-12-04 01:55:50.367227+00|946edc4189fbecac8d066fb876b8bffe
+(3 rows)
+members
+3
+(1 row)
+coupons
+15
+(1 row)

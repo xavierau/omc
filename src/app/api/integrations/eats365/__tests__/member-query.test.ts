@@ -151,8 +151,34 @@ describe('R5: only the allow-listed member fields', () => {
     const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
     expect(Object.keys(body).sort()).toEqual(['member', 'message_code', 'metadata'])
     expect(Object.keys(body.member).sort()).toEqual([
-      'accumulated_points', 'coupon_list', 'first_name', 'last_name', 'member_id', 'phone_number', 'point_balance',
+      'accumulated_points', 'coupon_list', 'first_name', 'last_name', 'member_id', 'member_plan', 'phone_number', 'point_balance',
     ])
+    expect(body.member).not.toHaveProperty('gender')
+    expect(body.member).not.toHaveProperty('date_of_birth')
+  })
+})
+
+describe('owner 2026-12-04: every found member carries one fixed member plan with no discount', () => {
+  it('found member -> member_plan "Member" / 會員 / 会员, discount_off 0, code standard', async () => {
+    const ctx = withMember(memberRow())
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))).json()
+    expect(body.message_code).toBe(0)
+    expect(body.member.member_plan).toEqual({
+      name: { default: 'Member', tc: '會員', sc: '会员', en: 'Member' },
+      discount_off: 0,
+      non_discountable_product_code_list: [],
+      code: 'standard',
+    })
+    expect(body.member.first_name).toBe('Test Diner')
+    expect(body.member.last_name).toBe('')
+  })
+
+  it('not found -> 1000 with no member and no member_plan', async () => {
+    const ctx = withMember(null)
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.message_code).toBe(1000)
+    expect(body).not.toHaveProperty('member')
+    expect(body).not.toHaveProperty('member_plan')
   })
 })
 

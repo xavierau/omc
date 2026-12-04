@@ -9,6 +9,7 @@ import { E164Phone } from '@/domain/value-objects/e164-phone'
 import { isCouponRedeemable } from '@/domain/entities/coupon'
 import { hasEats365Offer, toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
 import { Eats365Code } from '@/domain/eats365/message-codes'
+import { STANDARD_MEMBER_PLAN, type Eats365MemberPlan } from '@/domain/eats365/member-plan'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { MemberQueryRequest } from './contract'
 import { isOurId } from './ids'
@@ -24,6 +25,7 @@ export interface Eats365Member {
   point_balance: number
   accumulated_points: number
   coupon_list: Eats365Coupon[]
+  member_plan: Eats365MemberPlan
 }
 
 export type MemberQueryResponse =
@@ -58,7 +60,10 @@ async function redeemableCoupons(restaurantId: string, memberId: string): Promis
     .map(toEats365Coupon)
 }
 
-/** accumulated_points: no lifetime total is stored, so it is the current balance (spec OQ-4). */
+/**
+ * accumulated_points: no lifetime total is stored, so it is the current balance (spec OQ-4).
+ * member_plan: one fixed plan, no discount (owner 2026-12-04).
+ */
 function toEats365Member(member: PosMember, coupon_list: Eats365Coupon[]): Eats365Member {
   return {
     member_id: member.id,
@@ -68,5 +73,6 @@ function toEats365Member(member: PosMember, coupon_list: Eats365Coupon[]): Eats3
     point_balance: member.pointsBalance,
     accumulated_points: member.pointsBalance,
     coupon_list,
+    member_plan: STANDARD_MEMBER_PLAN,
   }
 }
