@@ -9,11 +9,11 @@ item: EATS-001
 state: done
 brief: inline (EATS-001 P1 r6 brief-v1, main 2026-12-04, fix what the Eats365 test center hit)
 base: 527fd43e
-head: 540e4197
+head: 989ba271
 branch: feature/eats365-p1-crm-core
 pushed: true
 stage: poc
-gate: {result: pass, at: 2026-12-04T10:2xZ, note: "brief's AC-1 vitest command (97 files, 932 passed, 42 skipped), src/infrastructure/phone (28 passed), the new PostgREST DB test with RUN_DB_TESTS=1 (4 passed), tsc under the heavy lock exit 0, eslint on touched files clean. Full suite not run"}
+gate: {result: pass, at: 2026-12-04T02:25Z, note: "brief's AC-1 vitest command (97 files, 932 passed, 42 skipped), src/infrastructure/phone (28 passed), the new PostgREST DB test with RUN_DB_TESTS=1 (4 passed), tsc under the heavy lock exit 0, eslint on touched files clean. Full suite not run"}
 next: {owner: main, action: "re-review 527fd43e..head; owner restarts scripts/eats365-dev-app.sh on :3130 (Ctrl-C, run again) to pick up the tee, then re-runs the test center; main reads ~/.config/omc-eats365-tunnel/logs/dev-app.log for the status=invalid line"}
 blockers: []
 refs: [specs/2026-12-03-eats365-crm-p1, threats/2026-12-03-eats365-crm-p1, artifacts/2026-12-04-eats365-p1-r5-dev-handoff, tests/evidence/2026-12-04-eats365-p1-r6]
