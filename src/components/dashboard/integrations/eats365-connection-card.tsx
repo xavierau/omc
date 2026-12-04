@@ -44,9 +44,9 @@ export function Eats365ConnectionView(props: Eats365ConnectionViewProps) {
   const tc = useTranslations('common')
   const copyRow = (field: CopyField, testId: string, label: string, value: string) => (
     <div>
-      <label className="text-sm font-medium text-foreground mb-1 block">{label}</label>
+      <label className="text-sm font-medium text-foreground mb-1 block" htmlFor={testId}>{label}</label>
       <div className="flex items-center gap-2">
-        <Input readOnly value={value} data-testid={testId} />
+        <Input id={testId} readOnly value={value} data-testid={testId} />
         <Button variant="outline" onClick={() => props.onCopy(field)} data-testid={`${testId}-copy`}>
           {props.copiedField === field ? tc('copied') : t('copy')}
         </Button>
@@ -71,7 +71,7 @@ export function Eats365ConnectionView(props: Eats365ConnectionViewProps) {
           <dt className="text-muted-foreground">{t('statusLabel')}</dt>
           <dd>
             <Badge variant={props.status === 'active' ? 'default' : 'secondary'} data-testid="eats365-status">
-              {props.status === 'active' ? t('statusActive') : t('statusInactive')}
+              {props.status === 'active' ? tc('active') : tc('inactive')}
             </Badge>
           </dd>
         </dl>

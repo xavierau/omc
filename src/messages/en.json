@@ -1372,8 +1372,6 @@
       "keyRotatedAtLabel": "Key last replaced",
       "never": "—",
       "statusLabel": "Status",
-      "statusActive": "On",
-      "statusInactive": "Off",
       "rotateButton": "Replace key",
       "rotateWarning": "The POS stops working until you enter the new key in Eats365.",
       "rotateConfirm": "Replace key",

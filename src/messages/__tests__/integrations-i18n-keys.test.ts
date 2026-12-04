@@ -194,8 +194,6 @@ const REQUIRED_KEYS = [
   'eats365.keyRotatedAtLabel',
   'eats365.never',
   'eats365.statusLabel',
-  'eats365.statusActive',
-  'eats365.statusInactive',
   'eats365.rotateButton',
   'eats365.rotateWarning',
   'eats365.rotateConfirm',

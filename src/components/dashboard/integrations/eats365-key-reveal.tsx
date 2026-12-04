@@ -33,9 +33,9 @@ export function Eats365KeyRevealView(props: Eats365KeyRevealViewProps) {
   const { reveal, copiedField, onCopy } = props
   const row = (field: Eats365CopyField, label: string, value: string) => (
     <div>
-      <label className="text-sm font-medium text-foreground mb-1 block">{label}</label>
+      <label className="text-sm font-medium text-foreground mb-1 block" htmlFor={`eats365-reveal-${COPY_TEST_ID[field]}`}>{label}</label>
       <div className="flex items-center gap-2">
-        <Input readOnly value={value} data-testid={`eats365-reveal-${COPY_TEST_ID[field]}`} />
+        <Input id={`eats365-reveal-${COPY_TEST_ID[field]}`} readOnly value={value} data-testid={`eats365-reveal-${COPY_TEST_ID[field]}`} />
         <Button variant="outline" onClick={() => onCopy(field)} data-testid={`eats365-copy-${COPY_TEST_ID[field]}`}>
           {copiedField === field ? tc('copied') : t('copy')}
         </Button>

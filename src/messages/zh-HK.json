@@ -1372,8 +1372,6 @@
       "keyRotatedAtLabel": "金鑰最後更換時間",
       "never": "—",
       "statusLabel": "狀態",
-      "statusActive": "已啟用",
-      "statusInactive": "已停用",
       "rotateButton": "更換金鑰",
       "rotateWarning": "在 Eats365 輸入新金鑰之前，收銀機將無法運作。",
       "rotateConfirm": "更換金鑰",

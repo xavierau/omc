@@ -41,7 +41,7 @@ describe('Eats365ConnectionView — what everyone sees (AC-2)', () => {
     expect((byTestId(tree, 'eats365-sid')!.props as { value: string }).value).toBe('5d000000-0000-4000-8000-000000000001')
     expect((byTestId(tree, 'eats365-host-url')!.props as { value: string }).value).toBe('https://app.example.com/api/integrations/eats365')
     expect(textOf(byTestId(tree, 'eats365-key-last4'))).toBe('t:keyMasked:{"last4":"ab12"}')
-    expect(textOf(byTestId(tree, 'eats365-status'))).toBe('t:statusActive')
+    expect(textOf(byTestId(tree, 'eats365-status'))).toBe('t:active')
     expect(textOf(byTestId(tree, 'eats365-key-rotated-at'))).toBe('4 Dec 2026, 10:00')
   })
 
@@ -79,7 +79,7 @@ describe('Eats365ConnectionView — admin (AC-3, AC-4)', () => {
   it('inactive: offers switch on', () => {
     const tree = renderTree(<Eats365ConnectionView {...props({ status: 'inactive' })} />)
     expect(textOf(byTestId(tree, 'eats365-status-toggle'))).toBe('t:switchOn')
-    expect(textOf(byTestId(tree, 'eats365-status'))).toBe('t:statusInactive')
+    expect(textOf(byTestId(tree, 'eats365-status'))).toBe('t:inactive')
   })
 
   it('confirm replace: warns the POS stops until the new key is entered', () => {
