@@ -130,6 +130,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-04-eats365-p2-connect](tests/evidence/2026-12-04-eats365-p2-connect/) — EATS-002 evidence: red/green, tsc, live walk, zh-HK/en shots (dev)
 - [evidence/2026-12-04-eats365-p1-r11](tests/evidence/2026-12-04-eats365-p1-r11/) — EATS-001 P1 r11 evidence: S1/S2/N1/N2 red/green, DB 44/44, local re-apply (dev)
 - [evidence/2026-12-03-eats365-p1-r3](tests/evidence/2026-12-03-eats365-p1-r3/) — EATS-001 P1 r3 evidence: G1-G9 red/green, DB 26/26, tsc, full suite (dev)
 - [evidence/2026-12-03-eats365-p1-r2](tests/evidence/2026-12-03-eats365-p1-r2/) — EATS-001 P1 r2 evidence: F1-F9 red/green, DB 21/21, dev-app local proof (dev)
@@ -152,6 +153,8 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-04-eats365-p2-connect-impl](artifacts/2026-12-04-eats365-p2-connect-impl.md) — EATS-002 implementation note: routes, connection use cases, card (dev)
+- [2026-12-04-eats365-p2-connect-dev-handoff](artifacts/2026-12-04-eats365-p2-connect-dev-handoff.md) — EATS-002 dev handoff: connect card, PR stacked on #259 (dev)
 - [2026-12-04-eats365-p1-r11-dev-handoff](artifacts/2026-12-04-eats365-p1-r11-dev-handoff.md) — EATS-001 P1 r11: sale: keys (S1), masked invalid-body log (S2), N1, N2, threat notes (dev)
 - [2026-12-03-eats365-p1-impl](artifacts/2026-12-03-eats365-p1-impl.md) — EATS-001 P1 implementation note: mig 104, routes, tunnel (dev)
 - [2026-12-03-eats365-p1-r3-dev-handoff](artifacts/2026-12-03-eats365-p1-r3-dev-handoff.md) — EATS-001 P1 r3 dev handoff: second /code-review G1-G9 (dev)
