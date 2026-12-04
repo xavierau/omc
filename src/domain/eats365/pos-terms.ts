@@ -26,3 +26,15 @@ export interface StoredPosTerms {
 }
 
 export const NO_STORED_POS_TERMS: StoredPosTerms = { offers: null, conditions: null }
+
+/**
+ * EATS-003: the till terms a reward or coupon is written with. A POS discount code or an
+ * offer list, not both; null = none (the reward's or coupon's own discount applies).
+ */
+export interface PosTerms {
+  posDiscountCode: string | null
+  offers: Eats365Offer[] | null
+  conditions: Eats365Condition[] | null
+}
+
+export const NO_POS_TERMS: PosTerms = { posDiscountCode: null, offers: null, conditions: null }

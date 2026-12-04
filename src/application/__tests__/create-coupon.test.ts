@@ -92,4 +92,31 @@ describe('createCouponUseCase', () => {
     expect(result.success).toBe(true)
     expect(createCoupon).toHaveBeenCalled()
   })
+
+  // EATS-003 AC-3 / AC-4 (threat R2)
+  it('refuses invalid till terms and writes nothing', async () => {
+    const result = await createCouponUseCase(buildInput({
+      posTerms: { posDiscountCode: null, offers: [{ offer_type: 3, discount_percentage: 150, product_code_list: ['A'] }], conditions: null },
+    }))
+
+    expect(result.success).toBe(false)
+    expect(createCoupon).not.toHaveBeenCalled()
+  })
+
+  it('passes validated till terms to the write', async () => {
+    vi.mocked(createCoupon).mockResolvedValue(buildCoupon())
+    const posTerms = { posDiscountCode: 'VIP10', offers: null, conditions: null }
+
+    await createCouponUseCase(buildInput({ posTerms }))
+
+    expect(vi.mocked(createCoupon).mock.calls[0][0].posTerms).toEqual(posTerms)
+  })
+
+  it('no till terms in the request -> none written (today\'s behaviour)', async () => {
+    vi.mocked(createCoupon).mockResolvedValue(buildCoupon())
+
+    await createCouponUseCase(buildInput())
+
+    expect(vi.mocked(createCoupon).mock.calls[0][0]).not.toHaveProperty('posTerms')
+  })
 })

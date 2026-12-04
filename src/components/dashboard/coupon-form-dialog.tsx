@@ -6,6 +6,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import type { CouponListItem } from '@/hooks/use-coupons'
+import { PosTermsFields } from '@/components/dashboard/pos-terms-fields'
+import { useHasEats365Integration } from '@/hooks/use-has-eats365'
+import { EMPTY_POS_TERMS_FORM, fromPosTermsForm, toPosTermsForm, type PosTermsError } from '@/domain/eats365/pos-terms-form'
 
 interface CouponFormDialogProps {
   open: boolean
@@ -42,8 +45,12 @@ export function CouponFormDialog({ open, onClose, onSaved, coupon }: CouponFormD
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const isEdit = !!coupon
+  const hasEats365 = useHasEats365Integration()
+  const [terms, setTerms] = useState(EMPTY_POS_TERMS_FORM)
+  const [termsError, setTermsError] = useState<PosTermsError | null>(null)
 
   useEffect(() => {
+    setTerms(toPosTermsForm(coupon?.posTerms)); setTermsError(null)
     if (coupon) {
       setForm({
         type: coupon.type,
@@ -62,15 +69,18 @@ export function CouponFormDialog({ open, onClose, onSaved, coupon }: CouponFormD
   const handleSubmit = async () => {
     if (!form.code.trim()) { setError(t('codeRequired')); return }
     if (!form.type) { setError(t('typeRequired')); return }
+    const till = hasEats365 ? fromPosTermsForm(terms) : null
+    if (till && !till.ok) { setTermsError(till.error); return }
 
     setSaving(true)
     setError(null)
+    setTermsError(null)
     try {
-      const body = buildRequestBody(form)
+      const body = { ...buildRequestBody(form), ...(till?.ok && till.terms ? { posTerms: till.terms } : {}) }
       const url = isEdit ? `/api/dashboard/coupons/${coupon!.id}` : '/api/dashboard/coupons'
       const method = isEdit ? 'PATCH' : 'POST'
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      if (!res.ok) throw new Error('Failed to save coupon')
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Failed to save coupon')
       onSaved()
       onClose()
     } catch (err) {
@@ -88,7 +98,12 @@ export function CouponFormDialog({ open, onClose, onSaved, coupon }: CouponFormD
         </SheetHeader>
         <div className="px-4 pb-4">
           <CouponFormFields form={form} setForm={setForm} />
-          {error && <p className="text-sm text-destructive mt-2">{error}</p>}
+          {hasEats365 && (
+            <div className="mt-4">
+              <PosTermsFields form={terms} onChange={(f) => { setTerms(f); setTermsError(null) }} error={termsError} owner="coupon" />
+            </div>
+          )}
+          {error && <p className="text-sm text-destructive mt-2" data-testid="coupon-form-error">{error}</p>}
           <div className="flex gap-2 mt-6">
             <Button onClick={handleSubmit} disabled={saving}>{saving ? tc('saving') : tc('save')}</Button>
             <Button variant="outline" onClick={onClose}>{tc('cancel')}</Button>

@@ -137,4 +137,28 @@ describe('mintAndDeliverReward', () => {
     const text = vi.mocked(sendTextMessage).mock.calls[0][2]
     expect(text).toContain('印花卡儲滿')
   })
+
+  // EATS-003 AC-2 / threat R3: the minted coupon carries exactly the reward's stored till terms.
+  describe('Eats365 till terms', () => {
+    const posTerms = {
+      posDiscountCode: null,
+      offers: [{ offer_type: 5 as const, product_code_list: ['ICE01'] }],
+      conditions: [{ condition_type: 2 as const, total_price: 80 }],
+    }
+
+    it.each([
+      ['points', pointsParams],
+      ['stamp_campaign', stampParams],
+    ])('%s: the coupon is minted with the reward\'s terms', async (_source, build) => {
+      await mintAndDeliverReward(build({ reward: buildReward({ posTerms }) }))
+
+      expect(vi.mocked(createCoupon).mock.calls[0][0].posTerms).toEqual(posTerms)
+    })
+
+    it('a reward without terms mints a coupon without them (today\'s behaviour)', async () => {
+      await mintAndDeliverReward(pointsParams())
+
+      expect(vi.mocked(createCoupon).mock.calls[0][0]).not.toHaveProperty('posTerms')
+    })
+  })
 })

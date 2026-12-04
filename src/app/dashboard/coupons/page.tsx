@@ -45,6 +45,7 @@ export default function CouponsPage() {
   }, [refetch])
 
   const handleCreate = () => { setEditCoupon(null); setFormOpen(true) }
+  const handleEdit = (coupon: CouponListItem) => { setEditCoupon(coupon); setFormOpen(true) }
 
   const filteredCoupons = data?.coupons.filter(
     (c) => !search || c.code.toLowerCase().includes(search.toLowerCase())
@@ -75,6 +76,7 @@ export default function CouponsPage() {
         onTypeFilterChange={(v) => { setTypeFilter(v); setPage(1) }}
         onSelectCoupon={handleSelectCoupon}
         onToggleActive={handleToggleActive}
+        onEdit={handleEdit}
       />
       {data && data.totalPages > 1 && (
         <Pagination data={data} page={page} onPageChange={setPage} />
@@ -103,7 +105,7 @@ function CouponsHeader({ activeFilter, onActiveFilterChange, onCreate }: {
   )
 }
 
-function CouponsContent({ coupons, isLoading, search, onSearchChange, typeFilter, onTypeFilterChange, onSelectCoupon, onToggleActive }: {
+function CouponsContent({ coupons, isLoading, search, onSearchChange, typeFilter, onTypeFilterChange, onSelectCoupon, onToggleActive, onEdit }: {
   coupons: CouponListItem[]
   isLoading: boolean
   search: string
@@ -112,6 +114,7 @@ function CouponsContent({ coupons, isLoading, search, onSearchChange, typeFilter
   onTypeFilterChange: (v: string) => void
   onSelectCoupon: (id: string) => void
   onToggleActive: (id: string, isActive: boolean) => void
+  onEdit: (coupon: CouponListItem) => void
 }) {
   const t = useTranslations('coupons')
 
@@ -131,6 +134,7 @@ function CouponsContent({ coupons, isLoading, search, onSearchChange, typeFilter
       onTypeFilterChange={onTypeFilterChange}
       onSelectCoupon={onSelectCoupon}
       onToggleActive={onToggleActive}
+      onEdit={onEdit}
     />
   )
 }
