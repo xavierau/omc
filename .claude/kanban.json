@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1555,6 +1555,157 @@
           "labels": [
             "booking",
             "frontend"
+          ]
+        },
+        {
+          "id": "WAL-001",
+          "title": "Wallet card: management go + decisions D1–D5 + legal read of Apple licence",
+          "description": "Owner/management, not code. Decide D1 (whose Apple account signs passes: OhMyClient-presented card vs per-tenant Apple account vs both), D2 build vs buy, D3 Google in the same release, D4 pricing, D5 start Apple enrollment now. Lawyer reads Apple DPLA Attachment 5 §1 and Google Wallet API aggregator clause; wording for the tenant brand-use authorisation. Build is blocked until this is done.",
+          "priority": "high",
+          "labels": [
+            "wallet",
+            "decision"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ]
+        },
+        {
+          "id": "WAL-006",
+          "title": "Wallet card: Apple organisation enrollment + Google issuer account",
+          "description": "Owner. Apple Developer Program organisation account (D-U-N-S, company-domain email, public website, US$99/yr), then Pass Type ID + certificate (Account Holder/Admin). Google Pay & Wallet Console issuer account in demo mode. Secrets into the Forge env only (public repo). Can start before WAL-001 (D5).",
+          "priority": "high",
+          "labels": [
+            "wallet",
+            "accounts",
+            "decision"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-001"
+          ]
+        },
+        {
+          "id": "WAL-009",
+          "title": "Wallet card: device spike — pkpass from a WhatsApp link (iOS) and Google save on an HK account",
+          "description": "Before Phase 1 build: a hand-signed test pass opened from a WhatsApp chat link on current iOS (Safari vs in-app browser); a demo-mode Google loyalty object saved by an HK Google account; zh-HK vs zh-Hant tags. Resolves PRD Open Question 5. Needs WAL-006.",
+          "priority": "medium",
+          "labels": [
+            "wallet",
+            "spike"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-006"
+          ]
+        },
+        {
+          "id": "WAL-002",
+          "title": "Wallet card Phase 1a: card page + Apple storeCard pass + link in 「我的會員碼」 reply",
+          "description": "PRD Story 1 AC-1, AC-2, AC-4, AC-5. Per-member per-tenant signed storeCard (name, logo_url, default colour, QR LOYALTY:<token> unchanged, stamps/points snapshot, zh-Hant+en), card page with device detection and expiring link token, per-tenant switch default off. Passes keyed by programme (= restaurant). Threat model + POC task list first (member PII + bearer credential).",
+          "priority": "high",
+          "labels": [
+            "wallet",
+            "frontend",
+            "backend"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-001",
+            "kanban:WAL-006",
+            "kanban:WAL-009"
+          ]
+        },
+        {
+          "id": "WAL-003",
+          "title": "Wallet card Phase 1b: Google Wallet loyalty pass on the same card page",
+          "description": "PRD Story 1 AC-3, AC-4. LoyaltyClass per programme, LoyaltyObject per member, skinny JWT save link, same QR value. Ships with WAL-002 if D3 = together.",
+          "priority": "high",
+          "labels": [
+            "wallet",
+            "backend",
+            "frontend"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-002"
+          ]
+        },
+        {
+          "id": "WAL-004",
+          "title": "Wallet card Phase 2: live balance updates + voiding",
+          "description": "PRD Story 2 AC-6..AC-8. Apple pass web service (register/list/get/unregister/log, per-pass authenticationToken) + APNs push from the worker; Google PATCH (3 notices/pass/day). Needs one 'balance changed' signal covering stamp RPCs (not dispatched today), POS refund (only pos_refund emitted), points paths and Eats365. Void on unsubscribe/delete/feature off; scanner refuses voided passes.",
+          "priority": "medium",
+          "labels": [
+            "wallet",
+            "backend"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-002",
+            "kanban:WAL-003"
+          ]
+        },
+        {
+          "id": "WAL-005",
+          "title": "Wallet card Phase 3: card design screen in Dashboard › Setup",
+          "description": "PRD Story 3 AC-9. Colours, strip/hero image, zh/en card title, front fields, back text, preview; image size checks; defaults from logo/name. Per-tenant settings need seed-on-create (principle_per_tenant_settings_seed_on_create).",
+          "priority": "medium",
+          "labels": [
+            "wallet",
+            "frontend",
+            "backend"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-002"
+          ]
+        },
+        {
+          "id": "WAL-007",
+          "title": "Wallet card Phase 4: one card per shared programme across brands",
+          "description": "PRD Story 4 AC-10. Card per loyalty programme: shared membership (MBL Model C, or B with pooled points) = one card with the programme identity, scanned by every brand. Blocked by multi-brand (MBL) groups/programmes.",
+          "priority": "low",
+          "labels": [
+            "wallet",
+            "backend"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-004",
+            "kanban:MBL-001",
+            "kanban:MBL-021"
+          ]
+        },
+        {
+          "id": "WAL-008",
+          "title": "Wallet card: per-tenant Apple account (Service Provider mode) for chains",
+          "description": "Only if D1 = b or c. Tenant's own Pass Type ID certificate stored encrypted (secret-box), signing and APNs per tenant, written Service Provider agreement. Premium option.",
+          "priority": "low",
+          "labels": [
+            "wallet",
+            "backend",
+            "decision"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-wallet-membership-card"
+          ],
+          "related": [
+            "kanban:WAL-001"
           ]
         }
       ]
@@ -5002,5 +5153,52 @@
       "200_tenants": "Evaluate BSP partnership",
       "quality_rating_drop": "Immediate WABA isolation for problematic tenant"
     }
+  },
+  "wallet_membership_card": {
+    "prd": ".claude-workspace/specs/2026-12-05-wallet-membership-card.md",
+    "status": "awaiting management go (2026-12-05)",
+    "goal": "Every OhMyClient tenant can offer a branded membership card in Apple Wallet and Google Wallet, added from WhatsApp, balance kept current, one card per loyalty programme",
+    "phases": [
+      {
+        "phase": "0 Decide + accounts",
+        "tasks": [
+          "WAL-001",
+          "WAL-006",
+          "WAL-009"
+        ]
+      },
+      {
+        "phase": "1 Static card (Apple + Google)",
+        "tasks": [
+          "WAL-002",
+          "WAL-003"
+        ]
+      },
+      {
+        "phase": "2 Live updates + voiding",
+        "tasks": [
+          "WAL-004"
+        ]
+      },
+      {
+        "phase": "3 Card design screen",
+        "tasks": [
+          "WAL-005"
+        ]
+      },
+      {
+        "phase": "4 Shared-programme cards (after MBL)",
+        "tasks": [
+          "WAL-007"
+        ]
+      },
+      {
+        "phase": "Optional: per-tenant Apple account",
+        "tasks": [
+          "WAL-008"
+        ]
+      }
+    ],
+    "blocker": "Apple DPLA Attachment 5 §1: a Pass Type ID may not sign a third party's pass; decision D1 + legal read before build"
   }
 }

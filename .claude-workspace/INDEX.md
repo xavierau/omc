@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-05-wallet-membership-card](specs/2026-12-05-wallet-membership-card.md) — WAL epic PRD: Apple + Google Wallet membership card per tenant/programme; awaiting management go (main)
 - [2026-12-02-book-022-calendar-day-view-table](specs/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 PRD: calendar Day view + staff-only Table (main)
 - [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
 - [2026-12-02-book-020-special-date-overrides](specs/2026-12-02-book-020-special-date-overrides.md) — BOOK-020 PRD: special dates with their own booking settings (main)
