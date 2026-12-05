@@ -11,6 +11,7 @@ import { generateCouponCode } from '@/domain/value-objects/coupon-code'
 import { uploadCouponQr } from '@/infrastructure/supabase/storage'
 import { sendTextMessage, sendImageMessage } from '@/infrastructure/whatsapp/messaging'
 import { Language } from '@/domain/value-objects/language'
+import type { PosTerms } from '@/domain/eats365/pos-terms'
 import {
   rewardRedeemedCelebration,
   stampRewardUnlockedCelebration,
@@ -26,6 +27,8 @@ export interface MintRewardRecord {
   discountType: 'percentage' | 'fixed_amount'
   discountValue: number
   couponExpiryDays: number
+  /** EATS-003 (threat R3): the reward's stored till terms, copied onto the coupon as they are. */
+  posTerms?: PosTerms
 }
 
 export type RewardSource = 'points' | 'stamp_campaign'
@@ -81,6 +84,7 @@ function buildCouponParams(
     discountType: params.reward.discountType,
     discountValue: params.reward.discountValue,
     description: params.reward.name,
+    ...(params.reward.posTerms ? { posTerms: params.reward.posTerms } : {}),
   }
 }
 

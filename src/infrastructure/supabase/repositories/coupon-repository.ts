@@ -1,6 +1,8 @@
 import { createServerSupabaseClient } from '../client'
 import { Coupon } from '@/domain/entities/coupon'
+import type { PosTerms } from '@/domain/eats365/pos-terms'
 import { mapRowToCoupon, CreateCouponParams, ListCouponsParams, ListCouponsResult } from './coupon-mapper'
+import { posTermsColumns } from './pos-terms-columns'
 
 export type { CreateCouponParams, ListCouponsParams, ListCouponsResult }
 
@@ -29,6 +31,7 @@ export async function createCoupon(params: CreateCouponParams): Promise<Coupon> 
       campaign_id: params.campaignId ?? null,
       // WONB-020 r4 H2: sent only when true, so every other insert is unchanged.
       ...(params.welcomeOffer ? { welcome_offer: true } : {}),
+      ...(params.posTerms ? posTermsColumns(params.posTerms) : {}),
     })
     .select('*')
     .single()
@@ -174,25 +177,42 @@ export async function listCoupons(params: ListCouponsParams): Promise<ListCoupon
   return { coupons: (data ?? []).map(mapRowToCoupon), total: count ?? 0 }
 }
 
-export async function updateCoupon(
-  id: string,
-  changes: Partial<Pick<Coupon, 'description' | 'discountType' | 'discountValue' | 'maxUses' | 'expiresAt' | 'isActive'>>
-): Promise<Coupon> {
-  const supabase = createServerSupabaseClient()
-  const update: Record<string, unknown> = {}
+export type CouponChanges = Partial<Pick<Coupon, 'description' | 'discountType' | 'discountValue' | 'maxUses' | 'expiresAt' | 'isActive'>>
 
+function couponUpdate(changes: CouponChanges & { posTerms?: PosTerms }): Record<string, unknown> {
+  const update: Record<string, unknown> = {}
   if (changes.description !== undefined) update.description = changes.description
   if (changes.discountType !== undefined) update.discount_type = changes.discountType
   if (changes.discountValue !== undefined) update.discount_value = changes.discountValue
   if (changes.maxUses !== undefined) update.max_uses = changes.maxUses
   if (changes.expiresAt !== undefined) update.expires_at = changes.expiresAt
   if (changes.isActive !== undefined) update.is_active = changes.isActive
+  if (changes.posTerms !== undefined) Object.assign(update, posTermsColumns(changes.posTerms))
+  return update
+}
 
+export async function updateCoupon(id: string, changes: CouponChanges): Promise<Coupon> {
+  const supabase = createServerSupabaseClient()
   const { data, error } = await supabase
-    .from('coupons').update(update).eq('id', id).select('*').single()
+    .from('coupons').update(couponUpdate(changes)).eq('id', id).select('*').single()
 
   if (error || !data) throw new Error(`updateCoupon: ${error?.message}`)
   return mapRowToCoupon(data)
+}
+
+/** EATS-003 R1: the update is filtered by id AND restaurant; null when no such coupon. */
+export async function updateCouponForRestaurant(
+  id: string,
+  restaurantId: string,
+  changes: CouponChanges & { posTerms?: PosTerms }
+): Promise<Coupon | null> {
+  const supabase = createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('coupons').update(couponUpdate(changes))
+    .eq('id', id).eq('restaurant_id', restaurantId).select('*').maybeSingle()
+
+  if (error) throw new Error(`updateCouponForRestaurant: ${error.message}`)
+  return data ? mapRowToCoupon(data) : null
 }
 
 export async function incrementCouponUses(couponId: string): Promise<void> {

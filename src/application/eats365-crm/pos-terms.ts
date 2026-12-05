@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { MAX_FINAL_PRICE } from '@/domain/eats365/points'
-import type { Eats365Condition, Eats365Offer, StoredPosTerms } from '@/domain/eats365/pos-terms'
+import { NO_POS_TERMS, type Eats365Condition, type Eats365Offer, type PosTerms, type StoredPosTerms } from '@/domain/eats365/pos-terms'
 import { logEats365 } from './log'
 
 // EATS-001 r10 (owner 1a), threat R5 R8: a coupon's stored Eats365 offer_list and
@@ -57,15 +57,49 @@ function parseOrDrop<T>(schema: z.ZodType<T>, value: unknown, couponId: string, 
 }
 
 /**
+ * EATS-003 r2 (review S2, threat R2 size caps): the code the till receives verbatim as discount_code.
+ * Trimmed, 1..64 characters, no control characters. api.yaml gives discount_code no length limit.
+ */
+const discountCode = z.string().trim().min(1).max(64).regex(/^\P{Cc}+$/u, 'control characters are not allowed')
+
+/**
  * Review N2 (r11): the POS terms one coupon is written with. A stored offer list and a POS discount
  * code are refused together, so the till is never handed two discounts; the DB CHECK
  * coupons_pos_offer_list_or_discount_code (migration 105) holds the same rule.
  */
-export const CouponPosTermsWrite = z.object({
-  posDiscountCode: z.string().nullable(),
+export const CouponPosTermsWrite = z.strictObject({
+  posDiscountCode: discountCode.nullable(),
   offers: PosOfferList.nullable(),
   conditions: PosConditionList.nullable(),
-}).refine((t) => t.offers === null || !t.posDiscountCode?.trim(), {
+}).refine((t) => t.offers === null || t.posDiscountCode === null, {
   message: 'a coupon carries a stored offer list or a POS discount code, not both',
   path: ['offers'],
 })
+
+export type PosTermsInput = { ok: true; terms: PosTerms } | { ok: false; message: string }
+
+/**
+ * EATS-003 (threat R2): till terms sent by the dashboard reward and coupon forms. null clears
+ * them. An empty condition list is stored as none; a blank discount code is refused (r2).
+ */
+export function parsePosTermsInput(raw: unknown): PosTermsInput {
+  if (raw === null) return { ok: true, terms: NO_POS_TERMS }
+  const parsed = CouponPosTermsWrite.safeParse(raw)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    return { ok: false, message: `posTerms${issue.path.map((k) => `.${String(k)}`).join('')}: ${issue.message}` }
+  }
+  const { posDiscountCode, offers, conditions } = parsed.data
+  return { ok: true, terms: { posDiscountCode, offers, conditions: conditions?.length ? conditions : null } }
+}
+
+/** A stored row's terms for the dashboard and for minting; a list that fails the schema reads as none. */
+export function readPosTerms(raw: { code: unknown; offers: unknown; conditions: unknown }): PosTerms {
+  const offers = raw.offers == null ? null : PosOfferList.safeParse(raw.offers)
+  const conditions = raw.conditions == null ? null : PosConditionList.safeParse(raw.conditions)
+  return {
+    posDiscountCode: typeof raw.code === 'string' && raw.code.trim() ? raw.code.trim() : null,
+    offers: offers?.success ? offers.data : null,
+    conditions: conditions?.success && conditions.data.length ? conditions.data : null,
+  }
+}

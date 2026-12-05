@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import { createReward, updateReward } from '@/infrastructure/supabase/repositories/reward-repository'
+import { createReward, mapRowToReward, updateReward, updateRewardForRestaurant } from '@/infrastructure/supabase/repositories/reward-repository'
 import { Reward } from '@/domain/entities/reward'
+import { parsePosTermsInput } from '@/application/eats365-crm/pos-terms'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
+import { isValidUUID } from '@/infrastructure/validation/validators'
 
 const DISCOUNT_TYPES = ['percentage', 'fixed_amount'] as const
 
@@ -13,20 +15,6 @@ function handleError(error: unknown, context: string) {
   }
   console.error(`${context}:`, error)
   return NextResponse.json({ error: context }, { status: 500 })
-}
-
-function mapRowToReward(row: Record<string, unknown>): Reward {
-  return {
-    id: row.id as string,
-    restaurantId: row.restaurant_id as string,
-    name: row.name as string,
-    pointsCost: Number(row.points_cost),
-    discountType: row.discount_type as Reward['discountType'],
-    discountValue: Number(row.discount_value),
-    couponExpiryDays: Number(row.coupon_expiry_days),
-    isActive: row.is_active as boolean,
-    sortOrder: Number(row.sort_order),
-  }
 }
 
 export async function GET() {
@@ -65,11 +53,15 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const err = validateRewardBody(body)
     if (err) return NextResponse.json({ error: err }, { status: 400 })
+    // EATS-003 R2: till terms are validated before anything is written.
+    const posTerms = body.posTerms === undefined ? null : parsePosTermsInput(body.posTerms)
+    if (posTerms && !posTerms.ok) return NextResponse.json({ error: posTerms.message }, { status: 400 })
 
     const reward = await createReward({
       restaurantId, name: body.name, pointsCost: body.pointsCost,
       discountType: body.discountType, discountValue: body.discountValue,
       couponExpiryDays: body.couponExpiryDays, sortOrder: body.sortOrder,
+      ...(posTerms ? { posTerms: posTerms.terms } : {}),
     })
     return NextResponse.json(reward, { status: 201 })
   } catch (error) {
@@ -79,19 +71,28 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const body = await request.json()
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
+    // EATS-003 r2 (review minor 3): an id that cannot be a reward is not found, not a 500.
+    if (!isValidUUID(body.id)) return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
 
-    const changes: Partial<Omit<Reward, 'id'>> = {}
+    const changes: Partial<Omit<Reward, 'id' | 'restaurantId'>> = {}
     const fields = ['name', 'pointsCost', 'discountType', 'discountValue', 'couponExpiryDays', 'sortOrder', 'isActive'] as const
     for (const f of fields) {
       if (body[f] !== undefined) (changes as Record<string, unknown>)[f] = body[f]
     }
+    if (body.posTerms !== undefined) {
+      const posTerms = parsePosTermsInput(body.posTerms)
+      if (!posTerms.ok) return NextResponse.json({ error: posTerms.message }, { status: 400 })
+      changes.posTerms = posTerms.terms
+    }
 
-    const reward = await updateReward(body.id, changes)
+    // EATS-003 R1: only a reward of the caller's restaurant is changed.
+    const reward = await updateRewardForRestaurant(body.id, restaurantId, changes)
+    if (!reward) return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
     return NextResponse.json(reward)
   } catch (error) {
     return handleError(error, 'Failed to update reward')

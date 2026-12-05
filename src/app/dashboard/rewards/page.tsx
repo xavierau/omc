@@ -7,6 +7,11 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { PosTermsFields } from '@/components/dashboard/pos-terms-fields'
+import { PosTermsTag } from '@/components/dashboard/pos-terms-tag'
+import { useHasEats365Integration } from '@/hooks/use-has-eats365'
+import { SavedToast, useSavedToast } from '@/components/dashboard/saved-toast'
+import { EMPTY_POS_TERMS_FORM, fromPosTermsForm, toPosTermsForm, type PosTermsError } from '@/domain/eats365/pos-terms-form'
 
 interface FormState {
   name: string; pointsCost: string; discountType: string
@@ -24,6 +29,7 @@ export default function RewardsPage() {
   const { data, isLoading, error, refetch } = useRewards()
   const [formOpen, setFormOpen] = useState(false)
   const [editReward, setEditReward] = useState<RewardItem | null>(null)
+  const saved = useSavedToast()
 
   const handleCreate = () => { setEditReward(null); setFormOpen(true) }
   const handleEdit = (r: RewardItem) => { setEditReward(r); setFormOpen(true) }
@@ -58,7 +64,8 @@ export default function RewardsPage() {
         <Button onClick={handleCreate}>{t('addReward')}</Button>
       </div>
       <RewardsContent rewards={data} isLoading={isLoading} onEdit={handleEdit} onToggle={handleToggle} />
-      <RewardFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={refetch} reward={editReward} />
+      <RewardFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={() => { refetch(); saved.show() }} reward={editReward} />
+      <SavedToast visible={saved.visible} />
     </div>
   )
 }
@@ -85,7 +92,7 @@ function RewardsContent({ rewards, isLoading, onEdit, onToggle }: {
         <tbody className="divide-y divide-border">
           {rewards.map((r) => (
             <tr key={r.id} className="hover:bg-muted/30">
-              <td className={TD}>{r.name}</td>
+              <td className={TD}><div>{r.name}</div><PosTermsTag terms={r.posTerms} testId={`reward-row-${r.id}-pos-terms-tag`} /></td>
               <td className={TD}>{r.pointsCost}</td>
               <td className={TD}>{fmtDiscount(r)}</td>
               <td className={TD}>{r.couponExpiryDays}d</td>
@@ -111,8 +118,12 @@ function RewardFormSheet({ open, onClose, onSaved, reward }: {
   const [form, setForm] = useState<FormState>(initialForm)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const hasEats365 = useHasEats365Integration()
+  const [terms, setTerms] = useState(EMPTY_POS_TERMS_FORM)
+  const [termsError, setTermsError] = useState<PosTermsError | null>(null)
 
   useEffect(() => {
+    setTerms(toPosTermsForm(reward?.posTerms)); setTermsError(null)
     if (reward) {
       setForm({
         name: reward.name, pointsCost: String(reward.pointsCost),
@@ -128,19 +139,22 @@ function RewardFormSheet({ open, onClose, onSaved, reward }: {
   const handleSubmit = async () => {
     if (!form.name.trim()) { setError(t('nameRequired')); return }
     if (!form.pointsCost) { setError(t('pointsCostRequired')); return }
-    setSaving(true); setError(null)
+    const till = hasEats365 ? fromPosTermsForm(terms) : null
+    if (till && !till.ok) { setTermsError(till.error); return }
+    setSaving(true); setError(null); setTermsError(null)
     try {
       const body = {
         ...(isEdit ? { id: reward!.id } : {}),
         name: form.name, pointsCost: Number(form.pointsCost),
         discountType: form.discountType, discountValue: Number(form.discountValue) || 0,
         couponExpiryDays: Number(form.couponExpiryDays) || 30, sortOrder: Number(form.sortOrder) || 0,
+        ...(till?.ok && till.terms ? { posTerms: till.terms } : {}),
       }
       const res = await fetch('/api/dashboard/rewards', {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       })
-      if (!res.ok) throw new Error('Failed to save')
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Failed to save')
       onSaved(); onClose()
     } catch (err) { setError(err instanceof Error ? err.message : 'Unknown error') }
     finally { setSaving(false) }
@@ -161,7 +175,8 @@ function RewardFormSheet({ open, onClose, onSaved, reward }: {
           <Field label={t('formDiscountValue')}><Input type="number" value={form.discountValue} onChange={(e) => u('discountValue', e.target.value)} /></Field>
           <Field label={t('formExpiryDays')}><Input type="number" value={form.couponExpiryDays} onChange={(e) => u('couponExpiryDays', e.target.value)} /></Field>
           <Field label={t('formSortOrder')}><Input type="number" value={form.sortOrder} onChange={(e) => u('sortOrder', e.target.value)} /></Field>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {hasEats365 && <PosTermsFields form={terms} onChange={(f) => { setTerms(f); setTermsError(null) }} error={termsError} owner="reward" />}
+          {error && <p className="text-sm text-destructive" data-testid="reward-form-error">{error}</p>}
           <div className="flex gap-2 mt-6">
             <Button onClick={handleSubmit} disabled={saving}>{saving ? tc('saving') : tc('save')}</Button>
             <Button variant="outline" onClick={onClose}>{tc('cancel')}</Button>

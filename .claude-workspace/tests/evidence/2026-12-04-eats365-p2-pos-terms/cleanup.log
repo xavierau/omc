@@ -1,0 +1,17 @@
+# EATS-003 walk cleanup, 2026-12-04T07:37:53Z. Only rows this run created (restaurants 'EATS-003 walk A/B', their 2 auth users).
+BEGIN
+      ?column?      | count 
+--------------------+-------
+ guard: restaurants |     2
+(1 row)
+DELETE 0
+DELETE 0
+DELETE 4
+DELETE 2
+DELETE 1
+DELETE 2
+DELETE 2
+COMMIT
+after: restaurants=0 members=0 coupons=0 rewards=0 pos_integrations=0 user_tenants=0 events=0 settings_audit=0 auth_users=0
+owner rows (read-only): integration 5db591fd present=1 member cf793669 present=1 its coupons=29
+own app :3197 stopped: 0 listeners; owner app :3130 listening: 1
