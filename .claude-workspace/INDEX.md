@@ -77,6 +77,7 @@ no artifact files were lost._
 - [2026-08-28-tag-001-release-runbook](deploys/2026-08-28-tag-001-release-runbook.md) — #138/#139 to prod: #142 → #143 → main 8b18af7 → release 1493ad7, deploy facts, on-box probe of 065–068, blast radius, no-browser-walk caveat (claude)
 
 ### Reviews
+- [2026-12-04-eats365-p2-pos-terms-r2-rereview](reviews/2026-12-04-eats365-p2-pos-terms-r2-rereview.md) — EATS-003 r2 re-review of PR #264: APPROVED (verifier)
 - [2026-12-04-eats365-p2-pos-terms-review](reviews/2026-12-04-eats365-p2-pos-terms-review.md) — EATS-003 PR #264 review: CONDITIONAL, 0 critical, 2 should-fix, 4 minor (verifier)
 - [2026-12-04-eats365-p2-connect-review](reviews/2026-12-04-eats365-p2-connect-review.md) — EATS-002 PR #262 review: APPROVED, 0 blocking, 0 should-fix, 5 minor (verifier)
 - [2026-12-04-eats365-p1-r4-r10-review](reviews/2026-12-04-eats365-p1-r4-r10-review.md) — EATS-001 r4-r10 re-review: CONDITIONAL, 0 blocking, 3 should-fix, 5 nits (verifier)
