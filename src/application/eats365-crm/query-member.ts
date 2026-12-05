@@ -10,6 +10,9 @@ import { isCouponRedeemable } from '@/domain/entities/coupon'
 import { hasEats365Offer, toEats365Coupon, type Eats365Coupon } from '@/domain/eats365/coupon-offer'
 import { Eats365Code } from '@/domain/eats365/message-codes'
 import { STANDARD_MEMBER_PLAN, type Eats365MemberPlan } from '@/domain/eats365/member-plan'
+import { toStampProgressInformation, type Eats365ExtraInformation } from '@/domain/eats365/stamp-progress'
+import { findStampableCampaignForMember } from '@/infrastructure/supabase/repositories/stamp-campaign-repository'
+import { findMemberStampProgress } from '@/infrastructure/supabase/repositories/eats365-pos-stamp-repository'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import type { MemberQueryRequest } from './contract'
 import { isOurId } from './ids'
@@ -27,6 +30,8 @@ export interface Eats365Member {
   accumulated_points: number
   coupon_list: Eats365Coupon[]
   member_plan: Eats365MemberPlan
+  /** EATS-004: stamp progress (R5); absent when the member has no stampable campaign. */
+  extra_information?: Eats365ExtraInformation[]
 }
 
 export type MemberQueryResponse =
@@ -40,8 +45,19 @@ export async function queryEats365Member(
   const lookup = toLookup(req)
   const member = lookup ? await findActivePosMember(integration.restaurantId, lookup) : null
   if (!member) return { message_code: Eats365Code.MEMBER_NOT_FOUND, message: 'Member is not found' }
-  const coupon_list = await redeemableCoupons(integration.restaurantId, member.id)
-  return { member: toEats365Member(member, coupon_list), metadata: {}, message_code: Eats365Code.OK }
+  const [coupon_list, extra_information] = await Promise.all([
+    redeemableCoupons(integration.restaurantId, member.id),
+    stampProgress(integration.restaurantId, member.id),
+  ])
+  const found = toEats365Member(member, coupon_list)
+  return { member: extra_information ? { ...found, extra_information } : found, metadata: {}, message_code: Eats365Code.OK }
+}
+
+/** EATS-004 AC-6: progress on the campaign a stamp would land on (the staff scan's resolver). */
+async function stampProgress(restaurantId: string, memberId: string): Promise<Eats365ExtraInformation[] | null> {
+  const campaign = await findStampableCampaignForMember(restaurantId, memberId)
+  const progress = campaign ? await findMemberStampProgress(restaurantId, memberId, campaign.id) : null
+  return progress ? [toStampProgressInformation(progress)] : null
 }
 
 function toLookup(req: MemberQueryRequest): PosMemberLookup | null {

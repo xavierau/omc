@@ -12,6 +12,7 @@ import { reversalKey, saleKey } from '@/domain/eats365/transaction-keys'
 import type { TransactionCloseRequest, TransactionRefundRequest, TransactionVoidRequest } from './contract'
 import { isOurId } from './ids'
 import { afterCommit } from './after-commit'
+import { stampPosBill, unstampPosBill } from './pos-stamps'
 
 // EATS-001 spec AC-8..AC-10, threat R4 R8 R9 R11: points from the bill. Each
 // answer is message_code 0 (the contract has no other); duplicates change
@@ -23,6 +24,8 @@ import { afterCommit } from './after-commit'
 // and a reversal targets `sale:<target>`, so no reference can collide across
 // kinds (review H2, S1; the RPCs refuse an unprefixed key or target). A refund's
 // final_price may be negative: the RPC uses its absolute value (review H3).
+// EATS-004: a close with a member and final_price > 0 also earns a stamp, a void takes it back;
+// refunds never touch stamps (pos-stamps.ts).
 
 export type TransactionResponse = { message_code: 0 }
 const OK: TransactionResponse = { message_code: 0 }
@@ -41,12 +44,16 @@ export async function closeEats365Transaction(
     memberId: member?.id ?? null, referenceId: saleKey(reference_id), amount: final_price,
     pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
-  if (out.outcome !== 'closed' || !member) return OK
+  if (!member) return OK
   const at = { route: 'transaction/close', sid: integration.id }
-  await afterCommit(at, 'last visit', () => updateMemberLastVisit(member.id))
-  for (const event of closeEvents(integration.restaurantId, member.id, final_price, out)) {
-    await afterCommit(at, `${event.type} event`, () => emitEvent(event))
+  if (out.outcome === 'closed') {
+    await afterCommit(at, 'last visit', () => updateMemberLastVisit(member.id))
+    for (const event of closeEvents(integration.restaurantId, member.id, final_price, out)) {
+      await afterCommit(at, `${event.type} event`, () => emitEvent(event))
+    }
   }
+  // EATS-004: also on a duplicate, so a retry completes a stamp step that failed (R2, R6).
+  if (final_price > 0) await afterCommit(at, 'stamp', () => stampPosBill(integration, member.id, reference_id))
   return OK
 }
 
@@ -84,6 +91,8 @@ export async function voidEats365Transaction(
     amount: null, pointsPerDollar: POINTS_PER_DOLLAR, payload: req,
   })
   await logReversal(integration, out, 'void')
+  // EATS-004: on a duplicate too, so a retried void completes a missed unstamp (R3).
+  await afterCommit({ route: 'transaction/void', sid: integration.id }, 'unstamp', () => unstampPosBill(integration, req.reference_id))
   return OK
 }
 

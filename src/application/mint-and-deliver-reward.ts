@@ -47,12 +47,15 @@ export interface MintAndDeliverRewardParams {
 export async function mintAndDeliverReward(
   params: MintAndDeliverRewardParams
 ): Promise<string> {
-  const code = await mintCoupon(params)
+  const code = await mintRewardCoupon(params)
   await deliver(params, code)
   return code
 }
 
-async function mintCoupon(params: MintAndDeliverRewardParams): Promise<string> {
+export type MintRewardCouponParams = Pick<MintAndDeliverRewardParams, 'reward' | 'restaurantId' | 'memberId'>
+
+/** The mint half alone: the same coupon, no message (EATS-004: a POS completion sends nothing, R7). */
+export async function mintRewardCoupon(params: MintRewardCouponParams): Promise<string> {
   const { reward } = params
   const expiresAt = new Date(
     Date.now() + reward.couponExpiryDays * 86_400_000
@@ -70,7 +73,7 @@ async function mintCoupon(params: MintAndDeliverRewardParams): Promise<string> {
 }
 
 function buildCouponParams(
-  params: MintAndDeliverRewardParams,
+  params: MintRewardCouponParams,
   code: string,
   expiresAt: string
 ) {
