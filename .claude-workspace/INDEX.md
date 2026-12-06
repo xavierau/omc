@@ -77,8 +77,9 @@ no artifact files were lost._
 - [2026-08-28-tag-001-release-runbook](deploys/2026-08-28-tag-001-release-runbook.md) — #138/#139 to prod: #142 → #143 → main 8b18af7 → release 1493ad7, deploy facts, on-box probe of 065–068, blast radius, no-browser-walk caveat (claude)
 
 ### Reviews
+- [2026-12-06-eats365-pos-stamps-review](reviews/2026-12-06-eats365-pos-stamps-review.md) — EATS-004 PR #266 review: CONDITIONAL, 0 critical, 2 should-fix, 6 minor (verifier)
 - [2026-12-04-eats365-p2-pos-terms-r2-rereview](reviews/2026-12-04-eats365-p2-pos-terms-r2-rereview.md) — EATS-003 r2 re-review of PR #264: APPROVED (verifier)
-- [2026-12-04-eats365-p2-pos-terms-review](reviews/2026-12-04-eats365-p2-pos-terms-review.md) — EATS-003 PR #264 review: CONDITIONAL, 0 critical, 2 should-fix, 4 minor (verifier)
+- ~~[2026-12-04-eats365-p2-pos-terms-review](reviews/2026-12-04-eats365-p2-pos-terms-review.md)~~ → superseded by 2026-12-04-eats365-p2-pos-terms-r2-rereview
 - [2026-12-04-eats365-p2-connect-review](reviews/2026-12-04-eats365-p2-connect-review.md) — EATS-002 PR #262 review: APPROVED, 0 blocking, 0 should-fix, 5 minor (verifier)
 - [2026-12-04-eats365-p1-r4-r10-review](reviews/2026-12-04-eats365-p1-r4-r10-review.md) — EATS-001 r4-r10 re-review: CONDITIONAL, 0 blocking, 3 should-fix, 5 nits (verifier)
 - [2026-12-02-book-022-code-review](reviews/2026-12-02-book-022-code-review.md) — BOOK-022 /code-review: 8 findings, 7 fixed, month click escalated (dev)
@@ -133,6 +134,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-06-eats365-pos-stamps-r2](tests/evidence/2026-12-06-eats365-pos-stamps-r2/) — EATS-004 r2: red/green DB, close latency, gate, push (dev)
 - [evidence/2026-12-05-eats365-pos-stamps](tests/evidence/2026-12-05-eats365-pos-stamps/) — EATS-004 evidence: DB red/green, curl walk, gate (dev)
 - [evidence/2026-12-04-eats365-p2-pos-terms-r2](tests/evidence/2026-12-04-eats365-p2-pos-terms-r2/) — EATS-003 r2: red/green, expiry walk, toast shots zh-HK/en, gate (dev)
 - [evidence/2026-12-04-eats365-p2-pos-terms](tests/evidence/2026-12-04-eats365-p2-pos-terms/) — EATS-003 evidence: red/green, gate, live walk, zh-HK/en shots, cleanup (dev)
@@ -160,6 +162,7 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-06-eats365-pos-stamps-r2-dev-handoff](artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff.md) — EATS-004 r2 dev handoff: S1, S2, M1, M3-M6 fixed (dev)
 - [2026-12-05-eats365-pos-stamps-dev-handoff](artifacts/2026-12-05-eats365-pos-stamps-dev-handoff.md) — EATS-004 dev handoff: POS stamps (dev)
 - [2026-12-05-eats365-pos-stamps-impl](artifacts/2026-12-05-eats365-pos-stamps-impl.md) — EATS-004 impl note: mig 107, stamp/unstamp (dev)
 - [2026-12-04-eats365-p2-pos-terms-r2-dev-handoff](artifacts/2026-12-04-eats365-p2-pos-terms-r2-dev-handoff.md) — EATS-003 r2 handoff: review S1, S2, minors 1/3/4 fixed (dev)

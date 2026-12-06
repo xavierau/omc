@@ -1,0 +1,217 @@
+# NOT part of this round: src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts (050 apply_stamp/reverse_stamp, last changed 5e3f4485) needs a seeded schema with its fixed ids (header: 'authored-but-unrunnable'); it fails with FK 23503 on this local DB. 107 does not change apply_stamp/reverse_stamp. The 5 eats365 files in this same run passed (85 tests); clean run in green-db.log.
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts (11 tests | 8 failed | 2 todo) 485ms
+     × double-call same member/campaign/day → ONE stamp, second already_stamped_today 137ms
+     × concurrent double-POST race → exactly one stamp (FOR UPDATE + ON CONFLICT) 29ms
+     × reaching stamps_required sets completed=true and card status completed 26ms
+     × decrements, then at_zero no-op with no extra reversal event 19ms
+     × writes a stamp_reversal event carrying actor_user_id 20ms
+     × INSERTs of each consent_* + onboarding type still succeed post-050 10ms
+     × accepts the two new stamp types 15ms
+     × rejects a second active campaign for the same restaurant 9ms
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: void key must be void:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_is_array"
+DETAIL:  Failing row contains (137d2c30-5fde-480b-acb2-faae111408e8, fe1ea9a2-f5a4-4299-b628-61fbbaab707e, promo, E137D2, active, 15a04e2b-0389-4bc3-91e1-70dfa59459d2, 2026-12-07 03:35:56.24711+00, null, 2026-12-06 03:35:56.24711+00, null, null, null, 0, t, null, null, null, t, f, null, {"offer_type": 1}, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_condition_list_is_array"
+DETAIL:  Failing row contains (5888e473-de97-4f0a-892b-6eaa24b42e52, fe1ea9a2-f5a4-4299-b628-61fbbaab707e, promo, E5888E, active, 15a04e2b-0389-4bc3-91e1-70dfa59459d2, 2026-12-07 03:35:56.39475+00, null, 2026-12-06 03:35:56.39475+00, null, null, null, 0, t, null, null, null, t, f, null, [{"offer_type": 1, "discount_percentage": 10}], "x").
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (70dd72da-1953-4702-a07a-5a80a003fcda, bf7eb168-afd2-40ff-b1fa-ed5f29193d81, promo, EN2e9aa, active, 3442615d-ae13-4fe5-827d-610372273ab6, null, null, 2026-12-06 03:35:57.093672+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (7cb64b71-8a7c-4ef1-a4f3-8688c3669be4, bf7eb168-afd2-40ff-b1fa-ed5f29193d81, promo, E7CB64, active, 3442615d-ae13-4fe5-827d-610372273ab6, 2026-12-07 03:35:57.186174+00, null, 2026-12-06 03:35:57.186174+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null).
+ERROR:  eats365_pos_stamp: campaign not found or cross-tenant
+CONTEXT:  PL/pgSQL function eats365_pos_stamp(uuid,uuid,uuid,text,uuid) line 35 at RAISE
+ERROR:  raised: eats365_pos_stamp: stamp event tag matched 0 rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+ERROR:  raised: eats365_pos_unstamp: reversal event tag matched 0 rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > apply_stamp — idempotency + 1/day cap (one mechanism) > double-call same member/campaign/day → ONE stamp, second already_stamped_today
+AssertionError: expected undefined to be 'stamped' // Object.is equality
+
+- Expected:
+"stamped"
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:70:42
+     68|   it('double-call same member/campaign/day → ONE stamp, second already…
+     69|     const first = await applyStamp(MEMBER_A)
+     70|     expect(first.data?.[0]?.out_outcome).toBe('stamped')
+       |                                          ^
+     71|     expect(first.data?.[0]?.out_stamps_count).toBe(1)
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > apply_stamp — idempotency + 1/day cap (one mechanism) > concurrent double-POST race → exactly one stamp (FOR UPDATE + ON CONFLICT)
+AssertionError: expected [ undefined, undefined ] to deeply equal [ 'already_stamped_today', 'stamped' ]
+
+- Expected
++ Received
+
+  [
+-   "already_stamped_today",
+-   "stamped",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:88:22
+     86|     const [a, b] = await Promise.all([applyStamp(MEMBER_A), applyStamp…
+     87|     const outcomes = [a.data?.[0]?.out_outcome, b.data?.[0]?.out_outco…
+     88|     expect(outcomes).toEqual(['already_stamped_today', 'stamped'])
+       |                      ^
+     89|   })
+     90| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > apply_stamp — completion at snapshotted required > reaching stamps_required sets completed=true and card status completed
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:111:41
+    109|     const r2 = await applyStamp(MEMBER_A, 3)
+    110|     const r3 = await applyStamp(MEMBER_A, 3)
+    111|     expect(r1.data?.[0]?.out_completed).toBe(false)
+       |                                         ^
+    112|     expect(r2.data?.[0]?.out_completed).toBe(false)
+    113|     expect(r3.data?.[0]?.out_completed).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > reverse_stamp — floored at 0, actor captured > decrements, then at_zero no-op with no extra reversal event
+AssertionError: expected undefined to be 'reversed' // Object.is equality
+
+- Expected:
+"reversed"
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:129:40
+    127|     await applyStamp(MEMBER_A)
+    128|     const rev = await reverseStamp(MEMBER_A)
+    129|     expect(rev.data?.[0]?.out_outcome).toBe('reversed')
+       |                                        ^
+    130|     expect(rev.data?.[0]?.out_stamps_count).toBe(0)
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > reverse_stamp — floored at 0, actor captured > writes a stamp_reversal event carrying actor_user_id
+AssertionError: expected undefined to be '99999999-0000-0000-0000-000000000009' // Object.is equality
+
+- Expected:
+"99999999-0000-0000-0000-000000000009"
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:152:38
+    150|       .eq('member_id', MEMBER_A)
+    151|       .limit(1)
+    152|     expect(data?.[0]?.actor_user_id).toBe(ACTOR)
+       |                                      ^
+    153|   })
+    154| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > migration 050 — events CHECK keeps the 17-type baseline (PDPO-trail regression) > INSERTs of each consent_* + onboarding type still succeed post-050
+AssertionError: type consent_imported must still be accepted: expected { code: '23503', …(3) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "23503",
+  "details": "Key (restaurant_id)=(aaaaaaaa-0000-0000-0000-000000000001) is not present in table \"restaurants\".",
+  "hint": null,
+  "message": "insert or update on table \"events\" violates foreign key constraint \"events_restaurant_id_fkey\"",
+}
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:169:60
+    167|         .from('events')
+    168|         .insert({ restaurant_id: REST_A, member_id: null, type })
+    169|       expect(error, `type ${type} must still be accepted`).toBeNull()
+       |                                                            ^
+    170|     }
+    171|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > migration 050 — events CHECK keeps the 17-type baseline (PDPO-trail regression) > accepts the two new stamp types
+AssertionError: expected { code: '23503', …(3) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "23503",
+  "details": "Key (restaurant_id)=(aaaaaaaa-0000-0000-0000-000000000001) is not present in table \"restaurants\".",
+  "hint": null,
+  "message": "insert or update on table \"events\" violates foreign key constraint \"events_restaurant_id_fkey\"",
+}
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:178:21
+    176|         .from('events')
+    177|         .insert({ restaurant_id: REST_A, member_id: null, type })
+    178|       expect(error).toBeNull()
+       |                     ^
+    179|     }
+    180|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts > stamp_campaigns — one active per restaurant (DB unique index) > rejects a second active campaign for the same restaurant
+AssertionError: expected '23503' to be '23505' // Object.is equality
+
+Expected: "23505"
+Received: "23503"
+
+ ❯ src/infrastructure/supabase/__tests__/stamp-rpc.db.test.ts:192:25
+    190|       status: 'active',
+    191|     })
+    192|     expect(error?.code).toBe('23505') // unique_violation
+       |                         ^
+    193|   })
+    194| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  8 failed | 85 passed | 2 todo (95)
+   Start at  11:35:07
+   Duration  80.28s (transform 2.53s, setup 0ms, import 5.55s, tests 145.93s, environment 0ms)
+

@@ -4,9 +4,9 @@ type: review
 author: verifier
 mode: re-review
 created: 2026-12-04
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
+superseded_by: reviews/2026-12-04-eats365-p2-pos-terms-r2-rereview
 related: [specs/2026-12-04-eats365-pos-terms-forms, threats/2026-12-04-eats365-pos-terms-forms, plans/2026-12-04-eats365-pos-terms-forms, artifacts/2026-12-04-eats365-p2-pos-terms-impl, artifacts/2026-12-04-eats365-p2-pos-terms-dev-handoff, kanban:EATS-003]
 ---
 

@@ -1,0 +1,161 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > S2 (R6): the campaign read fails on the first close -> undecided, the retry stamps exactly once
+[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a ref=s2-f3f3d40a-d749-433b-a060-e1ea32091f8c stamp=no_campaign
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > S2 (R6): the campaign read fails on the first close -> undecided, the retry stamps exactly once
+[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a status=200 code=0
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > M5: a replayed stamp decision is logged as a replay, the first one is not
+[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a ref=m5-abaf4546-b8bd-4747-91d9-6c722dca46f1 stamp=stamped
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > M5: a replayed stamp decision is logged as a replay, the first one is not
+[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a status=200 code=0
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > M5: a replayed stamp decision is logged as a replay, the first one is not
+[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a ref=m5-abaf4546-b8bd-4747-91d9-6c722dca46f1 stamp=stamped
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > M5: a replayed stamp decision is logged as a replay, the first one is not
+[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a status=200 code=0
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts (9 tests | 2 failed) 5495ms
+     × S2 (R6): the campaign read fails on the first close -> undecided, the retry stamps exactly once 466ms
+     × M5: a replayed stamp decision is logged as a replay, the first one is not 226ms
+ERROR:  eats365_pos_stamp: campaign not found or cross-tenant
+CONTEXT:  PL/pgSQL function eats365_pos_stamp(uuid,uuid,uuid,text,uuid) line 34 at RAISE
+NOTICE:  no error
+NOTICE:  no error
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts (23 tests | 5 failed) 78092ms
+     × S1 cap 1: a voided bill frees its own slot, so the re-rung bill the same day is stamped 1459ms
+     × M6: void when the stamp event or the card is gone -> not_stamped, nothing changes 1236ms
+     × M1: the stamp event tag matching 0 rows raises, and the sale stays undecided for the retry 830ms
+     × M1: the reversal event tag matching 0 rows raises, and the stamp stays 1095ms
+     × M3: pos_transactions.stamp_event_id has a partial index 113ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap > S1 cap 1: a voided bill frees its own slot, so the re-rung bill the same day is stamped
+AssertionError: expected 'already_stamped_today' to be 'stamped' // Object.is equality
+
+Expected: "stamped"
+Received: "already_stamped_today"
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:144:34
+    142|     expect(voidBill(t, 'a').outcome).toBe('reversed')
+    143|     expect(cardCount(t)).toBe(0)
+    144|     expect(bill(t, 'b').outcome).toBe('stamped')
+       |                                  ^
+    145|     expect(cardCount(t)).toBe(1)
+    146|     expect(voidBill(t, 'b').outcome).toBe('reversed')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-3 (R3): void reverses only that sale's stamp, once > M6: void when the stamp event or the card is gone -> not_stamped, nothing changes
+AssertionError: expected 'card_completed' to be 'not_stamped' // Object.is equality
+
+Expected: "not_stamped"
+Received: "card_completed"
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:274:47
+    272|     bill(t, 'gone-event')
+    273|     psql(`DELETE FROM events WHERE member_id = '${t.mid}' AND type = '…
+    274|     expect(voidBill(t, 'gone-event').outcome).toBe('not_stamped')
+       |                                               ^
+    275|     const u = tenant(5, 2)
+    276|     bill(u, 'gone-card')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-4 (R1, R4): POS actor, tenant re-check, service_role only > M1: the stamp event tag matching 0 rows raises, and the sale stays undecided for the retry
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:318:112
+    316|     close(t, 'm1', 120)
+    317|     expect(() => withSkippedEventUpdate(t, 'stamp',
+    318|       `PERFORM public.eats365_pos_stamp('${t.iid}', '${t.rid}', '${t.m…
+       |                                                                                                                ^
+    319|     expect(outcomeOf(t, 'm1')).toBe('NULL')
+    320|     expect(cardCount(t)).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-4 (R1, R4): POS actor, tenant re-check, service_role only > M1: the reversal event tag matching 0 rows raises, and the stamp stays
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:329:91
+    327|     voidSale(t, 'm1v')
+    328|     expect(() => withSkippedEventUpdate(t, 'stamp_reversal',
+    329|       `PERFORM public.eats365_pos_unstamp('${t.iid}', '${t.rid}', '${s…
+       |                                                                                           ^
+    330|     expect(outcomeOf(t, 'm1v')).toBe('stamped')
+    331|     expect(cardCount(t)).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-4 (R1, R4): POS actor, tenant re-check, service_role only > M3: pos_transactions.stamp_event_id has a partial index
+AssertionError: expected '0' to be '1' // Object.is equality
+
+Expected: "1"
+Received: "0"
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:337:110
+    335|   it('M3: pos_transactions.stamp_event_id has a partial index', () => {
+    336|     expect(psql(`SELECT count(*) FROM pg_indexes WHERE schemaname = 'p…
+    337|                   AND indexdef LIKE '%(stamp_event_id)%' AND indexdef …
+       |                                                                                                              ^
+    338|   })
+    339|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > S2 (R6): the campaign read fails on the first close -> undecided, the retry stamps exactly once
+AssertionError: expected 'no_campaign' to be 'NULL' // Object.is equality
+
+Expected: "NULL"
+Received: "no_campaign"
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts:169:128
+    167|     expect(points(mid)).toBe(12)
+    168|     expect(inProgress(mid)).toBe('-')
+    169|     expect(psql(`SELECT COALESCE(stamp_outcome, 'NULL') FROM pos_trans…
+       |                                                                                                                                ^
+    170|     expect(await close(stamps, mid, ref)).toEqual({ message_code: 0 })
+    171|     expect(await close(stamps, mid, ref)).toEqual({ message_code: 0 })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > M5: a replayed stamp decision is logged as a replay, the first one is not
+AssertionError: expected '[eats365] transaction/close sid=0874d…' to contain 'stamp=stamped replay=false'
+
+Expected: "stamp=stamped replay=false"
+Received: "[eats365] transaction/close sid=0874d865-29ba-4ead-b6f1-01af3cc0d78a ref=m5-abaf4546-b8bd-4747-91d9-6c722dca46f1 stamp=stamped"
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts:185:24
+    183|       const lines = info.mock.calls.map(([l]) => String(l)).filter((l)…
+    184|       expect(lines).toHaveLength(2)
+    185|       expect(lines[0]).toContain('stamp=stamped replay=false')
+       |                        ^
+    186|       expect(lines[1]).toContain('stamp=stamped replay=true')
+    187|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 25 passed (32)
+   Start at  11:23:53
+   Duration  79.03s (transform 1.53s, setup 0ms, import 2.81s, tests 83.59s, environment 0ms)
+
