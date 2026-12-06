@@ -1,0 +1,11 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  eats365_pos_stamp: campaign not found or cross-tenant
+CONTEXT:  PL/pgSQL function eats365_pos_stamp(uuid,uuid,uuid,text,uuid) line 34 at RAISE
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  11:26:06
+   Duration  21.72s (transform 1.09s, setup 0ms, import 2.03s, tests 25.11s, environment 0ms)
+

@@ -1,0 +1,56 @@
+# EATS-004 AC-6 live walk, 2026-12-05T03:30:37Z: own next dev :3197 (APFS clone of the slice's working copy, no .env files, local Supabase 127.0.0.1:55621/55622, send keys dummied), curl.
+# Earlier runs at 03:29Z (bodies broken by shell brace expansion: 400, nothing written) and 03:30Z (cap 2: w-3 capped because w-1's voided stamp keeps its day slot) were cleaned up: 0 rows left each.
+seed: restaurant f3ff6f00-d44d-46fc-87d7-18c5af083242, integration f16083bb-f75c-471d-a740-d65398840022, member d5d872ed-046e-46e7-88d1-0e59478c4095 (fake phone), campaign 'Walk coffee card' 2 stamps, cap 3/day (a voided stamp keeps its day slot, as a staff correction does)
+
+== 1. before any bill
+POST member/query ->
+{"message_code":0,"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"0/2 — Walk coffee card"}],"point_balance":0,"coupons":[]}
+
+== 2. close w-1 ($120)
+POST transaction/close ref=w-1 final_price=120 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:1/2
+POST member/query ->
+{"message_code":0,"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"1/2 — Walk coffee card"}],"point_balance":12,"coupons":[]}
+
+== 3. retry close w-1 twice (POS retry)
+POST transaction/close ref=w-1 final_price=120 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:1/2
+POST transaction/close ref=w-1 final_price=120 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:1/2
+
+== 4. void w-1
+POST transaction/void ref=w-1 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:0/2
+POST member/query ->
+{"message_code":0,"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"0/2 — Walk coffee card"}],"point_balance":0,"coupons":[]}
+
+== 5. void w-1 again
+POST transaction/void ref=w-1 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:0/2
+
+== 6. close w-2, close w-3 (completes the card)
+POST transaction/close ref=w-2 final_price=80 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:1/2
+POST transaction/close ref=w-3 final_price=95 -> {"message_code":0} [HTTP 200]
+  cards: completed:2/2, in_progress:0/2
+POST member/query ->
+{"message_code":0,"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"0/2 — Walk coffee card"}],"point_balance":17,"coupons":[{"name":"$30 off","offer_list":[{"offer_type":2,"discount_amount":30}]}]}
+
+== 7. void w-3 after completion (card kept)
+POST transaction/void ref=w-3 -> {"message_code":0} [HTTP 200]
+  cards: completed:2/2, in_progress:0/2
+
+== events for the member (type | actor null | source | data.source | data.pos_integration_id = this Sid | data.sale_key)
+stamp | true | eats365 | eats365 | true | sale:w-1
+stamp_reversal | true | eats365 | eats365 | true | sale:w-1
+stamp | true | eats365 | eats365 | true | sale:w-2
+stamp | true | eats365 | eats365 | true | sale:w-3
+reward_redeem | true | stamp_campaign | stamp_campaign | - | -
+== sale rows: key | points | stamp_outcome
+sale:w-1 | 12 | reversed
+void:w-1 | -12 | -
+sale:w-2 | 8 | stamped
+sale:w-3 | 9 | stamped
+void:w-3 | -9 | -
+== reward coupons: 1 (reward Free coffee)
+cleanup: restaurant f3ff6f00-d44d-46fc-87d7-18c5af083242 left rows: 0

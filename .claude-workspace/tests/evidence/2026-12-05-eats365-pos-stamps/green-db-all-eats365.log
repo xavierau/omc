@@ -1,0 +1,37 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  eats365_pos_stamp: campaign not found or cross-tenant
+CONTEXT:  PL/pgSQL function eats365_pos_stamp(uuid,uuid,uuid,text,uuid) line 34 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: void key must be void:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_is_array"
+DETAIL:  Failing row contains (61ce3bd1-5696-436f-9c1d-83da7bde3e22, 1bb82b5b-565d-47a3-abf6-996fccaeaf9a, promo, E61CE3, active, ea7f0d14-a2d1-4873-a9b4-2cdf8b076ee5, 2026-12-06 03:32:12.392034+00, null, 2026-12-05 03:32:12.392034+00, null, null, null, 0, t, null, null, null, t, f, null, {"offer_type": 1}, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_condition_list_is_array"
+DETAIL:  Failing row contains (d14f4d6b-0d59-4b5d-be2a-d21a12da257c, 1bb82b5b-565d-47a3-abf6-996fccaeaf9a, promo, ED14F4, active, ea7f0d14-a2d1-4873-a9b4-2cdf8b076ee5, 2026-12-06 03:32:12.488117+00, null, 2026-12-05 03:32:12.488117+00, null, null, null, 0, t, null, null, null, t, f, null, [{"offer_type": 1, "discount_percentage": 10}], "x").
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (59e05e48-fb11-4cc5-a746-1c8dacff514d, 12c83f18-6dfa-429a-a8bc-e98a46d1d245, promo, EN2d8bd, active, 161edb71-ccfe-40a2-9714-12c52c4de5c9, null, null, 2026-12-05 03:32:13.007827+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (d6809853-cd3e-4aee-bf45-37b8a985d84b, 12c83f18-6dfa-429a-a8bc-e98a46d1d245, promo, ED6809, active, 161edb71-ccfe-40a2-9714-12c52c4de5c9, 2026-12-06 03:32:13.115238+00, null, 2026-12-05 03:32:13.115238+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null).
+
+ Test Files  12 passed (12)
+      Tests  195 passed (195)
+   Start at  11:31:28
+   Duration  51.02s (transform 3.28s, setup 0ms, import 8.06s, tests 96.76s, environment 1ms)
+

@@ -1,0 +1,3 @@
+step0: commit 5952d6ed on feature/eats365-p2-pos-terms-forms; ls-remote 5952d6ed650d264486582971dff03d876b5b7a7a == HEAD
+slice: code commit 3abcf409 pushed to origin/feature/eats365-p2-pos-stamps; ls-remote 3abcf4099b8dc3458e080736d7fd10657c78c698 == HEAD
+PR: https://github.com/xavierau/omc/pull/266 (base feature/eats365-p2-pos-terms-forms, stacked; not merged)

@@ -133,6 +133,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-05-eats365-pos-stamps](tests/evidence/2026-12-05-eats365-pos-stamps/) — EATS-004 evidence: DB red/green, curl walk, gate (dev)
 - [evidence/2026-12-04-eats365-p2-pos-terms-r2](tests/evidence/2026-12-04-eats365-p2-pos-terms-r2/) — EATS-003 r2: red/green, expiry walk, toast shots zh-HK/en, gate (dev)
 - [evidence/2026-12-04-eats365-p2-pos-terms](tests/evidence/2026-12-04-eats365-p2-pos-terms/) — EATS-003 evidence: red/green, gate, live walk, zh-HK/en shots, cleanup (dev)
 - [evidence/2026-12-04-eats365-p2-connect-r2](tests/evidence/2026-12-04-eats365-p2-connect-r2/) — EATS-002 r2: red/green, real-DB race, tsc (dev)
@@ -159,6 +160,8 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-05-eats365-pos-stamps-dev-handoff](artifacts/2026-12-05-eats365-pos-stamps-dev-handoff.md) — EATS-004 dev handoff: POS stamps (dev)
+- [2026-12-05-eats365-pos-stamps-impl](artifacts/2026-12-05-eats365-pos-stamps-impl.md) — EATS-004 impl note: mig 107, stamp/unstamp (dev)
 - [2026-12-04-eats365-p2-pos-terms-r2-dev-handoff](artifacts/2026-12-04-eats365-p2-pos-terms-r2-dev-handoff.md) — EATS-003 r2 handoff: review S1, S2, minors 1/3/4 fixed (dev)
 - [2026-12-04-eats365-p2-pos-terms-dev-handoff](artifacts/2026-12-04-eats365-p2-pos-terms-dev-handoff.md) — EATS-003 dev handoff: till terms on reward/coupon forms (dev)
 - [2026-12-04-eats365-p2-pos-terms-impl](artifacts/2026-12-04-eats365-p2-pos-terms-impl.md) — EATS-003 implementation note: migration 106, forms, mint copy (dev)
