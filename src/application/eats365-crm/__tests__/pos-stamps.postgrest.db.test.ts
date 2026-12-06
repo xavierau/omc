@@ -32,6 +32,32 @@ vi.mock('@/infrastructure/supabase/repositories/eats365-pos-stamp-repository', a
   return { ...real, stampPosSale: vi.fn(real.stampPosSale) }
 })
 
+// Review S2: a switch that makes the next stamp_campaigns read answer a PostgREST error, as a
+// transient network / pool failure would. Every other table and RPC goes to the real client.
+const campaignReadFault = vi.hoisted(() => ({ armed: false }))
+vi.mock('@/infrastructure/supabase/client', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/infrastructure/supabase/client')>()
+  const failing = (): unknown => new Proxy(() => undefined, {
+    get: (_t, prop) => (prop === 'then'
+      ? (ok: (v: unknown) => unknown) => ok({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } })
+      : () => failing()),
+  })
+  return {
+    ...real,
+    createServerSupabaseClient: () => {
+      const client = real.createServerSupabaseClient()
+      return new Proxy(client, {
+        get: (target, prop, receiver) => (prop === 'from'
+          ? (table: string) => {
+              if (table === 'stamp_campaigns' && campaignReadFault.armed) { campaignReadFault.armed = false; return failing() }
+              return target.from(table)
+            }
+          : Reflect.get(target, prop, receiver)),
+      })
+    },
+  }
+})
+
 import * as messaging from '@/infrastructure/whatsapp/messaging'
 import { stampPosSale } from '@/infrastructure/supabase/repositories/eats365-pos-stamp-repository'
 import { POST as closeRoute } from '@/app/api/integrations/eats365/transaction/close/route'
@@ -131,6 +157,36 @@ d('EATS-004: stamps from POS bills through the real routes', { timeout: 60_000 }
     expect(await close(stamps, mid, ref)).toEqual({ message_code: 0 })
     expect(inProgress(mid)).toBe('1')
     expect(points(mid)).toBe(12)
+  })
+
+  it('S2 (R6): the campaign read fails on the first close -> undecided, the retry stamps exactly once', async () => {
+    const mid = member(stamps), ref = `s2-${mid}`
+    campaignReadFault.armed = true
+    expect(await close(stamps, mid, ref)).toEqual({ message_code: 0 })
+    expect(campaignReadFault.armed).toBe(false)
+    expect(points(mid)).toBe(12)
+    expect(inProgress(mid)).toBe('-')
+    expect(psql(`SELECT COALESCE(stamp_outcome, 'NULL') FROM pos_transactions WHERE external_transaction_id = 'sale:${ref}'`)).toBe('NULL')
+    expect(await close(stamps, mid, ref)).toEqual({ message_code: 0 })
+    expect(await close(stamps, mid, ref)).toEqual({ message_code: 0 })
+    expect(inProgress(mid)).toBe('1')
+    expect(psql(`SELECT stamp_outcome FROM pos_transactions WHERE external_transaction_id = 'sale:${ref}'`)).toBe('stamped')
+    expect(points(mid)).toBe(12)
+  })
+
+  it('M5: a replayed stamp decision is logged as a replay, the first one is not', async () => {
+    const mid = member(stamps), ref = `m5-${mid}`
+    const info = vi.spyOn(console, 'info')
+    try {
+      await close(stamps, mid, ref)
+      await close(stamps, mid, ref)
+      const lines = info.mock.calls.map(([l]) => String(l)).filter((l) => l.includes('stamp=') && l.includes(`ref=${ref}`))
+      expect(lines).toHaveLength(2)
+      expect(lines[0]).toContain('stamp=stamped replay=false')
+      expect(lines[1]).toContain('stamp=stamped replay=true')
+    } finally {
+      info.mockRestore()
+    }
   })
 
   it('AC-3: void takes the bill\'s stamp back once', async () => {

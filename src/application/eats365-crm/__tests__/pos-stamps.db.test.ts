@@ -77,8 +77,22 @@ const cardCount = (t: Tenant) => Number(psql(`SELECT COALESCE(SUM(stamps_count),
 const cards = (t: Tenant) => psql(`SELECT string_agg(status || ':' || stamps_count, ',' ORDER BY created_at) FROM member_stamp_cards WHERE member_id = '${t.mid}'`)
 const count = (t: Tenant, type: string) => Number(psql(`SELECT count(*) FROM events WHERE member_id = '${t.mid}' AND type = '${type}'`))
 const points = (t: Tenant) => Number(psql(`SELECT points_balance FROM members WHERE id = '${t.mid}'`))
-const staffScan = (t: Tenant) =>
-  psql(asService(`SELECT out_outcome FROM public.apply_stamp('${t.rid}', '${t.mid}', '${t.cid}', '${randomUUID()}', 1)`))
+const staffScan = (t: Tenant, cap = 1) =>
+  psql(asService(`SELECT out_outcome FROM public.apply_stamp('${t.rid}', '${t.mid}', '${t.cid}', '${randomUUID()}', ${cap})`))
+const staffReverse = (t: Tenant) =>
+  psql(asService(`SELECT out_outcome FROM public.reverse_stamp('${t.rid}', '${t.mid}', '${t.cid}', '${randomUUID()}')`))
+const outcomeOf = (t: Tenant, ref: string) =>
+  psql(`SELECT COALESCE(stamp_outcome, 'NULL') FROM pos_transactions WHERE pos_integration_id = '${t.iid}' AND external_transaction_id = '${saleKey(ref)}'`)
+/** Stamps granted minus stamps taken back, for this member (all on today's HK date in a test run). */
+const netStamps = (t: Tenant) => count(t, 'stamp') - count(t, 'stamp_reversal')
+/** psql with a trigger that silently skips UPDATEs of this member's events of one type, all rolled back. */
+const withSkippedEventUpdate = (t: Tenant, type: string, sql: string) => psql(`BEGIN;
+  CREATE FUNCTION public.t107_skip_update() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RETURN NULL; END $f$;
+  CREATE TRIGGER t107_skip_update BEFORE UPDATE ON events FOR EACH ROW
+    WHEN (OLD.member_id = '${t.mid}' AND OLD.type = '${type}') EXECUTE FUNCTION public.t107_skip_update();
+  SET ROLE service_role;
+  DO $d$ BEGIN ${sql}; RAISE NOTICE 'no error'; EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION 'raised: %', SQLERRM; END $d$;
+  ROLLBACK;`)
 
 d('AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap', () => {
   it('close with member and final_price > 0 -> +1 on the stampable campaign; points as before', () => {
@@ -120,6 +134,55 @@ d('AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily
     expect(staffScan(u)).toBe('already_stamped_today')
     expect(bill(u, 'second').outcome).toBe('already_stamped_today')
     expect(cardCount(u)).toBe(1)
+  })
+
+  it('S1 cap 1: a voided bill frees its own slot, so the re-rung bill the same day is stamped', () => {
+    const t = tenant(50, 1)
+    expect(bill(t, 'a').outcome).toBe('stamped')
+    expect(voidBill(t, 'a').outcome).toBe('reversed')
+    expect(cardCount(t)).toBe(0)
+    expect(bill(t, 'b').outcome).toBe('stamped')
+    expect(cardCount(t)).toBe(1)
+    expect(voidBill(t, 'b').outcome).toBe('reversed')
+    expect(bill(t, 'c').outcome).toBe('stamped')
+    expect(cardCount(t)).toBe(1)
+    expect(netStamps(t)).toBe(1)
+    expect(bill(t, 'd').outcome).toBe('already_stamped_today')
+    expect(staffScan(t)).toBe('already_stamped_today')
+    // The voided stamps stay in the ledger for audit, each with its POS sale key.
+    expect(count(t, 'stamp')).toBe(3)
+    expect(psql(`SELECT string_agg(data_json->>'sale_key', ',' ORDER BY created_at, data_json->>'sale_key') FROM events
+                  WHERE member_id = '${t.mid}' AND type = 'stamp'`)).toBe([saleKey('a'), saleKey('b'), saleKey('c')].sort().join(','))
+  })
+
+  it('S1: a staff reverse_stamp keeps its slot; a bill that was never stamped frees nothing', () => {
+    const t = tenant(50, 1)
+    expect(staffScan(t)).toBe('stamped')
+    expect(staffReverse(t)).toBe('reversed')
+    expect(bill(t, 'after-staff-fix').outcome).toBe('already_stamped_today')
+    expect(staffScan(t)).toBe('already_stamped_today')
+    expect(voidBill(t, 'after-staff-fix').outcome).toBe('not_stamped')
+    expect(bill(t, 'next').outcome).toBe('already_stamped_today')
+    expect(cardCount(t)).toBe(0)
+  })
+
+  it('S1 invariant: any mix of bills, voids, staff scans and staff reversals keeps net stamps <= cap', () => {
+    for (const cap of [1, 2]) {
+      const t = tenant(50, cap)
+      let seed = 7 * cap
+      const next = (n: number) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n
+      const open: string[] = []
+      for (let i = 0; i < 24; i++) {
+        const op = next(4)
+        if (op === 0) { bill(t, `p${cap}-${i}`); open.push(`p${cap}-${i}`) }
+        else if (op === 1 && open.length) voidBill(t, open.splice(next(open.length), 1)[0])
+        else if (op === 2) staffScan(t, cap)
+        else if (cardCount(t) > 0) staffReverse(t)
+        expect(cardCount(t)).toBeLessThanOrEqual(cap)
+        expect(netStamps(t)).toBeLessThanOrEqual(cap)
+        expect(netStamps(t)).toBe(cardCount(t))
+      }
+    }
   })
 
   it('cap 2 -> two bills the same day stamp twice, a third does not', () => {
@@ -204,6 +267,18 @@ d('AC-3 (R3): void reverses only that sale\'s stamp, once', () => {
     expect(count(t, 'stamp_reversal')).toBe(0)
   })
 
+  it('M6: void when the stamp event or the card is gone -> not_stamped, nothing changes', () => {
+    const t = tenant(5, 2)
+    bill(t, 'gone-event')
+    psql(`DELETE FROM events WHERE member_id = '${t.mid}' AND type = 'stamp' AND data_json->>'sale_key' = '${saleKey('gone-event')}'`)
+    expect(voidBill(t, 'gone-event').outcome).toBe('not_stamped')
+    const u = tenant(5, 2)
+    bill(u, 'gone-card')
+    psql(`DELETE FROM member_stamp_cards WHERE member_id = '${u.mid}'`)
+    expect(voidBill(u, 'gone-card').outcome).toBe('not_stamped')
+    expect(count(t, 'stamp_reversal') + count(u, 'stamp_reversal')).toBe(0)
+  })
+
   it('refund leaves stamps unchanged', () => {
     const t = tenant()
     bill(t, 'rf', 200)
@@ -234,6 +309,32 @@ d('AC-4 (R1, R4): POS actor, tenant re-check, service_role only', () => {
     expect(stamp({ iid: a.iid, rid: b.rid }, 'cross', b.mid, b.cid).outcome).toBe('no_sale')
     expect(() => stamp(a, 'cross', a.mid, b.cid)).toThrow(/campaign/)
     expect(cardCount(a) + cardCount(b)).toBe(0)
+  })
+
+  it('M1: the stamp event tag matching 0 rows raises, and the sale stays undecided for the retry', () => {
+    const t = tenant()
+    close(t, 'm1', 120)
+    expect(() => withSkippedEventUpdate(t, 'stamp',
+      `PERFORM public.eats365_pos_stamp('${t.iid}', '${t.rid}', '${t.mid}', '${saleKey('m1')}', '${t.cid}')`)).toThrow(/raised: .*tag/)
+    expect(outcomeOf(t, 'm1')).toBe('NULL')
+    expect(cardCount(t)).toBe(0)
+    expect(stamp(t, 'm1', t.mid, t.cid)).toMatchObject({ outcome: 'stamped', replay: false })
+  })
+
+  it('M1: the reversal event tag matching 0 rows raises, and the stamp stays', () => {
+    const t = tenant()
+    bill(t, 'm1v')
+    voidSale(t, 'm1v')
+    expect(() => withSkippedEventUpdate(t, 'stamp_reversal',
+      `PERFORM public.eats365_pos_unstamp('${t.iid}', '${t.rid}', '${saleKey('m1v')}')`)).toThrow(/raised: .*tag/)
+    expect(outcomeOf(t, 'm1v')).toBe('stamped')
+    expect(cardCount(t)).toBe(1)
+    expect(unstamp(t, 'm1v').outcome).toBe('reversed')
+  })
+
+  it('M3: pos_transactions.stamp_event_id has a partial index', () => {
+    expect(psql(`SELECT count(*) FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'pos_transactions'
+                  AND indexdef LIKE '%(stamp_event_id)%' AND indexdef LIKE '%stamp_event_id IS NOT NULL%'`)).toBe('1')
   })
 
   it('the new RPCs are not executable by anon or authenticated', () => {

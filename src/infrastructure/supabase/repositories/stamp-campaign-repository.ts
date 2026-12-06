@@ -28,6 +28,28 @@ export async function findActiveStampCampaign(
     .single()
 
   if (!data) return null
+  return toActiveStampCampaign(data)
+}
+
+/**
+ * EATS-004 review S2: as findActiveStampCampaign, but a failed read throws. null means the read
+ * succeeded and no campaign is active, so a POS bill can record "no campaign" as its decision.
+ */
+export async function findActiveStampCampaignOrThrow(
+  restaurantId: string
+): Promise<ActiveStampCampaign | null> {
+  const supabase = createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('stamp_campaigns')
+    .select('id, stamps_required, reward_id, max_stamps_per_day')
+    .eq('restaurant_id', restaurantId)
+    .eq('status', 'active')
+    .maybeSingle()
+  if (error) throw new Error(`findActiveStampCampaign: ${error.code ?? error.message}`)
+  return data ? toActiveStampCampaign(data) : null
+}
+
+function toActiveStampCampaign(data: Record<string, unknown>): ActiveStampCampaign {
   return {
     id: data.id as string,
     stampsRequired: Number(data.stamps_required),
@@ -93,4 +115,4 @@ export async function rewardExistsForRestaurant(
 
 // Honor-window grace-path resolver lives in its own file (query complexity); re-exported
 // here so the stamp-campaign read surface stays cohesive for callers.
-export { findStampableCampaignForMember } from './stampable-campaign-repository'
+export { findStampableCampaignForMember, findStampableCampaignForMemberOrThrow } from './stampable-campaign-repository'

@@ -19,6 +19,12 @@
 --   no_campaign            no stampable campaign for the member at close time
 --   voided                 a void came first, or arrived before any stamp: no stamp, nothing to take back
 --   reversed               the stamp was taken back by the void
+--
+-- A void that takes a stamp back also frees that stamp's own daily slot (review S1, owner 2026-12-06):
+-- the till's correction is void then re-ring, and the re-rung bill must be able to earn the stamp.
+-- The voided stamp event stays for audit with its dedup_key suffixed. Each freed slot belongs to a
+-- stamp that was taken back, so net stamps per member per day never exceed the cap. A staff
+-- reverse_stamp keeps its slot, as before.
 
 ALTER TABLE pos_transactions
   ADD COLUMN IF NOT EXISTS stamp_outcome TEXT,
@@ -26,6 +32,9 @@ ALTER TABLE pos_transactions
 ALTER TABLE pos_transactions DROP CONSTRAINT IF EXISTS pos_transactions_stamp_outcome_check;
 ALTER TABLE pos_transactions ADD CONSTRAINT pos_transactions_stamp_outcome_check
   CHECK (stamp_outcome IS NULL OR stamp_outcome IN ('stamped', 'already_stamped_today', 'no_campaign', 'voided', 'reversed'));
+-- Review M3: event deletes (member cascade, tenant cleanup) look up the referencing sale rows.
+CREATE INDEX IF NOT EXISTS idx_pos_transactions_stamp_event
+  ON pos_transactions(stamp_event_id) WHERE stamp_event_id IS NOT NULL;
 
 -- The calling integration's sale row for p_sale_key, locked. NULL when this integration of this
 -- restaurant has no such sale (R1, R3).
@@ -66,6 +75,7 @@ DECLARE
   v_stamp RECORD;
   v_event UUID;
   v_outcome TEXT;
+  v_rows INTEGER;
 BEGIN
   v_sale := public.eats365_lock_sale(p_integration_id, p_restaurant_id, p_sale_key);
   IF v_sale.id IS NULL THEN RETURN jsonb_build_object('outcome', 'no_sale'); END IF;
@@ -101,6 +111,11 @@ BEGIN
      WHERE restaurant_id = p_restaurant_id AND member_id = v_sale.member_id AND type = 'stamp'
        AND dedup_key = v_stamp.out_dedup_key
     RETURNING id INTO v_event;
+    -- Review M1: an untagged stamp would lose its R4 audit fields; fail the step, the retry decides.
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+    IF v_rows <> 1 THEN
+      RAISE EXCEPTION 'eats365_pos_stamp: stamp event tag matched % rows', v_rows;
+    END IF;
   END IF;
   UPDATE pos_transactions SET stamp_outcome = v_stamp.out_outcome, stamp_event_id = v_event WHERE id = v_sale.id;
   RETURN jsonb_build_object('outcome', v_stamp.out_outcome, 'replay', false, 'member_id', v_sale.member_id,
@@ -113,6 +128,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 -- Unstamp step of /transaction/void: takes back the stamp this integration's sale added, once, while
 -- that card is still in progress (R3). A completed card keeps its stamp and reward (spec AC-3).
 -- Outcomes: reversed | already_reversed | card_completed | not_stamped | no_sale | at_zero.
+-- not_stamped also covers a stamped sale whose stamp event or card no longer exists (review M6).
 CREATE OR REPLACE FUNCTION public.eats365_pos_unstamp(
   p_integration_id UUID, p_restaurant_id UUID, p_sale_key TEXT
 ) RETURNS JSONB AS $$
@@ -120,6 +136,7 @@ DECLARE
   v_sale pos_transactions%ROWTYPE;
   v_card member_stamp_cards%ROWTYPE;
   v_rev RECORD;
+  v_rows INTEGER;
 BEGIN
   v_sale := public.eats365_lock_sale(p_integration_id, p_restaurant_id, p_sale_key);
   IF v_sale.id IS NULL THEN RETURN jsonb_build_object('outcome', 'no_sale'); END IF;
@@ -134,7 +151,10 @@ BEGIN
     JOIN events e ON e.id = v_sale.stamp_event_id AND c.id = (e.data_json->>'card_id')::uuid
    WHERE c.restaurant_id = p_restaurant_id
    FOR UPDATE OF c;
-  IF v_card.id IS NULL OR v_card.status <> 'in_progress' THEN
+  IF v_card.id IS NULL THEN
+    RETURN jsonb_build_object('outcome', 'not_stamped', 'member_id', v_sale.member_id);
+  END IF;
+  IF v_card.status <> 'in_progress' THEN
     RETURN jsonb_build_object('outcome', 'card_completed', 'member_id', v_sale.member_id, 'card_id', v_card.id);
   END IF;
 
@@ -151,6 +171,17 @@ BEGIN
                   AND actor_user_id IS NULL AND created_at = now() AND data_json->>'card_id' = v_card.id::text
                   AND NOT data_json ? 'sale_key'
                 ORDER BY id LIMIT 1);
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 1 THEN
+    RAISE EXCEPTION 'eats365_pos_unstamp: reversal event tag matched % rows', v_rows;
+  END IF;
+  -- Review S1: free this sale's own daily slot (the row stays for audit), so the re-rung bill can stamp.
+  UPDATE events SET dedup_key = dedup_key || ':void:' || v_sale.id::text
+   WHERE id = v_sale.stamp_event_id AND type = 'stamp' AND dedup_key IS NOT NULL;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 1 THEN
+    RAISE EXCEPTION 'eats365_pos_unstamp: stamp slot release matched % rows', v_rows;
+  END IF;
   UPDATE pos_transactions SET stamp_outcome = 'reversed' WHERE id = v_sale.id;
   RETURN jsonb_build_object('outcome', 'reversed', 'member_id', v_sale.member_id, 'card_id', v_card.id,
                             'stamps_count', v_rev.out_stamps_count, 'stamps_required', v_rev.out_stamps_required);

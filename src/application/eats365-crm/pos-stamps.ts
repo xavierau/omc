@@ -3,11 +3,13 @@ import {
   unstampPosSale,
   type PosStampOutcome,
 } from '@/infrastructure/supabase/repositories/eats365-pos-stamp-repository'
-import { findStampableCampaignForMember } from '@/infrastructure/supabase/repositories/stamp-campaign-repository'
+import { findStampableCampaignForMemberOrThrow } from '@/infrastructure/supabase/repositories/stamp-campaign-repository'
 import { completePosStampCard } from '@/application/complete-stamp-card'
 import type { PosIntegration } from '@/domain/entities/pos-integration'
 import { saleKey } from '@/domain/eats365/transaction-keys'
+import { runAfterResponse } from '@/lib/after-response'
 import { logEats365 } from './log'
+import { afterCommit } from './after-commit'
 
 // EATS-004 spec AC-1..AC-5, threat R2 R3 R6 R7: the stamp a paid Eats365 bill earns and the void
 // that takes it back. Both run after the points RPC has committed and are best effort for the
@@ -23,16 +25,20 @@ type FreshStamp = Extract<PosStampOutcome, { card_id: string }>
 const isFresh = (out: PosStampOutcome): out is FreshStamp => 'card_id' in out
 
 export async function stampPosBill(integration: PosIntegration, memberId: string, referenceId: string): Promise<void> {
-  const campaign = await findStampableCampaignForMember(integration.restaurantId, memberId)
+  // Review S2: a failed read throws (the step stays undecided for the retry); null is a real "none".
+  const campaign = await findStampableCampaignForMemberOrThrow(integration.restaurantId, memberId)
   const out = await stampPosSale(scopeOf(integration), {
     memberId, saleKey: saleKey(referenceId), campaignId: campaign?.id ?? null,
   })
-  logEats365('transaction/close', { sid: integration.id, ref: logRef(referenceId), stamp: out.outcome })
-  // Only the call that completed the card mints; a replay never mints twice.
+  // Review M5: a replay repeats an earlier decision; the log says so.
+  const replay = 'replay' in out ? String(out.replay) : null
+  logEats365('transaction/close', { sid: integration.id, ref: logRef(referenceId), stamp: out.outcome, replay })
+  // Only the call that completed the card mints; a replay never mints twice. Review M4: the mint
+  // runs after the till's answer (inline it added up to +167 ms p95 to close), best effort and logged.
   if (isFresh(out) && out.completed) {
-    await completePosStampCard({
-      restaurantId: integration.restaurantId, memberId: out.member_id, campaignId: out.campaign_id, cardId: out.card_id,
-    })
+    const card = { restaurantId: integration.restaurantId, memberId: out.member_id, campaignId: out.campaign_id, cardId: out.card_id }
+    await runAfterResponse(() => afterCommit({ route: 'transaction/close', sid: integration.id }, 'stamp card reward',
+      () => completePosStampCard(card)))
   }
 }
 
