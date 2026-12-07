@@ -80,6 +80,7 @@ no artifact files were lost._
 - [2026-08-28-tag-001-release-runbook](deploys/2026-08-28-tag-001-release-runbook.md) — #138/#139 to prod: #142 → #143 → main 8b18af7 → release 1493ad7, deploy facts, on-box probe of 065–068, blast radius, no-browser-walk caveat (claude)
 
 ### Reviews
+- [2026-12-07-stamp-reward-retry-review](reviews/2026-12-07-stamp-reward-retry-review.md) — EATS-005 PR #267 review: BLOCKED, C1 critical, I1 should-fix, 3 minor (verifier)
 - [2026-12-06-eats365-pos-stamps-r2-rereview](reviews/2026-12-06-eats365-pos-stamps-r2-rereview.md) — EATS-004 r2 re-review of PR #266: APPROVED, 7 findings closed (verifier)
 - ~~[2026-12-06-eats365-pos-stamps-review](reviews/2026-12-06-eats365-pos-stamps-review.md)~~ → superseded by 2026-12-06-eats365-pos-stamps-r2-rereview
 - [2026-12-04-eats365-p2-pos-terms-r2-rereview](reviews/2026-12-04-eats365-p2-pos-terms-r2-rereview.md) — EATS-003 r2 re-review of PR #264: APPROVED (verifier)
@@ -138,6 +139,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-07-stamp-reward-retry-r2](tests/evidence/2026-12-07-stamp-reward-retry-r2/) — EATS-005 r2: red/green unit+DB, mig 108 local, gate, push (dev)
 - [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
 - [evidence/2026-12-06-eats365-pos-stamps-r2](tests/evidence/2026-12-06-eats365-pos-stamps-r2/) — EATS-004 r2: red/green DB, close latency, gate, push (dev)
 - [evidence/2026-12-05-eats365-pos-stamps](tests/evidence/2026-12-05-eats365-pos-stamps/) — EATS-004 evidence: DB red/green, curl walk, gate (dev)
@@ -167,6 +169,7 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-07-stamp-reward-retry-r2-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff.md) — EATS-005 r2 dev handoff: review C1, I1, M1, M3 fixed (dev)
 - [2026-12-07-stamp-reward-retry-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-dev-handoff.md) — EATS-005 dev handoff: AC-1..AC-7 pass, PR #267 (dev)
 - [2026-12-07-stamp-reward-retry-impl](artifacts/2026-12-07-stamp-reward-retry-impl.md) — EATS-005 impl note: mig 108, issue routine, cron reconcile (dev)
 - [2026-12-06-eats365-pos-stamps-r2-dev-handoff](artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff.md) — EATS-004 r2 dev handoff: S1, S2, M1, M3-M6 fixed (dev)

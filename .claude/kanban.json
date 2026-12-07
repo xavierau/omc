@@ -1850,10 +1850,13 @@
             "plans/2026-12-07-stamp-reward-retry",
             "artifacts/2026-12-07-stamp-reward-retry-impl",
             "artifacts/2026-12-07-stamp-reward-retry-dev-handoff",
-            "tests/evidence/2026-12-07-stamp-reward-retry"
+            "tests/evidence/2026-12-07-stamp-reward-retry",
+            "reviews/2026-12-07-stamp-reward-retry-review",
+            "artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff",
+            "tests/evidence/2026-12-07-stamp-reward-retry-r2"
           ],
           "branch": "feature/eats365-stamp-reward-retry",
-          "status_note": "2026-12-07 dev: PR #267 into feature/eats365-p2-pos-stamps (stacked on #266). Migration 108 (one coupon per card, issued marker, backfill), one issue routine for staff/POS/reconcile, /api/cron/stamp-rewards + scripts/cron/stamp-rewards.sh + README row. Local DB tests, live curl walk and gate green. Awaiting review; Forge job at the Eats365 release (README pre-check first)."
+          "status_note": "2026-12-07 dev: PR #267 into feature/eats365-p2-pos-stamps (stacked on #266). Migration 108 (one coupon per card, issued marker, backfill), one issue routine for staff/POS/reconcile, /api/cron/stamp-rewards + scripts/cron/stamp-rewards.sh + README row. Local DB tests, live curl walk and gate green. r2 (review reviews/2026-12-07-stamp-reward-retry-review C1, I1, M1, M3): a reward read error no longer marks the card failed; a retry adopts a pre-108 unlinked coupon (no manual README step); the event write is best effort; only the service role writes coupons.stamp_card_id. Awaiting re-review; Forge job at the Eats365 release."
         },
         {
           "id": "BOOK-020",
