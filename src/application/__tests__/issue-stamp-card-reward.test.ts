@@ -7,22 +7,24 @@ vi.mock('@/infrastructure/supabase/repositories/stamp-card-repository', () => ({
   getStampCardById: vi.fn(),
   markStampCardRewardFailed: vi.fn(),
 }))
-vi.mock('@/infrastructure/supabase/repositories/reward-repository', () => ({ getRewardById: vi.fn() }))
+vi.mock('@/infrastructure/supabase/repositories/reward-repository', () => ({ findRewardById: vi.fn() }))
 vi.mock('@/application/mint-and-deliver-reward', async (importOriginal) => {
   const real = await importOriginal<typeof import('@/application/mint-and-deliver-reward')>()
   return { isStampCardRewardConflict: real.isStampCardRewardConflict, mintRewardCoupon: vi.fn() }
 })
 vi.mock('@/application/emit-event', () => ({ emitEvent: vi.fn() }))
+vi.mock('@/application/adopt-legacy-stamp-reward-coupon', () => ({ adoptLegacyStampRewardCoupon: vi.fn() }))
 
 import { issueStampCardReward } from '@/application/issue-stamp-card-reward'
 import { getStampCardById, markStampCardRewardFailed } from '@/infrastructure/supabase/repositories/stamp-card-repository'
-import { getRewardById } from '@/infrastructure/supabase/repositories/reward-repository'
+import { findRewardById } from '@/infrastructure/supabase/repositories/reward-repository'
 import { mintRewardCoupon } from '@/application/mint-and-deliver-reward'
 import { emitEvent } from '@/application/emit-event'
+import { adoptLegacyStampRewardCoupon } from '@/application/adopt-legacy-stamp-reward-coupon'
 
 const card = {
   id: 'card-1', restaurantId: 'r-1', memberId: 'm-1', campaignId: 'c-1', stampsCount: 5, stampsRequired: 5,
-  rewardId: 'rw-1', status: 'completed' as const, rewardIssuedAt: null, rewardFailedAt: null,
+  rewardId: 'rw-1', status: 'completed' as const, completedAt: '2026-12-07T10:00:00+00:00', rewardIssuedAt: null, rewardFailedAt: null,
 }
 const reward = {
   id: 'rw-1', restaurantId: 'r-1', name: 'Free Coffee', pointsCost: 0, discountType: 'fixed_amount' as const,
@@ -33,15 +35,16 @@ const reward = {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(getStampCardById).mockResolvedValue(card)
-  vi.mocked(getRewardById).mockResolvedValue(reward)
+  vi.mocked(findRewardById).mockResolvedValue(reward)
   vi.mocked(mintRewardCoupon).mockResolvedValue('STAMP-1')
+  vi.mocked(adoptLegacyStampRewardCoupon).mockResolvedValue(false)
 })
 
 describe('issueStampCardReward', () => {
   it('R2: mints onto the card\'s member and restaurant with the card\'s reward and its till terms, linked to the card', async () => {
     const out = await issueStampCardReward('card-1', { retry: false })
     expect(out.status).toBe('issued')
-    expect(getRewardById).toHaveBeenCalledWith('rw-1')
+    expect(findRewardById).toHaveBeenCalledWith('rw-1')
     expect(mintRewardCoupon).toHaveBeenCalledWith({ reward, restaurantId: 'r-1', memberId: 'm-1', stampCardId: 'card-1' })
   })
 
@@ -77,11 +80,39 @@ describe('issueStampCardReward', () => {
 
   it.each([['gone', null], ['of another restaurant', { ...reward, restaurantId: 'r-2' }]])(
     'R5: the reward is %s -> card marked failed, nothing minted', async (_why, found) => {
-      vi.mocked(getRewardById).mockResolvedValue(found)
+      vi.mocked(findRewardById).mockResolvedValue(found)
       expect(await issueStampCardReward('card-1', { retry: true })).toEqual({ status: 'reward_missing', rewardId: 'rw-1' })
       expect(markStampCardRewardFailed).toHaveBeenCalledWith('card-1')
       expect(mintRewardCoupon).not.toHaveBeenCalled()
     })
+
+  it('r2 C1: a reward read error propagates; the card is not marked failed', async () => {
+    vi.mocked(findRewardById).mockRejectedValue(new Error('findRewardById: canceling statement due to statement timeout'))
+    await expect(issueStampCardReward('card-1', { retry: true })).rejects.toThrow('statement timeout')
+    expect(markStampCardRewardFailed).not.toHaveBeenCalled()
+    expect(mintRewardCoupon).not.toHaveBeenCalled()
+  })
+
+  it('r2 I1: a retry that adopts a pre-108 coupon -> already_issued, nothing minted, no event', async () => {
+    vi.mocked(adoptLegacyStampRewardCoupon).mockResolvedValue(true)
+    expect(await issueStampCardReward('card-1', { retry: true })).toEqual({ status: 'already_issued' })
+    expect(adoptLegacyStampRewardCoupon).toHaveBeenCalledWith(card, reward)
+    expect(mintRewardCoupon).not.toHaveBeenCalled()
+    expect(emitEvent).not.toHaveBeenCalled()
+  })
+
+  it('r2 I1: the immediate path never looks for a pre-108 coupon', async () => {
+    expect((await issueStampCardReward('card-1', { retry: false })).status).toBe('issued')
+    expect(adoptLegacyStampRewardCoupon).not.toHaveBeenCalled()
+  })
+
+  it('r2 M1: the event write fails -> still issued, warned with the card id', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(emitEvent).mockRejectedValueOnce(new Error('createEvent: timeout'))
+    expect(await issueStampCardReward('card-1', { retry: false })).toMatchObject({ status: 'issued', code: 'STAMP-1' })
+    expect(warn.mock.calls[0][0]).toContain('card=card-1')
+    warn.mockRestore()
+  })
 
   it('a card that is missing or not completed -> throws', async () => {
     vi.mocked(getStampCardById).mockResolvedValue(null)

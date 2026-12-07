@@ -30,9 +30,39 @@ vi.mock('@/infrastructure/supabase/repositories/coupon-repository', async (impor
   const real = await importOriginal<typeof import('@/infrastructure/supabase/repositories/coupon-repository')>()
   return { ...real, createCoupon: vi.fn(real.createCoupon) }
 })
+vi.mock('@/infrastructure/supabase/repositories/event-repository', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/infrastructure/supabase/repositories/event-repository')>()
+  return { ...real, createEvent: vi.fn(real.createEvent) }
+})
+// r2 (review C1): one-shot fault on the next `rewards` read, as PostgREST reports a statement timeout.
+const fault = vi.hoisted(() => ({ rewardRead: false }))
+vi.mock('@/infrastructure/supabase/client', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/infrastructure/supabase/client')>()
+  const timeout = () => {
+    const chain: Record<string, unknown> = {}
+    for (const m of ['select', 'eq', 'single', 'maybeSingle']) chain[m] = () => chain
+    chain.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) => Promise.resolve(
+      { data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }).then(ok, ko)
+    return chain
+  }
+  return {
+    ...real,
+    createServerSupabaseClient: () => {
+      const client = real.createServerSupabaseClient()
+      return new Proxy(client, {
+        get: (target, prop, receiver) => prop !== 'from' ? Reflect.get(target, prop, receiver) : (table: string) => {
+          if (table !== 'rewards' || !fault.rewardRead) return target.from(table)
+          fault.rewardRead = false
+          return timeout()
+        },
+      })
+    },
+  }
+})
 
 import * as messaging from '@/infrastructure/whatsapp/messaging'
 import { createCoupon } from '@/infrastructure/supabase/repositories/coupon-repository'
+import { createEvent } from '@/infrastructure/supabase/repositories/event-repository'
 import { listPendingStampRewardCards } from '@/infrastructure/supabase/repositories/stamp-card-repository'
 import { POST as closeRoute } from '@/app/api/integrations/eats365/transaction/close/route'
 import { POST as memberQuery } from '@/app/api/integrations/eats365/member/query/route'
@@ -112,6 +142,17 @@ const issuedState = (cardId: string) => psql(`SELECT (reward_issued_at IS NOT NU
   || ':' || (reward_failed_at IS NOT NULL) FROM member_stamp_cards WHERE id = '${cardId}'`)
 const sends = () => Object.values(messaging).filter((f) => vi.isMockFunction(f)) as Array<ReturnType<typeof vi.fn>>
 const sendCount = () => sends().reduce((n, f) => n + f.mock.calls.length, 0)
+/** An old-code reward coupon (no card link, the reward's name) for `mid`, created `minutesAfter` the card completed. */
+function legacyCoupon(t: Till, mid: string, card: string, minutesAfter: number): string {
+  const id = randomUUID()
+  psql(`INSERT INTO coupons (id, restaurant_id, type, code, status, member_id, max_uses, is_active, description, discount_type, discount_value, created_at)
+        SELECT '${id}', '${t.rid}', 'reward', 'OLD-${id.slice(0, 8)}', 'active', '${mid}', 1, true, 'Free coffee', 'fixed_amount', 30,
+               completed_at + interval '${minutesAfter} minutes' FROM member_stamp_cards WHERE id = '${card}'`)
+  return id
+}
+const cardCoupon = (cardId: string) => psql(`SELECT (reward_issued_at IS NOT NULL) || ':' || COALESCE(reward_coupon_id::text, '-')
+  FROM member_stamp_cards WHERE id = '${cardId}'`)
+const openCards = (mid: string) => Number(psql(`SELECT count(*) FROM member_stamp_cards WHERE member_id = '${mid}' AND status = 'in_progress'`))
 const failNextMint = () => vi.mocked(createCoupon).mockRejectedValueOnce(new Error('createCoupon: canceling statement due to statement timeout'))
 
 d('EATS-005: a completed stamp card always gets exactly one reward coupon', { timeout: 60_000 }, () => {
@@ -242,5 +283,60 @@ d('EATS-005: a completed stamp card always gets exactly one reward coupon', { ti
     await reconcile()
     expect(await issueStampCardReward(card, { retry: true })).toEqual({ status: 'already_issued' })
     expect(couponCount(mid)).toBe(0)
+  })
+
+  it('r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it', async () => {
+    const mid = member(t)
+    const card = completedCard(t, mid)
+    fault.rewardRead = true
+    const first = await reconcile()
+    expect(first.stampRewardsErrored).toBe(1)
+    expect(first.stampRewardsFailed).toBe(0)
+    expect(issuedState(card)).toBe('false::false')
+    expect(couponCount(mid)).toBe(0)
+
+    expect((await reconcile()).stampRewardsIssued).toBe(1)
+    expect(issuedState(card)).toBe('true:true:false')
+    expect(couponCount(mid)).toBe(1)
+  })
+
+  it('r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it', async () => {
+    const mid = member(t)
+    const card = completedCard(t, mid)
+    const old = legacyCoupon(t, mid, card, 1)
+    const run = await reconcile()
+    expect(run.stampRewardsIssued).toBe(0)
+    expect(run.stampRewardsAlreadyIssued).toBe(1)
+    expect(couponCount(mid)).toBe(1)
+    expect(cardCoupon(card)).toBe(`true:${old}`)
+    expect(rewardEvents(mid)).toBe('')
+    expect((await reconcile()).stampRewardsIssued).toBe(0)
+    expect(couponCount(mid)).toBe(1)
+  })
+
+  it.each([
+    ['created after the window', 11, false],
+    ['created before the card completed', -1, false],
+    ['of another member', 1, true],
+  ])('r2 I1: an unlinked reward coupon %s is not adopted; the reconcile mints the card its own', async (_why, minutesAfter, otherMember) => {
+    const mid = member(t)
+    const card = completedCard(t, mid)
+    const old = legacyCoupon(t, otherMember ? member(t) : mid, card, minutesAfter)
+    expect((await reconcile()).stampRewardsIssued).toBe(1)
+    expect(issuedState(card)).toBe('true:true:false')
+    expect(cardCoupon(card)).not.toBe(`true:${old}`)
+    expect(couponCount(mid)).toBe(otherMember ? 1 : 2)
+  })
+
+  it('r2 M1: the reward_redeem write fails on a staff completion -> issued, one WhatsApp, the next card opens', async () => {
+    const mid = member(t)
+    await staffScan(t, mid)
+    vi.mocked(createEvent).mockRejectedValueOnce(new Error('createEvent: canceling statement due to statement timeout'))
+    expect((await staffScan(t, mid)).completed).toBe(true)
+    const card = completedCardOf(mid)
+    expect(issuedState(card)).toBe('true:true:false')
+    expect(vi.mocked(messaging.sendTextMessage)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(messaging.sendImageMessage)).toHaveBeenCalledTimes(1)
+    expect(openCards(mid)).toBe(1)
   })
 })

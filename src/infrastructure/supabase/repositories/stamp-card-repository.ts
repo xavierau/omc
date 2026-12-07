@@ -13,6 +13,8 @@ export interface StampCardRecord {
   stampsRequired: number
   rewardId: string
   status: 'in_progress' | 'completed'
+  /** EATS-005 r2: when the card completed (bounds the pre-108 coupon adoption, review I1). */
+  completedAt: string | null
   /** EATS-005 (migration 108): the reward coupon was minted, or the card predates the marker. */
   rewardIssuedAt: string | null
   /** EATS-005: the reconcile found the card's reward gone; never retried. */
@@ -29,6 +31,7 @@ function mapRow(row: Record<string, unknown>): StampCardRecord {
     stampsRequired: Number(row.stamps_required),
     rewardId: row.reward_id as string,
     status: row.status as StampCardRecord['status'],
+    completedAt: (row.completed_at as string | null) ?? null,
     rewardIssuedAt: (row.reward_issued_at as string | null) ?? null,
     rewardFailedAt: (row.reward_failed_at as string | null) ?? null,
   }

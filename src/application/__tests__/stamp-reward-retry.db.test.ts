@@ -81,4 +81,31 @@ d('migration 108: stamp card reward issue marker', () => {
      WHERE n.nspname = 'public' AND p.proname IN ('stamp_card_reward_issued')`])
     expect(out).toBe('stamp_card_reward_issued:false:false:true:search_path=public, pg_temp')
   })
+
+  it('r2 M3: only the service role may write coupons.stamp_card_id; anon and authenticated keep every other column', () => {
+    const priv = (role: string, column: string) =>
+      `SELECT '${role}.${column}=' || has_column_privilege('${role}', 'public.coupons', '${column}', 'INSERT')
+        || ':' || has_column_privilege('${role}', 'public.coupons', '${column}', 'UPDATE')`
+    const out = session(['BEGIN', { file: MIGRATION }, { file: MIGRATION },
+      priv('authenticated', 'stamp_card_id'), priv('anon', 'stamp_card_id'), priv('service_role', 'stamp_card_id'),
+      priv('authenticated', 'code'), priv('authenticated', 'description'), priv('anon', 'code'),
+      `SELECT 'unwritable=' || count(*) FROM information_schema.columns c WHERE c.table_schema = 'public' AND c.table_name = 'coupons'
+         AND c.column_name <> 'stamp_card_id' AND NOT has_column_privilege('authenticated', 'public.coupons', c.column_name, 'INSERT')`,
+      'ROLLBACK'])
+    for (const line of ['authenticated.stamp_card_id=false:false', 'anon.stamp_card_id=false:false', 'service_role.stamp_card_id=true:true',
+      'authenticated.code=true:true', 'authenticated.description=true:true', 'anon.code=true:true', 'unwritable=0']) {
+      expect(out).toContain(line)
+    }
+  })
+
+  it('r2 M3: an authenticated INSERT or UPDATE that sets stamp_card_id is refused', () => {
+    const s = seed()
+    expect(() => session(['BEGIN', { file: MIGRATION }, s.sql, 'SET LOCAL ROLE authenticated', coupon(s, `T6-${s.card.slice(0, 8)}`), 'ROLLBACK']))
+      .toThrow(/permission denied for table coupons/)
+    const plain = `INSERT INTO coupons (restaurant_id, type, code, status, member_id, max_uses, is_active)
+      VALUES ('${s.rid}', 'reward', 'T7-${s.card.slice(0, 8)}', 'active', '${s.mid}', 1, true)`
+    expect(() => session(['BEGIN', { file: MIGRATION }, s.sql, plain, 'SET LOCAL ROLE authenticated',
+      `UPDATE coupons SET stamp_card_id = '${s.card}' WHERE code = 'T7-${s.card.slice(0, 8)}'`, 'ROLLBACK']))
+      .toThrow(/permission denied for table coupons/)
+  })
 })

@@ -362,13 +362,12 @@ per run, oldest first; a card whose reward no longer exists is marked
 index (migration 108), so overlapping ticks and the immediate path cannot mint
 twice. Migration 108 marks every card completed before it as issued.
 
-**Create it after the release that ships migration 108 is live.** A card that
-the old code completed between the migration and the restart got its coupon
-without the card link, so the reconcile would mint it a second one. Before
-creating the job, list those cards (restart time = the deploy's daemon
-restart) and set `reward_issued_at = completed_at` on each by hand. The old
-code minted their coupons; one whose mint failed stays lost, as before:
-`SELECT id FROM member_stamp_cards WHERE status = 'completed' AND reward_issued_at IS NULL AND reward_failed_at IS NULL AND completed_at < '<restart time>';`
+**Create it after the release that ships migration 108 is live.** No manual
+step: a card the old code completed between the migration and the restart got
+its coupon without the card link, and the reconcile adopts that coupon (same
+member, the reward's name, created within 10 minutes of the completion) instead
+of minting a second one (`src/application/adopt-legacy-stamp-reward-coupon.ts`).
+That check can be removed one release later.
 
 **Verify the first run**: expect JSON with `stampRewardsIssued`,
 `stampRewardsAlreadyIssued`, `stampRewardsFailed`, `stampRewardsErrored`. All

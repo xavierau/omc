@@ -68,3 +68,18 @@ CREATE TRIGGER trg_stamp_card_reward_issued
 
 REVOKE ALL ON FUNCTION public.stamp_card_reward_issued() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.stamp_card_reward_issued() TO service_role;
+
+-- Column-privilege hardening: only the service role sets coupons.stamp_card_id. A column REVOKE
+-- does not narrow a table-wide grant, so anon's and authenticated's table INSERT/UPDATE on coupons
+-- become column grants on every other column (what they could write before, minus this one; RLS
+-- unchanged). Re-running rebuilds the same grants.
+DO $$
+DECLARE
+  v_cols TEXT;
+BEGIN
+  SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position) INTO v_cols
+    FROM information_schema.columns
+   WHERE table_schema = 'public' AND table_name = 'coupons' AND column_name <> 'stamp_card_id';
+  REVOKE INSERT, UPDATE ON public.coupons FROM anon, authenticated;
+  EXECUTE format('GRANT INSERT (%s), UPDATE (%s) ON public.coupons TO anon, authenticated', v_cols, v_cols);
+END $$;
