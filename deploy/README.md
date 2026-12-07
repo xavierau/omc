@@ -228,7 +228,7 @@ frequency and captures its output.
 
 **Every `/api/cron/*` route must have a job here.** A cron route with no
 caller is inert and invisible — it has bitten this project twice (#93
-sync-templates, #95 campaigns). The full list is exactly the five below; if a
+sync-templates, #95 campaigns). The full list is exactly the six below; if a
 new route is added under `src/app/api/cron/`, it ships with a wrapper in
 `scripts/cron/` and a row in this section, or it does nothing.
 
@@ -346,6 +346,33 @@ stay. Idempotent: rows already purged are not selected again. **This job is the
 retention control** — without it, booking PII is kept forever.
 
 **Verify the first run**: expect JSON with `purged` and `cutoffDate`.
+
+### `stamp-rewards`
+
+- **Command**: `bash /home/forge/<site-dir>/scripts/cron/stamp-rewards.sh`
+- **User**: `forge`
+- **Frequency**: Custom — `*/5 * * * *`
+
+Wraps `GET /api/cron/stamp-rewards` (EATS-005, spec AC-3). A completed stamp
+card whose reward coupon was never minted (the mint failed, or the process
+stopped after the till's answer) gets it, with the reward's terms and no
+WhatsApp message. A card is picked up 10 minutes after it completed, at most 50
+per run, oldest first; a card whose reward no longer exists is marked
+`reward_failed_at` once and skipped after that. One coupon per card is a unique
+index (migration 108), so overlapping ticks and the immediate path cannot mint
+twice. Migration 108 marks every card completed before it as issued.
+
+**Create it after the release that ships migration 108 is live.** A card that
+the old code completed between the migration and the restart got its coupon
+without the card link, so the reconcile would mint it a second one. Before
+creating the job, list those cards (restart time = the deploy's daemon
+restart) and set `reward_issued_at = completed_at` on each by hand. The old
+code minted their coupons; one whose mint failed stays lost, as before:
+`SELECT id FROM member_stamp_cards WHERE status = 'completed' AND reward_issued_at IS NULL AND reward_failed_at IS NULL AND completed_at < '<restart time>';`
+
+**Verify the first run**: expect JSON with `stampRewardsIssued`,
+`stampRewardsAlreadyIssued`, `stampRewardsFailed`, `stampRewardsErrored`. All
+zeros is the normal steady state.
 
 ### Verifying any of them
 

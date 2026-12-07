@@ -48,11 +48,19 @@ export async function mintAndDeliverReward(
   params: MintAndDeliverRewardParams
 ): Promise<string> {
   const code = await mintRewardCoupon(params)
-  await deliver(params, code)
+  await deliverReward(params, code)
   return code
 }
 
-export type MintRewardCouponParams = Pick<MintAndDeliverRewardParams, 'reward' | 'restaurantId' | 'memberId'>
+export type MintRewardCouponParams = Pick<MintAndDeliverRewardParams, 'reward' | 'restaurantId' | 'memberId'> & {
+  /** EATS-005: the completed stamp card the coupon is for; the database allows one per card. */
+  stampCardId?: string
+}
+
+/** EATS-005 (R1): the card already has its reward coupon (unique index or the migration-108 trigger). */
+export function isStampCardRewardConflict(err: unknown): boolean {
+  return err instanceof Error && /uq_coupons_stamp_card|stamp_card_reward: .* already issued/.test(err.message)
+}
 
 /** The mint half alone: the same coupon, no message (EATS-004: a POS completion sends nothing, R7). */
 export async function mintRewardCoupon(params: MintRewardCouponParams): Promise<string> {
@@ -66,7 +74,7 @@ export async function mintRewardCoupon(params: MintRewardCouponParams): Promise<
       await createCoupon(buildCouponParams(params, code, expiresAt))
       return code
     } catch (err) {
-      if (!(err as Error).message.includes('unique')) throw err
+      if (!(err as Error).message.includes('unique') || isStampCardRewardConflict(err)) throw err
     }
   }
   throw new Error('Failed to generate unique coupon code after 3 attempts')
@@ -88,10 +96,12 @@ function buildCouponParams(
     discountValue: params.reward.discountValue,
     description: params.reward.name,
     ...(params.reward.posTerms ? { posTerms: params.reward.posTerms } : {}),
+    ...(params.stampCardId ? { stampCardId: params.stampCardId } : {}),
   }
 }
 
-async function deliver(
+/** The celebration text and the QR image for a minted coupon. */
+export async function deliverReward(
   params: MintAndDeliverRewardParams,
   code: string
 ): Promise<void> {

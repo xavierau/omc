@@ -13,6 +13,10 @@ export interface StampCardRecord {
   stampsRequired: number
   rewardId: string
   status: 'in_progress' | 'completed'
+  /** EATS-005 (migration 108): the reward coupon was minted, or the card predates the marker. */
+  rewardIssuedAt: string | null
+  /** EATS-005: the reconcile found the card's reward gone; never retried. */
+  rewardFailedAt: string | null
 }
 
 function mapRow(row: Record<string, unknown>): StampCardRecord {
@@ -25,6 +29,8 @@ function mapRow(row: Record<string, unknown>): StampCardRecord {
     stampsRequired: Number(row.stamps_required),
     rewardId: row.reward_id as string,
     status: row.status as StampCardRecord['status'],
+    rewardIssuedAt: (row.reward_issued_at as string | null) ?? null,
+    rewardFailedAt: (row.reward_failed_at as string | null) ?? null,
   }
 }
 
@@ -75,4 +81,38 @@ export async function openNextStampCard(
   if (error && !error.message.includes('uq_member_stamp_card_inprogress')) {
     throw new Error(`openNextStampCard: ${error.message}`)
   }
+}
+
+export interface PendingStampRewardQuery {
+  completedBefore: string
+  limit: number
+  /** Narrows the scan to these restaurants (tests); absent = every restaurant. */
+  restaurantIds?: string[]
+}
+
+/** EATS-005: completed cards with neither a reward coupon nor a failure, oldest first (R5). */
+export async function listPendingStampRewardCards(query: PendingStampRewardQuery): Promise<string[]> {
+  const supabase = createServerSupabaseClient()
+  let select = supabase
+    .from('member_stamp_cards')
+    .select('id')
+    .eq('status', 'completed')
+    .is('reward_issued_at', null)
+    .is('reward_failed_at', null)
+    .lte('completed_at', query.completedBefore)
+  if (query.restaurantIds) select = select.in('restaurant_id', query.restaurantIds)
+  const { data, error } = await select.order('completed_at', { ascending: true }).limit(query.limit)
+  if (error) throw new Error(`listPendingStampRewardCards: ${error.message}`)
+  return (data ?? []).map((row) => row.id as string)
+}
+
+/** EATS-005 (R5): the card's reward no longer exists; the reconcile skips it from now on. */
+export async function markStampCardRewardFailed(cardId: string): Promise<void> {
+  const supabase = createServerSupabaseClient()
+  const { error } = await supabase
+    .from('member_stamp_cards')
+    .update({ reward_failed_at: new Date().toISOString() })
+    .eq('id', cardId)
+    .is('reward_issued_at', null)
+  if (error) throw new Error(`markStampCardRewardFailed: ${error.message}`)
 }
