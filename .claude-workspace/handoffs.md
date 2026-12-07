@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-07 | dev | EATS-005 stamp card reward retry (mig 108, cron reconcile) | done | artifacts/2026-12-07-stamp-reward-retry-dev-handoff | main: review PR #267 (4f8aecc0..head) | none |
 | 2026-12-04 | dev | EATS-002 r2 review M1-M5 | done | artifacts/2026-12-04-eats365-p2-connect-r2-dev-handoff | main: re-review 79151dfb..head (PR #262) | none |
 | 2026-12-04 | dev | EATS-001 P1 r11 review S1 S2 S3 N1 N2 | done | artifacts/2026-12-04-eats365-p1-r11-dev-handoff | main: re-review S1/S2 on 12ae5820..head | none |
 | 2026-12-04 | dev | EATS-001 P1 r10 coupons carry stored POS offer/condition lists | done | artifacts/2026-12-04-eats365-p1-r10-dev-handoff | main: re-review 8f7e7c32..head; owner: --reset-coupons + test-center rerun | none |

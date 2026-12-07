@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-07",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1573,25 +1573,6 @@
             "booking",
             "frontend"
           ]
-        },
-        {
-          "id": "EATS-005",
-          "title": "Retry reward mint after a stamp card completes (staff and POS paths): stored reward-issued marker + retry/reconcile; required before the Eats365 production release",
-          "description": "From review reviews/2026-12-06-eats365-pos-stamps-review (dev's noted behaviour 3, rated accept for the POC, fix before production). When apply_stamp completes a card, the reward coupon is minted after the stamp has committed and a failed mint is only logged; nobody retries it. On the POS path (EATS-004) no cashier sees the failure, and since r2 the mint runs after the till's answer, so a process restart in between also loses it: the member silently loses an earned reward. Add a stored reward-issued marker on the completed card (or a reconcile of completed cards with no reward_redeem event) and a retry/reconcile job, for both the staff-scan and the POS completion paths. Required before the Eats365 production release.",
-          "priority": "high",
-          "labels": [
-            "eats365",
-            "pos",
-            "stamps",
-            "loyalty",
-            "reliability"
-          ],
-          "related": [
-            "kanban:EATS-004"
-          ],
-          "workspace_artifacts": [
-            "reviews/2026-12-06-eats365-pos-stamps-review"
-          ]
         }
       ]
     },
@@ -1847,6 +1828,33 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "EATS-005",
+          "title": "Retry reward mint after a stamp card completes (staff and POS paths): stored reward-issued marker + retry/reconcile; required before the Eats365 production release",
+          "description": "From review reviews/2026-12-06-eats365-pos-stamps-review (dev's noted behaviour 3, rated accept for the POC, fix before production). When apply_stamp completes a card, the reward coupon is minted after the stamp has committed and a failed mint is only logged; nobody retries it. On the POS path (EATS-004) no cashier sees the failure, and since r2 the mint runs after the till's answer, so a process restart in between also loses it: the member silently loses an earned reward. Add a stored reward-issued marker on the completed card (or a reconcile of completed cards with no reward_redeem event) and a retry/reconcile job, for both the staff-scan and the POS completion paths. Required before the Eats365 production release.",
+          "priority": "high",
+          "labels": [
+            "eats365",
+            "pos",
+            "stamps",
+            "loyalty",
+            "reliability"
+          ],
+          "related": [
+            "kanban:EATS-004"
+          ],
+          "workspace_artifacts": [
+            "reviews/2026-12-06-eats365-pos-stamps-review",
+            "specs/2026-12-07-stamp-reward-retry",
+            "threats/2026-12-07-stamp-reward-retry",
+            "plans/2026-12-07-stamp-reward-retry",
+            "artifacts/2026-12-07-stamp-reward-retry-impl",
+            "artifacts/2026-12-07-stamp-reward-retry-dev-handoff",
+            "tests/evidence/2026-12-07-stamp-reward-retry"
+          ],
+          "branch": "feature/eats365-stamp-reward-retry",
+          "status_note": "2026-12-07 dev: PR #267 into feature/eats365-p2-pos-stamps (stacked on #266). Migration 108 (one coupon per card, issued marker, backfill), one issue routine for staff/POS/reconcile, /api/cron/stamp-rewards + scripts/cron/stamp-rewards.sh + README row. Local DB tests, live curl walk and gate green. Awaiting review; Forge job at the Eats365 release (README pre-check first)."
+        },
         {
           "id": "BOOK-020",
           "title": "Special dates with their own booking settings",

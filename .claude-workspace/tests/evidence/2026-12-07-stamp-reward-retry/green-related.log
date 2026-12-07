@@ -1,0 +1,41 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: void key must be void:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_is_array"
+DETAIL:  Failing row contains (05f0e416-db86-4d78-90a0-48e68d96dcb7, fb56c528-24cd-4346-b3d7-c551233ef850, promo, E05F0E, active, 28567993-f773-459a-b349-f391a1fcd678, 2026-12-08 11:27:21.131343+00, null, 2026-12-07 11:27:21.131343+00, null, null, null, 0, t, null, null, null, t, f, null, {"offer_type": 1}, null, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_condition_list_is_array"
+DETAIL:  Failing row contains (47ed980d-4d72-496b-b7bb-377ff8bfb74b, fb56c528-24cd-4346-b3d7-c551233ef850, promo, E47ED9, active, 28567993-f773-459a-b349-f391a1fcd678, 2026-12-08 11:27:21.177507+00, null, 2026-12-07 11:27:21.177507+00, null, null, null, 0, t, null, null, null, t, f, null, [{"offer_type": 1, "discount_percentage": 10}], "x", null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (44a32339-45b8-4b56-ac0b-491a6285bcea, 62a76ef2-ae49-4ee1-bbf0-e7fc286ddb70, promo, EN227f9, active, bb76ac3f-e00f-4c39-abd9-99bc2a79ca92, null, null, 2026-12-07 11:27:21.377508+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (50c755e4-345b-4921-bdc1-26d716864ef0, 62a76ef2-ae49-4ee1-bbf0-e7fc286ddb70, promo, E50C75, active, bb76ac3f-e00f-4c39-abd9-99bc2a79ca92, 2026-12-08 11:27:21.425168+00, null, 2026-12-07 11:27:21.425168+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null, null).
+ERROR:  eats365_pos_stamp: campaign not found or cross-tenant
+CONTEXT:  PL/pgSQL function eats365_pos_stamp(uuid,uuid,uuid,text,uuid) line 35 at RAISE
+ERROR:  raised: eats365_pos_stamp: stamp event tag matched 0 rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+ERROR:  raised: eats365_pos_unstamp: reversal event tag matched 0 rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+
+ Test Files  109 passed | 1 skipped (110)
+      Tests  1038 passed | 5 skipped (1043)
+   Start at  19:26:49
+   Duration  47.57s (transform 10.90s, setup 0ms, import 25.20s, tests 77.61s, environment 8ms)
+

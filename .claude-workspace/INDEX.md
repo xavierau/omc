@@ -138,6 +138,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
 - [evidence/2026-12-06-eats365-pos-stamps-r2](tests/evidence/2026-12-06-eats365-pos-stamps-r2/) — EATS-004 r2: red/green DB, close latency, gate, push (dev)
 - [evidence/2026-12-05-eats365-pos-stamps](tests/evidence/2026-12-05-eats365-pos-stamps/) — EATS-004 evidence: DB red/green, curl walk, gate (dev)
 - [evidence/2026-12-04-eats365-p2-pos-terms-r2](tests/evidence/2026-12-04-eats365-p2-pos-terms-r2/) — EATS-003 r2: red/green, expiry walk, toast shots zh-HK/en, gate (dev)
@@ -166,6 +167,8 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-07-stamp-reward-retry-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-dev-handoff.md) — EATS-005 dev handoff: AC-1..AC-7 pass, PR #267 (dev)
+- [2026-12-07-stamp-reward-retry-impl](artifacts/2026-12-07-stamp-reward-retry-impl.md) — EATS-005 impl note: mig 108, issue routine, cron reconcile (dev)
 - [2026-12-06-eats365-pos-stamps-r2-dev-handoff](artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff.md) — EATS-004 r2 dev handoff: S1, S2, M1, M3-M6 fixed (dev)
 - [2026-12-05-eats365-pos-stamps-dev-handoff](artifacts/2026-12-05-eats365-pos-stamps-dev-handoff.md) — EATS-004 dev handoff: POS stamps (dev)
 - [2026-12-05-eats365-pos-stamps-impl](artifacts/2026-12-05-eats365-pos-stamps-impl.md) — EATS-004 impl note: mig 107, stamp/unstamp (dev)
