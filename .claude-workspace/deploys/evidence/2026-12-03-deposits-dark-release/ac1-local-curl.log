@@ -1,0 +1,11 @@
+# local next start -p 3077, STRIPE_* unset, DEPOSITS_ENABLED=off, 2026-12-03T04:53:35Z, BUILD_ID Zx_C3-N-QdzzTPkgrXKea
+200 GET /api/health
+200 GET /b/deposits-dark-release-probe
+200 GET /login
+307 GET /dashboard/bookings
+401 GET /api/dashboard/bookings
+401 GET /api/dashboard/bookings/today
+401 GET /api/dashboard/settings/payments
+404 GET /p/<random>
+500 POST /api/webhooks/payments/stripe (empty body)
+404 GET /p/<random 32-hex>

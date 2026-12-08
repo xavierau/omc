@@ -1,0 +1,77 @@
+start 07:00:29Z
+resource-lock: waiting for 'heavy' (held by PID 79839 CWD /Users/xavierau/Code/js/payment_management-deploy-build CMD bash /private/tmp/claude-501/-Users-xavierau-Code-js-payment-management/adeef162-47ed-4e48-937a-e7402c4465da/scratchpad/rel/gate.sh)
+→ Preflight
+→   building release-deposits-dark @ dfdf38b
+→   node v22.21.1
+→ Installing dependencies
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 838 packages, and audited 839 packages in 32s
+
+253 packages are looking for funding
+  run `npm fund` for details
+
+37 vulnerabilities (2 low, 18 moderate, 14 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+→ Building Next.js
+
+> whatsapp-crm-scaffold@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.production.local, .env.local
+✓ Running next.config.ts took 2.3s
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.7s
+  Running TypeScript ...
+  Finished TypeScript in 20.5s ...
+  Collecting page data using 7 workers ...
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+  Generating static pages using 7 workers (0/103) ...
+  Generating static pages using 7 workers (25/103) 
+  Generating static pages using 7 workers (51/103) 
+  Generating static pages using 7 workers (77/103) 
+✓ Generating static pages using 7 workers (103/103) in 734ms
+  Finalizing page optimization ...
+
+Route (app)
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+→   BUILD_ID PRajyqK4EOgx51zJW845y
+→ Staging release tree
+→ Scrubbing secrets from the bundle
+→ Scanning bundle for inlined credentials
+→   clean
+→ Publishing to origin/release
+remote: 
+remote: GitHub found 111 vulnerabilities on xavierau/omc's default branch (2 critical, 36 high, 63 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+remote: 
+To https://github.com/xavierau/omc.git
+ + 389dd13f...dc664039 dc664039a7dd58c570651644412583de0da59691 -> release (forced update)
+
+✓ Released release-deposits-dark @ dfdf38b → origin/release (dc66403)
+  Forge deploys this branch automatically. Watch it land:
+    curl -sf https://app.ohmyclient.io/api/health
+exit 0 end 07:04:09Z

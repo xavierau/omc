@@ -1,6 +1,7 @@
 import { Coupon } from '@/domain/entities/coupon'
 import { isValidCouponCode } from '@/domain/value-objects/coupon-code'
 import { createCoupon, CreateCouponParams } from '@/infrastructure/supabase/repositories/coupon-repository'
+import { findMemberByIdAndRestaurant } from '@/infrastructure/supabase/repositories/member-repository'
 
 export interface CreateCouponInput {
   restaurantId: string
@@ -31,6 +32,11 @@ export async function createCouponUseCase(
 
   if (input.maxUses !== undefined && input.maxUses !== null && input.maxUses < 1) {
     return { success: false, message: 'Max uses must be at least 1.' }
+  }
+
+  // A member outside the caller's restaurant reads the same as a missing one.
+  if (input.memberId && !(await findMemberByIdAndRestaurant(input.restaurantId, input.memberId))) {
+    return { success: false, message: 'Member not found.' }
   }
 
   const params: CreateCouponParams = {
