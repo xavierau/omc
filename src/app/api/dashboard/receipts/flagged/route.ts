@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import { updateReceipt } from '@/infrastructure/supabase/repositories/receipt-repository'
+import { updateReceiptStatusForRestaurant } from '@/infrastructure/supabase/repositories/receipt-repository'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 
@@ -20,7 +20,7 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const body = await request.json()
     const { receiptId, action } = body as { receiptId: string; action: string }
 
@@ -32,7 +32,10 @@ export async function PATCH(request: NextRequest) {
     }
 
     const status = action === 'approve' ? 'confirmed' : 'rejected'
-    await updateReceipt(receiptId, { status })
+    const updated = await updateReceiptStatusForRestaurant(receiptId, restaurantId, status)
+    if (!updated) {
+      return NextResponse.json({ error: 'Receipt not found' }, { status: 404 })
+    }
     return NextResponse.json({ status: 'ok' })
   } catch (error) {
     if (error instanceof AuthError) {

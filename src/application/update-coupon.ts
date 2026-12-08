@@ -1,8 +1,9 @@
 import { Coupon } from '@/domain/entities/coupon'
-import { findCouponById, updateCoupon } from '@/infrastructure/supabase/repositories/coupon-repository'
+import { findCouponByIdForRestaurant, updateCouponForRestaurant } from '@/infrastructure/supabase/repositories/coupon-repository'
 
 export interface UpdateCouponInput {
   id: string
+  restaurantId: string
   description?: string | null
   discountType?: Coupon['discountType']
   discountValue?: number | null
@@ -13,25 +14,25 @@ export interface UpdateCouponInput {
 
 export type UpdateCouponResult =
   | { success: true; coupon: Coupon }
-  | { success: false; message: string }
+  | { success: false; reason: 'not_found' | 'invalid'; message: string }
+
+const NOT_FOUND = { success: false, reason: 'not_found', message: 'Coupon not found.' } as const
 
 export async function updateCouponUseCase(
   input: UpdateCouponInput
 ): Promise<UpdateCouponResult> {
-  const existing = await findCouponById(input.id)
-  if (!existing) {
-    return { success: false, message: 'Coupon not found.' }
-  }
+  const existing = await findCouponByIdForRestaurant(input.id, input.restaurantId)
+  if (!existing) return NOT_FOUND
 
   if (input.discountValue !== undefined && input.discountValue !== null && input.discountValue < 0) {
-    return { success: false, message: 'Discount value must be non-negative.' }
+    return { success: false, reason: 'invalid', message: 'Discount value must be non-negative.' }
   }
 
   if (input.maxUses !== undefined && input.maxUses !== null && input.maxUses < 1) {
-    return { success: false, message: 'Max uses must be at least 1.' }
+    return { success: false, reason: 'invalid', message: 'Max uses must be at least 1.' }
   }
 
-  const { id, ...changes } = input
-  const coupon = await updateCoupon(id, changes)
-  return { success: true, coupon }
+  const { id, restaurantId, ...changes } = input
+  const coupon = await updateCouponForRestaurant(id, restaurantId, changes)
+  return coupon ? { success: true, coupon } : NOT_FOUND
 }

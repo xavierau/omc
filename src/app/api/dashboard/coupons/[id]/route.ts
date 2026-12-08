@@ -7,9 +7,9 @@ type RouteContext = { params: Promise<{ id: string }> }
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const { id } = await context.params
-    const result = await getCouponDetailUseCase(id)
+    const result = await getCouponDetailUseCase(id, restaurantId)
 
     if (!result.success) {
       return NextResponse.json({ error: result.message }, { status: 404 })
@@ -24,12 +24,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const { id } = await context.params
     const body = await request.json()
 
     const result = await updateCouponUseCase({
       id,
+      restaurantId,
       description: body.description,
       discountType: body.discountType,
       discountValue: body.discountValue,
@@ -39,7 +40,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     })
 
     if (!result.success) {
-      return NextResponse.json({ error: result.message }, { status: 400 })
+      const status = result.reason === 'not_found' ? 404 : 400
+      return NextResponse.json({ error: result.message }, { status })
     }
 
     return NextResponse.json(result.coupon)

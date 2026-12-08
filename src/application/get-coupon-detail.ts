@@ -1,5 +1,5 @@
 import { Coupon } from '@/domain/entities/coupon'
-import { findCouponById } from '@/infrastructure/supabase/repositories/coupon-repository'
+import { findCouponByIdForRestaurant } from '@/infrastructure/supabase/repositories/coupon-repository'
 import { getRedemptionCount } from '@/infrastructure/supabase/repositories/coupon-redemption-repository'
 
 export interface CouponDetail {
@@ -12,9 +12,10 @@ export type GetCouponDetailResult =
   | { success: false; message: string }
 
 export async function getCouponDetailUseCase(
-  couponId: string
+  couponId: string,
+  restaurantId: string
 ): Promise<GetCouponDetailResult> {
-  const coupon = await findCouponById(couponId)
+  const coupon = await findCouponByIdForRestaurant(couponId, restaurantId)
   if (!coupon) {
     return { success: false, message: 'Coupon not found.' }
   }

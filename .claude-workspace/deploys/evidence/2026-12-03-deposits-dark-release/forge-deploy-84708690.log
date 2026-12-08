@@ -1,0 +1,78 @@
+Thu Dec 3 07:04:32 UTC 2026
+From github.com:xavierau/omc
+ * branch              release    -> FETCH_HEAD
+ + 389dd13f...dc664039 release    -> origin/release  (forced update)
+→ Syncing checkout with origin/release
+  already at dc66403
+→ Checking free disk space
+  25363MB free (minimum 1500MB)
+→ Verifying prebuilt bundle
+→ Installing runtime env for the standalone server
+  site .env → .next/standalone/.env
+  BUILD_ID PRajyqK4EOgx51zJW845y
+  from release-deposits-dark @ dfdf38b — Merge pull request #258 from xavierau/develop
+  built 2026-12-03T07:03:06Z by <email> on node v22.21.1
+→ Installing dependencies
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 846 packages, and audited 847 packages in 52s
+
+257 packages are looking for funding
+  run `npm fund` for details
+
+37 vulnerabilities (2 low, 18 moderate, 14 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+  installed (lockfile ddadffbbe78c)
+→ Verifying supabase CLI
+  supabase 2.98.2
+→ Applying pending migrations
+Initialising login role...
+Connecting to remote database...
+Do you want to push these migrations to the remote database?
+ • 097_booking_deposits.sql
+ • 098_booking_deposit_refunded_elsewhere.sql
+ • 099_booking_seated_slot_limit.sql
+ • 100_payment_link_states.sql
+ • 101_booking_deposit_hand_refund.sql
+ • 102_booking_table_label.sql
+ • 103_booking_change_excludes_original.sql
+
+ [Y/n] 
+Applying migration 097_booking_deposits.sql...
+NOTICE (00000): trigger "deposit_events_no_update" for relation "deposit_events" does not exist, skipping
+Applying migration 098_booking_deposit_refunded_elsewhere.sql...
+NOTICE (00000): constraint "booking_deposit_refund_attempts_failure_reason" of relation "booking_deposit_refund_attempts" does not exist, skipping
+Applying migration 099_booking_seated_slot_limit.sql...
+Applying migration 100_payment_link_states.sql...
+Applying migration 101_booking_deposit_hand_refund.sql...
+Applying migration 102_booking_table_label.sql...
+NOTICE (00000): constraint "booking_requests_table_label_length" of relation "booking_requests" does not exist, skipping
+Applying migration 103_booking_change_excludes_original.sql...
+Finished supabase db push.
+A new version of Supabase CLI is available: v3.5.0 (currently installed v2.98.2)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+→ Seeding platform admin (idempotent)
+Admin <email> already exists (user_id=<redacted>)
+→ Restarting daemons
+  restarting app → daemon-746791
+daemon-746791:daemon-746791_00: stopped
+daemon-746791:daemon-746791_00: started
+  app is RUNNING
+  restarting worker → daemon-801730
+daemon-801730:daemon-801730_00: stopped
+daemon-801730:daemon-801730_00: started
+  worker is RUNNING
+✓ Deploy complete
+=> Deployment complete
