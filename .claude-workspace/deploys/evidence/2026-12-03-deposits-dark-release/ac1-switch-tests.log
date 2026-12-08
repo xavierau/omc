@@ -1,0 +1,12 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--release-deposits-dark
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+   Start at  12:54:42
+   Duration  1.52s (transform 1.22s, setup 0ms, import 2.68s, tests 555ms, environment 1ms)
+

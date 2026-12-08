@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1743,37 +1743,6 @@
           "status_note": "2026-12-04: implemented on feature/eats365-p2-pos-terms-forms, PR stacked on feature/eats365-p2-dashboard-connect (#262). Local walk: free-item reward saved in the form, redeemed with points, /member/query returns offer_type 5 + min spend; discount-code reward returns discount_code. Migration 106 applied locally only. Not deployed."
         },
         {
-          "id": "BOOK-014",
-          "title": "Booking deposits: Stripe Connect Standard behind a provider-agnostic payment port, all four channels",
-          "description": "Owner ask 2026-11-27: restaurants collect a deposit for a booking, Stripe for now, abstract so another region swaps the provider. Connect Standard, direct charges, hosted Checkout; pay-to-submit with a seat hold (awaiting_deposit), lapse after 30 min (24 h staff), auto refund on decline and late payment, staff Refund/Keep on cancel and no-show. W1 core: migration 097 (renumbered after develop's 096_booking_staff_phone_optional), PaymentGatewayPort + registry, Stripe and test adapters, startDeposit, fail-closed payment webhook, /p/[token] redirect, expiry cron step. W2-W5 channels and UI (W4 2026-11-28: staff deposit state on every view, decline auto-refund, Refund/Keep/Retry, staff create with Require deposit + booking_deposit_request link-button template, Copy link; fixed the W1 deposit RPC double-mapping found on the walk; W5 2026-11-28: AI agent create holds awaiting_deposit and texts the /p link, change tool refuses deposit bookings, diner cancel says the restaurant decides; PAP code step -> awaiting_deposit via 097 promote_agent_booking_to_deposit + link in chat, status awaiting_deposit/payment_url/deposit{}, poppy.json + OpenAPI deposit fields; paid hook: agent received, staff hold confirmed); W6a 2026-11-28: the stack merged into feature/book-014-core with develop (next 16.4.6, 096), one composed paid hook (one diner message per source), AI-agent hold lapse text on both lapse paths, /p held state for cancelled/no-show with a paid deposit, /b deposit terms, shared Stripe processing sentence on /b and in the PAP create collection_statement; W6-fix 2026-11-28 (PR #237 /code-review): a refund settles only by a refund id we recorded (charge.refunded settles nothing), late-payment refund_failed retried by the sweep (15 min x4, 5 attempts, then an error log), a refund event before its id is recorded answers 503 and is redelivered, /p checking state past the hold until the lapse runs, refund-due and could-not-load states, dashboard refunds recorded as provider_dashboard, account events applied in event-time order, AI agent propose/create deposit plan check, lapse text no longer says nothing was charged; W6b 2026-11-28 Stripe test-mode walk: W1-W10 pass on real Stripe test mode (Connect Standard acct_1Ugkee…, Checkout, refunds incl. a pending refund settled by refund.updated, lapse + session expire, late-payment auto refund, staff Refund/Keep 409s, AI agent and PAP links, real account.updated); findings for a ruling: a refund Stripe fails after succeeding stays 'refunded' silently (state machine), Adaptive Pricing shows the diner's local currency (settles HKD). R66 (next upgrade, SEC-NEXT) released before live keys.",
-          "priority": "high",
-          "labels": [
-            "booking",
-            "payments",
-            "fullstack",
-            "migration",
-            "poc"
-          ],
-          "related": [
-            "kanban:BOOK-009",
-            "kanban:BOOK-013",
-            "kanban:SEC-NEXT"
-          ],
-          "workspace_artifacts": [
-            "specs/2026-11-27-book-014-booking-deposits",
-            "threats/2026-11-27-book-014-booking-deposits",
-            "plans/2026-11-27-book-014-booking-deposits",
-            "artifacts/2026-11-27-book-014-w4-handoff",
-            "artifacts/2026-11-28-book-014-w5-handoff",
-            "artifacts/2026-11-28-book-014-w6a-handoff",
-            "artifacts/2026-11-28-book-014-w6-fix-handoff",
-            "artifacts/2026-11-28-book-014-w6b-handoff"
-          ],
-          "branch": "feature/book-014-core",
-          "status": "in_progress",
-          "updated": "2026-11-28"
-        },
-        {
           "id": "WONB-008",
           "mvp_critical": true,
           "title": "Re-confirmation campaign type — Strong-grade only, hard pacing, Green-rating gate",
@@ -1799,112 +1768,30 @@
       "label": "Review",
       "tasks": [
         {
-          "id": "BOOK-020",
-          "title": "Special dates with their own booking settings",
-          "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
-          "priority": "medium",
-          "labels": [
-            "booking"
-          ],
-          "related": [
-            "kanban:BOOK-019",
-            "kanban:BOOK-009",
-            "kanban:BOOK-010"
-          ],
-          "workspace_artifacts": [
-            "specs/2026-12-02-book-020-special-date-overrides",
-            "artifacts/2026-12-02-book-020-special-date-overrides-impl",
-            "artifacts/evidence/2026-12-02-book-020",
-            "reviews/2026-12-02-book-020-code-review",
-            "artifacts/2026-12-02-book-020-handoff"
-          ],
-          "status_note": "2026-12-02: PR #256 (https://github.com/xavierau/omc/pull/256) into develop (branch feature/book-020-special-date-overrides, rebased on develop after BOOK-019 #252/#253, then develop with BOOK-021 #254 merged in); no migration; date deposits follow DEPOSITS_ENABLED. Review rulings applied. Local walk zh-HK + en, 1280 + 390 green."
-        },
-        {
-          "id": "BOOK-023",
-          "title": "Change request does not count its own original under 不限 (no dining time)",
-          "description": "Owner default 2026-12-02 (BOOK-019 review decision 5): with 每枱用餐時間 不限, a change request no longer counts the booking it replaces against the per-slot and per-meal limits (BOOK-019 did this only with a dining time). TS roomWithoutReplaced takes the original off in both modes; migration 103 redefines booking_room_refusal so the exact-time and meal sums leave p_exclude_booking_id out too (the meal sum also with a dining time, matching the TS since 099). Every other booking still counts.",
+          "id": "SEC-006",
+          "title": "Scope reward and coupon dashboard routes by restaurant",
+          "description": "Reward PUT/DELETE (/api/dashboard/rewards) and coupon GET/PATCH (/api/dashboard/coupons/[id]) called getTenantContext() but did not pass the restaurant id down, so the repository looked rows up by id alone. Now updateReward(id, restaurantId, changes), findCouponByIdForRestaurant and updateCouponForRestaurant filter by restaurant_id; an id outside the caller's restaurant gives 404 and changes nothing. Same class as SEC-001/SEC-004. r2 (same PR) scopes coupon toggle, coupon redemptions, flagged receipts and the coupon POST member by restaurant too (404, or 400 for a member outside the restaurant), removes the unscoped findCouponById/updateCoupon, and answers 404 for a non-UUID reward id.",
           "priority": "high",
           "labels": [
-            "booking",
-            "bug"
+            "security",
+            "backend",
+            "dashboard",
+            "multi-tenant"
           ],
+          "branch": "fix/scope-reward-coupon-by-restaurant",
           "related": [
-            "kanban:BOOK-019",
-            "kanban:BOOK-010"
+            "kanban:SEC-001",
+            "kanban:SEC-003",
+            "kanban:SEC-004"
           ],
           "workspace_artifacts": [
-            "artifacts/2026-12-02-book-023-impl",
-            "artifacts/2026-12-02-book-023-handoff",
-            "artifacts/evidence/2026-12-02-book-023",
-            "reviews/2026-12-02-book-023-code-review"
+            "artifacts/2026-12-04-sec-reward-coupon-scope-dev-handoff.md",
+            "reviews/2026-12-04-sec-reward-coupon-scope-review.md",
+            "artifacts/2026-12-04-sec-reward-coupon-scope-r2-dev-handoff.md"
           ],
-          "status_note": "2026-12-02: branch fix/book-023-change-request-own-original; PR #257 into develop. Migration 103 needs 099 and applies after 102 (BOOK-022)."
-        },
-        {
-          "id": "BOOK-019",
-          "title": "Per-time-slot limit counts guests still seated when a dining time is set",
-          "description": "Owner 2026-12-02: with 每枱用餐時間 set, 每個時段最多 counts every guest still seated (booking time to booking time + dining time) on /b, the WhatsApp AI agent, PAP availability/create, suggestions, staff warnings and the staff calendar; 不限 keeps exact-time counting. Migration 099 mirrors the TS rule (seated-guests.ts) with a SQL/TS parity test.",
-          "priority": "high",
-          "labels": [
-            "booking"
-          ],
-          "related": [
-            "kanban:BOOK-010",
-            "kanban:BOOK-009",
-            "kanban:BOOK-020"
-          ],
-          "workspace_artifacts": [
-            "specs/2026-12-02-book-019-seated-slot-limit",
-            "plans/2026-12-02-book-019-seated-slot-limit",
-            "artifacts/evidence/2026-12-02-book-019",
-            "artifacts/2026-12-02-book-019-handoff",
-            "reviews/2026-12-02-book-019-code-review"
-          ],
-          "status_note": "2026-12-02: PR #252 into develop (branch feature/book-019-seated-slot-limit); apply migration 099 after 098, before the app deploy. Local walk + SQL/TS parity green."
-        },
-        {
-          "id": "BOOK-017",
-          "title": "Deposits: 'Refunded another way' when the provider can't refund a closed card",
-          "description": "Owner 2026-11-29 (option A, before go-live): when Stripe refuses a refund because the guest's card is closed (expired_or_canceled_card; Stripe will not re-refund, docs.stripe.com/refunds#failed-refunds), staff see why on the refund_failed deposit, refund the guest another way, then press 'Refunded another way', which records who and when (deposit_events). No provider call. Same ruling: a deposit refunded in several parts in the Stripe dashboard stays refund_failed and staff finish it in Stripe.",
-          "priority": "high",
-          "labels": [
-            "booking",
-            "payments"
-          ],
-          "related": [
-            "kanban:BOOK-014"
-          ],
-          "workspace_artifacts": [
-            "plans/2026-11-29-book-017-refunded-another-way",
-            "threats/2026-11-29-book-017-refunded-another-way",
-            "artifacts/2026-11-29-book-017-handoff",
-            "artifacts/evidence/2026-11-29-book-017"
-          ],
-          "status_note": "2026-11-29: PR into develop (branch feature/book-017-refunded-elsewhere); migration 098 must be applied after 097 before deploy; real Stripe test-mode walk passed."
-        },
-        {
-          "id": "BOOK-018",
-          "title": "Deposits to refund by hand: late payments nothing will refund automatically",
-          "description": "Owner 2026-12-02 ('complete everything about deposit payment'). A diner who pays after the hold lapsed is refunded automatically; when that refund fails on a closed card, or the late-refund sweep used its last attempt, nothing retries it and the lapsed booking is hidden from staff. The Bookings page (every view, also when bookings are off) shows 'N guests' deposits need refunding by hand'; the list shows guest, phone, amount, booking date/time, paid at, booking status and reason, and each row closes with BOOK-017's Refunded another way (who and when on deposit_events). Migration 101 lets that move close those late payments only.",
-          "priority": "high",
-          "labels": [
-            "booking",
-            "payments"
-          ],
-          "branch": "feature/book-018-lapsed-deposit-refunds",
-          "related": [
-            "kanban:BOOK-017",
-            "kanban:BOOK-014"
-          ],
-          "workspace_artifacts": [
-            "specs/2026-12-02-book-018-lapsed-deposit-refund-failed",
-            "threats/2026-11-29-book-017-refunded-another-way",
-            "artifacts/evidence/2026-12-02-book-018",
-            "reviews/2026-12-02-book-018-code-review",
-            "artifacts/evidence/2026-12-02-book-018/walk.md"
-          ],
-          "status_note": "2026-12-02: PR into develop; migration 101 must be applied after 099 and 100 before deploy; real Stripe test-mode walk on a local stack."
+          "status": "review",
+          "updated": "2026-12-04",
+          "notes": "PR #263 into develop; r1 review APPROVED, r2 adds the four remaining handlers; not merged, not released. Journal: debugging_journals/2026-12-04-reward-coupon-tenant-scope.md."
         },
         {
           "id": "BOOK-004",
@@ -2132,6 +2019,44 @@
           "status": "review",
           "updated": "2026-11-26",
           "pr": "https://github.com/xavierau/omc/pull/235"
+        }
+      ]
+    },
+    "done": {
+      "label": "Done",
+      "tasks": [
+        {
+          "id": "BOOK-014",
+          "title": "Booking deposits: Stripe Connect Standard behind a provider-agnostic payment port, all four channels",
+          "description": "Owner ask 2026-11-27: restaurants collect a deposit for a booking, Stripe for now, abstract so another region swaps the provider. Connect Standard, direct charges, hosted Checkout; pay-to-submit with a seat hold (awaiting_deposit), lapse after 30 min (24 h staff), auto refund on decline and late payment, staff Refund/Keep on cancel and no-show. W1 core: migration 097 (renumbered after develop's 096_booking_staff_phone_optional), PaymentGatewayPort + registry, Stripe and test adapters, startDeposit, fail-closed payment webhook, /p/[token] redirect, expiry cron step. W2-W5 channels and UI (W4 2026-11-28: staff deposit state on every view, decline auto-refund, Refund/Keep/Retry, staff create with Require deposit + booking_deposit_request link-button template, Copy link; fixed the W1 deposit RPC double-mapping found on the walk; W5 2026-11-28: AI agent create holds awaiting_deposit and texts the /p link, change tool refuses deposit bookings, diner cancel says the restaurant decides; PAP code step -> awaiting_deposit via 097 promote_agent_booking_to_deposit + link in chat, status awaiting_deposit/payment_url/deposit{}, poppy.json + OpenAPI deposit fields; paid hook: agent received, staff hold confirmed); W6a 2026-11-28: the stack merged into feature/book-014-core with develop (next 16.4.6, 096), one composed paid hook (one diner message per source), AI-agent hold lapse text on both lapse paths, /p held state for cancelled/no-show with a paid deposit, /b deposit terms, shared Stripe processing sentence on /b and in the PAP create collection_statement; W6-fix 2026-11-28 (PR #237 /code-review): a refund settles only by a refund id we recorded (charge.refunded settles nothing), late-payment refund_failed retried by the sweep (15 min x4, 5 attempts, then an error log), a refund event before its id is recorded answers 503 and is redelivered, /p checking state past the hold until the lapse runs, refund-due and could-not-load states, dashboard refunds recorded as provider_dashboard, account events applied in event-time order, AI agent propose/create deposit plan check, lapse text no longer says nothing was charged; W6b 2026-11-28 Stripe test-mode walk: W1-W10 pass on real Stripe test mode (Connect Standard acct_1Ugkee…, Checkout, refunds incl. a pending refund settled by refund.updated, lapse + session expire, late-payment auto refund, staff Refund/Keep 409s, AI agent and PAP links, real account.updated); findings for a ruling: a refund Stripe fails after succeeding stays 'refunded' silently (state machine), Adaptive Pricing shows the diner's local currency (settles HKD). R66 (next upgrade, SEC-NEXT) released before live keys.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments",
+            "fullstack",
+            "migration",
+            "poc"
+          ],
+          "related": [
+            "kanban:BOOK-009",
+            "kanban:BOOK-013",
+            "kanban:SEC-NEXT"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-11-27-book-014-booking-deposits",
+            "threats/2026-11-27-book-014-booking-deposits",
+            "plans/2026-11-27-book-014-booking-deposits",
+            "artifacts/2026-11-27-book-014-w4-handoff",
+            "artifacts/2026-11-28-book-014-w5-handoff",
+            "artifacts/2026-11-28-book-014-w6a-handoff",
+            "artifacts/2026-11-28-book-014-w6-fix-handoff",
+            "artifacts/2026-11-28-book-014-w6b-handoff",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
+          ],
+          "branch": "feature/book-014-core",
+          "status": "done",
+          "updated": "2026-12-03",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #237. Dark in prod: no restaurant can take a deposit until DEPOSITS_ENABLED and the STRIPE_* keys are set (owner has not chosen the live Stripe platform company)."
         },
         {
           "id": "BOOK-016",
@@ -2154,35 +2079,117 @@
             "artifacts/2026-12-02-book-016-link-existing-stripe-impl",
             "reviews/2026-12-02-book-016-code-review",
             "artifacts/evidence/2026-12-02-book-016/walk-log",
-            "artifacts/2026-12-02-book-016-handoff"
+            "artifacts/2026-12-02-book-016-handoff",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
           ],
           "branch": "feature/book-016-link-existing-stripe",
-          "status": "review",
-          "updated": "2026-12-02",
-          "pr": "https://github.com/xavierau/omc/pull/250"
+          "status": "done",
+          "updated": "2026-12-03",
+          "pr": "https://github.com/xavierau/omc/pull/250",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #250. Dark in prod: no restaurant can take a deposit until DEPOSITS_ENABLED and the STRIPE_* keys are set (owner has not chosen the live Stripe platform company)."
         },
         {
-          "id": "BOOK-022",
-          "title": "Calendar Day view and a staff-only Table on each booking",
-          "description": "Tester feedback via owner 2026-12-02: a Day view in the calendar (time axis, meal-period bands with the capacity numbers, duration blocks side by side, collapsed gaps, Show cancelled; a month day number or the day panel's Day view opens it) and a free-text Table (<= 20 chars, migration 102) set from the booking detail, Today and the Day view, with a same-table overlapping-stay clash warning (Save anyway). Never shown to guests. A change request inherits its original's table.",
+          "id": "BOOK-017",
+          "title": "Deposits: 'Refunded another way' when the provider can't refund a closed card",
+          "description": "Owner 2026-11-29 (option A, before go-live): when Stripe refuses a refund because the guest's card is closed (expired_or_canceled_card; Stripe will not re-refund, docs.stripe.com/refunds#failed-refunds), staff see why on the refund_failed deposit, refund the guest another way, then press 'Refunded another way', which records who and when (deposit_events). No provider call. Same ruling: a deposit refunded in several parts in the Stripe dashboard stays refund_failed and staff finish it in Stripe.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "related": [
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "plans/2026-11-29-book-017-refunded-another-way",
+            "threats/2026-11-29-book-017-refunded-another-way",
+            "artifacts/2026-11-29-book-017-handoff",
+            "artifacts/evidence/2026-11-29-book-017",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
+          ],
+          "status_note": "2026-11-29: PR into develop (branch feature/book-017-refunded-elsewhere); migration 098 must be applied after 097 before deploy; real Stripe test-mode walk passed.",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #245. Dark in prod: no restaurant can take a deposit until DEPOSITS_ENABLED and the STRIPE_* keys are set (owner has not chosen the live Stripe platform company).",
+          "status": "done",
+          "updated": "2026-12-03"
+        },
+        {
+          "id": "BOOK-018",
+          "title": "Deposits to refund by hand: late payments nothing will refund automatically",
+          "description": "Owner 2026-12-02 ('complete everything about deposit payment'). A diner who pays after the hold lapsed is refunded automatically; when that refund fails on a closed card, or the late-refund sweep used its last attempt, nothing retries it and the lapsed booking is hidden from staff. The Bookings page (every view, also when bookings are off) shows 'N guests' deposits need refunding by hand'; the list shows guest, phone, amount, booking date/time, paid at, booking status and reason, and each row closes with BOOK-017's Refunded another way (who and when on deposit_events). Migration 101 lets that move close those late payments only.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "payments"
+          ],
+          "branch": "feature/book-018-lapsed-deposit-refunds",
+          "related": [
+            "kanban:BOOK-017",
+            "kanban:BOOK-014"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-018-lapsed-deposit-refund-failed",
+            "threats/2026-11-29-book-017-refunded-another-way",
+            "artifacts/evidence/2026-12-02-book-018",
+            "reviews/2026-12-02-book-018-code-review",
+            "artifacts/evidence/2026-12-02-book-018/walk.md",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
+          ],
+          "status_note": "2026-12-02: PR into develop; migration 101 must be applied after 099 and 100 before deploy; real Stripe test-mode walk on a local stack.",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #251. Dark in prod: no restaurant can take a deposit until DEPOSITS_ENABLED and the STRIPE_* keys are set (owner has not chosen the live Stripe platform company).",
+          "status": "done",
+          "updated": "2026-12-03"
+        },
+        {
+          "id": "BOOK-019",
+          "title": "Per-time-slot limit counts guests still seated when a dining time is set",
+          "description": "Owner 2026-12-02: with 每枱用餐時間 set, 每個時段最多 counts every guest still seated (booking time to booking time + dining time) on /b, the WhatsApp AI agent, PAP availability/create, suggestions, staff warnings and the staff calendar; 不限 keeps exact-time counting. Migration 099 mirrors the TS rule (seated-guests.ts) with a SQL/TS parity test.",
           "priority": "high",
           "labels": [
             "booking"
           ],
           "related": [
-            "kanban:BOOK-019",
-            "kanban:BOOK-004",
-            "kanban:BOOK-013"
+            "kanban:BOOK-010",
+            "kanban:BOOK-009",
+            "kanban:BOOK-020"
           ],
           "workspace_artifacts": [
-            "specs/2026-12-02-book-022-calendar-day-view-table",
-            "plans/2026-12-02-book-022-calendar-day-view-table",
-            "artifacts/2026-12-02-book-022-day-view-table-impl",
-            "artifacts/2026-12-02-book-022-handoff",
-            "artifacts/evidence/2026-12-02-book-022",
-            "reviews/2026-12-02-book-022-code-review"
+            "specs/2026-12-02-book-019-seated-slot-limit",
+            "plans/2026-12-02-book-019-seated-slot-limit",
+            "artifacts/evidence/2026-12-02-book-019",
+            "artifacts/2026-12-02-book-019-handoff",
+            "reviews/2026-12-02-book-019-code-review",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
           ],
-          "status_note": "2026-12-02: PR https://github.com/xavierau/omc/pull/255 into develop (branch feature/book-022-day-view-table, based on BOOK-019 #252, merged); apply migration 102 after 099–101 before the app deploy"
+          "status_note": "2026-12-02: PR #252 into develop (branch feature/book-019-seated-slot-limit); apply migration 099 after 098, before the app deploy. Local walk + SQL/TS parity green.",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #252, #253.",
+          "status": "done",
+          "updated": "2026-12-03"
+        },
+        {
+          "id": "BOOK-020",
+          "title": "Special dates with their own booking settings",
+          "description": "Owner 2026-12-02: a special date can carry its own dining time and guest limits (and other booking settings), overriding the weekly ones for that day.",
+          "priority": "medium",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-009",
+            "kanban:BOOK-010"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-020-special-date-overrides",
+            "artifacts/2026-12-02-book-020-special-date-overrides-impl",
+            "artifacts/evidence/2026-12-02-book-020",
+            "reviews/2026-12-02-book-020-code-review",
+            "artifacts/2026-12-02-book-020-handoff",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
+          ],
+          "status_note": "2026-12-02: PR #256 (https://github.com/xavierau/omc/pull/256) into develop (branch feature/book-020-special-date-overrides, rebased on develop after BOOK-019 #252/#253, then develop with BOOK-021 #254 merged in); no migration; date deposits follow DEPOSITS_ENABLED. Review rulings applied. Local walk zh-HK + en, 1280 + 390 green.",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #256.",
+          "status": "done",
+          "updated": "2026-12-03"
         },
         {
           "id": "BOOK-021",
@@ -2210,18 +2217,67 @@
             "artifacts/2026-12-02-book-021-deposits-switch-impl",
             "reviews/2026-12-02-book-021-code-review",
             "artifacts/evidence/2026-12-02-book-021/walk-log",
-            "artifacts/2026-12-02-book-021-handoff"
+            "artifacts/2026-12-02-book-021-handoff",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
           ],
           "branch": "feature/book-021-deposits-switch",
-          "status": "review",
-          "updated": "2026-12-02",
-          "pr": "https://github.com/xavierau/omc/pull/254"
-        }
-      ]
-    },
-    "done": {
-      "label": "Done",
-      "tasks": [
+          "status": "done",
+          "updated": "2026-12-03",
+          "pr": "https://github.com/xavierau/omc/pull/254",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #254."
+        },
+        {
+          "id": "BOOK-022",
+          "title": "Calendar Day view and a staff-only Table on each booking",
+          "description": "Tester feedback via owner 2026-12-02: a Day view in the calendar (time axis, meal-period bands with the capacity numbers, duration blocks side by side, collapsed gaps, Show cancelled; a month day number or the day panel's Day view opens it) and a free-text Table (<= 20 chars, migration 102) set from the booking detail, Today and the Day view, with a same-table overlapping-stay clash warning (Save anyway). Never shown to guests. A change request inherits its original's table.",
+          "priority": "high",
+          "labels": [
+            "booking"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-004",
+            "kanban:BOOK-013"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-02-book-022-calendar-day-view-table",
+            "plans/2026-12-02-book-022-calendar-day-view-table",
+            "artifacts/2026-12-02-book-022-day-view-table-impl",
+            "artifacts/2026-12-02-book-022-handoff",
+            "artifacts/evidence/2026-12-02-book-022",
+            "reviews/2026-12-02-book-022-code-review",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
+          ],
+          "status_note": "2026-12-02: PR https://github.com/xavierau/omc/pull/255 into develop (branch feature/book-022-day-view-table, based on BOOK-019 #252, merged); apply migration 102 after 099–101 before the app deploy",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #255.",
+          "status": "done",
+          "updated": "2026-12-03"
+        },
+        {
+          "id": "BOOK-023",
+          "title": "Change request does not count its own original under 不限 (no dining time)",
+          "description": "Owner default 2026-12-02 (BOOK-019 review decision 5): with 每枱用餐時間 不限, a change request no longer counts the booking it replaces against the per-slot and per-meal limits (BOOK-019 did this only with a dining time). TS roomWithoutReplaced takes the original off in both modes; migration 103 redefines booking_room_refusal so the exact-time and meal sums leave p_exclude_booking_id out too (the meal sum also with a dining time, matching the TS since 099). Every other booking still counts.",
+          "priority": "high",
+          "labels": [
+            "booking",
+            "bug"
+          ],
+          "related": [
+            "kanban:BOOK-019",
+            "kanban:BOOK-010"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-02-book-023-impl",
+            "artifacts/2026-12-02-book-023-handoff",
+            "artifacts/evidence/2026-12-02-book-023",
+            "reviews/2026-12-02-book-023-code-review",
+            "deploys/2026-12-03-deposits-dark-release-runbook"
+          ],
+          "status_note": "2026-12-02: branch fix/book-023-change-request-own-original; PR #257 into develop. Migration 103 needs 099 and applies after 102 (BOOK-022).",
+          "notes": "Released 2026-12-03 (deposits dark): develop 88edd42e → main dfdf38b6 (PR #258, merge commit) → release dc664039, BUILD_ID PRajyqK4EOgx51zJW845y, Forge deploy 84708690 07:05:58Z; db push applied 097–103 (ledger tail 103); prod env DEPOSITS_ENABLED=off, no STRIPE_* (deploys/2026-12-03-deposits-dark-release-runbook). Shipped in #257.",
+          "status": "done",
+          "updated": "2026-12-03"
+        },
         {
           "id": "SEC-NEXT",
           "title": "Patch next RCE advisories (16.3.4 -> 16.4.6)",

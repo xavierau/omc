@@ -1,0 +1,55 @@
+deployment 84708690 first seen 07:04:12Z status deploying
+-- 07:04:12Z deploy deploying
+   07:04:18Z
+   MemAvailable: 1742824 kB SwapFree: 328 kB 
+   0.16 0.25 0.26 1/580 1961409
+   daemon-746791:daemon-746791_00 RUNNING pid 1068986, uptime 1
+   daemon-801730:daemon-801730_00 RUNNING pid 1069057, uptime 1
+   
+-- 07:04:30Z deploy deploying
+   07:04:36Z
+   MemAvailable: 1735076 kB SwapFree: 348 kB 
+   0.17 0.25 0.26 1/581 1961675
+   daemon-746791:daemon-746791_00 RUNNING pid 1068986, uptime 1
+   daemon-801730:daemon-801730_00 RUNNING pid 1069057, uptime 1
+   
+-- 07:04:50Z deploy deploying
+   07:04:56Z
+   MemAvailable: 1660904 kB SwapFree: 376 kB 
+   0.67 0.35 0.29 5/586 1961951
+   daemon-746791:daemon-746791_00 RUNNING pid 1068986, uptime 1
+   daemon-801730:daemon-801730_00 RUNNING pid 1069057, uptime 1
+   
+-- 07:05:08Z deploy deploying
+   07:05:12Z
+   MemAvailable: 630588 kB SwapFree: 252 kB 
+   1.69 0.59 0.37 3/587 1962169
+   daemon-746791:daemon-746791_00 RUNNING pid 1068986, uptime 1
+   daemon-801730:daemon-801730_00 RUNNING pid 1069057, uptime 1
+   
+-- 07:05:24Z deploy deploying
+   07:05:29Z
+   MemAvailable: 480780 kB SwapFree: 16 kB 
+   1.76 0.66 0.40 4/586 1962324
+   daemon-746791:daemon-746791_00 RUNNING pid 1068986, uptime 1
+   daemon-801730:daemon-801730_00 RUNNING pid 1069057, uptime 1
+   
+-- 07:05:42Z deploy deploying
+   07:05:47Z
+   MemAvailable: 1672288 kB SwapFree: 156 kB 
+   1.77 0.75 0.43 1/581 1962595
+   daemon-746791:daemon-746791_00 RUNNING pid 1068986, uptime 1
+   daemon-801730:daemon-801730_00 RUNNING pid 1069057, uptime 1
+   
+-- 07:05:59Z deploy finished
+deployment 84708690 final finished at 07:05:59Z
+{'status': 'finished', 'created_at': '2026-12-03T07:04:07.000000Z', 'started_at': '2026-12-03T07:04:08.000000Z', 'ended_at': '2026-12-03T07:05:58.000000Z', 'commit_hash': None}
+log saved forge-deploy-84708690.raw.log (      78 lines)
+site command 14949783 at 07:06:04Z
+status finished
+07:06:08Z
+MemAvailable: 1913188 kB SwapFree: 22528 kB 
+1.76 0.81 0.46 1/568 1962986
+daemon-746791:daemon-746791_00 RUNNING pid 1962697, uptime 0:00:15
+daemon-801730:daemon-801730_00 RUNNING pid 1962774, uptime 0:00:12
+
