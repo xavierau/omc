@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { Coupon } from '@/domain/entities/coupon'
 
 vi.mock('@/infrastructure/supabase/repositories/coupon-repository', () => ({
-  findCouponById: vi.fn(),
+  findCouponByIdForRestaurant: vi.fn(),
 }))
 
 vi.mock('@/infrastructure/supabase/repositories/coupon-redemption-repository', () => ({
@@ -10,7 +10,7 @@ vi.mock('@/infrastructure/supabase/repositories/coupon-redemption-repository', (
 }))
 
 import { getCouponDetailUseCase } from '@/application/get-coupon-detail'
-import { findCouponById } from '@/infrastructure/supabase/repositories/coupon-repository'
+import { findCouponByIdForRestaurant } from '@/infrastructure/supabase/repositories/coupon-repository'
 import { getRedemptionCount } from '@/infrastructure/supabase/repositories/coupon-redemption-repository'
 
 function buildCoupon(overrides: Partial<Coupon> = {}): Coupon {
@@ -29,27 +29,28 @@ describe('getCouponDetailUseCase', () => {
     vi.resetAllMocks()
   })
 
-  it('returns failure when coupon is not found', async () => {
-    vi.mocked(findCouponById).mockResolvedValue(null)
+  it('returns failure when coupon is not found for the restaurant', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(null)
 
-    const result = await getCouponDetailUseCase('c-99')
+    const result = await getCouponDetailUseCase('c-99', 'r-1')
 
     expect(result).toEqual({ success: false, message: 'Coupon not found.' })
+    expect(findCouponByIdForRestaurant).toHaveBeenCalledWith('c-99', 'r-1')
     expect(getRedemptionCount).not.toHaveBeenCalled()
   })
 
   it('returns coupon with redemption count on happy path', async () => {
     const coupon = buildCoupon()
-    vi.mocked(findCouponById).mockResolvedValue(coupon)
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(coupon)
     vi.mocked(getRedemptionCount).mockResolvedValue(5)
 
-    const result = await getCouponDetailUseCase('c-1')
+    const result = await getCouponDetailUseCase('c-1', 'r-1')
 
     expect(result).toEqual({
       success: true,
       data: { coupon, redemptionCount: 5 },
     })
-    expect(findCouponById).toHaveBeenCalledWith('c-1')
+    expect(findCouponByIdForRestaurant).toHaveBeenCalledWith('c-1', 'r-1')
     expect(getRedemptionCount).toHaveBeenCalledWith('c-1')
   })
 })

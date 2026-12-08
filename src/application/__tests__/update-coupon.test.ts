@@ -2,11 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { Coupon } from '@/domain/entities/coupon'
 
 vi.mock('@/infrastructure/supabase/repositories/coupon-repository', () => ({
+  findCouponByIdForRestaurant: vi.fn(),
   updateCouponForRestaurant: vi.fn(),
 }))
 
 import { updateCouponUseCase } from '@/application/update-coupon'
-import { updateCouponForRestaurant } from '@/infrastructure/supabase/repositories/coupon-repository'
+import {
+  findCouponByIdForRestaurant,
+  updateCouponForRestaurant,
+} from '@/infrastructure/supabase/repositories/coupon-repository'
 
 function buildCoupon(overrides: Partial<Coupon> = {}): Coupon {
   return {
@@ -24,16 +28,28 @@ describe('updateCouponUseCase', () => {
     vi.resetAllMocks()
   })
 
-  it('returns not_found when no coupon of this restaurant has the id (EATS-003 R1)', async () => {
-    vi.mocked(updateCouponForRestaurant).mockResolvedValue(null)
+  it('returns not_found when the coupon is not the restaurant\'s', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(null)
 
     const result = await updateCouponUseCase({ id: 'c-99', restaurantId: 'r-1' })
 
     expect(result).toEqual({ success: false, reason: 'not_found', message: 'Coupon not found.' })
-    expect(updateCouponForRestaurant).toHaveBeenCalledWith('c-99', 'r-1', {})
+    expect(findCouponByIdForRestaurant).toHaveBeenCalledWith('c-99', 'r-1')
+    expect(updateCouponForRestaurant).not.toHaveBeenCalled()
+  })
+
+  it('returns not_found when the scoped update matches no row', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
+    vi.mocked(updateCouponForRestaurant).mockResolvedValue(null)
+
+    const result = await updateCouponUseCase({ id: 'c-1', restaurantId: 'r-1', isActive: false })
+
+    expect(result).toEqual({ success: false, reason: 'not_found', message: 'Coupon not found.' })
   })
 
   it('returns failure when discount value is negative', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
+
     const result = await updateCouponUseCase({
       id: 'c-1',
       restaurantId: 'r-1',
@@ -49,6 +65,8 @@ describe('updateCouponUseCase', () => {
   })
 
   it('returns failure when max uses is less than 1', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
+
     const result = await updateCouponUseCase({ id: 'c-1', restaurantId: 'r-1', maxUses: 0 })
 
     expect(result).toEqual({
@@ -60,6 +78,8 @@ describe('updateCouponUseCase', () => {
   })
 
   it('returns failure for invalid till terms and writes nothing (EATS-003 R2)', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
+
     const result = await updateCouponUseCase({
       id: 'c-1',
       restaurantId: 'r-1',
@@ -72,6 +92,8 @@ describe('updateCouponUseCase', () => {
 
   it('updates coupon and returns success on happy path', async () => {
     const updated = buildCoupon({ description: 'Updated' })
+    const existing = buildCoupon()
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(existing)
     vi.mocked(updateCouponForRestaurant).mockResolvedValue(updated)
 
     const result = await updateCouponUseCase({
@@ -87,6 +109,7 @@ describe('updateCouponUseCase', () => {
   })
 
   it('passes validated till terms to the scoped write', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
     vi.mocked(updateCouponForRestaurant).mockResolvedValue(buildCoupon())
     const posTerms = { posDiscountCode: null, offers: [{ offer_type: 5, product_code_list: ['ICE01'] }], conditions: null }
 

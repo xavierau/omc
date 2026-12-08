@@ -1,0 +1,22 @@
+# rollback-deposits-dark proof 2026-12-03T06:59:04Z
+local: 01d6b7880053e1d77639519a95bdeb423a5fde90
+parent: 497b7927fc3d9a5acbc71094b9521464dcda45dd
+diff --name-status 497b7927 rollback-deposits-dark:
+A	supabase/migrations/097_booking_deposits.sql
+A	supabase/migrations/098_booking_deposit_refunded_elsewhere.sql
+A	supabase/migrations/099_booking_seated_slot_limit.sql
+A	supabase/migrations/100_payment_link_states.sql
+A	supabase/migrations/101_booking_deposit_hand_refund.sql
+A	supabase/migrations/102_booking_table_label.sql
+A	supabase/migrations/103_booking_change_excludes_original.sql
+count: 7
+blob-equal to 88edd42e:
+  same supabase/migrations/097_booking_deposits.sql
+  same supabase/migrations/098_booking_deposit_refunded_elsewhere.sql
+  same supabase/migrations/099_booking_seated_slot_limit.sql
+  same supabase/migrations/100_payment_link_states.sql
+  same supabase/migrations/101_booking_deposit_hand_refund.sql
+  same supabase/migrations/102_booking_table_label.sql
+  same supabase/migrations/103_booking_change_excludes_original.sql
+ * [new branch]        rollback-deposits-dark -> rollback-deposits-dark
+ls-remote: 01d6b7880053e1d77639519a95bdeb423a5fde90	refs/heads/rollback-deposits-dark

@@ -104,20 +104,8 @@ export async function createReward(
   return mapRowToReward(data)
 }
 
+// Scoped by restaurant: an id from another tenant matches no row → null.
 export async function updateReward(
-  id: string,
-  changes: Partial<Omit<Reward, 'id'>>
-): Promise<Reward> {
-  const supabase = createServerSupabaseClient()
-  const { data, error } = await supabase
-    .from('rewards').update(rewardUpdate(changes)).eq('id', id).select('*').single()
-
-  if (error || !data) throw new Error(`updateReward: ${error?.message}`)
-  return mapRowToReward(data)
-}
-
-/** EATS-003 R1: the update is filtered by id AND restaurant; null when no such reward. */
-export async function updateRewardForRestaurant(
   id: string,
   restaurantId: string,
   changes: Partial<Omit<Reward, 'id' | 'restaurantId'>>
@@ -125,18 +113,18 @@ export async function updateRewardForRestaurant(
   const supabase = createServerSupabaseClient()
   const { data, error } = await supabase
     .from('rewards').update(rewardUpdate(changes))
-    .eq('id', id).eq('restaurant_id', restaurantId).select('*').maybeSingle()
+    .eq('id', id).eq('restaurant_id', restaurantId)
+    .select('*').maybeSingle()
 
-  if (error) throw new Error(`updateRewardForRestaurant: ${error.message}`)
+  if (error) throw new Error(`updateReward: ${error.message}`)
   return data ? mapRowToReward(data) : null
 }
 
-function rewardUpdate(changes: Partial<Omit<Reward, 'id'>>): Record<string, unknown> {
+function rewardUpdate(changes: Partial<Omit<Reward, 'id' | 'restaurantId'>>): Record<string, unknown> {
   const update: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
   }
 
-  if (changes.restaurantId !== undefined) update.restaurant_id = changes.restaurantId
   if (changes.name !== undefined) update.name = changes.name
   if (changes.pointsCost !== undefined) update.points_cost = changes.pointsCost
   if (changes.discountType !== undefined) update.discount_type = changes.discountType

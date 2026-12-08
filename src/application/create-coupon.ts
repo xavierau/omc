@@ -2,6 +2,7 @@ import { Coupon } from '@/domain/entities/coupon'
 import { isValidCouponCode } from '@/domain/value-objects/coupon-code'
 import { createCoupon, CreateCouponParams } from '@/infrastructure/supabase/repositories/coupon-repository'
 import { parsePosTermsInput } from '@/application/eats365-crm/pos-terms'
+import { findMemberByIdAndRestaurant } from '@/infrastructure/supabase/repositories/member-repository'
 
 export interface CreateCouponInput {
   restaurantId: string
@@ -38,6 +39,11 @@ export async function createCouponUseCase(
 
   const posTerms = input.posTerms === undefined ? null : parsePosTermsInput(input.posTerms)
   if (posTerms && !posTerms.ok) return { success: false, message: posTerms.message }
+
+  // A member outside the caller's restaurant reads the same as a missing one.
+  if (input.memberId && !(await findMemberByIdAndRestaurant(input.restaurantId, input.memberId))) {
+    return { success: false, message: 'Member not found.' }
+  }
 
   const params: CreateCouponParams = {
     restaurantId: input.restaurantId,
