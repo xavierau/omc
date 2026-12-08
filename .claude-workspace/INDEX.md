@@ -88,6 +88,7 @@ no artifact files were lost._
 - ~~[2026-12-04-eats365-p2-pos-terms-review](reviews/2026-12-04-eats365-p2-pos-terms-review.md)~~ → superseded by 2026-12-04-eats365-p2-pos-terms-r2-rereview
 - [2026-12-04-eats365-p2-connect-review](reviews/2026-12-04-eats365-p2-connect-review.md) — EATS-002 PR #262 review: APPROVED, 0 blocking, 0 should-fix, 5 minor (verifier)
 - [2026-12-04-eats365-p1-r4-r10-review](reviews/2026-12-04-eats365-p1-r4-r10-review.md) — EATS-001 r4-r10 re-review: CONDITIONAL, 0 blocking, 3 should-fix, 5 nits (verifier)
+- [2026-12-04-sec-reward-coupon-scope-review](reviews/2026-12-04-sec-reward-coupon-scope-review.md) — PR #263 SEC-006 review: APPROVED, 0 critical, 4 sibling handlers (verifier)
 - [2026-12-02-book-022-code-review](reviews/2026-12-02-book-022-code-review.md) — BOOK-022 /code-review: 8 findings, 7 fixed, month click escalated (dev)
 - [2026-12-02-book-019-code-review](reviews/2026-12-02-book-019-code-review.md) — BOOK-019 /code-review: 8 findings, 5 fixed, change-request exclusion (dev)
 - [2026-12-02-book-016-code-review](reviews/2026-12-02-book-016-code-review.md) — BOOK-016 /code-review high: 10 findings, 6 fixed (dev)
@@ -191,6 +192,7 @@ no artifact files were lost._
 - [2026-12-04-eats365-p1-r7-dev-handoff](artifacts/2026-12-04-eats365-p1-r7-dev-handoff.md) — EATS-001 P1 r7: phone_number '+852 9xxxxxxx', empty identifier -> 1000 (dev)
 - [2026-12-03-eats365-p1-r2-dev-handoff](artifacts/2026-12-03-eats365-p1-r2-dev-handoff.md) — EATS-001 P1 r2 dev handoff: /code-review F1-F9 (dev)
 - [2026-12-03-eats365-p1-dev-handoff](artifacts/2026-12-03-eats365-p1-dev-handoff.md) — EATS-001 P1 dev handoff (dev)
+- [2026-12-04-sec-reward-coupon-scope-r2-dev-handoff](artifacts/2026-12-04-sec-reward-coupon-scope-r2-dev-handoff.md) — SEC-006 r2 handoff: 4 more handlers scoped (dev)
 - [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)
 - [2026-12-02-book-022-day-view-table-impl](artifacts/2026-12-02-book-022-day-view-table-impl.md) — BOOK-022 impl notes: Table, clash, Day view (dev)
 - [evidence/2026-12-02-book-022/walk-log](artifacts/evidence/2026-12-02-book-022/walk-log.md) — BOOK-022 local walk: zh/en at 1280/390, 300 blocks ~115 ms (dev)

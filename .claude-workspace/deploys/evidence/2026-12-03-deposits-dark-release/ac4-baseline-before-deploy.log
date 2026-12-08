@@ -1,0 +1,17 @@
+# AC-4 public smoke 2026-12-03T07:01:26Z
+200 GET /api/health
+200 GET /b/<oh-my-client live token>
+  visible text chars 338 | distinct HH:MM in visible text: 0
+  <select>/<option> count: 0 | time-like option values: 0
+  deposit/payment words in visible text: none
+  deposit/payment words anywhere in HTML (incl. scripts): none
+404 GET /p/<random 32-hex>
+404 POST /api/webhooks/payments/stripe (empty body)
+404 GET /api/dashboard/settings/payments (signed out)
+404 GET /api/dashboard/settings/payments/connect (signed out)
+404 GET /api/dashboard/settings/payments/link (signed out)
+200 GET /api/poppy/<oh-my-client id>/availability?from=today&days=3&party_size=2
+200 GET /api/poppy/<oh-my-client id>/openapi.json
+  avail.json: json ok, bytes 230, "deposit" x0, "awaiting_deposit" x0, "payment" x0
+    top-level keys: ['dates', 'interval_minutes', 'max_party_size', 'table_minutes', 'terms'] | times listed: 0
+  openapi.json: json ok, bytes 7110, "deposit" x0, "awaiting_deposit" x0, "payment" x0

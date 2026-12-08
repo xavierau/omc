@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import { createReward, mapRowToReward, updateReward, updateRewardForRestaurant } from '@/infrastructure/supabase/repositories/reward-repository'
+import { createReward, mapRowToReward, updateReward } from '@/infrastructure/supabase/repositories/reward-repository'
 import { Reward } from '@/domain/entities/reward'
 import { parsePosTermsInput } from '@/application/eats365-crm/pos-terms'
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
-import { isValidUUID } from '@/infrastructure/validation/validators'
 
 const DISCOUNT_TYPES = ['percentage', 'fixed_amount'] as const
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function handleError(error: unknown, context: string) {
   if (error instanceof AuthError) {
@@ -69,6 +69,10 @@ export async function POST(request: NextRequest) {
   }
 }
 
+function rewardNotFound() {
+  return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
+}
+
 export async function PUT(request: NextRequest) {
   try {
     const { restaurantId } = await getTenantContext()
@@ -76,8 +80,7 @@ export async function PUT(request: NextRequest) {
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
-    // EATS-003 r2 (review minor 3): an id that cannot be a reward is not found, not a 500.
-    if (!isValidUUID(body.id)) return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
+    if (!UUID_REGEX.test(body.id)) return rewardNotFound()
 
     const changes: Partial<Omit<Reward, 'id' | 'restaurantId'>> = {}
     const fields = ['name', 'pointsCost', 'discountType', 'discountValue', 'couponExpiryDays', 'sortOrder', 'isActive'] as const
@@ -90,9 +93,8 @@ export async function PUT(request: NextRequest) {
       changes.posTerms = posTerms.terms
     }
 
-    // EATS-003 R1: only a reward of the caller's restaurant is changed.
-    const reward = await updateRewardForRestaurant(body.id, restaurantId, changes)
-    if (!reward) return NextResponse.json({ error: 'Reward not found' }, { status: 404 })
+    const reward = await updateReward(body.id, restaurantId, changes)
+    if (!reward) return rewardNotFound()
     return NextResponse.json(reward)
   } catch (error) {
     return handleError(error, 'Failed to update reward')
@@ -101,12 +103,14 @@ export async function PUT(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    await getTenantContext()
+    const { restaurantId } = await getTenantContext()
     const body = await request.json()
     if (!body.id || typeof body.id !== 'string') {
       return NextResponse.json({ error: 'id is required' }, { status: 400 })
     }
-    await updateReward(body.id, { isActive: false })
+    if (!UUID_REGEX.test(body.id)) return rewardNotFound()
+    const reward = await updateReward(body.id, restaurantId, { isActive: false })
+    if (!reward) return rewardNotFound()
     return NextResponse.json({ success: true })
   } catch (error) {
     return handleError(error, 'Failed to delete reward')

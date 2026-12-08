@@ -49,10 +49,15 @@ export async function createCoupon(params: CreateCouponParams): Promise<Coupon> 
   return mapRowToCoupon(data)
 }
 
-export async function findCouponById(id: string): Promise<Coupon | null> {
+// Tenant-scoped lookup for dashboard routes: another restaurant's id → null.
+export async function findCouponByIdForRestaurant(
+  id: string,
+  restaurantId: string
+): Promise<Coupon | null> {
   const supabase = createServerSupabaseClient()
   const { data, error } = await supabase
-    .from('coupons').select('*').eq('id', id).single()
+    .from('coupons').select('*')
+    .eq('id', id).eq('restaurant_id', restaurantId).maybeSingle()
 
   if (error || !data) return null
   return mapRowToCoupon(data)
@@ -180,7 +185,7 @@ export async function listCoupons(params: ListCouponsParams): Promise<ListCoupon
 
 export type CouponChanges = Partial<Pick<Coupon, 'description' | 'discountType' | 'discountValue' | 'maxUses' | 'expiresAt' | 'isActive'>>
 
-function couponUpdate(changes: CouponChanges & { posTerms?: PosTerms }): Record<string, unknown> {
+function toCouponUpdate(changes: CouponChanges & { posTerms?: PosTerms }): Record<string, unknown> {
   const update: Record<string, unknown> = {}
   if (changes.description !== undefined) update.description = changes.description
   if (changes.discountType !== undefined) update.discount_type = changes.discountType
@@ -192,16 +197,8 @@ function couponUpdate(changes: CouponChanges & { posTerms?: PosTerms }): Record<
   return update
 }
 
-export async function updateCoupon(id: string, changes: CouponChanges): Promise<Coupon> {
-  const supabase = createServerSupabaseClient()
-  const { data, error } = await supabase
-    .from('coupons').update(couponUpdate(changes)).eq('id', id).select('*').single()
-
-  if (error || !data) throw new Error(`updateCoupon: ${error?.message}`)
-  return mapRowToCoupon(data)
-}
-
-/** EATS-003 R1: the update is filtered by id AND restaurant; null when no such coupon. */
+// Tenant-scoped update for dashboard routes: another restaurant's id matches
+// no row, so nothing changes and the caller gets null.
 export async function updateCouponForRestaurant(
   id: string,
   restaurantId: string,
@@ -209,8 +206,9 @@ export async function updateCouponForRestaurant(
 ): Promise<Coupon | null> {
   const supabase = createServerSupabaseClient()
   const { data, error } = await supabase
-    .from('coupons').update(couponUpdate(changes))
-    .eq('id', id).eq('restaurant_id', restaurantId).select('*').maybeSingle()
+    .from('coupons').update(toCouponUpdate(changes))
+    .eq('id', id).eq('restaurant_id', restaurantId)
+    .select('*').maybeSingle()
 
   if (error) throw new Error(`updateCouponForRestaurant: ${error.message}`)
   return data ? mapRowToCoupon(data) : null

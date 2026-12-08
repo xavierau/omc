@@ -1,0 +1,44 @@
+site command 14949580 at 06:59:14Z
+status finished
+== date
+2026-12-03T06:59:20Z
+== pwd
+/home/forge/app.ohmyclient.io
+== RELEASE.json
+release-sec-next 497b7927fc3d9a5acbc71094b9521464dcda45dd qsQ3iL-2xvW1gdhBy1RBP 2026-12-01T13:30:21Z
+== BUILD_ID
+qsQ3iL-2xvW1gdhBy1RBP
+== checkout
+389dd13fdc28b58253cc54c8234187205dc1222b
+== disk
+/dev/root        58G   33G   25G  57% /
+== mem
+MemAvailable:    1630100 kB
+SwapTotal:       1048572 kB
+SwapFree:             32 kB
+== load
+0.59 0.41 0.30 3/572 1959390
+== daemons
+daemon-746791:daemon-746791_00   RUNNING   pid 1068986, uptime 1 day, 17:25:45
+daemon-801730:daemon-801730_00   RUNNING   pid 1069057, uptime 1 day, 17:25:42
+== health
+200
+== env names
+DEPOSITS_ENABLED absent
+STRIPE_SECRET_KEY absent
+STRIPE_WEBHOOK_SECRET absent
+STRIPE_MODE absent
+STRIPE_CONNECT_CLIENT_ID absent
+== env line count
+66
+== node
+v22.23.4
+== migrations on disk
+094_booking_ai_routing_default_on.sql
+095_booking_staff_crud.sql
+096_booking_staff_phone_optional.sql
+== lock stamp vs lockfile
+a71c735127d1
+
+a71c735127d1
+
