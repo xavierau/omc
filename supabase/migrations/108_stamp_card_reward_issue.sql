@@ -14,6 +14,10 @@
 --
 -- Backfill (R6): every card already completed is marked issued, so deploying this mints nothing for
 -- old cards. Rewards lost before this change stay lost (threat OR-1).
+--
+-- Grants: since 108, coupons uses column grants for anon/authenticated (no table-level INSERT/UPDATE).
+-- A coupons column added later that a user session must write needs its own
+-- GRANT INSERT (col), UPDATE (col) ON public.coupons TO anon, authenticated.
 
 ALTER TABLE member_stamp_cards
   ADD COLUMN IF NOT EXISTS reward_issued_at TIMESTAMPTZ,

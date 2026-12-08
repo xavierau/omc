@@ -1,10 +1,29 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08",
   "columns": {
     "backlog": {
       "label": "Backlog",
       "tasks": [
+        {
+          "id": "EATS-006",
+          "title": "Remove the deploy-window legacy coupon adoption one release after migration 108 is on prod",
+          "description": "From review reviews/2026-12-07-stamp-reward-retry-r2-rereview N1. The EATS-005 r2 retry adopts an unlinked reward coupon of the same name created within 10 minutes of card completion, to cover cards the old code completed between migrate and restart. It runs on every reconcile retry, so after the release a same-named points coupon redeemed within 10 minutes can be adopted in place of the stamp reward of a card whose immediate mint failed. One release after migration 108 is on prod, delete src/application/adopt-legacy-stamp-reward-coupon.ts, its repository src/infrastructure/supabase/repositories/legacy-stamp-reward-coupon-repository.ts and the call in issue-stamp-card-reward.ts, with their tests.",
+          "priority": "medium",
+          "labels": [
+            "eats365",
+            "stamps",
+            "loyalty",
+            "cleanup"
+          ],
+          "related": [
+            "kanban:EATS-005"
+          ],
+          "workspace_artifacts": [
+            "reviews/2026-12-07-stamp-reward-retry-r2-rereview"
+          ],
+          "status_note": "2026-12-08: created per owner default; blocked until migration 108 has been on prod for one release."
+        },
         {
           "id": "LOY-EARN-001",
           "title": "Per-restaurant earning settings",
@@ -1841,7 +1860,8 @@
             "reliability"
           ],
           "related": [
-            "kanban:EATS-004"
+            "kanban:EATS-004",
+            "kanban:EATS-006"
           ],
           "workspace_artifacts": [
             "reviews/2026-12-06-eats365-pos-stamps-review",
@@ -1853,7 +1873,8 @@
             "tests/evidence/2026-12-07-stamp-reward-retry",
             "reviews/2026-12-07-stamp-reward-retry-review",
             "artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff",
-            "tests/evidence/2026-12-07-stamp-reward-retry-r2"
+            "tests/evidence/2026-12-07-stamp-reward-retry-r2",
+            "reviews/2026-12-07-stamp-reward-retry-r2-rereview"
           ],
           "branch": "feature/eats365-stamp-reward-retry",
           "status_note": "2026-12-07 dev: PR #267 into feature/eats365-p2-pos-stamps (stacked on #266). Migration 108 (one coupon per card, issued marker, backfill), one issue routine for staff/POS/reconcile, /api/cron/stamp-rewards + scripts/cron/stamp-rewards.sh + README row. Local DB tests, live curl walk and gate green. r2 (review reviews/2026-12-07-stamp-reward-retry-review C1, I1, M1, M3): a reward read error no longer marks the card failed; a retry adopts a pre-108 unlinked coupon (no manual README step); the event write is best effort; only the service role writes coupons.stamp_card_id. Awaiting re-review; Forge job at the Eats365 release."

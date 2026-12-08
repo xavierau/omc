@@ -4,9 +4,9 @@ type: review
 author: verifier
 mode: re-review
 created: 2026-12-07
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
+superseded_by: reviews/2026-12-07-stamp-reward-retry-r2-rereview
 related: [specs/2026-12-07-stamp-reward-retry, threats/2026-12-07-stamp-reward-retry, plans/2026-12-07-stamp-reward-retry, artifacts/2026-12-07-stamp-reward-retry-dev-handoff, artifacts/2026-12-07-stamp-reward-retry-impl, kanban:EATS-005]
 ---
 
