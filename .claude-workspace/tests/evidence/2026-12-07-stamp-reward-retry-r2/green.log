@@ -1,0 +1,222 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completeStampCardUseCase > issues the card's reward (not a retry) and does NOT touch points 2ms
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completeStampCardUseCase > delivers the stamp-variant WhatsApp for the coupon it issued 1ms
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completeStampCardUseCase > EATS-005 AC-4: sends nothing when the coupon was already issued by another call 0ms
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completeStampCardUseCase > opens a fresh in_progress card after issuing 0ms
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completeStampCardUseCase > throws when the snapshotted reward no longer exists 1ms
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completeStampCardUseCase > a failed issue propagates (the caller logs it; the reconcile issues it later) 0ms
+ ✓ src/application/__tests__/complete-stamp-card.test.ts > completePosStampCard > EATS-004 R7 / EATS-005 AC-4: issues the coupon and sends nothing 0ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > 401 for authorization null, nothing minted 5ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > 401 for authorization Bearer wrong, nothing minted 2ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > 401 for authorization Basic test-cron-secret, nothing minted 2ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > 401 for authorization test-cron-secret, nothing minted 0ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > 401 when CRON_SECRET is unset, even for "Bearer undefined" 1ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > GET with the bearer runs one reconcile and returns its counts 2ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > POST with the bearer runs one reconcile and returns its counts 1ms
+ ✓ src/app/api/cron/stamp-rewards/__tests__/route.test.ts > /api/cron/stamp-rewards > a failed run -> 500 naming the step, no internals 1ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-5: applies twice in one rolled-back transaction 138ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-5 (R6): a card completed before 108 is backfilled issued and is not in the reconcile's scan 112ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > R2: mints onto the card's member and restaurant with the card's reward and its till terms, linked to the card 3ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > R4: one reward_redeem event; a reconcile issue is marked retry, an immediate one is not 1ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > R1: a conflict from the unique index -> already_issued, no event 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > R1: a conflict from the 108 trigger -> already_issued, no event 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > any other mint error propagates 1ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > a card already issued or failed -> already_issued without minting 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > R5: the reward is gone -> card marked failed, nothing minted 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > R5: the reward is of another restaurant -> card marked failed, nothing minted 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > r2 C1: a reward read error propagates; the card is not marked failed 1ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > r2 I1: a retry that adopts a pre-108 coupon -> already_issued, nothing minted, no event 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > r2 I1: the immediate path never looks for a pre-108 coupon 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > r2 M1: the event write fails -> still issued, warned with the card id 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.test.ts > issueStampCardReward > a card that is missing or not completed -> throws 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > findRewardById (C1) > reads one reward by id with maybeSingle 3ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > findRewardById (C1) > no row -> null 0ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > findRewardById (C1) > a read error -> throws, never null 1ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > issueStampCardReward on a reward read (C1) > a reward read error propagates; the card is not marked failed and nothing is minted 1ms
+ ✓ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > issueStampCardReward on a reward read (C1) > a reward that is really gone still marks the card failed 1ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-5 (R6): a coupon for a backfilled card is refused as already issued 72ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-2 (R1): a second coupon for one card -> unique violation; the first marks the card issued 119ms
+ ✓ src/application/__tests__/reconcile-stamp-rewards.test.ts > reconcileStampRewards > asks for cards completed before now minus the grace period, at most one batch 4ms
+ ✓ src/application/__tests__/reconcile-stamp-rewards.test.ts > reconcileStampRewards > issues each card once, continues past an error, and returns the counts 1ms
+ ✓ src/application/__tests__/reconcile-stamp-rewards.test.ts > reconcileStampRewards > logs counts and card ids only: no error message, no coupon code 1ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > R2: a coupon whose member is not the card's is refused 53ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-2 (R1): no new function is executable by anon or authenticated; all are SECURITY DEFINER with search_path 46ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > r2 M3: only the service role may write coupons.stamp_card_id; anon and authenticated keep every other column 119ms
+ ✓ src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > r2 M3: an authenticated INSERT or UPDATE that sets stamp_card_id is refused 147ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 ref=a1p-1-dd5187d4-bcd5-4ed6-b625-5c0b52195326 stamp=stamped replay=false
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 ref=a1p-2-dd5187d4-bcd5-4ed6-b625-5c0b52195326 stamp=stamped replay=false
+
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 after-commit stamp card reward failed: createCoupon: canceling statement due to statement timeout
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[StampRewards] issued card=55f5bd04-f375-498f-a4a9-8aa5ba986eab
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued
+[eats365] member/query sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0 by=member_id
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) POS path: the mint fails -> no coupon; one reconcile -> one coupon with the reward's terms, card issued 490ms
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) staff path: the mint fails -> no coupon; one reconcile -> one coupon on the card's member, card issued
+[ApplyStamp] reward mint/notify failed (stamp committed): Error: createCoupon: canceling statement due to statement timeout
+    at failNextMint (/Users/xavierau/Code/js/whatsapp-crm--eats365/src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:156:74)
+    at /Users/xavierau/Code/js/whatsapp-crm--eats365/src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:195:5
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///Users/xavierau/Code/js/whatsapp-crm--eats365/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) staff path: the mint fails -> no coupon; one reconcile -> one coupon on the card's member, card issued
+[StampRewards] issued card=e6fd82de-e6b5-4769-b210-6207013f0827
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) staff path: the mint fails -> no coupon; one reconcile -> one coupon on the card's member, card issued
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-1 (R2) staff path: the mint fails -> no coupon; one reconcile -> one coupon on the card's member, card issued 370ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 ref=a2-1-691efbd7-3709-47bb-807b-e03663e39807 stamp=stamped replay=false
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 ref=a2-2-691efbd7-3709-47bb-807b-e03663e39807 stamp=stamped replay=false
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1, R4): immediate issue + 2 reconcile runs + 2 concurrent issues -> 1 coupon, 1 reward_redeem event 329ms
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-2 (R1): two concurrent first issues of one card -> exactly one issued, 1 coupon, 1 event 208ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): grace period -> a card completed just now is left to the immediate path
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): grace period -> a card completed just now is left to the immediate path
+[StampRewards] issued card=6367372a-d174-4452-856e-2f57390d5309
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): grace period -> a card completed just now is left to the immediate path
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): grace period -> a card completed just now is left to the immediate path 256ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): batch limit -> one run issues at most `limit` cards, the next run the rest
+[StampRewards] issued card=28e50013-09fe-4241-83cf-9426b49a393f
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): batch limit -> one run issues at most `limit` cards, the next run the rest
+[StampRewards] issued card=f92ef612-f8fa-4b19-b7a7-08458ef66f3a
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): batch limit -> one run issues at most `limit` cards, the next run the rest
+[StampRewards] reconcile {"scanned":2,"stampRewardsIssued":2,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): batch limit -> one run issues at most `limit` cards, the next run the rest
+[StampRewards] issued card=37939c94-69b3-41e8-90d7-e60d28f1f275
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): batch limit -> one run issues at most `limit` cards, the next run the rest
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): batch limit -> one run issues at most `limit` cards, the next run the rest 610ms
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): the card's reward no longer exists -> marked failed, not retried on the next run
+[StampRewards] reward missing, card marked failed card=5f72b94c-ec27-46f1-9984-ceff1dfea8f4
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): the card's reward no longer exists -> marked failed, not retried on the next run
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":1,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): the card's reward no longer exists -> marked failed, not retried on the next run
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-3 (R5): the card's reward no longer exists -> marked failed, not retried on the next run 206ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 ref=a4-1-d542b8a5-a0cf-4574-a518-93f377df1a93 stamp=stamped replay=false
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 ref=a4-2-d542b8a5-a0cf-4574-a518-93f377df1a93 stamp=stamped replay=false
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[eats365] transaction/close sid=2f8b6dce-444a-4b23-91e5-77cecf964430 status=200 code=0
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[StampRewards] issued card=c9d9d414-73c6-4ba2-a289-3a7ac2906772
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-4: the reconcile and the POS issue send nothing; a fresh staff completion sends its WhatsApp once 390ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-5 (R6): a completed card marked issued with no coupon (as the backfill leaves it) -> reconcile mints nothing
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+[StampRewards] issue failed card=fa76dfbf-a7f5-4bd7-8d7e-d46e16aa1e9a: Error
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":1}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > AC-5 (R6): a completed card marked issued with no coupon (as the backfill leaves it) -> reconcile mints nothing 186ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+[StampRewards] issued card=fa76dfbf-a7f5-4bd7-8d7e-d46e16aa1e9a
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it 303ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it
+[StampRewards] adopted pre-108 coupon card=166e4b26-7ca3-4ba6-9e5e-e2b29e869925 coupon=def3bd66-9c60-4108-b281-2f2a2bc57727
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":1,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it 342ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon created after the window is not adopted; the reconcile mints the card its own
+[StampRewards] issued card=dcfa1fee-780d-4eea-9b67-8472052bd1ee
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon created after the window is not adopted; the reconcile mints the card its own
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon created after the window is not adopted; the reconcile mints the card its own 302ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon created before the card completed is not adopted; the reconcile mints the card its own
+[StampRewards] issued card=9ff56de1-3ea7-4cea-81fa-0571e7045148
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon created before the card completed is not adopted; the reconcile mints the card its own
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon created before the card completed is not adopted; the reconcile mints the card its own 286ms
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon of another member is not adopted; the reconcile mints the card its own
+[StampRewards] issued card=06728121-2a37-4a2a-a5e5-50d0069028ad
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon of another member is not adopted; the reconcile mints the card its own
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an unlinked reward coupon of another member is not adopted; the reconcile mints the card its own 342ms
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 M1: the reward_redeem write fails on a staff completion -> issued, one WhatsApp, the next card opens
+[StampRewards] reward_redeem event not recorded card=0fc2952f-f808-4933-bc15-b6a05ad9705e: Error
+
+ ✓ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 M1: the reward_redeem write fails on a staff completion -> issued, one WhatsApp, the next card opens 241ms
+
+ Test Files  7 passed (7)
+      Tests  59 passed (59)
+   Start at  20:54:57
+   Duration  6.20s (transform 1.22s, setup 0ms, import 2.55s, tests 5.98s, environment 0ms)
+

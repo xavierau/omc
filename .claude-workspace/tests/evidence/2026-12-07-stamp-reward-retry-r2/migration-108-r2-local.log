@@ -1,0 +1,26 @@
+# migration 108 r2, local Supabase 127.0.0.1:55622, 2026-12-07T12:54:29Z
+## full 108 applied twice in one rolled-back transaction
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column "reward_issued_at" of relation "member_stamp_cards" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column "reward_coupon_id" of relation "member_stamp_cards" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column "reward_failed_at" of relation "member_stamp_cards" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:24: NOTICE:  column "stamp_card_id" of relation "coupons" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:28: NOTICE:  relation "uq_coupons_stamp_card" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:33: NOTICE:  relation "idx_member_stamp_cards_reward_pending" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column "reward_issued_at" of relation "member_stamp_cards" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column "reward_coupon_id" of relation "member_stamp_cards" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column "reward_failed_at" of relation "member_stamp_cards" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:24: NOTICE:  column "stamp_card_id" of relation "coupons" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:28: NOTICE:  relation "uq_coupons_stamp_card" already exists, skipping
+psql:supabase/migrations/108_stamp_card_reward_issue.sql:33: NOTICE:  relation "idx_member_stamp_cards_reward_pending" already exists, skipping
+twice ok
+exit=0
+## pending completed unissued cards before (backfill would be a no-op): 0
+## applied for real: only the column-privilege block (the rest of 108 is already applied)
+exit=0
+## privileges after
+anon.code insert=true update=true
+anon.stamp_card_id insert=false update=false
+authenticated.code insert=true update=true
+authenticated.stamp_card_id insert=false update=false
+service_role.code insert=true update=true
+service_role.stamp_card_id insert=true update=true

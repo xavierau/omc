@@ -81,6 +81,19 @@ export async function getRewardById(
   return mapRowToReward(data)
 }
 
+/**
+ * EATS-005 r2 (review C1): null only when no reward row has this id; a read error throws, so a
+ * caller can tell "the reward is gone" from "the database did not answer".
+ */
+export async function findRewardById(id: string): Promise<Reward | null> {
+  const supabase = createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('rewards').select('*').eq('id', id).maybeSingle()
+
+  if (error) throw new Error(`findRewardById: ${error.message}`)
+  return data ? mapRowToReward(data) : null
+}
+
 export async function createReward(
   params: CreateRewardParams
 ): Promise<Reward> {

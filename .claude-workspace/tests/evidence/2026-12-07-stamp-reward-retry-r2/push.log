@@ -1,0 +1,6 @@
+# EATS-005 r2 push, 2026-12-07T13:19:15Z
+push 1: f9dc16f4..af0592d4 feature/eats365-stamp-reward-retry (code ceafe029 + records af0592d4)
+ls-remote refs/heads/feature/eats365-stamp-reward-retry = af0592d44854dbb7a68aa6007a6d387dfab34c9f = HEAD at push 1
+ls-remote refs/heads/feature/eats365-p2-pos-stamps    = 4f8aecc0a2714f476feca672eee4ded028494120 (unchanged, not committed to)
+PR #267 (base feature/eats365-p2-pos-stamps, OPEN): body gained "## r2 (review fixes, commit ceafe029)"; the r1 release line now says the manual query is gone
+push 2 (this log's commit) is verified in the dev handoff block returned to main.

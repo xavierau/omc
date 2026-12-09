@@ -1,0 +1,12 @@
+# app log lines for this walk (own :3157); request lines (GET/POST ... in Nms) dropped
+[eats365] member/query sid=24e6d775-385a-4f3f-96a1-55f030158d20 status=200 code=0 by=member_id
+[eats365] transaction/close sid=24e6d775-385a-4f3f-96a1-55f030158d20 ref=w-1 stamp=stamped replay=false
+[eats365] transaction/close sid=24e6d775-385a-4f3f-96a1-55f030158d20 status=200 code=0
+[eats365] transaction/close sid=24e6d775-385a-4f3f-96a1-55f030158d20 ref=w-2 stamp=stamped replay=false
+[eats365] transaction/close sid=24e6d775-385a-4f3f-96a1-55f030158d20 status=200 code=0
+[eats365] transaction/close sid=24e6d775-385a-4f3f-96a1-55f030158d20 after-commit stamp card reward failed: createCoupon: t005: injected mint failure
+[eats365] member/query sid=24e6d775-385a-4f3f-96a1-55f030158d20 status=200 code=0 by=member_id
+[StampRewards] issued card=ddb8ef9a-a066-4357-8958-369b68837918
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[eats365] member/query sid=24e6d775-385a-4f3f-96a1-55f030158d20 status=200 code=0 by=member_id
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}

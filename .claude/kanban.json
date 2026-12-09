@@ -1,10 +1,29 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-08",
   "columns": {
     "backlog": {
       "label": "Backlog",
       "tasks": [
+        {
+          "id": "EATS-006",
+          "title": "Remove the deploy-window legacy coupon adoption one release after migration 108 is on prod",
+          "description": "From review reviews/2026-12-07-stamp-reward-retry-r2-rereview N1. The EATS-005 r2 retry adopts an unlinked reward coupon of the same name created within 10 minutes of card completion, to cover cards the old code completed between migrate and restart. It runs on every reconcile retry, so after the release a same-named points coupon redeemed within 10 minutes can be adopted in place of the stamp reward of a card whose immediate mint failed. One release after migration 108 is on prod, delete src/application/adopt-legacy-stamp-reward-coupon.ts, its repository src/infrastructure/supabase/repositories/legacy-stamp-reward-coupon-repository.ts and the call in issue-stamp-card-reward.ts, with their tests.",
+          "priority": "medium",
+          "labels": [
+            "eats365",
+            "stamps",
+            "loyalty",
+            "cleanup"
+          ],
+          "related": [
+            "kanban:EATS-005"
+          ],
+          "workspace_artifacts": [
+            "reviews/2026-12-07-stamp-reward-retry-r2-rereview"
+          ],
+          "status_note": "2026-12-08: created per owner default; blocked until migration 108 has been on prod for one release."
+        },
         {
           "id": "LOY-EARN-001",
           "title": "Per-restaurant earning settings",
@@ -1573,25 +1592,6 @@
             "booking",
             "frontend"
           ]
-        },
-        {
-          "id": "EATS-005",
-          "title": "Retry reward mint after a stamp card completes (staff and POS paths): stored reward-issued marker + retry/reconcile; required before the Eats365 production release",
-          "description": "From review reviews/2026-12-06-eats365-pos-stamps-review (dev's noted behaviour 3, rated accept for the POC, fix before production). When apply_stamp completes a card, the reward coupon is minted after the stamp has committed and a failed mint is only logged; nobody retries it. On the POS path (EATS-004) no cashier sees the failure, and since r2 the mint runs after the till's answer, so a process restart in between also loses it: the member silently loses an earned reward. Add a stored reward-issued marker on the completed card (or a reconcile of completed cards with no reward_redeem event) and a retry/reconcile job, for both the staff-scan and the POS completion paths. Required before the Eats365 production release.",
-          "priority": "high",
-          "labels": [
-            "eats365",
-            "pos",
-            "stamps",
-            "loyalty",
-            "reliability"
-          ],
-          "related": [
-            "kanban:EATS-004"
-          ],
-          "workspace_artifacts": [
-            "reviews/2026-12-06-eats365-pos-stamps-review"
-          ]
         }
       ]
     },
@@ -1841,6 +1841,38 @@
           "status": "review",
           "updated": "2026-12-04",
           "notes": "PR #263 into develop; r1 review APPROVED, r2 adds the four remaining handlers; not merged, not released. Journal: debugging_journals/2026-12-04-reward-coupon-tenant-scope.md."
+        },
+        {
+          "id": "EATS-005",
+          "title": "Retry reward mint after a stamp card completes (staff and POS paths): stored reward-issued marker + retry/reconcile; required before the Eats365 production release",
+          "description": "From review reviews/2026-12-06-eats365-pos-stamps-review (dev's noted behaviour 3, rated accept for the POC, fix before production). When apply_stamp completes a card, the reward coupon is minted after the stamp has committed and a failed mint is only logged; nobody retries it. On the POS path (EATS-004) no cashier sees the failure, and since r2 the mint runs after the till's answer, so a process restart in between also loses it: the member silently loses an earned reward. Add a stored reward-issued marker on the completed card (or a reconcile of completed cards with no reward_redeem event) and a retry/reconcile job, for both the staff-scan and the POS completion paths. Required before the Eats365 production release.",
+          "priority": "high",
+          "labels": [
+            "eats365",
+            "pos",
+            "stamps",
+            "loyalty",
+            "reliability"
+          ],
+          "related": [
+            "kanban:EATS-004",
+            "kanban:EATS-006"
+          ],
+          "workspace_artifacts": [
+            "reviews/2026-12-06-eats365-pos-stamps-review",
+            "specs/2026-12-07-stamp-reward-retry",
+            "threats/2026-12-07-stamp-reward-retry",
+            "plans/2026-12-07-stamp-reward-retry",
+            "artifacts/2026-12-07-stamp-reward-retry-impl",
+            "artifacts/2026-12-07-stamp-reward-retry-dev-handoff",
+            "tests/evidence/2026-12-07-stamp-reward-retry",
+            "reviews/2026-12-07-stamp-reward-retry-review",
+            "artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff",
+            "tests/evidence/2026-12-07-stamp-reward-retry-r2",
+            "reviews/2026-12-07-stamp-reward-retry-r2-rereview"
+          ],
+          "branch": "feature/eats365-stamp-reward-retry",
+          "status_note": "2026-12-07 dev: PR #267 into feature/eats365-p2-pos-stamps (stacked on #266). Migration 108 (one coupon per card, issued marker, backfill), one issue routine for staff/POS/reconcile, /api/cron/stamp-rewards + scripts/cron/stamp-rewards.sh + README row. Local DB tests, live curl walk and gate green. r2 (review reviews/2026-12-07-stamp-reward-retry-review C1, I1, M1, M3): a reward read error no longer marks the card failed; a retry adopts a pre-108 unlinked coupon (no manual README step); the event write is best effort; only the service role writes coupons.stamp_card_id. Awaiting re-review; Forge job at the Eats365 release."
         },
         {
           "id": "BOOK-004",

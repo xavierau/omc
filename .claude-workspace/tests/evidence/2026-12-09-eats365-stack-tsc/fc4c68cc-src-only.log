@@ -1,0 +1,4 @@
+# DIAGNOSTIC tsc --noEmit at fc4c68ccf209a34a256df9928de083ca116d7320, excluding generated .next/ (scratch tsconfig extends repo tsconfig, incremental off)
+# started 2026-12-09T03:37:52Z
+# finished 2026-12-09T03:38:11Z
+# exit 0

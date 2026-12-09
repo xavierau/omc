@@ -54,6 +54,8 @@ export interface CreateCouponParams {
   welcomeOffer?: boolean
   /** EATS-003: the Eats365 till terms; omitted leaves the three columns NULL. */
   posTerms?: PosTerms
+  /** EATS-005: the completed stamp card this reward coupon is for (one coupon per card, migration 108). */
+  stampCardId?: string
 }
 
 export interface ListCouponsParams {

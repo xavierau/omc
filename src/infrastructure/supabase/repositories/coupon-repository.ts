@@ -32,6 +32,7 @@ export async function createCoupon(params: CreateCouponParams): Promise<Coupon> 
       // WONB-020 r4 H2: sent only when true, so every other insert is unchanged.
       ...(params.welcomeOffer ? { welcome_offer: true } : {}),
       ...(params.posTerms ? posTermsColumns(params.posTerms) : {}),
+      ...(params.stampCardId ? { stamp_card_id: params.stampCardId } : {}),
     })
     .select('*')
     .single()

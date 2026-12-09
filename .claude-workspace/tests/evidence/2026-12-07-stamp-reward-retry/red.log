@@ -1,0 +1,132 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts (6 tests | 4 failed) 3602ms
+     × AC-5 (R6): a coupon for a backfilled card is refused as already issued 669ms
+     × AC-2 (R1): a second coupon for one card -> unique violation; the first marks the card issued 320ms
+     × R2: a coupon whose member is not the card's is refused 444ms
+     × AC-2 (R1): no new function is executable by anon or authenticated; all are SECURITY DEFINER with search_path 784ms
+ ❯ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts [ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts ]
+Error: Cannot find package '@/application/issue-stamp-card-reward' imported from /Users/xavierau/Code/js/whatsapp-crm--eats365/src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts
+ ❯ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:40:1
+     38| import { POST as memberQuery } from '@/app/api/integrations/eats365/me…
+     39| import { applyStampUseCase } from '@/application/apply-stamp-use-case'
+     40| import { issueStampCardReward } from '@/application/issue-stamp-card-r…
+       | ^
+     41| import { reconcileStampRewards } from '@/application/reconcile-stamp-r…
+     42| import { connectEats365 } from '@/application/eats365-crm/connection'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-5 (R6): a coupon for a backfilled card is refused as already issued
+AssertionError: expected [Function] to throw error matching /already issued/ but got 'Command failed: psql -X -h 127.0.0.1 …'
+
+- Expected:
+/already issued/
+
++ Received:
+"Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtA -c BEGIN -c INSERT INTO restaurants (id, name, slug, whatsapp_number) VALUES ('344a7c52-2d16-419f-874a-11606ad1ee03', 'EATS-005', 'eats005-db-344a7c52-2d16-419f-874a-11606ad1ee03', '+85230000000');
+    INSERT INTO members (id, restaurant_id, phone, name, points_balance) VALUES ('163d8451-119f-433c-8d28-01f2fa061494', '344a7c52-2d16-419f-874a-11606ad1ee03', '+85251631845', 'Diner', 0);
+    INSERT INTO rewards (id, restaurant_id, name, points_cost, discount_type, discount_value) VALUES ('a83fe26a-168c-49b1-9e25-127581eec2f0', '344a7c52-2d16-419f-874a-11606ad1ee03', 'Free coffee', 0, 'fixed_amount', 30);
+    INSERT INTO stamp_campaigns (id, restaurant_id, name, stamps_required, reward_id, status) VALUES ('bb6be864-4d32-4e75-ae1e-cdc0d09bc285', '344a7c52-2d16-419f-874a-11606ad1ee03', 'Coffee card', 2, 'a83fe26a-168c-49b1-9e25-127581eec2f0', 'active');
+    INSERT INTO member_stamp_cards (id, restaurant_id, member_id, campaign_id, stamps_count, stamps_required, reward_id, status, completed_at)
+      VALUES ('1ac3b145-26cc-4248-91df-2e2603f4467a', '344a7c52-2d16-419f-874a-11606ad1ee03', '163d8451-119f-433c-8d28-01f2fa061494', 'bb6be864-4d32-4e75-ae1e-cdc0d09bc285', 2, 2, 'a83fe26a-168c-49b1-9e25-127581eec2f0', 'completed', now() - interval '3 days'); -c UPDATE member_stamp_cards SET reward_issued_at = now() WHERE id = '1ac3b145-26cc-4248-91df-2e2603f4467a' -c INSERT INTO coupons (restaurant_id, type, code, status, member_id, max_uses, is_active, stamp_card_id)
+   VALUES ('344a7c52-2d16-419f-874a-11606ad1ee03', 'reward', 'T5-1ac3b145', 'active', '163d8451-119f-433c-8d28-01f2fa061494', 1, true, '1ac3b145-26cc-4248-91df-2e2603f4467a') -c ROLLBACK
+ERROR:  column \"reward_issued_at\" of relation \"member_stamp_cards\" does not exist
+LINE 1: UPDATE member_stamp_cards SET reward_issued_at = now() WHERE...
+                                      ^
+"
+
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts:57:60
+     55|     const s = seed()
+     56|     expect(() => session(['BEGIN', s.sql, `UPDATE member_stamp_cards S…
+     57|       coupon(s, `T5-${s.card.slice(0, 8)}`), 'ROLLBACK'])).toThrow(/al…
+       |                                                            ^
+     58|   })
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-2 (R1): a second coupon for one card -> unique violation; the first marks the card issued
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtA -c BEGIN -c INSERT INTO restaurants (id, name, slug, whatsapp_number) VALUES ('aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', 'EATS-005', 'eats005-db-aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', '+85230000000');
+    INSERT INTO members (id, restaurant_id, phone, name, points_balance) VALUES ('e5ca5b66-0f58-4a93-9243-b50e959d30d5', 'aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', '+85251511516', 'Diner', 0);
+    INSERT INTO rewards (id, restaurant_id, name, points_cost, discount_type, discount_value) VALUES ('a6ec6f79-f2e2-4e76-83d3-9df34f12527a', 'aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', 'Free coffee', 0, 'fixed_amount', 30);
+    INSERT INTO stamp_campaigns (id, restaurant_id, name, stamps_required, reward_id, status) VALUES ('326487fa-3503-4e00-b767-fb15ecdcc6e4', 'aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', 'Coffee card', 2, 'a6ec6f79-f2e2-4e76-83d3-9df34f12527a', 'active');
+    INSERT INTO member_stamp_cards (id, restaurant_id, member_id, campaign_id, stamps_count, stamps_required, reward_id, status, completed_at)
+      VALUES ('3736d564-8e9a-4f8f-b1de-1e8415b29c7f', 'aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', 'e5ca5b66-0f58-4a93-9243-b50e959d30d5', '326487fa-3503-4e00-b767-fb15ecdcc6e4', 2, 2, 'a6ec6f79-f2e2-4e76-83d3-9df34f12527a', 'completed', now() - interval '3 days'); -c INSERT INTO coupons (restaurant_id, type, code, status, member_id, max_uses, is_active, stamp_card_id)
+   VALUES ('aabaaa84-5303-4fd0-9efb-2eb2f7cc6528', 'reward', 'T1-3736d564', 'active', 'e5ca5b66-0f58-4a93-9243-b50e959d30d5', 1, true, '3736d564-8e9a-4f8f-b1de-1e8415b29c7f') -c SELECT 'linked=' || (reward_coupon_id = (SELECT id FROM coupons WHERE stamp_card_id = '3736d564-8e9a-4f8f-b1de-1e8415b29c7f')) FROM member_stamp_cards WHERE id = '3736d564-8e9a-4f8f-b1de-1e8415b29c7f' -c ROLLBACK
+ERROR:  column "stamp_card_id" of relation "coupons" does not exist
+LINE 1: ...pe, code, status, member_id, max_uses, is_active, stamp_card...
+                                                             ^
+
+ ❯ session src/application/__tests__/stamp-reward-retry.db.test.ts:21:3
+     19| /** One psql session running `steps` in order ({ file } = a script, st…
+     20| const session = (steps: Array<string | { file: string }>) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtA', ...ste…
+       |   ^
+     22|     { env: { ...process.env, PGPASSWORD: process.env.PGPASSWORD ?? 'po…
+     23|
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts:62:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > R2: a coupon whose member is not the card's is refused
+AssertionError: expected [Function] to throw error matching /not a completed card of this member/ but got 'Command failed: psql -X -h 127.0.0.1 …'
+
+- Expected:
+/not a completed card of this member/
+
++ Received:
+"Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtA -c BEGIN -c INSERT INTO restaurants (id, name, slug, whatsapp_number) VALUES ('9d8ffbdc-459b-45fb-a356-b93115af9e23', 'EATS-005', 'eats005-db-9d8ffbdc-459b-45fb-a356-b93115af9e23', '+85230000000');
+    INSERT INTO members (id, restaurant_id, phone, name, points_balance) VALUES ('8529727d-3e47-4a2c-a13d-80f266d1f5db', '9d8ffbdc-459b-45fb-a356-b93115af9e23', '+85258529727', 'Diner', 0);
+    INSERT INTO rewards (id, restaurant_id, name, points_cost, discount_type, discount_value) VALUES ('a4beee1a-b8e5-4671-9776-81d80dff2268', '9d8ffbdc-459b-45fb-a356-b93115af9e23', 'Free coffee', 0, 'fixed_amount', 30);
+    INSERT INTO stamp_campaigns (id, restaurant_id, name, stamps_required, reward_id, status) VALUES ('2cbd23c3-1e50-478c-8091-ea8dcbdff16f', '9d8ffbdc-459b-45fb-a356-b93115af9e23', 'Coffee card', 2, 'a4beee1a-b8e5-4671-9776-81d80dff2268', 'active');
+    INSERT INTO member_stamp_cards (id, restaurant_id, member_id, campaign_id, stamps_count, stamps_required, reward_id, status, completed_at)
+      VALUES ('56be9382-99a1-4b98-9830-9e0c4b26994e', '9d8ffbdc-459b-45fb-a356-b93115af9e23', '8529727d-3e47-4a2c-a13d-80f266d1f5db', '2cbd23c3-1e50-478c-8091-ea8dcbdff16f', 2, 2, 'a4beee1a-b8e5-4671-9776-81d80dff2268', 'completed', now() - interval '3 days'); -c INSERT INTO members (id, restaurant_id, phone, name, points_balance) VALUES ('2f0079ec-9407-4f6f-bae6-e777e8e0ccd5', '9d8ffbdc-459b-45fb-a356-b93115af9e23', '+85251111111', 'Other', 0) -c INSERT INTO coupons (restaurant_id, type, code, status, member_id, max_uses, is_active, stamp_card_id)
+   VALUES ('9d8ffbdc-459b-45fb-a356-b93115af9e23', 'reward', 'T3-56be9382', 'active', '2f0079ec-9407-4f6f-bae6-e777e8e0ccd5', 1, true, '56be9382-99a1-4b98-9830-9e0c4b26994e') -c ROLLBACK
+ERROR:  column \"stamp_card_id\" of relation \"coupons\" does not exist
+LINE 1: ...pe, code, status, member_id, max_uses, is_active, stamp_card...
+                                                             ^
+"
+
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts:74:79
+     72|     expect(() => session(['BEGIN', s.sql,
+     73|       `INSERT INTO members (id, restaurant_id, phone, name, points_bal…
+     74|       coupon({ ...s, mid: other }, `T3-${s.card.slice(0, 8)}`), 'ROLLB…
+       |                                                                               ^
+     75|   })
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > AC-2 (R1): no new function is executable by anon or authenticated; all are SECURITY DEFINER with search_path
+AssertionError: expected '' to be 'stamp_card_reward_issued:false:false:…' // Object.is equality
+
+- Expected
++ Received
+
+- stamp_card_reward_issued:false:false:true:search_path=public, pg_temp
+
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts:82:17
+     80|       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+     81|      WHERE n.nspname = 'public' AND p.proname IN ('stamp_card_reward_i…
+     82|     expect(out).toBe('stamp_card_reward_issued:false:false:true:search…
+       |                 ^
+     83|   })
+     84| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 2 passed (6)
+   Start at  19:22:15
+   Duration  6.29s (transform 3.27s, setup 0ms, import 415ms, tests 3.60s, environment 0ms)
+

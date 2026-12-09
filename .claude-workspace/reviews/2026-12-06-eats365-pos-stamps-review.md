@@ -4,9 +4,9 @@ type: review
 author: verifier
 mode: re-review
 created: 2026-12-06
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
+superseded_by: reviews/2026-12-06-eats365-pos-stamps-r2-rereview
 related: [specs/2026-12-05-eats365-pos-stamps, threats/2026-12-05-eats365-pos-stamps, plans/2026-12-05-eats365-pos-stamps, artifacts/2026-12-05-eats365-pos-stamps-impl, artifacts/2026-12-05-eats365-pos-stamps-dev-handoff, kanban:EATS-004]
 ---
 

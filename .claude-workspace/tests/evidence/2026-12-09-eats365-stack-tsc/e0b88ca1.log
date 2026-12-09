@@ -1,0 +1,10 @@
+# tsc --noEmit at e0b88ca1f0d627dcf027beaeb208d455007460b0 (chore: merge develop into feature/eats365-p1-crm-core)
+# started 2026-12-09T03:34:25Z
+# cmd: python3 ~/.claude/bin/resource-lock.py heavy -- npx tsc --noEmit
+resource-lock: waiting for 'heavy' (held by PID 64876 CWD /Users/xavierau/Code/upworkds/wineuncomplicated/e2e CMD npx playwright test site/gift-page.spec.ts --project=layout-desktop --project=layout-mobile --grep @layout --reporter=line)
+.next/dev/types/validator.ts(1098,39): error TS2307: Cannot find module '../../../src/app/api/cron/stamp-rewards/route.js' or its corresponding type declarations.
+.next/dev/types/validator.ts(1568,39): error TS2307: Cannot find module '../../../src/app/api/dashboard/pos-integrations/[id]/eats365/rotate-key/route.js' or its corresponding type declarations.
+.next/dev/types/validator.ts(1578,39): error TS2307: Cannot find module '../../../src/app/api/dashboard/pos-integrations/[id]/eats365/status/route.js' or its corresponding type declarations.
+.next/dev/types/validator.ts(1648,39): error TS2307: Cannot find module '../../../src/app/api/dashboard/pos-integrations/eats365/route.js' or its corresponding type declarations.
+# finished 2026-12-09T03:35:58Z
+# exit 2

@@ -1,0 +1,43 @@
+# DB tests on 02735a22e8e824187a42c0f792692cd3aba20fbf 2026-12-08T07:11:44Z, local Supabase (project whatsapp-crm-w4) API :55621 DB :55622, migrations to 108; lock --keep so the owner's stack stays up
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: void key must be void:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_close_transaction: key must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_close_transaction(uuid,uuid,uuid,text,numeric,numeric,jsonb) line 9 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  eats365_reverse_points: target must be sale:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 17 at RAISE
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_is_array"
+DETAIL:  Failing row contains (949ebc06-8d8e-4cea-814b-54a7b9985267, bccaee27-5803-4565-996d-d6480fbf09d5, promo, E949EB, active, c9386695-bfa0-48ae-a71e-d369c5d7279c, 2026-12-09 07:12:07.460975+00, null, 2026-12-08 07:12:07.460975+00, null, null, null, 0, t, null, null, null, t, f, null, {"offer_type": 1}, null, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_condition_list_is_array"
+DETAIL:  Failing row contains (53750d0a-890f-499e-8957-e998fc9b203f, bccaee27-5803-4565-996d-d6480fbf09d5, promo, E53750, active, c9386695-bfa0-48ae-a71e-d369c5d7279c, 2026-12-09 07:12:07.505396+00, null, 2026-12-08 07:12:07.505396+00, null, null, null, 0, t, null, null, null, t, f, null, [{"offer_type": 1, "discount_percentage": 10}], "x", null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (5b273581-60ee-41f8-9195-a06041691853, 93192097-dee3-4b68-abd9-995540f7c481, promo, EN257f5, active, 2b376927-2fa7-4c94-908f-06a5a2757921, null, null, 2026-12-08 07:12:07.705585+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_or_discount_code"
+DETAIL:  Failing row contains (130b6b85-ff92-4160-bbc9-22f94ebbbdfd, 93192097-dee3-4b68-abd9-995540f7c481, promo, E130B6, active, 2b376927-2fa7-4c94-908f-06a5a2757921, 2026-12-09 07:12:07.754789+00, null, 2026-12-08 07:12:07.754789+00, null, null, null, 0, t, null, null, null, t, f, ref_id, [{"offer_type": 1, "discount_percentage": 10}], null, null).
+ERROR:  eats365_pos_stamp: campaign not found or cross-tenant
+CONTEXT:  PL/pgSQL function eats365_pos_stamp(uuid,uuid,uuid,text,uuid) line 35 at RAISE
+ERROR:  raised: eats365_pos_stamp: stamp event tag matched 0 rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+ERROR:  raised: eats365_pos_unstamp: reversal event tag matched 0 rows
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+
+ Test Files  10 passed (10)
+      Tests  161 passed (161)
+   Start at  15:11:45
+   Duration  36.32s (transform 1.89s, setup 0ms, import 4.96s, tests 81.61s, environment 1ms)
+
+exit=0
