@@ -2,7 +2,8 @@
  * INBOX-001 DB INTEGRATION through the real webhook POST handler, supabase-js,
  * PostgREST and Postgres on a LOCAL Supabase, with the WhatsApp provider faked
  * under the real inbox decorator (R16): AC-R3 (key unset), AC-R4 ingest,
- * AC-R6 handover silence (red first), AC-R9 automated mirroring, AC-R10 logs.
+ * AC-R6 handover silence (red first), AC-R9 automated mirroring, AC-R10 logs,
+ * and W2b AC-10b (contact-us hands over when the AI is off; one acknowledgement).
  *
  *   set -a; . ~/.config/omc-eats365-tunnel/local-supabase.env; set +a
  *   RUN_DB_TESTS=1 PGPORT=<local supabase db port> \
@@ -11,7 +12,8 @@
  * Runs only when NEXT_PUBLIC_SUPABASE_URL is local. The key is generated per run.
  * Fake data only; cleanup deletes only the restaurants this run created.
  */
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
+import { promisify } from 'node:util'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { NextRequest } from 'next/server'
 import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from 'vitest'
@@ -38,6 +40,7 @@ import { sendWhatsAppTemplateMessage } from '@/application/send-template-message
 import { agentWorkerDeps } from '@/application/agent/agent-deps'
 import { createAgentToolExecutor } from '@/application/agent/agent-tools'
 import { buildWhatsAppTemplate } from '@/test-utils'
+import { InboxKeyring } from '@/domain/inbox/inbox-keyring'
 import { POST } from '../route'
 
 const RUN = process.env.RUN_DB_TESTS === '1' && localSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) !== null
@@ -55,11 +58,11 @@ const fakePhone = () => `+999${String(Math.floor(Math.random() * 1e8)).padStart(
 const nowSeconds = () => String(Math.floor(Date.now() / 1000))
 
 /** A Kapso v2 inbound (the production shape): one message per POST. */
-function v2(phone: string, message: Record<string, unknown>, id = `wamid.${randomUUID()}`) {
+function v2(phone: string, message: Record<string, unknown>, id = `wamid.${randomUUID()}`, pnid = PNID) {
   return {
     message: { id, from: phone.slice(1), timestamp: nowSeconds(), kapso: { direction: 'inbound' }, ...message },
-    conversation: { contact_name: 'Diner Test', phone_number_id: PNID },
-    phone_number_id: PNID,
+    conversation: { contact_name: 'Diner Test', phone_number_id: pnid },
+    phone_number_id: pnid,
   }
 }
 const text = (phone: string, body: string) => v2(phone, { type: 'text', text: { body } })
@@ -79,11 +82,40 @@ const messages = (phone: string, where = 'true') =>
 
 let fake: FakeWhatsApp
 const sendsTo = (phone: string) => fake.sends.filter((s) => s.to.replace(/\D/g, '') === phone.slice(1))
+const textsTo = (phone: string) => fake.texts.filter((t) => t.to.replace(/\D/g, '') === phone.slice(1)).map((t) => t.body)
+
+// W2b (O4): two more restaurants on their own numbers, both with a contact redirect, so today's
+// handleContact is visible as a CTA send. OFF = agent mode off (the default); ON = agent mode auto.
+const PNID_OFF = `8${PNID.slice(1)}`
+const PNID_ON = `7${PNID.slice(1)}`
+const RID_OFF = randomUUID()
+const RID_ON = randomUUID()
+const ZH_ACK = '已轉交我們的同事，他們會盡快在此回覆你。'
+const EN_ACK = "We've passed you to our team; they'll reply here."
+const at = (pnid: string) => ({
+  text: (phone: string, body: string) => v2(phone, { type: 'text', text: { body } }, undefined, pnid),
+  tap: (phone: string) => v2(phone, { type: 'interactive', interactive: { type: 'list_reply', list_reply: { id: 'CONTACT', title: 'Contact us' } } }, undefined, pnid),
+})
+const off = at(PNID_OFF)
+const on = at(PNID_ON)
+const handover = (rid: string, phone: string) =>
+  psql(`SELECT coalesce((SELECT coalesce(handoff_reason, 'none') FROM inbox_conversations WHERE restaurant_id = '${rid}' AND phone_e164 = '${phone}'), 'no-conversation')`)
+/** The inbox thread's automated out rows for this diner, decrypted with this run's key. */
+function automatedOutTexts(rid: string, phone: string): string[] {
+  const keyring = InboxKeyring.fromKeys(Buffer.from(process.env.INBOX_ENCRYPTION_KEY ?? '', 'base64'))
+  const rows = psql(`SELECT coalesce(string_agg(m.body_key_id || '~' || m.body_ciphertext, '|' ORDER BY m.arrival_seq), '')
+                     FROM inbox_messages m JOIN inbox_conversations c ON c.id = m.conversation_id
+                     WHERE m.restaurant_id = '${rid}' AND c.phone_e164 = '${phone}' AND m.kind = 'out' AND m.automated`)
+  return rows === '' ? [] : rows.split('|').map((r) => { const [keyId, ciphertext] = r.split('~'); return keyring.open({ keyId, ciphertext }) })
+}
 
 d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () => {
   beforeAll(() => {
     psql(`NOTIFY pgrst, 'reload schema'`)
     psql(`INSERT INTO restaurants (id, name, slug, whatsapp_number, kapso_phone_number_id) VALUES ('${RID}', 'INBOX-001 webhook', 'inbox001-wh-${RID}', '+85230000000', '${PNID}')`)
+    psql(`INSERT INTO restaurants (id, name, slug, whatsapp_number, kapso_phone_number_id, redirect_number, agent_config) VALUES
+            ('${RID_OFF}', 'INBOX-001 W2b AI off', 'inbox001-off-${RID_OFF}', '+85230000001', '${PNID_OFF}', '+99900000099', '{"mode": "off"}'),
+            ('${RID_ON}', 'INBOX-001 W2b AI on', 'inbox001-on-${RID_ON}', '+85230000002', '${PNID_ON}', '+99900000099', '{"mode": "auto"}')`)
   })
 
   beforeEach(() => {
@@ -98,10 +130,13 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
   afterAll(() => {
     vi.unstubAllEnvs()
     _resetProviders()
-    psql(`DELETE FROM agent_silences WHERE restaurant_id = '${RID}'; DELETE FROM inbox_conversations WHERE restaurant_id = '${RID}';
-          DELETE FROM consent_records WHERE restaurant_id = '${RID}'; DELETE FROM events WHERE restaurant_id = '${RID}';
-          DELETE FROM conversation_windows WHERE restaurant_id = '${RID}'; DELETE FROM whatsapp_messages WHERE restaurant_id = '${RID}';
-          DELETE FROM members WHERE restaurant_id = '${RID}'; DELETE FROM restaurants WHERE id = '${RID}'`)
+    for (const rid of [RID, RID_OFF, RID_ON]) {
+      psql(`DELETE FROM agent_silences WHERE restaurant_id = '${rid}'; DELETE FROM inbox_conversations WHERE restaurant_id = '${rid}';
+            DELETE FROM consent_records WHERE restaurant_id = '${rid}'; DELETE FROM events WHERE restaurant_id = '${rid}';
+            DELETE FROM conversation_windows WHERE restaurant_id = '${rid}'; DELETE FROM whatsapp_messages WHERE restaurant_id = '${rid}';
+            DELETE FROM agent_messages WHERE restaurant_id = '${rid}';
+            DELETE FROM members WHERE restaurant_id = '${rid}'; DELETE FROM restaurants WHERE id = '${rid}'`)
+    }
   })
 
   describe('AC-R4 ingest', () => {
@@ -183,10 +218,11 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
       expect(psql(`SELECT status FROM members WHERE restaurant_id = '${RID}' AND phone = '${phone}'`)).toBe('unsubscribed')
     })
 
-    it('a keyword with no handover starts one and gets no reply; after resolve, free text gets the normal reply', async () => {
+    it('a keyword with no handover starts one and gets only the one acknowledgement (O4); after resolve, free text gets the normal reply', async () => {
       const phone = fakePhone()
       await post(text(phone, 'Human'))
-      expect(sendsTo(phone)).toEqual([])
+      expect(textsTo(phone)).toEqual([ZH_ACK])
+      expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendText'])
       expect(await isInboxHandoverActive(RID, phone)).toBe(true)
       expect(psql(`SELECT handoff_reason FROM inbox_conversations WHERE restaurant_id = '${RID}' AND phone_e164 = '${phone}'`)).toBe('keyword')
       const [id] = conversation(phone).split('|')
@@ -203,6 +239,8 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
         now: () => new Date(), data: deps.toolData, silences: deps.silences, booking: null,
       })
       expect(await run('handoff_to_staff', {})).toMatchObject({ handedOff: true })
+      await flushInboxMirror()
+      expect(sendsTo(agentPhone)).toEqual([]) // W2b AC-10b-ONCE: handoff_to_staff never triggers the ack
       expect(psql(`SELECT handoff_reason FROM inbox_conversations WHERE restaurant_id = '${RID}' AND phone_e164 = '${agentPhone}'`)).toBe('agent')
       expect(psql(`SELECT count(*) FROM agent_silences WHERE restaurant_id = '${RID}' AND phone = '${agentPhone}'`)).toBe('1')
 
@@ -210,11 +248,101 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
       await post(text(staffPhone, 'hello'))
       const [conversationId] = conversation(staffPhone).split('|')
       expect(await isInboxHandoverActive(RID, staffPhone)).toBe(false)
+      const sendsBefore = sendsTo(staffPhone).length
       await recordInboxStaffSend({
         restaurantId: RID, conversationId, authorUserId: randomUUID(), sentAtIso: new Date().toISOString(), providerMessageId: `wamid.${randomUUID()}`,
         messageType: 'text', body: null, templateName: null, status: 'sent', statusError: null,
       })
+      await flushInboxMirror()
       expect(await isInboxHandoverActive(RID, staffPhone)).toBe(true)
+      expect(sendsTo(staffPhone).length).toBe(sendsBefore) // W2b AC-10b-ONCE: a staff send never triggers the ack
+    })
+  })
+
+  describe('W2b AC-10b contact-us hands over when the AI is off (O4)', () => {
+    it('AC-10b-OFF: typed CONTACT → handover contact_us, one zh-HK ack, no Flow/form/redirect; the ack is an automated thread message', async () => {
+      const phone = fakePhone()
+      expect((await post(off.text(phone, 'CONTACT'))).status).toBe(200)
+      expect(handover(RID_OFF, phone)).toBe('contact_us')
+      expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendText'])
+      expect(textsTo(phone)).toEqual([ZH_ACK])
+      expect(automatedOutTexts(RID_OFF, phone)).toEqual([ZH_ACK])
+    })
+
+    it('AC-10b-OFF: tapped contact-us row from a member who prefers English → the English ack only', async () => {
+      const phone = fakePhone()
+      psql(`INSERT INTO members (restaurant_id, phone, name, status, preferred_language) VALUES ('${RID_OFF}', '${phone}', 'Diner', 'active', 'en')`)
+      expect((await post(off.tap(phone))).status).toBe(200)
+      expect(handover(RID_OFF, phone)).toBe('contact_us')
+      expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendText'])
+      expect(textsTo(phone)).toEqual([EN_ACK])
+      expect(automatedOutTexts(RID_OFF, phone)).toEqual([EN_ACK])
+    })
+
+    it('AC-10b-ON: AI on → typed CONTACT and a tap run handleContact (redirect CTA) and set no handover', async () => {
+      const phone = fakePhone()
+      await post(on.text(phone, 'CONTACT'))
+      await post(on.tap(phone))
+      expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendCtaUrlButton', 'sendCtaUrlButton'])
+      expect(textsTo(phone)).toEqual([])
+      expect(handover(RID_ON, phone)).toBe('none')
+    })
+
+    it('AC-10b-ONCE: two concurrent taps → one transition, one ack; a later tap → zero sends', async () => {
+      const phone = fakePhone()
+      await Promise.all([post(off.tap(phone)), post(off.tap(phone))])
+      expect(textsTo(phone)).toEqual([ZH_ACK])
+      expect(sendsTo(phone).length).toBe(1)
+      expect(handover(RID_OFF, phone)).toBe('contact_us')
+      await post(off.tap(phone))
+      await post(off.text(phone, 'CONTACT'))
+      expect(sendsTo(phone).length).toBe(1)
+    })
+
+    it('AC-10b-ONCE (SQL): a second start while the first is still uncommitted waits, then reports no transition', async () => {
+      const phone = fakePhone()
+      const run = (sql: string) =>
+        promisify(execFile)('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql], { env: { ...process.env, PGPASSWORD: process.env.PGPASSWORD ?? 'postgres' }, encoding: 'utf8' })
+          .then((r) => r.stdout.trim())
+      const call = `SELECT start_inbox_handover('${RID_OFF}', '${phone}', 'contact_us')`
+      const first = run(`BEGIN; ${call}; SELECT pg_sleep(1); COMMIT;`)
+      await new Promise((r) => setTimeout(r, 300))
+      const second = run(call)
+      expect(await Promise.all([first, second])).toEqual(['t', 'f'])
+      expect(handover(RID_OFF, phone)).toBe('contact_us')
+    })
+
+    it('AC-10b-ONCE: a tap and a keyword at once → one ack', async () => {
+      const phone = fakePhone()
+      await Promise.all([post(off.tap(phone)), post(off.text(phone, '真人'))])
+      expect(textsTo(phone)).toEqual([ZH_ACK])
+      expect(sendsTo(phone).length).toBe(1)
+    })
+
+    it('AC-10b-ONCE: a keyword at an AI-on restaurant → one ack (reason keyword); again while handed over → zero sends', async () => {
+      const phone = fakePhone()
+      await post(on.text(phone, 'staff'))
+      expect(handover(RID_ON, phone)).toBe('keyword')
+      expect(textsTo(phone)).toEqual([ZH_ACK])
+      await post(on.text(phone, '人工'))
+      await post(on.tap(phone))
+      expect(sendsTo(phone).length).toBe(1)
+    })
+
+    it('AC-10b-FAIL: the handover write fails → today\'s handleContact runs; the error log has ids only', async () => {
+      const phone = fakePhone()
+      psql(`REVOKE EXECUTE ON FUNCTION start_inbox_handover(UUID, TEXT, TEXT) FROM service_role`)
+      try {
+        expect((await post(off.text(phone, 'CONTACT'))).status).toBe(200)
+      } finally {
+        psql(`GRANT EXECUTE ON FUNCTION start_inbox_handover(UUID, TEXT, TEXT) TO service_role`)
+      }
+      expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendCtaUrlButton'])
+      expect(textsTo(phone)).toEqual([])
+      expect(handover(RID_OFF, phone)).toBe('none')
+      const failure = logged.filter((l) => (l as { event: string }).event === 'inbox.handover_set_failed')
+      expect(failure).toEqual([{ level: 'error', event: 'inbox.handover_set_failed', data: { restaurantId: RID_OFF, reason: 'contact_us', error: 'inbox.handover_start failed: 42501' } }])
+      expect(JSON.stringify(logged)).not.toContain(phone.slice(1))
     })
   })
 

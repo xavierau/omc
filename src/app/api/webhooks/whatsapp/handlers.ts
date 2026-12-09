@@ -15,7 +15,7 @@ import {
 import { resolveRoute, type RouteResult, type ResolvedRoute } from './route-resolver'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { handleHelp, handleUnknown } from './unknown-help-handlers'
-import { handleContact } from './contact-handler'
+import { handleContactUs } from './contact-us-handler'
 import { handleContactFormSubmission } from './contact-form-handler'
 import { handleBookCommand, maybeReplyToBookingIntent } from './book-handler'
 import { maybeHandleBookingConfirmCode } from './booking-confirm-code-handler'
@@ -156,7 +156,7 @@ async function dispatchByRoute(ctx: DispatchContext) {
     case 'HELP':
       return handleHelp(phoneNumberId, phone, restaurantId)
     case 'CONTACT':
-      return handleContact(phoneNumberId, phone, restaurantId)
+      return handleContactUs({ phoneNumberId, phone, restaurantId, log })
     case 'MY_CARD':
       return handleMyCard(phoneNumberId, phone, restaurantId)
     case 'STOP':

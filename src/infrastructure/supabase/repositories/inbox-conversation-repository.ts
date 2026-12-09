@@ -4,7 +4,7 @@
  * is scoped by restaurant_id in SQL (threat R1/R2).
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import type { HandoverReason } from '@/domain/inbox/handover'
+import type { DinerHandoverReason, HandoverReason } from '@/domain/inbox/handover'
 import type { InboxHandoverStore } from '@/domain/ports/inbox'
 import { inboxError } from './inbox-message-repository'
 
@@ -28,9 +28,21 @@ export async function setInboxHandover(restaurantId: string, phoneE164: string, 
   if (error) throw inboxError('handover_set', error)
 }
 
+/** O4 (migration 111): atomic; true only when this call moved the conversation to "awaiting staff". */
+export async function startInboxHandover(restaurantId: string, phoneE164: string, reason: DinerHandoverReason): Promise<boolean> {
+  const { data, error } = await createServerSupabaseClient().rpc('start_inbox_handover', {
+    p_restaurant_id: restaurantId,
+    p_phone_e164: phoneE164,
+    p_reason: reason,
+  })
+  if (error) throw inboxError('handover_start', error)
+  return data === true
+}
+
 export const inboxHandoverStore: InboxHandoverStore = {
   isHandoverActive: isInboxHandoverActive,
   setHandover: setInboxHandover,
+  startHandover: startInboxHandover,
 }
 
 /** F2 (W2's resolve route): ends handover and drops the agent's silence row. False = not this restaurant's. */

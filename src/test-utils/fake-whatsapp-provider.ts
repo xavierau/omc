@@ -21,6 +21,8 @@ export interface FakeSend {
 
 export interface FakeWhatsApp {
   sends: FakeSend[]
+  /** The text of every sendText, in order (W2b: asserts the acknowledgement wording). */
+  texts: Array<{ to: string; body: string }>
   messaging: WhatsAppMessagingPort
   templates: WhatsAppTemplatePort
 }
@@ -39,9 +41,13 @@ function recorder(sends: FakeSend[], method: string) {
   }
 }
 
-function fakeMessaging(sends: FakeSend[]): WhatsAppMessagingPort {
+function fakeMessaging(sends: FakeSend[], texts: FakeWhatsApp['texts']): WhatsAppMessagingPort {
+  const sendText = recorder(sends, 'sendText')
   return {
-    sendText: recorder(sends, 'sendText'),
+    sendText: (phoneNumberId: string, to: string, body: string) => {
+      texts.push({ to, body })
+      return sendText(phoneNumberId, to)
+    },
     sendImage: recorder(sends, 'sendImage'),
     sendInteractiveButtons: recorder(sends, 'sendInteractiveButtons'),
     sendInteractiveList: recorder(sends, 'sendInteractiveList'),
@@ -67,7 +73,8 @@ function fakeTemplates(sends: FakeSend[]): WhatsAppTemplatePort {
 
 export function installFakeWhatsAppProviders(): FakeWhatsApp {
   const sends: FakeSend[] = []
-  const fake = { sends, messaging: fakeMessaging(sends), templates: fakeTemplates(sends) }
+  const texts: FakeWhatsApp['texts'] = []
+  const fake = { sends, texts, messaging: fakeMessaging(sends, texts), templates: fakeTemplates(sends) }
   _setBaseProvidersForTest({ messaging: fake.messaging, templates: fake.templates })
   if (getBaseMessagingProvider() !== fake.messaging || getBaseTemplateProvider() !== fake.templates) {
     throw new Error('R16: the WhatsApp provider is not the fake; refusing to run a test that could reach Kapso')

@@ -1,6 +1,6 @@
 import type { SealedText } from '@/domain/inbox/inbox-keyring'
 import type { DeliveryStatus } from '@/domain/inbox/delivery-status'
-import type { HandoverReason } from '@/domain/inbox/handover'
+import type { DinerHandoverReason, HandoverReason } from '@/domain/inbox/handover'
 
 /**
  * INBOX-001: the inbox store's ports. Every method takes the restaurant id
@@ -70,4 +70,6 @@ export interface InboxPruneResult {
 export interface InboxHandoverStore {
   isHandoverActive(restaurantId: string, phoneE164: string): Promise<boolean>
   setHandover(restaurantId: string, phoneE164: string, reason: HandoverReason): Promise<void>
+  /** O4: the diner-started handover, atomic; true only for the call that moved it from not handed over to handed over. */
+  startHandover(restaurantId: string, phoneE164: string, reason: DinerHandoverReason): Promise<boolean>
 }

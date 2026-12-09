@@ -43,6 +43,12 @@ vi.mock('@/application/redeem-reward')
 vi.mock('@/application/process-receipt')
 vi.mock('@/application/emit-event')
 vi.mock('@/infrastructure/gcp/queue-client')
+// INBOX-001 O4: CONTACT keeps today's handleContact only while the AI agent is on; pin it on here.
+vi.mock('@/infrastructure/supabase/repositories/agent-config-repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/infrastructure/supabase/repositories/agent-config-repository')>()
+  const { resolveAgentConfig } = await import('@/domain/value-objects/agent-config')
+  return { ...actual, readAgentConfig: vi.fn(async () => ({ ok: true, config: resolveAgentConfig({ mode: 'auto' }) })) }
+})
 vi.mock('@/infrastructure/supabase/client', () => ({
   createServerSupabaseClient: vi.fn(() => ({
     from: vi.fn(() => ({
@@ -210,7 +216,7 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
     })
   })
 
-  describe('CONTACT dispatch wiring (REPLY-001)', () => {
+  describe('CONTACT dispatch wiring (REPLY-001; AI on, INBOX-001 O4)', () => {
     it('routes text "CONTACT" to handleContact with (phoneNumberId, phone, restaurantId)', async () => {
       await routeMessage(makeMessage({ text: 'CONTACT' }), RESTAURANT_A)
 
@@ -224,7 +230,7 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
     })
 
     // INBOX-001 F1 (owner 2026-12-09): 客服 is a handover keyword now — it hands
-    // the diner to staff and gets no bot reply, so it no longer reaches CONTACT.
+    // the diner to staff (one acknowledgement, O4), so it no longer reaches CONTACT.
     it('客服 starts the handover instead of the contact reply', async () => {
       await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A)
 

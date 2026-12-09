@@ -3,15 +3,22 @@
  * one place that decides whether an inbound message gets a bot reply.
  *
  * Triggers (F1): the AI agent's handoff_to_staff tool, a handover keyword
- * (the whole trimmed message, case-insensitive), or a staff reply. Resolving
- * the conversation ends it (F2).
+ * (the whole trimmed message, case-insensitive), or a staff reply; and (O4)
+ * contact-us at a restaurant whose AI agent is off. Resolving the
+ * conversation ends it (F2).
  *
  * While a conversation is handed over, no reply of any kind is sent to the
  * diner's inbound messages (O1). STOP is still recorded, without its
- * confirmation (F4). A handover keyword starts the handover and itself gets no
- * reply. A failed handover lookup (null) lets the bot reply (threat O4).
+ * confirmation (F4). A handover the diner starts (keyword or contact-us) gets
+ * exactly one acknowledgement, sent only by the call that started it (O4). A
+ * failed handover lookup (null) lets the bot reply (threat O4).
  */
-export type HandoverReason = 'agent' | 'keyword' | 'staff_reply'
+import type { AgentMode } from '@/domain/value-objects/agent-config'
+
+export type HandoverReason = 'agent' | 'keyword' | 'staff_reply' | 'contact_us'
+
+/** O4: the handovers the diner starts; only these send the acknowledgement. */
+export type DinerHandoverReason = Extract<HandoverReason, 'keyword' | 'contact_us'>
 
 export const HANDOVER_KEYWORDS: readonly string[] = ['真人', '人工', '客服', 'human', 'staff', 'agent']
 
@@ -39,4 +46,16 @@ export function decideInboundReply(input: InboundReplyInput): InboundReplyDecisi
 
 export function botMaySendReply(decision: InboundReplyDecision): boolean {
   return decision === 'reply'
+}
+
+/**
+ * O4: what contact-us does. The AI is off when the reply agent's mode is
+ * 'off', the same check the webhook uses before queueing the agent (an
+ * unconfigured restaurant resolves to 'off'). null = the setting could not be
+ * read: keep today's contact-us chain rather than guess.
+ */
+export type ContactUsAction = 'handover' | 'contact_flow'
+
+export function contactUsAction(agentMode: AgentMode | null): ContactUsAction {
+  return agentMode === 'off' ? 'handover' : 'contact_flow'
 }

@@ -104,29 +104,31 @@ describe('applyInboxStatuses (R5)', () => {
   })
 })
 
-function handoverStore(active: boolean | Error): InboxHandoverStore & { set: ReturnType<typeof vi.fn> } {
+function handoverStore(active: boolean | Error): InboxHandoverStore & { set: ReturnType<typeof vi.fn>; start: ReturnType<typeof vi.fn> } {
   const set = vi.fn(async () => undefined)
-  return { set, setHandover: set, isHandoverActive: vi.fn(async () => { if (active instanceof Error) throw active; return active }) }
+  const start = vi.fn(async () => active !== true)
+  return { set, setHandover: set, start, startHandover: start, isHandoverActive: vi.fn(async () => { if (active instanceof Error) throw active; return active }) }
 }
+const gateDeps = (store: InboxHandoverStore, log = vi.fn()) => ({ store, log, acknowledge: vi.fn(async () => true) })
 
 describe('gateInboundReply (R6, O4)', () => {
   const input = { restaurantId: R, phoneE164: '+85291234567', text: 'hello', isStop: false }
 
   it('handover → silent; STOP → record only; none → reply', async () => {
-    expect(await gateInboundReply(input, handoverStore(true), vi.fn())).toBe('silent')
-    expect(await gateInboundReply({ ...input, text: 'STOP', isStop: true }, handoverStore(true), vi.fn())).toBe('record_stop_only')
-    expect(await gateInboundReply(input, handoverStore(false), vi.fn())).toBe('reply')
+    expect(await gateInboundReply(input, gateDeps(handoverStore(true)))).toBe('silent')
+    expect(await gateInboundReply({ ...input, text: 'STOP', isStop: true }, gateDeps(handoverStore(true)))).toBe('record_stop_only')
+    expect(await gateInboundReply(input, gateDeps(handoverStore(false)))).toBe('reply')
   })
 
-  it('a keyword sets handover (reason keyword) and gets no reply', async () => {
+  it('a keyword starts handover (reason keyword) and gets no bot reply (its one ack: contact-us-handover.test.ts)', async () => {
     const store = handoverStore(false)
-    expect(await gateInboundReply({ ...input, text: 'Human' }, store, vi.fn())).toBe('start_handover')
-    expect(store.set).toHaveBeenCalledWith(R, '+85291234567', 'keyword')
+    expect(await gateInboundReply({ ...input, text: 'Human' }, gateDeps(store))).toBe('start_handover')
+    expect(store.start).toHaveBeenCalledWith(R, '+85291234567', 'keyword')
   })
 
   it('a failed lookup logs ids only and lets the bot reply (O4)', async () => {
     const log = vi.fn()
-    expect(await gateInboundReply(input, handoverStore(new Error('inbox.handover_read failed: 08006')), log)).toBe('reply')
+    expect(await gateInboundReply(input, gateDeps(handoverStore(new Error('inbox.handover_read failed: 08006')), log))).toBe('reply')
     expect(log).toHaveBeenCalledWith('error', 'inbox.handover_lookup_failed', { restaurantId: R, error: 'inbox.handover_read failed: 08006' })
   })
 })

@@ -41,6 +41,7 @@ export interface ReplyVarsMap {
   rewardButton: RewardButtonVars
   campaignUnavailable: NoVars
   claimReady: ClaimReadyVars
+  handoverAck: NoVars
 }
 
 export type ReplyKey = keyof ReplyVarsMap
@@ -101,6 +102,11 @@ const REPLIES: Replies = {
     en: ({ code }) =>
       `Here's your coupon! Show this QR code to redeem. Code: ${code}`,
     zhHk: ({ code }) => `這是您的優惠券！出示此 QR 碼即可兌換。代碼：${code}`,
+  },
+  // INBOX-001 O4: the one acknowledgement when the diner starts a handover (owner-approved copy, 2026-12-09).
+  handoverAck: {
+    en: "We've passed you to our team; they'll reply here.",
+    zhHk: '已轉交我們的同事，他們會盡快在此回覆你。',
   },
 }
 
