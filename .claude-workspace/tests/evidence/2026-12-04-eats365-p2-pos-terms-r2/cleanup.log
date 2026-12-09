@@ -1,0 +1,11 @@
+<stdin>:7: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+# EATS-003 r2 walk cleanup, 2026-12-04T08:25:14Z. Only rows this walk created (restaurant 'EATS-003 r2 walk' ddb9a0e3…, its auth user).
+coupons 1
+rewards 1
+members 1
+pos_integrations 1
+user_tenants 1
+restaurants 1
+auth user delete 200
+after: restaurants=0 coupons=0 rewards=0 members=0 pos_integrations=0 auth_users=0 test-run restaurants (EATS-003 %)=0
+owner rows (read-only): integration 5db591fd present=1 member cf793669 present=1

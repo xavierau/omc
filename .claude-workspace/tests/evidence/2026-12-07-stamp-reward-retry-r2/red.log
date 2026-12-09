@@ -1,0 +1,209 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts (5 tests | 4 failed) 10ms
+     × reads one reward by id with maybeSingle 3ms
+     × no row -> null 1ms
+     × a read error -> throws, never null 0ms
+     × a reward read error propagates; the card is not marked failed and nothing is minted 4ms
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts (8 tests | 2 failed) 639ms
+     × r2 M3: only the service role may write coupons.stamp_card_id; anon and authenticated keep every other column 80ms
+     × r2 M3: an authenticated INSERT or UPDATE that sets stamp_card_id is refused 67ms
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+[StampRewards] reward missing, card marked failed card=e2b87986-dad6-4a1d-a554-7aadf3b7e63a
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":1,"stampRewardsErrored":0}
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it
+[StampRewards] issued card=7c5babe3-067c-4ca6-91f4-323bc46b8127
+
+stdout | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it
+[StampRewards] reconcile {"scanned":1,"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+
+stderr | src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 M1: the reward_redeem write fails on a staff completion -> issued, one WhatsApp, the next card opens
+[ApplyStamp] reward mint/notify failed (stamp committed): Error: createEvent: canceling statement due to statement timeout
+    at /Users/xavierau/Code/js/whatsapp-crm--eats365/src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:334:50
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///Users/xavierau/Code/js/whatsapp-crm--eats365/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts (15 tests | 3 failed) 4845ms
+     × r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it 105ms
+     × r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it 188ms
+     × r2 M1: the reward_redeem write fails on a staff completion -> issued, one WhatsApp, the next card opens 172ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > findRewardById (C1) > reads one reward by id with maybeSingle
+TypeError: findRewardById is not a function
+ ❯ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts:50:18
+     48|   it('reads one reward by id with maybeSingle', async () => {
+     49|     const rec = rewardsReturn({ data: rewardRow })
+     50|     expect(await findRewardById('rw-1')).toMatchObject({ id: 'rw-1', r…
+       |                  ^
+     51|     expect(rec.queries[0].table).toBe('rewards')
+     52|     expect(rec.queries[0].calls).toContainEqual(['eq', 'id', 'rw-1'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > findRewardById (C1) > no row -> null
+TypeError: findRewardById is not a function
+ ❯ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts:58:18
+     56|   it('no row -> null', async () => {
+     57|     rewardsReturn({ data: null })
+     58|     expect(await findRewardById('rw-1')).toBeNull()
+       |                  ^
+     59|   })
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > findRewardById (C1) > a read error -> throws, never null
+TypeError: findRewardById is not a function
+ ❯ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts:63:18
+     61|   it('a read error -> throws, never null', async () => {
+     62|     rewardsReturn({ error: TIMEOUT })
+     63|     await expect(findRewardById('rw-1')).rejects.toThrow('findRewardBy…
+       |                  ^
+     64|   })
+     65| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts > issueStampCardReward on a reward read (C1) > a reward read error propagates; the card is not marked failed and nothing is minted
+AssertionError: promise resolved "{ status: 'reward_missing', …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "rewardId": "rw-1",
++   "status": "reward_missing",
+  }
+
+ ❯ src/application/__tests__/issue-stamp-card-reward.reward-read.test.ts:70:67
+     68|   it('a reward read error propagates; the card is not marked failed an…
+     69|     rewardsReturn({ error: TIMEOUT })
+     70|     await expect(issueStampCardReward('card-1', { retry: false })).rej…
+       |                                                                   ^
+     71|     expect(markStampCardRewardFailed).not.toHaveBeenCalled()
+     72|     expect(mintRewardCoupon).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > r2 M3: only the service role may write coupons.stamp_card_id; anon and authenticated keep every other column
+AssertionError: expected 'authenticated.stamp_card_id=true:true…' to contain 'authenticated.stamp_card_id=false:fal…'
+
+- Expected
++ Received
+
+- authenticated.stamp_card_id=false:false
++ authenticated.stamp_card_id=true:true
++ anon.stamp_card_id=true:true
++ service_role.stamp_card_id=true:true
++ authenticated.code=true:true
++ authenticated.description=true:true
++ anon.code=true:true
++ unwritable=0
+
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts:97:19
+     95|     for (const line of ['authenticated.stamp_card_id=false:false', 'an…
+     96|       'authenticated.code=true:true', 'authenticated.description=true:…
+     97|       expect(out).toContain(line)
+       |                   ^
+     98|     }
+     99|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.db.test.ts > migration 108: stamp card reward issue marker > r2 M3: an authenticated INSERT or UPDATE that sets stamp_card_id is refused
+AssertionError: expected [Function] to throw error matching /permission denied for table coupons/ but got 'Command failed: psql -X -h 127.0.0.1 …'
+
+- Expected:
+/permission denied for table coupons/
+
++ Received:
+"Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtA -c BEGIN -f /Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql -c INSERT INTO restaurants (id, name, slug, whatsapp_number) VALUES ('a42d5f16-2200-4a36-b87f-0244d0a2b1a0', 'EATS-005', 'eats005-db-a42d5f16-2200-4a36-b87f-0244d0a2b1a0', '+85230000000');
+    INSERT INTO members (id, restaurant_id, phone, name, points_balance) VALUES ('dbc743b4-cd72-4e52-91a4-43c8bc04f737', 'a42d5f16-2200-4a36-b87f-0244d0a2b1a0', '+85251117431', 'Diner', 0);
+    INSERT INTO rewards (id, restaurant_id, name, points_cost, discount_type, discount_value) VALUES ('83cd38be-edca-49d0-a3fc-19f9bceb3258', 'a42d5f16-2200-4a36-b87f-0244d0a2b1a0', 'Free coffee', 0, 'fixed_amount', 30);
+    INSERT INTO stamp_campaigns (id, restaurant_id, name, stamps_required, reward_id, status) VALUES ('cecb2137-d226-4514-a0af-ff4311de04bb', 'a42d5f16-2200-4a36-b87f-0244d0a2b1a0', 'Coffee card', 2, '83cd38be-edca-49d0-a3fc-19f9bceb3258', 'active');
+    INSERT INTO member_stamp_cards (id, restaurant_id, member_id, campaign_id, stamps_count, stamps_required, reward_id, status, completed_at)
+      VALUES ('e8dcf6f4-f912-4ee5-9795-446d87473ca4', 'a42d5f16-2200-4a36-b87f-0244d0a2b1a0', 'dbc743b4-cd72-4e52-91a4-43c8bc04f737', 'cecb2137-d226-4514-a0af-ff4311de04bb', 2, 2, '83cd38be-edca-49d0-a3fc-19f9bceb3258', 'completed', now() - interval '3 days'); -c SET LOCAL ROLE authenticated -c INSERT INTO coupons (restaurant_id, type, code, status, member_id, max_uses, is_active, stamp_card_id)
+   VALUES ('a42d5f16-2200-4a36-b87f-0244d0a2b1a0', 'reward', 'T6-e8dcf6f4', 'active', 'dbc743b4-cd72-4e52-91a4-43c8bc04f737', 1, true, 'e8dcf6f4-f912-4ee5-9795-446d87473ca4') -c ROLLBACK
+psql:/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column \"reward_issued_at\" of relation \"member_stamp_cards\" already exists, skipping
+psql:/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column \"reward_coupon_id\" of relation \"member_stamp_cards\" already exists, skipping
+psql:/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql:21: NOTICE:  column \"reward_failed_at\" of relation \"member_stamp_cards\" already exists, skipping
+psql:/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql:24: NOTICE:  column \"stamp_card_id\" of relation \"coupons\" already exists, skipping
+psql:/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql:28: NOTICE:  relation \"uq_coupons_stamp_card\" already exists, skipping
+psql:/Users/xavierau/Code/js/whatsapp-crm--eats365/supabase/migrations/108_stamp_card_reward_issue.sql:33: NOTICE:  relation \"idx_member_stamp_cards_reward_pending\" already exists, skipping
+ERROR:  new row violates row-level security policy for table \"coupons\"
+"
+
+ ❯ src/application/__tests__/stamp-reward-retry.db.test.ts:104:8
+    102|     const s = seed()
+    103|     expect(() => session(['BEGIN', { file: MIGRATION }, s.sql, 'SET LO…
+    104|       .toThrow(/permission denied for table coupons/)
+       |        ^
+    105|     const plain = `INSERT INTO coupons (restaurant_id, type, code, sta…
+    106|       VALUES ('${s.rid}', 'reward', 'T7-${s.card.slice(0, 8)}', 'activ…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 C1: a reward read error leaves the card pending (errored, not failed); the next run issues it
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:293:39
+    291|     fault.rewardRead = true
+    292|     const first = await reconcile()
+    293|     expect(first.stampRewardsErrored).toBe(1)
+       |                                       ^
+    294|     expect(first.stampRewardsFailed).toBe(0)
+    295|     expect(issuedState(card)).toBe('false::false')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 I1: an old-code coupon for the card inside the window -> the reconcile mints 0 and marks the card with it
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:308:36
+    306|     const old = legacyCoupon(t, mid, card, 1)
+    307|     const run = await reconcile()
+    308|     expect(run.stampRewardsIssued).toBe(0)
+       |                                    ^
+    309|     expect(run.stampRewardsAlreadyIssued).toBe(1)
+    310|     expect(couponCount(mid)).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts > EATS-005: a completed stamp card always gets exactly one reward coupon > r2 M1: the reward_redeem write fails on a staff completion -> issued, one WhatsApp, the next card opens
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ ❯ src/application/__tests__/stamp-reward-retry.postgrest.db.test.ts:338:50
+    336|     const card = completedCardOf(mid)
+    337|     expect(issuedState(card)).toBe('true:true:false')
+    338|     expect(vi.mocked(messaging.sendTextMessage)).toHaveBeenCalledTimes…
+       |                                                  ^
+    339|     expect(vi.mocked(messaging.sendImageMessage)).toHaveBeenCalledTime…
+    340|     expect(openCards(mid)).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  9 failed | 19 passed (28)
+   Start at  20:52:47
+   Duration  5.75s (transform 537ms, setup 0ms, import 1.21s, tests 5.49s, environment 0ms)
+

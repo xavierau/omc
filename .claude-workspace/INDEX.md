@@ -11,6 +11,9 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-07-stamp-reward-retry](specs/2026-12-07-stamp-reward-retry.md) — EATS-005 PRD: a completed stamp card always gets its reward coupon (main)
+- [2026-12-04-eats365-dashboard-connect](specs/2026-12-04-eats365-dashboard-connect.md) — EATS-002 PRD: restaurant connects Eats365 from the dashboard (main)
+- [2026-12-03-eats365-crm-p1](specs/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 PRD: Eats365 POS calls our CRM endpoints (main)
 - [2026-12-02-book-022-calendar-day-view-table](specs/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 PRD: calendar Day view + staff-only Table (main)
 - [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
 - [2026-12-02-book-020-special-date-overrides](specs/2026-12-02-book-020-special-date-overrides.md) — BOOK-020 PRD: special dates with their own booking settings (main)
@@ -20,6 +23,10 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-07-stamp-reward-retry](plans/2026-12-07-stamp-reward-retry.md) — EATS-005 plan: issued marker, one-coupon guard, cron reconcile, 6 steps (main)
+- [2026-12-04-eats365-dashboard-connect](plans/2026-12-04-eats365-dashboard-connect.md) — EATS-002 plan: connect card, rotate, on/off, 6 steps (main)
+- [2026-12-03-eats365-roadmap](plans/2026-12-03-eats365-roadmap.md) — Eats365 roadmap P1-P3 + owner decisions, earning settings (main)
+- [2026-12-03-eats365-crm-p1](plans/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 plan: migration, 7 routes, setup script, tunnel (main)
 - [2026-12-02-book-022-calendar-day-view-table](plans/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 plan: migration 102, tableClash, Day view layout (main)
 - [2026-12-02-book-019-seated-slot-limit](plans/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 plan: seatedAt domain rule, migration 099, SQL/TS parity (main)
 - [2026-11-29-book-017-refunded-another-way](plans/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 plan: refunded_elsewhere status, failure reason, mig 098 (main)
@@ -42,6 +49,9 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-07-stamp-reward-retry](threats/2026-12-07-stamp-reward-retry.md) — EATS-005 threat model: R1-R6, APPROVED (main)
+- [2026-12-04-eats365-dashboard-connect](threats/2026-12-04-eats365-dashboard-connect.md) — EATS-002 threat model: R1-R5, APPROVED (main)
+- [2026-12-03-eats365-crm-p1](threats/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 threat model: R1-R13, CONDITIONAL (main)
 - [2026-12-02-book-016-link-existing-stripe](threats/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016 addendum: APPROVED, R71–R75 (main)
 - [2026-11-29-book-017-refunded-another-way](threats/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 addendum: APPROVED, R67–R70 (main)
 - [2026-11-27-book-014-booking-deposits](threats/2026-11-27-book-014-booking-deposits.md) — BOOK-014: CONDITIONAL, R47–R66 (main)
@@ -70,6 +80,16 @@ no artifact files were lost._
 - [2026-08-28-tag-001-release-runbook](deploys/2026-08-28-tag-001-release-runbook.md) — #138/#139 to prod: #142 → #143 → main 8b18af7 → release 1493ad7, deploy facts, on-box probe of 065–068, blast radius, no-browser-walk caveat (claude)
 
 ### Reviews
+- [2026-12-09-eats365-stack-merge-develop-review](reviews/2026-12-09-eats365-stack-merge-develop-review.md) — EATS-001 stack merge of develop 24cd6516 into 5 branches: APPROVED, scoping kept (verifier)
+- [2026-12-07-stamp-reward-retry-r2-rereview](reviews/2026-12-07-stamp-reward-retry-r2-rereview.md) — EATS-005 r2 re-review of PR #267: APPROVED, 4 findings closed, 3 minor (verifier)
+- ~~[2026-12-07-stamp-reward-retry-review](reviews/2026-12-07-stamp-reward-retry-review.md)~~ → superseded by 2026-12-07-stamp-reward-retry-r2-rereview
+- [2026-12-06-eats365-pos-stamps-r2-rereview](reviews/2026-12-06-eats365-pos-stamps-r2-rereview.md) — EATS-004 r2 re-review of PR #266: APPROVED, 7 findings closed (verifier)
+- ~~[2026-12-06-eats365-pos-stamps-review](reviews/2026-12-06-eats365-pos-stamps-review.md)~~ → superseded by 2026-12-06-eats365-pos-stamps-r2-rereview
+- [2026-12-04-eats365-p2-pos-terms-r2-rereview](reviews/2026-12-04-eats365-p2-pos-terms-r2-rereview.md) — EATS-003 r2 re-review of PR #264: APPROVED (verifier)
+- ~~[2026-12-04-eats365-p2-pos-terms-review](reviews/2026-12-04-eats365-p2-pos-terms-review.md)~~ → superseded by 2026-12-04-eats365-p2-pos-terms-r2-rereview
+- [2026-12-04-eats365-p2-connect-review](reviews/2026-12-04-eats365-p2-connect-review.md) — EATS-002 PR #262 review: APPROVED, 0 blocking, 0 should-fix, 5 minor (verifier)
+- [2026-12-04-eats365-p1-r4-r10-review](reviews/2026-12-04-eats365-p1-r4-r10-review.md) — EATS-001 r4-r10 re-review: CONDITIONAL, 0 blocking, 3 should-fix, 5 nits (verifier)
+- [2026-12-04-sec-reward-coupon-scope-review](reviews/2026-12-04-sec-reward-coupon-scope-review.md) — PR #263 SEC-006 review: APPROVED, 0 critical, 4 sibling handlers (verifier)
 - [2026-12-02-book-022-code-review](reviews/2026-12-02-book-022-code-review.md) — BOOK-022 /code-review: 8 findings, 7 fixed, month click escalated (dev)
 - [2026-12-02-book-019-code-review](reviews/2026-12-02-book-019-code-review.md) — BOOK-019 /code-review: 8 findings, 5 fixed, change-request exclusion (dev)
 - [2026-12-02-book-016-code-review](reviews/2026-12-02-book-016-code-review.md) — BOOK-016 /code-review high: 10 findings, 6 fixed (dev)
@@ -122,6 +142,18 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-07-stamp-reward-retry-r2](tests/evidence/2026-12-07-stamp-reward-retry-r2/) — EATS-005 r2: red/green unit+DB, mig 108 local, gate, push (dev)
+- [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
+- [evidence/2026-12-06-eats365-pos-stamps-r2](tests/evidence/2026-12-06-eats365-pos-stamps-r2/) — EATS-004 r2: red/green DB, close latency, gate, push (dev)
+- [evidence/2026-12-05-eats365-pos-stamps](tests/evidence/2026-12-05-eats365-pos-stamps/) — EATS-004 evidence: DB red/green, curl walk, gate (dev)
+- [evidence/2026-12-04-eats365-p2-pos-terms-r2](tests/evidence/2026-12-04-eats365-p2-pos-terms-r2/) — EATS-003 r2: red/green, expiry walk, toast shots zh-HK/en, gate (dev)
+- [evidence/2026-12-04-eats365-p2-pos-terms](tests/evidence/2026-12-04-eats365-p2-pos-terms/) — EATS-003 evidence: red/green, gate, live walk, zh-HK/en shots, cleanup (dev)
+- [evidence/2026-12-04-eats365-p2-connect-r2](tests/evidence/2026-12-04-eats365-p2-connect-r2/) — EATS-002 r2: red/green, real-DB race, tsc (dev)
+- [evidence/2026-12-04-eats365-p2-connect](tests/evidence/2026-12-04-eats365-p2-connect/) — EATS-002 evidence: red/green, tsc, live walk, zh-HK/en shots (dev)
+- [evidence/2026-12-04-eats365-p1-r11](tests/evidence/2026-12-04-eats365-p1-r11/) — EATS-001 P1 r11 evidence: S1/S2/N1/N2 red/green, DB 44/44, local re-apply (dev)
+- [evidence/2026-12-03-eats365-p1-r3](tests/evidence/2026-12-03-eats365-p1-r3/) — EATS-001 P1 r3 evidence: G1-G9 red/green, DB 26/26, tsc, full suite (dev)
+- [evidence/2026-12-03-eats365-p1-r2](tests/evidence/2026-12-03-eats365-p1-r2/) — EATS-001 P1 r2 evidence: F1-F9 red/green, DB 21/21, dev-app local proof (dev)
+- [evidence/2026-12-03-eats365-p1](tests/evidence/2026-12-03-eats365-p1/) — EATS-001 P1 evidence: suites, mutation red, setup, tunnel e2e (dev)
 - [evidence/2026-11-20-book-009-w1](tests/evidence/2026-11-20-book-009-w1/w1-091-assert.log) — migration 091 on scratch Postgres: 7/7 constraint checks (dev)
 - [evidence/2026-11-20-book-009-w23](tests/evidence/2026-11-20-book-009-w23/) — W2/W3 harness screenshots D1–D3, A1–A2 + layout audits (dev)
 - [evidence/2026-11-20-book-009-w4](tests/evidence/2026-11-20-book-009-w4/w4-routes.log) — PAP availability + refused POST route-level log (dev)
@@ -140,6 +172,29 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-08-eats365-stack-merge-develop-handoff](artifacts/2026-12-08-eats365-stack-merge-develop-handoff.md) — EATS-001 stack: develop 24cd6516 (#263) merged into all 5 branches (dev)
+- [2026-12-07-stamp-reward-retry-r2-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff.md) — EATS-005 r2 dev handoff: review C1, I1, M1, M3 fixed (dev)
+- [2026-12-07-stamp-reward-retry-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-dev-handoff.md) — EATS-005 dev handoff: AC-1..AC-7 pass, PR #267 (dev)
+- [2026-12-07-stamp-reward-retry-impl](artifacts/2026-12-07-stamp-reward-retry-impl.md) — EATS-005 impl note: mig 108, issue routine, cron reconcile (dev)
+- [2026-12-06-eats365-pos-stamps-r2-dev-handoff](artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff.md) — EATS-004 r2 dev handoff: S1, S2, M1, M3-M6 fixed (dev)
+- [2026-12-05-eats365-pos-stamps-dev-handoff](artifacts/2026-12-05-eats365-pos-stamps-dev-handoff.md) — EATS-004 dev handoff: POS stamps (dev)
+- [2026-12-05-eats365-pos-stamps-impl](artifacts/2026-12-05-eats365-pos-stamps-impl.md) — EATS-004 impl note: mig 107, stamp/unstamp (dev)
+- [2026-12-04-eats365-p2-pos-terms-r2-dev-handoff](artifacts/2026-12-04-eats365-p2-pos-terms-r2-dev-handoff.md) — EATS-003 r2 handoff: review S1, S2, minors 1/3/4 fixed (dev)
+- [2026-12-04-eats365-p2-pos-terms-dev-handoff](artifacts/2026-12-04-eats365-p2-pos-terms-dev-handoff.md) — EATS-003 dev handoff: till terms on reward/coupon forms (dev)
+- [2026-12-04-eats365-p2-pos-terms-impl](artifacts/2026-12-04-eats365-p2-pos-terms-impl.md) — EATS-003 implementation note: migration 106, forms, mint copy (dev)
+- [2026-12-04-eats365-p2-connect-r2-dev-handoff](artifacts/2026-12-04-eats365-p2-connect-r2-dev-handoff.md) — EATS-002 r2: M1-M5 fixed (dev)
+- [2026-12-04-eats365-p2-connect-impl](artifacts/2026-12-04-eats365-p2-connect-impl.md) — EATS-002 implementation note: routes, connection use cases, card (dev)
+- [2026-12-04-eats365-p2-connect-dev-handoff](artifacts/2026-12-04-eats365-p2-connect-dev-handoff.md) — EATS-002 dev handoff: connect card, PR stacked on #259 (dev)
+- [2026-12-04-eats365-p1-r11-dev-handoff](artifacts/2026-12-04-eats365-p1-r11-dev-handoff.md) — EATS-001 P1 r11: sale: keys (S1), masked invalid-body log (S2), N1, N2, threat notes (dev)
+- [2026-12-03-eats365-p1-impl](artifacts/2026-12-03-eats365-p1-impl.md) — EATS-001 P1 implementation note: mig 104, routes, tunnel (dev)
+- [2026-12-03-eats365-p1-r3-dev-handoff](artifacts/2026-12-03-eats365-p1-r3-dev-handoff.md) — EATS-001 P1 r3 dev handoff: second /code-review G1-G9 (dev)
+- [2026-12-04-eats365-p1-r4-dev-handoff](artifacts/2026-12-04-eats365-p1-r4-dev-handoff.md) — EATS-001 P1 r4 dev handoff: third /code-review H1-H8 (dev)
+- [2026-12-04-eats365-p1-r5-dev-handoff](artifacts/2026-12-04-eats365-p1-r5-dev-handoff.md) — EATS-001 P1 r5 dev handoff: fixed member plan, leaked SID off (dev)
+- [2026-12-04-eats365-p1-r6-dev-handoff](artifacts/2026-12-04-eats365-p1-r6-dev-handoff.md) — EATS-001 P1 r6: member query 500 (joined_at), possible phones, invalid-body log (dev)
+- [2026-12-04-eats365-p1-r7-dev-handoff](artifacts/2026-12-04-eats365-p1-r7-dev-handoff.md) — EATS-001 P1 r7: phone_number '+852 9xxxxxxx', empty identifier -> 1000 (dev)
+- [2026-12-03-eats365-p1-r2-dev-handoff](artifacts/2026-12-03-eats365-p1-r2-dev-handoff.md) — EATS-001 P1 r2 dev handoff: /code-review F1-F9 (dev)
+- [2026-12-03-eats365-p1-dev-handoff](artifacts/2026-12-03-eats365-p1-dev-handoff.md) — EATS-001 P1 dev handoff (dev)
+- [2026-12-04-sec-reward-coupon-scope-r2-dev-handoff](artifacts/2026-12-04-sec-reward-coupon-scope-r2-dev-handoff.md) — SEC-006 r2 handoff: 4 more handlers scoped (dev)
 - [2026-12-02-book-022-handoff](artifacts/2026-12-02-book-022-handoff.md) — BOOK-022 dev handoff: Day view + Table, migration 102, walk 4×18/18 (dev)
 - [2026-12-02-book-022-day-view-table-impl](artifacts/2026-12-02-book-022-day-view-table-impl.md) — BOOK-022 impl notes: Table, clash, Day view (dev)
 - [evidence/2026-12-02-book-022/walk-log](artifacts/evidence/2026-12-02-book-022/walk-log.md) — BOOK-022 local walk: zh/en at 1280/390, 300 blocks ~115 ms (dev)

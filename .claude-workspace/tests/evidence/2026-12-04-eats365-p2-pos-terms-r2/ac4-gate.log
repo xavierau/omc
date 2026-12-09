@@ -1,0 +1,9 @@
+# 2026-12-04T08:26:24Z heavy-locked tsc --noEmit
+resource-lock: waiting for heavy (held by another job on this machine)
+tsc exit 0
+# 2026-12-04T08:45:31Z heavy-locked pnpm test
+resource-lock: waiting for heavy (held by another job on this machine)
+ Test Files  831 passed | 33 skipped (864)
+      Tests  9936 passed | 370 skipped | 2 todo (10308)
+pnpm test exit 0
+# finished 2026-12-04T08:47:14Z

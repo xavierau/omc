@@ -1,0 +1,8 @@
+# gate r2 2026-12-07T12:55:34Z HEAD f9dc16f4 + working tree
+## tsc --noEmit
+tsc exit=0
+## vitest run (full suite)
+vitest exit=0
+ Test Files  837 passed | 37 skipped (874)
+      Tests  9977 passed | 425 skipped | 2 todo (10404)
+   Duration  38.98s (transform 25.43s, setup 0ms, import 112.57s, tests 34.02s, environment 58ms)

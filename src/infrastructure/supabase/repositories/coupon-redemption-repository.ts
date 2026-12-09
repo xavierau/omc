@@ -43,6 +43,7 @@ export async function hasRedeemed(
     .select('*', { count: 'exact', head: true })
     .eq('coupon_id', couponId)
     .eq('member_id', memberId)
+    .is('rolled_back_at', null) // EATS-001: a POS rollback gives the coupon back
 
   if (error) throw new Error(`hasRedeemed: ${error.message}`)
   return (count ?? 0) > 0
@@ -71,6 +72,7 @@ export async function getRedemptionsForCoupon(
     .from('coupon_redemptions')
     .select('*, members(name)', { count: 'exact' })
     .eq('coupon_id', couponId)
+    .is('rolled_back_at', null)
     .order('redeemed_at', { ascending: false })
     .range(from, to)
 
@@ -90,6 +92,7 @@ export async function getRedemptionCount(couponId: string): Promise<number> {
     .from('coupon_redemptions')
     .select('*', { count: 'exact', head: true })
     .eq('coupon_id', couponId)
+    .is('rolled_back_at', null)
 
   if (error) throw new Error(`getRedemptionCount: ${error.message}`)
   return count ?? 0
@@ -108,6 +111,7 @@ export async function getRedemptionCountsByTenantForMonth(
     .eq('coupons.is_chargeable', true)
     .gte('redeemed_at', monthStart)
     .lt('redeemed_at', monthEnd)
+    .is('rolled_back_at', null) // EATS-001: a rolled-back POS redemption is not billed
 
   if (error) {
     throw new Error(`getRedemptionCountsByTenantForMonth: ${error.message}`)

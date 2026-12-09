@@ -1,0 +1,8 @@
+# gate 2026-12-07T11:29:41Z HEAD 69f70922 + working tree
+## tsc --noEmit
+tsc exit=0
+## vitest run (full suite)
+ Test Files  836 passed | 37 skipped (873)
+      Tests  9968 passed | 417 skipped | 2 todo (10387)
+   Duration  50.31s (transform 35.11s, setup 0ms, import 147.87s, tests 39.29s, environment 71ms)
+vitest: 0 failed files, 0 failed tests (exit code not captured: zsh has no PIPESTATUS); no pre-existing failures to compare against the merge base

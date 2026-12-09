@@ -1,0 +1,6 @@
+# tsc --noEmit at 1fff1d6427389c330a7055b521bf632cb2371e28 (chore: merge feature/eats365-p2-pos-terms-forms into feature/eats365-p2-pos-stamps)
+# started 2026-12-09T03:36:07Z
+# cmd: python3 ~/.claude/bin/resource-lock.py heavy -- npx tsc --noEmit
+.next/dev/types/validator.ts(1098,39): error TS2307: Cannot find module '../../../src/app/api/cron/stamp-rewards/route.js' or its corresponding type declarations.
+# finished 2026-12-09T03:36:16Z
+# exit 2

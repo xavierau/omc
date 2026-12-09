@@ -1,0 +1,104 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons
+[eats365] member/query sid=1b8844a7-0fd5-4bf9-8cc8-6fc2e2a0fa1c status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space > stored +85290000000 -> returned unchanged
+[eats365] member/query sid=53b3b875-7afa-4800-9d55-0af3e02a5ac8 status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space > stored +85261234567 -> returned unchanged
+[eats365] member/query sid=f20ef415-5111-4ca9-b3ea-7e21a29e59e9 status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space > stored +447700900123 -> returned unchanged
+[eats365] member/query sid=d5f2b2b7-b517-4f4d-9185-7a8023324537 status=200 code=0 by=member_id
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (36 tests | 4 failed) 48ms
+     × phone with country code -> 0 with the member, points and redeemable coupons 16ms
+     × stored +85290000000 -> returned unchanged 2ms
+     × stored +85261234567 -> returned unchanged 1ms
+     × stored +447700900123 -> returned unchanged 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons
+AssertionError: expected { …(8) } to match object { …(6) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "accumulated_points": 120,
+    "first_name": "Test Diner",
+    "last_name": "",
+    "member_id": "1a000000-0000-4000-8000-000000000001",
+-   "phone_number": "+85261234567",
++   "phone_number": "+852 61234567",
+    "point_balance": 120,
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:48:25
+     46|     expect(body.message_code).toBe(0)
+     47|     expect(body.metadata).toEqual({})
+     48|     expect(body.member).toMatchObject({
+       |                         ^
+     49|       member_id: MEMBER_ID, phone_number: PHONE, first_name: 'Test Din…
+     50|       point_balance: 120, accumulated_points: 120,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space > stored +85290000000 -> returned unchanged
+AssertionError: expected '+852 90000000' to be '+85290000000' // Object.is equality
+
+Expected: "+85290000000"
+Received: "+852 90000000"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:151:38
+    149|     const ctx = withMember(memberRow({ phone: stored }))
+    150|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    151|     expect(body.member.phone_number).toBe(stored)
+       |                                      ^
+    152|   })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space > stored +85261234567 -> returned unchanged
+AssertionError: expected '+852 61234567' to be '+85261234567' // Object.is equality
+
+Expected: "+85261234567"
+Received: "+852 61234567"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:151:38
+    149|     const ctx = withMember(memberRow({ phone: stored }))
+    150|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    151|     expect(body.member.phone_number).toBe(stored)
+       |                                      ^
+    152|   })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r9 (test-center script 2026-12-04): phone_number is the stored E.164, no space > stored +447700900123 -> returned unchanged
+AssertionError: expected '+44 7700900123' to be '+447700900123' // Object.is equality
+
+Expected: "+447700900123"
+Received: "+44 7700900123"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:151:38
+    149|     const ctx = withMember(memberRow({ phone: stored }))
+    150|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    151|     expect(body.member.phone_number).toBe(stored)
+       |                                      ^
+    152|   })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 32 passed (36)
+   Start at  12:11:40
+   Duration  528ms (transform 144ms, setup 0ms, import 343ms, tests 48ms, environment 0ms)
+

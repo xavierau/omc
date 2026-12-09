@@ -1,0 +1,3 @@
+2026-12-04T03:47:22Z before integration=2530b6d9952e4942dedd091e2d338c68 member=40b348cc40736cf09cf922fb77c9d701 coupons=416fc456e1ba77331e116152c03ce6f0 ncoupons=5 redemptions=3
+2026-12-04T03:49:22Z after integration=2530b6d9952e4942dedd091e2d338c68 member=40b348cc40736cf09cf922fb77c9d701 coupons=416fc456e1ba77331e116152c03ce6f0 ncoupons=5 redemptions=3
+2026-12-04T03:49:49Z after-cleanup integration=2530b6d9952e4942dedd091e2d338c68 member=40b348cc40736cf09cf922fb77c9d701 coupons=416fc456e1ba77331e116152c03ce6f0 ncoupons=5 redemptions=3

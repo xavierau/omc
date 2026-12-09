@@ -1,0 +1,24 @@
+## push feature/eats365-p1-crm-core 2026-12-09T03:08:57Z
+remote: GitHub found 124 vulnerabilities on xavierau/omc's default branch (2 critical, 47 high, 65 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+To https://github.com/xavierau/omc.git
+   f05fbad1..e0b88ca1  feature/eats365-p1-crm-core -> feature/eats365-p1-crm-core
+local=e0b88ca1f0d627dcf027beaeb208d455007460b0 remote=e0b88ca1f0d627dcf027beaeb208d455007460b0 MATCH
+## push feature/eats365-p2-dashboard-connect 2026-12-09T03:09:02Z
+remote: GitHub found 124 vulnerabilities on xavierau/omc's default branch (2 critical, 47 high, 65 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+To https://github.com/xavierau/omc.git
+   ae010f43..fc4c68cc  feature/eats365-p2-dashboard-connect -> feature/eats365-p2-dashboard-connect
+local=fc4c68ccf209a34a256df9928de083ca116d7320 remote=fc4c68ccf209a34a256df9928de083ca116d7320 MATCH
+## push feature/eats365-p2-pos-terms-forms 2026-12-09T03:09:06Z
+remote: GitHub found 124 vulnerabilities on xavierau/omc's default branch (2 critical, 47 high, 65 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+To https://github.com/xavierau/omc.git
+   5952d6ed..e452acbf  feature/eats365-p2-pos-terms-forms -> feature/eats365-p2-pos-terms-forms
+local=e452acbf27d996584d788d1a7e0ace7434fe03fd remote=e452acbf27d996584d788d1a7e0ace7434fe03fd MATCH
+## push feature/eats365-p2-pos-stamps 2026-12-09T03:09:09Z
+remote: GitHub found 124 vulnerabilities on xavierau/omc's default branch (2 critical, 47 high, 65 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+To https://github.com/xavierau/omc.git
+   4f8aecc0..1fff1d64  feature/eats365-p2-pos-stamps -> feature/eats365-p2-pos-stamps
+local=1fff1d6427389c330a7055b521bf632cb2371e28 remote=1fff1d6427389c330a7055b521bf632cb2371e28 MATCH

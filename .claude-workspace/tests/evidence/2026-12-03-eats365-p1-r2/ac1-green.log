@@ -1,0 +1,96 @@
+# AC-1 2026-12-03T08:31:46Z
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > same token twice -> same reference, used once, redemption row carries integration + token
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > two tokens racing on one personal coupon -> exactly one redeemed and one used
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > the same token racing -> one redemption, every caller gets its reference
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > expired / inactive / a token reused for another coupon
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F7 (spec AC-4): an unsubscribed member's coupon -> not_found (2000), nothing written
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F4 (spec AC-3): a coupon with no till offer and no pos_discount_code -> unsupported; a POS code alone is enough
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-7: rollback gives the coupon back once, and the campaign counter with it > 0 -> already rolled back; coupon active again and redeemable with a new token
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R3: another restaurant behaves as if it did not exist > A's Sid cannot redeem, roll back or void B's things; B is unchanged
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close once per reference; repeat changes nothing; no member -> 0 points recorded
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close earns floor(final_price / POINTS_PER_DOLLAR): 259.9 -> 25, 9.99 -> 0
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close earns 10; two $80 refunds take 8 then 2; a void after that takes nothing
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > review F8: a $100 sale and ten $9.99 refunds reverse 9 points in total, not 0
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > a void after a partial refund removes only the remainder, once
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > concurrent refunds never total more than the award
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > the balance never goes below 0 when the member already spent the points
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > void X then close X -> the member keeps 0 points from X; a repeat void changes nothing
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > a $50 refund then the $100 close -> net 5 points; a later void takes the other 5
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > pending reversals keep the R9 cap: two early $80 refunds and a void against a $100 close remove 10, not 26
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > a void racing its close is applied exactly once
+ ↓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > grants: the RPCs are service_role only > anon and authenticated cannot execute them
+ ✓ src/app/api/integrations/eats365/__tests__/crm-host-rewrites.test.ts > eats365CrmHostRewrites > unset or empty -> no rewrites at all 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/crm-host-rewrites.test.ts > eats365CrmHostRewrites > one rule per contract path into /api/integrations/eats365 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/crm-host-rewrites.test.ts > eats365CrmHostRewrites > applies on a listed host (any case, with a port) and on no other host 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/crm-host-rewrites.test.ts > eats365CrmHostRewrites > ignores entries that are not hostnames (no regex injection) 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/crm-host-rewrites.test.ts > eats365CrmHostRewrites > only /coupon/redeem and /coupon/rollback are claimed under /coupon/, so /coupon/<code> pages are untouched 0ms
+ ✓ src/application/eats365-crm/__tests__/create-integration.test.ts > createEats365Integration > returns the SID and a 256-bit key; stores only its hash 6ms
+ ✓ src/application/eats365-crm/__tests__/create-integration.test.ts > createEats365Integration > two integrations never share a key 0ms
+ ✓ src/application/eats365-crm/__tests__/create-integration.test.ts > key helpers > matches only the right key against a well-formed stored hash 1ms
+ ✓ src/application/eats365-crm/__tests__/create-integration.test.ts > key helpers > Authorization: raw key, Bearer key (any case), or nothing 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-5: redeem > redeemable -> 0 + reference_id, scoped to this integration and restaurant, one redeem event 11ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-5: redeem > same request_token again -> the same reference_id, no second event 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > not_found -> { message_code: 2000, message: 'Coupon is not exist' } 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > used -> { message_code: 2001, message: 'Coupon is redeemed' } 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > expired -> { message_code: 2005, error_message: 'This coupon has expired.' } 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > inactive -> { message_code: 2005, error_message: 'This coupon is no longer active.' } 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > token_mismatch -> { message_code: 2005, error_message: 'This request_token was already used for another coupon.' } 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > unsupported -> { message_code: 2005, error_message: 'This coupon cannot be applied at the till.' } 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > ids that cannot be ours -> 2000 without touching the DB 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-7: rollback > rolled_back -> 0, scoped by integration and restaurant 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-7: rollback > already_rolled_back -> 2002, scoped by integration and restaurant 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-7: rollback > not_found -> 2000, scoped by integration and restaurant 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-7: rollback > a reference that is not ours -> 2000 without touching the DB 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > R8: a malformed coupon body -> 200 with message_code 2005, no write > not JSON 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > R8: a malformed coupon body -> 200 with message_code 2005, no write > no request_token 7ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > R8: a malformed coupon body -> 200 with message_code 2005, no write > empty token 9ms
+ ✓ src/app/api/integrations/eats365/__tests__/coupons.test.ts > R8: a malformed coupon body -> 200 with message_code 2005, no write > rollback without reference 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons 11ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > member_id -> looked up by (restaurant_id, id) 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > a shared coupon this member already used is not listed; one rolled back is 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > review F4 (AC-3): only coupons the till can apply are listed > no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-4 + R3: not found, or another restaurant -> 1000 > no member in this restaurant (the query is scoped to it) -> 1000 3ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-4 + R3: not found, or another restaurant -> 1000 > a phone that is not a phone, or a member_id that is not ours -> 1000 without a query 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > R5: only the allow-listed member fields > member keys are exactly the allow-list; no dob, gender, email, remarks, credit 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > R8: a malformed body -> HTTP 400, nothing read or written > not JSON 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > R8: a malformed body -> HTTP 400, nothing read or written > bad identifier_type 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > R8: a malformed body -> HTTP 400, nothing read or written > missing identifier 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/member-query.test.ts > R8: a malformed body -> HTTP 400, nothing read or written > over 64 KB 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4) 12ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > the same reference again -> 0, nothing more 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > no member_id -> recorded with 0 points, answers 0 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > unknown member (or another restaurant) -> recorded with 0 points, answers 0 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > review F5: a close that applies an earlier void or refund > emits the award and a pos_refund event for the points taken back at the close 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-9: void > voids the order reference with its own idempotency key, scoped (R3), event when points came back 3ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-9: void > pending -> 0, no event 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-9: void > duplicate -> 0, no event 3ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-10: refund > sends the refund total and POINTS_PER_DOLLAR (the RPC sums refunds, review F8), keyed by the refund reference 3ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > close with negative final_price 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > close with huge final_price 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > close with missing final_price 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > close with string final_price 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > NaN / Infinity cannot arrive as JSON numbers; as text they are not JSON -> 400 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > refund with negative final_price 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > refund with huge final_price 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > refund with missing final_price 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > refund with string final_price 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/transactions.test.ts > R8: bad totals -> HTTP 400, no points, no write > void without reference_id -> 400 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > missing Sid -> 401 Unauthorized, no write 7ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > missing Authorization -> 401 Unauthorized, no write 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > Sid not a UUID -> 401 Unauthorized, no write 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > wrong key -> 401 Unauthorized, no write 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > inactive integration -> 401 Unauthorized, no write 2ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > other provider (generic) -> 401 Unauthorized, no write 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > no stored key hash -> 401 Unauthorized, no write 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > unknown Sid -> the same 401 0ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R1: every auth failure is the same 401 and writes nothing > correct key, raw or Bearer-prefixed -> 200 5ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R2: logs never carry the key, the Authorization header or a full phone > a failed and a successful call log a masked phone only 4ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R2: logs never carry the key, the Authorization header or a full phone > a failing use case logs the RPC error code, not the request 1ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > R7: rate limit per Sid > the 121th authenticated call in a minute -> 429, before any member read 41ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > 150 wrong-key calls with the victim Sid from one IP -> the POS on another IP still gets 200 22ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > the flooding IP itself is throttled after 240 calls, without a DB read 22ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > a Sid-wide ceiling of 1200/min still bounds a many-IP flood's DB reads 144ms
+ ✓ src/app/api/integrations/eats365/__tests__/auth.test.ts > static routes win over the [integrationId] segment > Next sorts /api/integrations/eats365/* before the dynamic sibling 1ms
+ Test Files  6 passed | 1 skipped (7)
+      Tests  72 passed | 21 skipped (93)

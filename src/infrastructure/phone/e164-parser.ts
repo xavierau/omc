@@ -16,7 +16,7 @@
 // The tenant's country is not stored yet (OQ-7), so `HK` is the explicit,
 // named default region -- never an implicit one.
 
-import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/max'
+import { parsePhoneNumberFromString, type CountryCode, type PhoneNumber } from 'libphonenumber-js/max'
 import { E164Phone } from '@/domain/value-objects/e164-phone'
 import type {
   PhoneNormalizeError,
@@ -31,9 +31,13 @@ const ALLOWED_INPUT_CHARS = /^[+\d\s().-]+$/
 
 const INVALID: PhoneNormalizeError = { error: 'invalid_e164' }
 
-function tryParse(trimmed: string, region: CountryCode): string | null {
+type Accept = (phone: PhoneNumber) => boolean
+const IS_VALID: Accept = (phone) => phone.isValid()
+const IS_POSSIBLE: Accept = (phone) => phone.isPossible()
+
+function tryParse(trimmed: string, region: CountryCode, accept: Accept): string | null {
   const direct = parsePhoneNumberFromString(trimmed, region)
-  if (direct?.isValid()) return direct.number
+  if (direct && accept(direct)) return direct.number
 
   // HK's registered IDD prefix in libphonenumber's metadata does not include
   // plain "00" (it uses 001/002/003/005/006/007/009), but "00" is the
@@ -42,7 +46,7 @@ function tryParse(trimmed: string, region: CountryCode): string | null {
   if (trimmed.startsWith('00')) {
     const digitsAfterPrefix = trimmed.slice(2).replace(/\D/g, '')
     const viaIdd = parsePhoneNumberFromString(`+${digitsAfterPrefix}`, region)
-    if (viaIdd?.isValid()) return viaIdd.number
+    if (viaIdd && accept(viaIdd)) return viaIdd.number
   }
 
   return null
@@ -58,12 +62,30 @@ export function parseE164Phone(
   raw: string,
   region: CountryCode = DEFAULT_PHONE_REGION
 ): E164Phone | PhoneNormalizeError {
+  return parseWith(raw, region, IS_VALID)
+}
+
+/**
+ * Like `parseE164Phone`, but accepts a number that is only *possible* (right
+ * country code and length) where libphonenumber's metadata does not list its
+ * range as assigned: `+852 90000000`, the Eats365 test center's member
+ * (EATS-001 r6). For lookups that then match stored phones exactly, never
+ * for numbers we store or message.
+ */
+export function parsePossibleE164Phone(
+  raw: string,
+  region: CountryCode = DEFAULT_PHONE_REGION
+): E164Phone | PhoneNormalizeError {
+  return parseWith(raw, region, IS_POSSIBLE)
+}
+
+function parseWith(raw: string, region: CountryCode, accept: Accept): E164Phone | PhoneNormalizeError {
   if (typeof raw !== 'string') return INVALID
 
   const trimmed = raw.trim()
   if (trimmed.length === 0 || !ALLOWED_INPUT_CHARS.test(trimmed)) return INVALID
 
-  const e164 = tryParse(trimmed, region)
+  const e164 = tryParse(trimmed, region, accept)
   if (!e164) return INVALID
 
   try {

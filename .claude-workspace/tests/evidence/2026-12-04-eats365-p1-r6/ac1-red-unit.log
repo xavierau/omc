@@ -1,0 +1,145 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/eats365-member-repository-schema-contract.test.ts (2 tests | 2 failed) 192ms
+     × selects only columns that exist on members 140ms
+     × filters and orders only on columns of members 51ms
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match > +85290000000 -> the member stored as +85290000000
+[eats365] member/query sid=b24561ed-1cb1-4286-af05-0416f2e53756 status=200 code=1000 by=phone_number phone=***0000
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match > +852 90000000 -> the member stored as +85290000000
+[eats365] member/query sid=3f1a6061-1d7d-41d6-93dd-305ba39f3618 status=200 code=1000 by=phone_number phone=***0000
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match > 85290000000 -> the member stored as +85290000000
+[eats365] member/query sid=54dbbc8b-c648-445f-9150-9f9413adcdee status=200 code=1000 by=phone_number phone=***0000
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (23 tests | 6 failed) 43ms
+     × +85290000000 -> the member stored as +85290000000 5ms
+     × +852 90000000 -> the member stored as +85290000000 3ms
+     × 85290000000 -> the member stored as +85290000000 3ms
+     × identifier 12345 -> zod path + code, the JSON type of each top-level key, identifier_type, no value 2ms
+     × unknown keys and nested objects show as types; phones, names and long identifier_types never appear 1ms
+     × a non-object body -> its type; not JSON -> reason=not_json 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/eats365-member-repository-schema-contract.test.ts > EATS-001 schema contract: eats365-member-repository matches the members table > selects only columns that exist on members
+AssertionError: expected [ 'created_at' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "created_at",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/eats365-member-repository-schema-contract.test.ts:17:80
+     15|     const used = repositoryColumnsByTable(FILE).get('members') ?? new …
+     16|     expect(used.size).toBeGreaterThan(0)
+     17|     expect([...used].filter((c) => !columnsForTable('members').has(c))…
+       |                                                                                ^
+     18|   })
+     19|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/eats365-member-repository-schema-contract.test.ts > EATS-001 schema contract: eats365-member-repository matches the members table > filters and orders only on columns of members
+AssertionError: expected [ 'created_at' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "created_at",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/eats365-member-repository-schema-contract.test.ts:23:68
+     21|     const used = [...fs.readFileSync(FILE, 'utf8').matchAll(/\.(?:eq|i…
+     22|     expect(used.length).toBeGreaterThan(0)
+     23|     expect(used.filter((c) => !columnsForTable('members').has(c))).toE…
+       |                                                                    ^
+     24|   })
+     25| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match > +85290000000 -> the member stored as +85290000000
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match > +852 90000000 -> the member stored as +85290000000
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 bug B (AC-3): a possible but unassigned HK number is looked up, still by exact match > 85290000000 -> the member stored as +85290000000
+AssertionError: expected 1000 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1000
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:134:31
+    132|     const ctx = withMember(memberRow({ phone: '+85290000000' }))
+    133|     const body = await (await POST(post({ identifier_type: 'phone_numb…
+    134|     expect(body.message_code).toBe(0)
+       |                               ^
+    135|     expect(filtersOf(membersQuery())).toContain('in:phone=+85290000000…
+    136|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 diagnostics: a schema failure logs its shape in one line, never a value > identifier 12345 -> zod path + code, the JSON type of each top-level key, identifier_type, no value
+AssertionError: expected '[eats365] member/query sid=281d4bbf-3…' not to contain '281d4bbf-39c7-4b6a-abb5-67d8e77f7353'
+
+Expected: "281d4bbf-39c7-4b6a-abb5-67d8e77f7353"
+Received: "[eats365] member/query sid=281d4bbf-39c7-4b6a-abb5-67d8e77f7353 status=invalid reason=schema"
+
+ ❯ invalidLine src/app/api/integrations/eats365/__tests__/member-query.test.ts:226:28
+    224|       const lines = info.mock.calls.map((c) => String(c[0])).filter((l…
+    225|       expect(lines).toHaveLength(1)
+    226|       expect(lines[0]).not.toContain(ctx.sid)
+       |                            ^
+    227|       return lines[0]
+    228|     } finally {
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:234:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 diagnostics: a schema failure logs its shape in one line, never a value > unknown keys and nested objects show as types; phones, names and long identifier_types never appear
+AssertionError: expected '[eats365] member/query sid=c0ce7f2d-2…' not to contain 'c0ce7f2d-21c3-48d1-99a6-e1ce9f76d3f7'
+
+Expected: "c0ce7f2d-21c3-48d1-99a6-e1ce9f76d3f7"
+Received: "[eats365] member/query sid=c0ce7f2d-21c3-48d1-99a6-e1ce9f76d3f7 status=invalid reason=schema"
+
+ ❯ invalidLine src/app/api/integrations/eats365/__tests__/member-query.test.ts:226:28
+    224|       const lines = info.mock.calls.map((c) => String(c[0])).filter((l…
+    225|       expect(lines).toHaveLength(1)
+    226|       expect(lines[0]).not.toContain(ctx.sid)
+       |                            ^
+    227|       return lines[0]
+    228|     } finally {
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:245:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 diagnostics: a schema failure logs its shape in one line, never a value > a non-object body -> its type; not JSON -> reason=not_json
+AssertionError: expected '[eats365] member/query sid=17a63aee-e…' not to contain '17a63aee-e30a-404e-86ac-cca10273f68c'
+
+Expected: "17a63aee-e30a-404e-86ac-cca10273f68c"
+Received: "[eats365] member/query sid=17a63aee-e30a-404e-86ac-cca10273f68c status=invalid reason=schema"
+
+ ❯ invalidLine src/app/api/integrations/eats365/__tests__/member-query.test.ts:226:28
+    224|       const lines = info.mock.calls.map((c) => String(c[0])).filter((l…
+    225|       expect(lines).toHaveLength(1)
+    226|       expect(lines[0]).not.toContain(ctx.sid)
+       |                            ^
+    227|       return lines[0]
+    228|     } finally {
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:256:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 17 passed (25)
+   Start at  10:12:23
+   Duration  675ms (transform 195ms, setup 0ms, import 472ms, tests 235ms, environment 0ms)
+

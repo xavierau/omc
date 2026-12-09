@@ -1,0 +1,6 @@
+psql:supabase/migrations/107_eats365_pos_stamps.sql:26: NOTICE:  constraint "pos_transactions_stamp_outcome_check" of relation "pos_transactions" does not exist, skipping
+apply 1 ok
+psql:supabase/migrations/107_eats365_pos_stamps.sql:25: NOTICE:  column "stamp_outcome" of relation "pos_transactions" already exists, skipping
+psql:supabase/migrations/107_eats365_pos_stamps.sql:25: NOTICE:  column "stamp_event_id" of relation "pos_transactions" already exists, skipping
+apply 2 ok
+107

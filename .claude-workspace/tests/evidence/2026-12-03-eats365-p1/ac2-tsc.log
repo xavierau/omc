@@ -1,0 +1,2 @@
+resource-lock: waiting for 'heavy' (held by PID 79839 CWD /Users/xavierau/Code/js/payment_management-deploy-build CMD bash /private/tmp/claude-501/-Users-xavierau-Code-js-payment-management/adeef162-47ed-4e48-937a-e7402c4465da/scratchpad/rel/gate.sh)
+tsc exit=0

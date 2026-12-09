@@ -1,0 +1,128 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  function public.eats365_token_outcome(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT coalesce(public.eats365_token_...
+                                               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_member_coupons(unknown, unknown, integer) does not exist
+LINE 1: ...',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eat...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_member_coupons(unknown, unknown, integer) does not exist
+LINE 1: ...',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eat...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts (26 tests | 5 failed) 14237ms
+     × two concurrent calls share a token on different coupons -> the loser gets token_mismatch, not the winner's reference 1829ms
+     × the shared token rule: other coupon -> token_mismatch, rolled back -> used, live -> replay, unused -> null 350ms
+     × 60 unusable coupons expiring sooner + 1 valid -> exactly the valid one 521ms
+     × a shared coupon with a live redemption is not listed; once rolled back it is; another restaurant sees nothing 445ms
+     × review G8: a pending void applied at the close records the sale amount 289ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review G2 (R10): a token reused concurrently is judged like a sequential reuse > two concurrent calls share a token on different coupons -> the loser gets token_mismatch, not the winner's reference
+AssertionError: expected { outcome: 'replay', …(1) } to deeply equal { outcome: 'token_mismatch' }
+
+- Expected
++ Received
+
+  {
+-   "outcome": "token_mismatch",
++   "outcome": "replay",
++   "reference_id": "28a25507-1d73-43ce-9ea1-6aaa0e4a8710",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:153:15
+    151|     const aOut = JSON.parse((await a).split('\n')[0]) as Redeem
+    152|     expect(aOut.outcome).toBe('redeemed')
+    153|     expect(b).toEqual({ outcome: 'token_mismatch' })
+       |               ^
+    154|     expect(couponState(second)).toBe('active|0|false')
+    155|     expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE pos_int…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review G2 (R10): a token reused concurrently is judged like a sequential reuse > the shared token rule: other coupon -> token_mismatch, rolled back -> used, live -> replay, unused -> null
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(public.eats365_token_outcome('37a3a188-1b93-4706-8730-a1d75e496ec1', 'tok-rule', 'd3ee0b2f-d707-4549-b161-1d81fda1219c', '4c113e0c-c8de-4565-890c-7a9169337de2')::text, 'null')
+ERROR:  function public.eats365_token_outcome(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT coalesce(public.eats365_token_...
+                                               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ outcome src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:161:7
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:163:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review G3 (spec AC-3): the listed coupons are filtered before the limit > 60 unusable coupons expiring sooner + 1 valid -> exactly the valid one
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg(id::text, ',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eats365_member_coupons('8a6bf00b-e542-4d70-ac07-4d5ffa128143', '3159d166-3c4a-4496-99af-9576715d5a3b', 50)
+ERROR:  function public.eats365_member_coupons(unknown, unknown, integer) does not exist
+LINE 1: ...',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eat...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ list src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:173:5
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:188:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review G3 (spec AC-3): the listed coupons are filtered before the limit > a shared coupon with a live redemption is not listed; once rolled back it is; another restaurant sees nothing
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT coalesce(string_agg(id::text, ',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eats365_member_coupons('eeda7676-21e0-4c20-96c3-6057e3e3cf29', 'e2560f87-0148-44b2-8054-6cffba65e864', 50)
+ERROR:  function public.eats365_member_coupons(unknown, unknown, integer) does not exist
+LINE 1: ...',' ORDER BY expires_at NULLS LAST, id), '') FROM public.eat...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ list src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:173:5
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:196:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > review G8: a pending void applied at the close records the sale amount
+AssertionError: expected +0 to be 88 // Object.is equality
+
+- Expected
++ Received
+
+- 88
++ 0
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:332:145
+    330|     reverse(t, 'void', 'void:o-g8', 'o-g8')
+    331|     close(t, 'o-g8', 88)
+    332|     expect(Number(psql(`SELECT amount FROM pos_transactions WHERE pos_…
+       |                                                                                                                                                 ^
+    333|   })
+    334|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 21 passed (26)
+   Start at  23:44:54
+   Duration  14.42s (transform 48ms, setup 0ms, import 62ms, tests 14.24s, environment 0ms)
+

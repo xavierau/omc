@@ -1,0 +1,4 @@
+9:[eats365] member/query sid=b4be7cca… failed: findActivePosMember: 42703
+10: POST /api/integrations/eats365/member/query 500 in 203ms (next.js: 111ms, application-code: 92ms)
+11:[eats365] member/query sid=b4be7cca… status=200 code=1000 by=phone_number phone=***0000
+12: POST /api/integrations/eats365/member/query 200 in 15ms (next.js: 1.4ms, application-code: 13ms)

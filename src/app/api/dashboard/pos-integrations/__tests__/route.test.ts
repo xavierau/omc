@@ -91,3 +91,48 @@ describe('POST /api/dashboard/pos-integrations', () => {
     expect(json.data.webhookSecret).toBe('brand-new-secret')
   })
 })
+
+// EATS-002 R1: only the dedicated admin route creates an Eats365 integration;
+// the generic create (staff-reachable) refuses the provider and any
+// client-supplied credentials, before anything is written.
+describe('POST /api/dashboard/pos-integrations — EATS-002 R1', () => {
+  it('refuses provider eats365 with 400 and never creates', async () => {
+    const res = await POST(postReq({ name: 'Till', provider: 'eats365' }))
+    const json = await res.json()
+
+    expect(res.status).toBe(400)
+    expect(json.error).toBe('provider_not_allowed')
+    expect(createIntegration).not.toHaveBeenCalled()
+  })
+
+  it('refuses client-supplied credentials with 400 and never creates', async () => {
+    const res = await POST(postReq({ name: 'Till', credentials: { key_sha256: 'f'.repeat(64) } }))
+    const json = await res.json()
+
+    expect(res.status).toBe(400)
+    expect(json.error).toBe('credentials_not_allowed')
+    expect(createIntegration).not.toHaveBeenCalled()
+  })
+
+  it('GET carries an eats365 block for eats365 rows, never the key hash', async () => {
+    const hash = 'c'.repeat(64)
+    vi.mocked(listIntegrations).mockResolvedValue([
+      {
+        ...INTEGRATION,
+        provider: 'eats365',
+        credentials: { key_sha256: hash, key_last4: 'ab12', key_rotated_at: '2026-12-04T01:00:00.000Z' },
+      },
+    ])
+
+    const res = await GET()
+    const json = await res.json()
+
+    expect(json.data[0].eats365).toEqual({
+      keyLast4: 'ab12',
+      keyRotatedAt: '2026-12-04T01:00:00.000Z',
+      hostUrl: expect.stringMatching(/^https:\/\//),
+    })
+    expect(JSON.stringify(json)).not.toContain(hash)
+    expect(JSON.stringify(json)).not.toContain('key_sha256')
+  })
+})

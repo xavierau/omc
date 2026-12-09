@@ -1,0 +1,57 @@
+# 2026-12-04T01:55:29Z re-apply 104 (r4) on local w4 (PGPORT 55622), one transaction; drops the r3 3-arg eats365_rollback_coupon first
+DROP FUNCTION
+psql:supabase/migrations/104_eats365_crm.sql:19: NOTICE:  column "pos_discount_code" of relation "coupons" already exists, skipping
+ALTER TABLE
+psql:supabase/migrations/104_eats365_crm.sql:25: NOTICE:  column "pos_integration_id" of relation "coupon_redemptions" already exists, skipping
+psql:supabase/migrations/104_eats365_crm.sql:25: NOTICE:  column "pos_request_token" of relation "coupon_redemptions" already exists, skipping
+psql:supabase/migrations/104_eats365_crm.sql:25: NOTICE:  column "rolled_back_at" of relation "coupon_redemptions" already exists, skipping
+ALTER TABLE
+psql:supabase/migrations/104_eats365_crm.sql:29: NOTICE:  relation "idx_coupon_redemptions_pos_token" already exists, skipping
+CREATE INDEX
+DROP INDEX
+CREATE INDEX
+psql:supabase/migrations/104_eats365_crm.sql:40: NOTICE:  column "target_external_transaction_id" of relation "pos_transactions" already exists, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+psql:supabase/migrations/104_eats365_crm.sql:46: NOTICE:  relation "idx_pos_transactions_target" already exists, skipping
+CREATE INDEX
+psql:supabase/migrations/104_eats365_crm.sql:48: NOTICE:  column "pending_reversal" of relation "pos_transactions" already exists, skipping
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+exit=0
+eats365_apply_pending_reversals(p_integration_id uuid, p_reference_id text, p_member_id uuid, p_award integer, p_points_per_dollar numeric, p_amount numeric)
+eats365_close_transaction(p_integration_id uuid, p_restaurant_id uuid, p_member_id uuid, p_reference_id text, p_amount numeric, p_points_per_dollar numeric, p_payload jsonb)
+eats365_lock_order(p_integration_id uuid, p_reference_id text)
+eats365_member_coupons(p_restaurant_id uuid, p_member_id uuid, p_limit integer)
+eats365_redeem_coupon(p_integration_id uuid, p_restaurant_id uuid, p_member_id uuid, p_coupon_id uuid, p_request_token text)
+eats365_reversal_points(p_award integer, p_reversed integer, p_type text, p_refunded numeric, p_points_per_dollar numeric)
+eats365_reverse_points(p_integration_id uuid, p_restaurant_id uuid, p_type text, p_external_id text, p_target_id text, p_amount numeric, p_points_per_dollar numeric, p_payload jsonb)
+eats365_rollback_coupon(p_integration_id uuid, p_restaurant_id uuid, p_reference_id uuid, p_member_id uuid)
+eats365_token_outcome(p_integration_id uuid, p_request_token text, p_coupon_id uuid, p_member_id uuid)

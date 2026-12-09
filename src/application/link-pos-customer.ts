@@ -5,6 +5,7 @@ import {
 import { adjustMemberPoints } from '@/infrastructure/supabase/repositories/member-repository'
 import { emitEvent } from '@/application/emit-event'
 import { POINTS_PER_DOLLAR } from '@/lib/constants'
+import type { PosTransactionType } from '@/domain/entities/pos-transaction'
 
 interface LinkResult {
   linkedCount: number
@@ -49,7 +50,13 @@ export async function linkPosCustomer(
   return { linkedCount, totalPoints }
 }
 
-function calculatePoints(type: string, amount: number): number {
+function calculatePoints(type: PosTransactionType, amount: number): number {
   const base = Math.floor(amount / POINTS_PER_DOLLAR)
-  return type === 'sale' ? base : -base
+  switch (type) {
+    case 'sale':
+      return base
+    case 'refund':
+    case 'void':
+      return -base
+  }
 }

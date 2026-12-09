@@ -1,0 +1,203 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts (0 test)
+ ❯ src/domain/eats365/__tests__/coupon-offer.test.ts (9 tests | 4 failed) 13ms
+     × stored offers replace the derived ones; stored conditions become condition_list 5ms
+     × stored offers without conditions -> condition_list [] 1ms
+     × stored conditions only -> derived offers kept, conditions returned 1ms
+     × a free-item coupon with no discount of its own can be applied at the till 1ms
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r10 (owner 1a): a coupon's stored POS offer and condition lists are returned as stored > stored offer_list + condition_list verbatim; a coupon without them is unchanged
+[eats365] member/query sid=f5aa3d30-7b8e-4726-82af-679dd45bc22f status=200 code=0 by=member_id
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (39 tests | 3 failed) 48ms
+     × stored offer_list + condition_list verbatim; a coupon without them is unchanged 7ms
+     × invalid stored JSON is dropped for that coupon, logged by coupon id, and the query still answers 0 1ms
+     × coupon keys are allow-listed; stored offers with extra keys are dropped 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms.test.ts [ src/application/eats365-crm/__tests__/pos-terms.test.ts ]
+Error: Cannot find module '../pos-terms' imported from /Users/xavierau/Code/js/whatsapp-crm--eats365/src/application/eats365-crm/__tests__/pos-terms.test.ts
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts:5:1
+      3| // dropped for that coupon and logged by coupon id only.
+      4| import { describe, it, expect, vi, afterEach } from 'vitest'
+      5| import { PosOfferList, PosConditionList, parseStoredPosTerms } from '.…
+       | ^
+      6|
+      7| // The nine Eats365 test-center coupons (main's read of its page scrip…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/eats365/__tests__/coupon-offer.test.ts > r10 (owner 1a): a stored POS offer / condition list is returned as stored > stored offers replace the derived ones; stored conditions become condition_list
+AssertionError: expected [ { offer_type: 1, …(1) } ] to deeply equal [ { offer_type: 3, …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "discount_percentage": 25,
+-     "offer_type": 3,
+-     "product_code_list": [
+-       "000001",
+-     ],
++     "discount_percentage": 10,
++     "offer_type": 1,
+    },
+  ]
+
+ ❯ src/domain/eats365/__tests__/coupon-offer.test.ts:62:28
+     60|   it('stored offers replace the derived ones; stored conditions become…
+     61|     const out = toEats365Coupon(coupon({ discountType: 'percentage', d…
+     62|     expect(out.offer_list).toEqual(offers)
+       |                            ^
+     63|     expect(out.condition_list).toEqual(conditions)
+     64|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/domain/eats365/__tests__/coupon-offer.test.ts > r10 (owner 1a): a stored POS offer / condition list is returned as stored > stored offers without conditions -> condition_list []
+AssertionError: expected [] to deeply equal [ { offer_type: 3, …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "discount_percentage": 25,
+-     "offer_type": 3,
+-     "product_code_list": [
+-       "000001",
+-     ],
+-   },
+- ]
++ []
+
+ ❯ src/domain/eats365/__tests__/coupon-offer.test.ts:68:28
+     66|   it('stored offers without conditions -> condition_list []', () => {
+     67|     const out = toEats365Coupon(coupon(), { offers, conditions: null })
+     68|     expect(out.offer_list).toEqual(offers)
+       |                            ^
+     69|     expect(out.condition_list).toEqual([])
+     70|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/domain/eats365/__tests__/coupon-offer.test.ts > r10 (owner 1a): a stored POS offer / condition list is returned as stored > stored conditions only -> derived offers kept, conditions returned
+AssertionError: expected [] to deeply equal [ { condition_type: 2, …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "condition_type": 2,
+-     "total_price": 100,
+-   },
+- ]
++ []
+
+ ❯ src/domain/eats365/__tests__/coupon-offer.test.ts:75:32
+     73|     const out = toEats365Coupon(coupon({ discountType: 'fixed_amount',…
+     74|     expect(out.offer_list).toEqual([{ offer_type: 2, discount_amount: …
+     75|     expect(out.condition_list).toEqual([{ condition_type: 2, total_pri…
+       |                                ^
+     76|   })
+     77|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/domain/eats365/__tests__/coupon-offer.test.ts > r10 (owner 1a): a stored POS offer / condition list is returned as stored > a free-item coupon with no discount of its own can be applied at the till
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/domain/eats365/__tests__/coupon-offer.test.ts:81:117
+     79|     const free = coupon({ title: 'Free item' })
+     80|     expect(hasEats365Offer(free)).toBe(false)
+     81|     expect(hasEats365Offer(free, { offers: [{ offer_type: 5, product_c…
+       |                                                                                                                     ^
+     82|   })
+     83| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r10 (owner 1a): a coupon's stored POS offer and condition lists are returned as stored > stored offer_list + condition_list verbatim; a coupon without them is unchanged
+AssertionError: expected [ 'c-vi', 'c-plain' ] to deeply equal [ 'c-vi', 'c-viii', 'c-plain' ]
+
+- Expected
++ Received
+
+  [
+    "c-vi",
+-   "c-viii",
+    "c-plain",
+  ]
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:322:31
+    320|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    321|     const byId = listed(body)
+    322|     expect(Object.keys(byId)).toEqual(['c-vi', 'c-viii', 'c-plain'])
+       |                               ^
+    323|     expect(byId['c-vi']).toMatchObject({ offer_list: itemOffer, condit…
+    324|     expect(byId['c-viii']).toMatchObject({ offer_list: freeItem, condi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r10 (owner 1a): a coupon's stored POS offer and condition lists are returned as stored > invalid stored JSON is dropped for that coupon, logged by coupon id, and the query still answers 0
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:344:97
+    342|     expect(byId['c-bad-offer']).toMatchObject({ offer_list: [{ offer_t…
+    343|     const lines = info.mock.calls.map((c) => String(c[0])).filter((l) …
+    344|     expect(lines.some((l) => l.includes('coupon=c-bad-offer') && l.inc…
+       |                                                                                                 ^
+    345|     expect(lines.some((l) => l.includes('coupon=c-bad-offer') && l.inc…
+    346|     expect(lines.some((l) => l.includes('coupon=c-bad-only'))).toBe(tr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > R5: coupon entries carry only the YAML coupon_list fields > coupon keys are allow-listed; stored offers with extra keys are dropped
+AssertionError: expected [] to deeply equal [ { condition_type: 2, …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "condition_type": 2,
+-     "total_price": 100,
+-   },
+- ]
++ []
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:366:30
+    364|     ])
+    365|     expect(c.offer_list).toEqual([{ offer_type: 1, discount_percentage…
+    366|     expect(c.condition_list).toEqual([{ condition_type: 2, total_price…
+       |                              ^
+    367|     expect(JSON.stringify(body)).not.toContain('member_phone')
+    368|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 41 passed (48)
+   Start at  12:17:47
+   Duration  624ms (transform 293ms, setup 0ms, import 419ms, tests 61ms, environment 0ms)
+

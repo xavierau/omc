@@ -1,0 +1,34 @@
+
+     × unsupported -> { message_code: 2005, error_message: 'This coupon cannot be applied at the till.' } 4ms
+     × no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is 6ms
+     × member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4) 29ms
+     × no member_id -> recorded with 0 points, answers 0 4ms
+     × unknown member (or another restaurant) -> recorded with 0 points, answers 0 2ms
+     × emits the award and a pos_refund event for the points taken back at the close 2ms
+     × voids the order reference with its own idempotency key, scoped (R3), event when points came back 2ms
+     × sends the refund total and POINTS_PER_DOLLAR (the RPC sums refunds, review F8), keyed by the refund reference 3ms
+     × 150 wrong-key calls with the victim Sid from one IP -> the POS on another IP still gets 200 22ms
+     × a Sid-wide ceiling of undefined/min still bounds a many-IP flood's DB reads 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > 150 wrong-key calls with the victim Sid from one IP -> the POS on another IP still gets 200
+AssertionError: expected 429 to be 401 // Object.is equality
+ FAIL  src/app/api/integrations/eats365/__tests__/auth.test.ts > review F2 (R1 + R7): wrong-key floods cannot lock a restaurant's POS out > a Sid-wide ceiling of undefined/min still bounds a many-IP flood's DB reads
+AssertionError: expected 401 to be 429 // Object.is equality
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > AC-6: coupon not redeemable > unsupported -> { message_code: 2005, error_message: 'This coupon cannot be applied at the till.' }
+AssertionError: expected { message_code: 2005 } to deeply equal { message_code: 2005, …(1) }
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > review F4 (AC-3): only coupons the till can apply are listed > no offer and no pos_discount_code -> not listed; a POS code alone, or a positive discount, is
+AssertionError: expected [ 'c-bare', 'c-zero', …(3) ] to deeply equal [ 'c-code', 'c-pct' ]
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > member + final_price 250 -> 25 points for this order reference, 0, events, no send (R4)
+AssertionError: expected { …(7) } to deeply equal { …(7) }
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > no member_id -> recorded with 0 points, answers 0
+AssertionError: expected { …(7) } to match object { p_member_id: null, …(1) }
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-8: close > unknown member (or another restaurant) -> recorded with 0 points, answers 0
+AssertionError: expected { …(7) } to match object { p_member_id: null, …(1) }
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > review F5: a close that applies an earlier void or refund > emits the award and a pos_refund event for the points taken back at the close
+AssertionError: expected [ 'pos_transaction', 'points' ] to deeply equal [ 'pos_transaction', 'points', …(1) ]
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-9: void > voids the order reference with its own idempotency key, scoped (R3), event when points came back
+AssertionError: expected { …(8) } to deeply equal { …(8) }
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > AC-10: refund > sends the refund total and POINTS_PER_DOLLAR (the RPC sums refunds, review F8), keyed by the refund reference
+AssertionError: expected { …(8) } to match object { p_type: 'refund', …(5) }
+ Test Files  4 failed | 2 passed | 1 skipped (7)
+      Tests  10 failed | 62 passed | 21 skipped (93)

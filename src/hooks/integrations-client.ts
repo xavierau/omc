@@ -19,6 +19,8 @@ export interface PublicIntegration {
   secretLast4: string | null
   createdAt: string
   updatedAt: string
+  /** eats365 rows only (EATS-002): never the key, only which one is live. */
+  eats365?: { keyLast4: string | null; keyRotatedAt: string | null; hostUrl: string }
 }
 
 export type TemplateCategory = 'MARKETING' | 'UTILITY'

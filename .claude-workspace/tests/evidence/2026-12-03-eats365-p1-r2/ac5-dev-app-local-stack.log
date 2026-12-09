@@ -1,0 +1,29 @@
+# AC-5 / review F9: which Supabase does scripts/eats365-dev-app.sh's app talk to? 2026-12-03T08:32:32Z
+## .env.local in the tree names a hosted Supabase (host masked): NEXT_PUBLIC_SUPABASE_URL=https://<hosted project>.supabase.co (ref withheld, public repo)
+## .env.local / any .env* holding REDIS_URL or SUPABASE_URL (the vars the script unsets):
+.env.example: 1
+.env.local: 0
+.env.worktree: 0
+## dev server banner:
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3130
+- Network:       http://192.168.102.86:3130
+- Environments: .env.local
+✓ Ready in 440ms
+✓ Running next.config.ts took 143ms
+
+## probe: POST /member/query (bare path) with a fresh random Sid b1c67277-9a07-4641-aca1-54e8da75c22a and a random 64-hex key (no such integration anywhere)
+{"message":"Unauthorized"} -> HTTP 401
+## the LOCAL stack's Kong (whatsapp-crm-w4, 127.0.0.1:55621) logged the integration lookup for that Sid:
+## TCP connections of the next-server processes (expect 127.0.0.1:55621 only; no *.supabase.co / 443):
+node 20188 127.0.0.1:56929->127.0.0.1:6379 (ESTABLISHED)
+node 20188 127.0.0.1:56943->127.0.0.1:56944 (ESTABLISHED)
+node 20188 127.0.0.1:56945->127.0.0.1:55621 (ESTABLISHED)
+node 20188 127.0.0.1:56946->127.0.0.1:56948 (ESTABLISHED)
+## the LOCAL stack Kong (whatsapp-crm-w4, 127.0.0.1:55621) logged the integration lookup for that Sid:
+## all TCP peers of the app process tree that are not loopback (expect none):
+(end of list)
+## positive proof 2026-12-03T08:33:01Z: a throwaway eats365 integration 1d2bb573-ccc6-41fb-b75b-8fa72da24a63 + member 4ec8738f-812e-42f6-9501-be827a19d56e inserted ONLY into local w4 (DB 55622); key random, kept in memory, not logged
+POST /member/query by member_id via the app on :3130 ->
+{"member":{"member_id":"4ec8738f-812e-42f6-9501-be827a19d56e","phone_number":"<masked>","first_name":"F9 probe","last_name":"","point_balance":42,"accumulated_points":42,"coupon_list":[]},"metadata":{},"message_code":0} HTTP 200
+cleanup: deleted only restaurant c501c2c7-e302-4efd-8956-64d16ed9c62f and its rows. A 200 with point_balance 42 for this member can only come from the local stack: the rows never existed anywhere else.

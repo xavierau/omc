@@ -1,0 +1,6 @@
+# EATS-005 push 1 (code), 2026-12-07T11:3xZ
+git push -u origin feature/eats365-stamp-reward-retry -> * [new branch]
+ls-remote refs/heads/feature/eats365-stamp-reward-retry = 339dba2e5327b6cf4b9978da141b8a90127e168a = HEAD
+ls-remote refs/heads/feature/eats365-p2-pos-stamps    = 4f8aecc0a2714f476feca672eee4ded028494120 (approved head, unchanged)
+PR: https://github.com/xavierau/omc/pull/267 (base feature/eats365-p2-pos-stamps)
+# push 2 (this records commit) is verified in the dev handoff block returned to main.

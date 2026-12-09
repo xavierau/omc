@@ -1,0 +1,14 @@
+# AC-3 2026-12-04T02:04:21Z app: scripts/eats365-dev-app.sh from an APFS clone of this tree (no .next/.git), PORT=3199, local w4 Supabase; key = fresh random 64-hex, not the leaked one (dev was not given it)
+POST /member/query Sid=8a0512b8 auth=raw -> 401 body={"message":"Unauthorized"}
+POST /member/query Sid=8a0512b8 auth=bearer -> 401 body={"message":"Unauthorized"}
+POST /coupon/redeem Sid=8a0512b8 auth=raw -> 401 body={"message":"Unauthorized"}
+POST /coupon/redeem Sid=8a0512b8 auth=bearer -> 401 body={"message":"Unauthorized"}
+# server log lines (this app):
+[eats365] member/query sid=- status=401
+[eats365] member/query sid=8a0512b8-c86d-4689-8fe0-3e3b884c718e status=401
+[eats365] member/query sid=8a0512b8-c86d-4689-8fe0-3e3b884c718e status=401
+[eats365] member/query sid=8a0512b8-c86d-4689-8fe0-3e3b884c718e status=401
+[eats365] member/query sid=8a0512b8-c86d-4689-8fe0-3e3b884c718e status=401
+[eats365] coupon/redeem sid=8a0512b8-c86d-4689-8fe0-3e3b884c718e status=401
+[eats365] coupon/redeem sid=8a0512b8-c86d-4689-8fe0-3e3b884c718e status=401
+# 2026-12-04T02:04:49Z evidence app on 3199 stopped (pids 41255/41311/41313/42022, cwd = scratchpad clone); owner's 3130 app (37728) and tunnel (33265) untouched; clone removed

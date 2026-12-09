@@ -1,0 +1,128 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts (27 tests | 3 failed) 16ms
+     × both -> refused, so the till is never handed two discounts 2ms
+     × either one alone, or neither -> accepted as given; a blank code counts as none 0ms
+     × the lists are still checked against the YAML schema on write 0ms
+ ❯ scripts/eats365-crm-setup-coupons.test.ts (13 tests | 1 failed) 18ms
+     × an already-redeemed coupon I is not printed as the test coupon; a new one is seeded 9ms
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (42 tests | 3 failed) 89ms
+     × review S2: a phone-shaped identifier_type is logged as other, never its digits 6ms
+     × review S2: a name-shaped identifier_type is logged as other 1ms
+     × review S2: a key the schema does not know shows as (other), never its name 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/eats365-crm-setup-coupons.test.ts > review N1 (r11): a default run reuses a script coupon only while it is still unused > an already-redeemed coupon I is not printed as the test coupon; a new one is seeded
+AssertionError: expected { label: 'I', id: 'c-redeemed' } to deeply equal { label: 'I', id: 'new-1' }
+
+- Expected
++ Received
+
+  {
+-   "id": "new-1",
++   "id": "c-redeemed",
+    "label": "I",
+  }
+
+ ❯ scripts/eats365-crm-setup-coupons.test.ts:71:20
+     69|     const { db, inserted } = fakeDb([existing('c-redeemed', 'redeemed'…
+     70|     const out = await seedCoupons(db, owner)
+     71|     expect(out[0]).toEqual({ label: 'I', id: 'new-1' })
+       |                    ^
+     72|     expect(inserted[0]).toMatchObject({ title: I.title, status: 'activ…
+     73|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms.test.ts > review N2 (r11): a coupon is written with a stored offer list or a POS discount code, never both > both -> refused, so the till is never handed two discounts
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts:79:37
+     77|
+     78|   it('both -> refused, so the till is never handed two discounts', () …
+     79|     const out = CouponPosTermsWrite.safeParse({ posDiscountCode: 'ref_…
+       |                                     ^
+     80|     expect(out.success).toBe(false)
+     81|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms.test.ts > review N2 (r11): a coupon is written with a stored offer list or a POS discount code, never both > either one alone, or neither -> accepted as given; a blank code counts as none
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts:84:32
+     82|
+     83|   it('either one alone, or neither -> accepted as given; a blank code …
+     84|     expect(CouponPosTermsWrite.parse({ posDiscountCode: null, offers, …
+       |                                ^
+     85|     expect(CouponPosTermsWrite.parse({ posDiscountCode: 'ref_id', offe…
+     86|     expect(CouponPosTermsWrite.parse({ posDiscountCode: '  ', offers, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms.test.ts > review N2 (r11): a coupon is written with a stored offer list or a POS discount code, never both > the lists are still checked against the YAML schema on write
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts:91:32
+     89|
+     90|   it('the lists are still checked against the YAML schema on write', (…
+     91|     expect(CouponPosTermsWrite.safeParse({ posDiscountCode: null, offe…
+       |                                ^
+     92|   })
+     93| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 diagnostics: a schema failure logs its shape in one line, never a value > review S2: a phone-shaped identifier_type is logged as other, never its digits
+AssertionError: expected '[eats365] member/query sid=c079f39d s…' to contain 'identifier_type=other'
+
+Expected: "identifier_type=other"
+Received: "[eats365] member/query sid=c079f39d status=invalid reason=schema issues=identifier_type:invalid_value types=identifier:string,identifier_type:string identifier_type=?852?6123?4567 ctype=application/json"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:303:18
+    301|   it('review S2: a phone-shaped identifier_type is logged as other, ne…
+    302|     const line = await invalidLine({ identifier_type: '+852 6123 4567'…
+    303|     expect(line).toContain('identifier_type=other')
+       |                  ^
+    304|     expect(line).not.toMatch(/6123|4567|852/)
+    305|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 diagnostics: a schema failure logs its shape in one line, never a value > review S2: a name-shaped identifier_type is logged as other
+AssertionError: expected '[eats365] member/query sid=b444fc84 s…' to contain 'identifier_type=other'
+
+Expected: "identifier_type=other"
+Received: "[eats365] member/query sid=b444fc84 status=invalid reason=schema issues=identifier_type:invalid_value types=identifier:string,identifier_type:string identifier_type=Chan?Tai?Man ctype=application/json"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:309:18
+    307|   it('review S2: a name-shaped identifier_type is logged as other', as…
+    308|     const line = await invalidLine({ identifier_type: 'Chan Tai Man', …
+    309|     expect(line).toContain('identifier_type=other')
+       |                  ^
+    310|     expect(line).not.toMatch(/Chan|Tai|Man/)
+    311|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r6 diagnostics: a schema failure logs its shape in one line, never a value > review S2: a key the schema does not know shows as (other), never its name
+AssertionError: expected '[eats365] member/query sid=3a30350c s…' to contain 'types=(other):string,identifier_type:…'
+
+Expected: "types=(other):string,identifier_type:string"
+Received: "[eats365] member/query sid=3a30350c status=invalid reason=schema issues=identifier:invalid_type types=?85261234567:string,identifier_type:string identifier_type=member_id ctype=application/json"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:315:18
+    313|   it('review S2: a key the schema does not know shows as (other), neve…
+    314|     const line = await invalidLine({ '+85261234567': 'x', identifier_t…
+    315|     expect(line).toContain('types=(other):string,identifier_type:strin…
+       |                  ^
+    316|     expect(line).toContain('identifier_type=member_id')
+    317|     expect(line).not.toMatch(/61234567|852/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 6 passed | 2 skipped (11)
+      Tests  7 failed | 173 passed | 49 skipped (229)
+   Start at  12:43:34
+   Duration  1.89s (transform 3.01s, setup 0ms, import 5.51s, tests 686ms, environment 1ms)
+

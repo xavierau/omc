@@ -1,0 +1,82 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stdout | src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token absent -> redeemed with p_request_token null, 0 + reference_id
+[eats365] coupon/redeem sid=888546d7 status=invalid reason=schema issues=request_token:invalid_type types=coupon_id:string,member_id:string identifier_type=- ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token null -> redeemed with p_request_token null, 0 + reference_id
+[eats365] coupon/redeem sid=ba42f230 status=invalid reason=schema issues=request_token:invalid_type types=coupon_id:string,member_id:string,request_token:null identifier_type=- ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token empty -> redeemed with p_request_token null, 0 + reference_id
+[eats365] coupon/redeem sid=43516d29 status=invalid reason=schema issues=request_token:too_small types=coupon_id:string,member_id:string,request_token:string identifier_type=- ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token blank -> redeemed with p_request_token null, 0 + reference_id
+[eats365] coupon/redeem sid=ad0d64f8 status=invalid reason=schema issues=request_token:too_small types=coupon_id:string,member_id:string,request_token:string identifier_type=- ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > no token on an already-redeemed coupon -> 2001
+[eats365] coupon/redeem sid=11ec82d4 status=invalid reason=schema issues=request_token:invalid_type types=coupon_id:string,member_id:string identifier_type=- ctype=application/json
+
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts (29 tests | 5 failed) 38ms
+     × token absent -> redeemed with p_request_token null, 0 + reference_id 6ms
+     × token null -> redeemed with p_request_token null, 0 + reference_id 1ms
+     × token empty -> redeemed with p_request_token null, 0 + reference_id 1ms
+     × token blank -> redeemed with p_request_token null, 0 + reference_id 1ms
+     × no token on an already-redeemed coupon -> 2001 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token absent -> redeemed with p_request_token null, 0 + reference_id
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token null -> redeemed with p_request_token null, 0 + reference_id
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token empty -> redeemed with p_request_token null, 0 + reference_id
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > token blank -> redeemed with p_request_token null, 0 + reference_id
+AssertionError: expected { message_code: 2005, …(1) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "message_code": 0,
+-   "reference_id": "3a000000-0000-4000-8000-000000000001",
++   "error_message": "Invalid request",
++   "message_code": 2005,
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts:122:30
+    120|     const ctx = withRpc('eats365_redeem_coupon', { outcome: 'redeemed'…
+    121|     const res = await redeem(post(body, authed(ctx)))
+    122|     expect(await res.json()).toEqual({ reference_id: REF, message_code…
+       |                              ^
+    123|     expect(rpcArgs('eats365_redeem_coupon')).toEqual({
+    124|       p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_member_id:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/coupons.test.ts > r8: request_token is optional (Eats365 YAML lists no required field); absent, null, empty or blank -> no token > no token on an already-redeemed coupon -> 2001
+AssertionError: expected { message_code: 2005, …(1) } to deeply equal { message_code: 2001, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "Coupon is redeemed",
+-   "message_code": 2001,
++   "error_message": "Invalid request",
++   "message_code": 2005,
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/coupons.test.ts:130:70
+    128|   it('no token on an already-redeemed coupon -> 2001', async () => {
+    129|     const ctx = withRpc('eats365_redeem_coupon', { outcome: 'used' })
+    130|     expect(await (await redeem(post(NO_TOKEN, authed(ctx)))).json()).t…
+       |                                                                      ^
+    131|     expect(emitEvent).not.toHaveBeenCalled()
+    132|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 24 passed (29)
+   Start at  11:44:28
+   Duration  368ms (transform 105ms, setup 0ms, import 213ms, tests 38ms, environment 0ms)
+

@@ -168,6 +168,45 @@ const REQUIRED_KEYS = [
   'errorTestUrlNotSaved',
   'errorTestNotEligible',
   'errorIntegrationNotFound',
+  // EATS-002: the Eats365 connect panel and card (nested namespace).
+  'eats365.connectButton',
+  'eats365.connectTitle',
+  'eats365.connectDescription',
+  'eats365.connectNameLabel',
+  'eats365.connectNamePlaceholder',
+  'eats365.connectSubmit',
+  'eats365.connecting',
+  'eats365.nameRequired',
+  'eats365.connectFailed',
+  'eats365.revealNotice',
+  'eats365.revealHelp',
+  'eats365.sidLabel',
+  'eats365.keyLabel',
+  'eats365.hostUrlLabel',
+  'eats365.copy',
+  'eats365.revealDone',
+  'eats365.revealCloseWarning',
+  'eats365.revealCloseConfirm',
+  'eats365.cardTitle',
+  'eats365.cardDescription',
+  'eats365.keyMasked',
+  'eats365.keyNotSet',
+  'eats365.keyRotatedAtLabel',
+  'eats365.never',
+  'eats365.statusLabel',
+  'eats365.rotateButton',
+  'eats365.rotateWarning',
+  'eats365.rotateConfirm',
+  'eats365.rotating',
+  'eats365.rotateFailed',
+  'eats365.switchOff',
+  'eats365.switchOn',
+  'eats365.switchOffWarning',
+  'eats365.switchOffConfirm',
+  'eats365.switching',
+  'eats365.statusFailed',
+  'eats365.readOnlyNote',
+  'eats365.changedElsewhere',
 ] as const
 
 function readPath(root: unknown, path: string): unknown {
@@ -175,6 +214,13 @@ function readPath(root: unknown, path: string): unknown {
     if (node && typeof node === 'object') return (node as Record<string, unknown>)[key]
     return undefined
   }, root)
+}
+
+/** Every string's dotted path, so keys inside nested namespaces are tracked too. */
+function leafPaths(node: unknown, prefix = ''): string[] {
+  if (!node || typeof node !== 'object') return [prefix]
+  return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) =>
+    leafPaths(value, prefix ? `${prefix}.${key}` : key))
 }
 
 describe('integrations i18n keys (INT-001 WI-9)', () => {
@@ -200,7 +246,7 @@ describe('integrations i18n keys (INT-001 WI-9)', () => {
   })
 
   it('the integrations namespace has no keys beyond what this test tracks (catches an unlocalized new string)', () => {
-    const enKeys = Object.keys((en as Record<string, unknown>).integrations as Record<string, unknown>).sort()
+    const enKeys = leafPaths((en as Record<string, unknown>).integrations).sort()
     expect(enKeys).toEqual([...REQUIRED_KEYS].sort())
   })
 })

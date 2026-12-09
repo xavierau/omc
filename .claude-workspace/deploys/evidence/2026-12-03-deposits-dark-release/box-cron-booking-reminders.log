@@ -1,0 +1,6 @@
+site command 14950168 at 07:20:21Z
+status finished
+312 Dec 3 07:20
+2026-12-03T07:20:01Z booking-reminders: requesting https://app.ohmyclient.io/api/cron/booking-reminders
+2026-12-03T07:20:03Z booking-reminders: {"candidates":0,"due":0,"sent":0,"notDelivered":0,"claimLost":0,"unverifiedDeleted":0,"depositsLapsed":0,"sessionsClosed":0,"refundsRedriven":0,"lateRefundsRetried":0}
+

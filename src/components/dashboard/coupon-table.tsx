@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { CouponListItem } from '@/hooks/use-coupons'
+import { PosTermsTag } from '@/components/dashboard/pos-terms-tag'
 
 interface CouponTableProps {
   coupons: CouponListItem[]
@@ -15,6 +16,7 @@ interface CouponTableProps {
   onTypeFilterChange: (value: string) => void
   onSelectCoupon: (id: string) => void
   onToggleActive: (id: string, isActive: boolean) => void
+  onEdit: (coupon: CouponListItem) => void
 }
 
 function formatDiscount(type: string | null, value: number | null): string {
@@ -35,7 +37,7 @@ function formatDate(dateStr: string | null): string {
 }
 
 export function CouponTable({
-  coupons, search, onSearchChange, typeFilter, onTypeFilterChange, onSelectCoupon, onToggleActive,
+  coupons, search, onSearchChange, typeFilter, onTypeFilterChange, onSelectCoupon, onToggleActive, onEdit,
 }: CouponTableProps) {
   const t = useTranslations('coupons')
   const tc = useTranslations('common')
@@ -82,6 +84,7 @@ export function CouponTable({
                 coupon={coupon}
                 onSelect={onSelectCoupon}
                 onToggle={onToggleActive}
+                onEdit={onEdit}
               />
             ))}
           </TableBody>
@@ -91,16 +94,20 @@ export function CouponTable({
   )
 }
 
-function CouponRow({ coupon, onSelect, onToggle }: {
+function CouponRow({ coupon, onSelect, onToggle, onEdit }: {
   coupon: CouponListItem
   onSelect: (id: string) => void
   onToggle: (id: string, isActive: boolean) => void
+  onEdit: (coupon: CouponListItem) => void
 }) {
   const tc = useTranslations('common')
 
   return (
     <TableRow className="cursor-pointer hover:bg-muted/50" onClick={() => onSelect(coupon.id)}>
-      <TableCell className="font-mono font-medium">{coupon.code}</TableCell>
+      <TableCell className="font-mono font-medium">
+        <div>{coupon.code}</div>
+        <PosTermsTag terms={coupon.posTerms} testId={`coupon-row-${coupon.id}-pos-terms-tag`} />
+      </TableCell>
       <TableCell><Badge variant="secondary">{coupon.type}</Badge></TableCell>
       <TableCell>{formatDiscount(coupon.discountType, coupon.discountValue)}</TableCell>
       <TableCell>{formatUses(coupon.currentUses, coupon.maxUses)}</TableCell>
@@ -111,13 +118,23 @@ function CouponRow({ coupon, onSelect, onToggle }: {
       </TableCell>
       <TableCell className="text-muted-foreground">{formatDate(coupon.expiresAt)}</TableCell>
       <TableCell>
-        <Button
-          variant="outline"
-          size="xs"
-          onClick={(e) => { e.stopPropagation(); onToggle(coupon.id, !coupon.isActive) }}
-        >
-          {coupon.isActive ? tc('deactivate') : tc('activate')}
-        </Button>
+        <div className="flex gap-1">
+          <Button
+            variant="outline"
+            size="xs"
+            data-testid={`coupon-row-${coupon.id}-edit`}
+            onClick={(e) => { e.stopPropagation(); onEdit(coupon) }}
+          >
+            {tc('edit')}
+          </Button>
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={(e) => { e.stopPropagation(); onToggle(coupon.id, !coupon.isActive) }}
+          >
+            {coupon.isActive ? tc('deactivate') : tc('activate')}
+          </Button>
+        </div>
       </TableCell>
     </TableRow>
   )

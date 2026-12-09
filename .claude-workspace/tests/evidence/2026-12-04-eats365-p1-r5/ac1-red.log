@@ -1,0 +1,77 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > R5: only the allow-listed member fields > member keys are exactly the allow-list; no dob, gender, email, remarks, credit
+[eats365] member/query sid=ac5af8dc-c9b7-44c5-9e77-78a0483b2283 status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > owner 2026-12-04: every found member carries one fixed member plan with no discount > found member -> member_plan "Member" / 會員 / 会员, discount_off 0, code standard
+[eats365] member/query sid=5cb4badf-abbd-4526-8951-ebe9b6d75c83 status=200 code=0 by=phone_number phone=***4567
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (16 tests | 2 failed) 36ms
+     × member keys are exactly the allow-list; no dob, gender, email, remarks, credit 7ms
+     × found member -> member_plan "Member" / 會員 / 会员, discount_off 0, code standard 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > R5: only the allow-listed member fields > member keys are exactly the allow-list; no dob, gender, email, remarks, credit
+AssertionError: expected [ 'accumulated_points', …(6) ] to deeply equal [ 'accumulated_points', …(7) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,8 @@
+    "accumulated_points",
+    "coupon_list",
+    "first_name",
+    "last_name",
+    "member_id",
+-   "member_plan",
+    "phone_number",
+    "point_balance",
+  ]
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:153:45
+    151|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    152|     expect(Object.keys(body).sort()).toEqual(['member', 'message_code'…
+    153|     expect(Object.keys(body.member).sort()).toEqual([
+       |                                             ^
+    154|       'accumulated_points', 'coupon_list', 'first_name', 'last_name', …
+    155|     ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > owner 2026-12-04: every found member carries one fixed member plan with no discount > found member -> member_plan "Member" / 會員 / 会员, discount_off 0, code standard
+AssertionError: expected undefined to deeply equal { …(4) }
+
+- Expected:
+{
+  "code": "standard",
+  "discount_off": 0,
+  "name": {
+    "default": "Member",
+    "en": "Member",
+    "sc": "会员",
+    "tc": "會員",
+  },
+  "non_discountable_product_code_list": [],
+}
+
++ Received:
+undefined
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:166:37
+    164|     const body = await (await POST(post({ identifier_type: 'phone_numb…
+    165|     expect(body.message_code).toBe(0)
+    166|     expect(body.member.member_plan).toEqual({
+       |                                     ^
+    167|       name: { default: 'Member', tc: '會員', sc: '会员', en: 'Member' },
+    168|       discount_off: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  10:01:50
+   Duration  624ms (transform 120ms, setup 0ms, import 315ms, tests 36ms, environment 0ms)
+

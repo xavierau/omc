@@ -1,0 +1,14 @@
+# own app :3198 (APFS clone of the tree at the r8 code, local Supabase whatsapp-crm-w4), own restaurant r8-probe, own fake member
+# setup (default mode):
+Restaurant: Eats365 Test Kitchen (28359e91-cb14-4db5-b187-00fdd9484cd2)
+Test member: d07ce752-45b8-4ae1-b04e-be2bd16c4f05 phone +852 9000xxxx
+Coupon I: 19494a08-b96e-41c4-b08b-0cc5db34b876
+Coupon II: 69511582-1438-41c1-9b25-cccf619c7da6
+Coupon III: 7081aa5c-354d-4da1-acd9-90849f9b2536
+Coupon IV: 47595f18-bad4-46ad-bdd7-b5b0aefc9a96
+Coupon IX: 22934984-ec4f-44e6-a56d-bbbdcbe271f0
+SID: fdb1c289-ef74-4376-9f09-157c118e0ed0
+(Key line removed from evidence)
+
+# member/query by member_id right after setup (terminal output, 03:48Z): message_code 0, coupon_list of 5, each has_end_time true, end_time 1798948076xxx (now+30d):
+#  19494a08 I, 69511582 II, 7081aa5c III, 47595f18 IV, 22934984 IX

@@ -1,0 +1,318 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  function public.eats365_reverse_points(unknown, unknown, unknown, unknown, unknown, numeric, integer, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_reverse_points(...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts (21 tests | 13 failed) 23869ms
+     × review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused 1638ms
+     × review F7 (spec AC-4): an unsubscribed member's coupon -> not_found (2000), nothing written 3226ms
+     × review F4 (spec AC-3): a coupon with no till offer and no pos_discount_code -> unsupported; a POS code alone is enough 1133ms
+     × A's Sid cannot redeem, roll back or void B's things; B is unchanged 1217ms
+     × close once per reference; repeat changes nothing; no member -> 0 points recorded 505ms
+     × close earns floor(final_price / POINTS_PER_DOLLAR): 259.9 -> 25, 9.99 -> 0 461ms
+     × close earns 10; two $80 refunds take 8 then 2; a void after that takes nothing 466ms
+     × review F8: a $100 sale and ten $9.99 refunds reverse 9 points in total, not 0 365ms
+     × a void after a partial refund removes only the remainder, once 532ms
+     × void X then close X -> the member keeps 0 points from X; a repeat void changes nothing 560ms
+     × a $50 refund then the $100 close -> net 5 points; a later void takes the other 5 356ms
+     × pending reversals keep the R9 cap: two early $80 refunds and a void against a $100 close remove 10, not 26 559ms
+     × a void racing its close is applied exactly once 444ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused
+AssertionError: expected { outcome: 'replay', …(1) } to deeply equal { outcome: 'used' }
+
+- Expected
++ Received
+
+  {
+-   "outcome": "used",
++   "outcome": "replay",
++   "reference_id": "4fbf3c95-30db-4b04-8750-be09c8c22bbc",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:116:38
+    114|     const ref = redeem(t, cid, 'tok-rb').reference_id!
+    115|     expect(rollback(t, ref)).toBe('rolled_back')
+    116|     expect(redeem(t, cid, 'tok-rb')).toEqual({ outcome: 'used' })
+       |                                      ^
+    117|     expect(couponState(cid)).toBe('active|0|false')
+    118|     expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F7 (spec AC-4): an unsubscribed member's coupon -> not_found (2000), nothing written
+AssertionError: expected { outcome: 'redeemed', …(3) } to deeply equal { outcome: 'not_found' }
+
+- Expected
++ Received
+
+  {
+-   "outcome": "not_found",
++   "coupon_code": "E80BA7",
++   "coupon_type": "promo",
++   "outcome": "redeemed",
++   "reference_id": "58f0f9cf-8cbe-43b1-8d61-ea2fa3838a6c",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:124:41
+    122|     const t = tenant(), cid = coupon(t)
+    123|     psql(`UPDATE members SET status = 'unsubscribed' WHERE id = '${t.m…
+    124|     expect(redeem(t, cid, 'tok-unsub')).toEqual({ outcome: 'not_found'…
+       |                                         ^
+    125|     expect(couponState(cid)).toBe('active|0|false')
+    126|     expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F4 (spec AC-3): a coupon with no till offer and no pos_discount_code -> unsupported; a POS code alone is enough
+AssertionError: expected { outcome: 'redeemed', …(3) } to deeply equal { outcome: 'unsupported' }
+
+- Expected
++ Received
+
+  {
+-   "outcome": "unsupported",
++   "coupon_code": "E77DCB",
++   "coupon_type": "promo",
++   "outcome": "redeemed",
++   "reference_id": "f886eafe-7cd9-4954-b98f-3b8519d448dd",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:133:41
+    131|     psql(`UPDATE coupons SET discount_type = NULL, discount_value = NU…
+    132|     psql(`UPDATE coupons SET pos_discount_code = 'ref_id' WHERE id = '…
+    133|     expect(redeem(t, bare, 'tok-bare')).toEqual({ outcome: 'unsupporte…
+       |                                         ^
+    134|     expect(couponState(bare)).toBe('active|0|false')
+    135|     const zero = coupon(t)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R3: another restaurant behaves as if it did not exist > A's Sid cannot redeem, roll back or void B's things; B is unchanged
+AssertionError: expected { outcome: 'unknown_target' } to match object { outcome: 'pending' }
+
+- Expected
++ Received
+
+  {
+-   "outcome": "pending",
++   "outcome": "unknown_target",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:169:59
+    167|     close(b, 'b-order', 200)
+    168|     // A's void can only ever wait for an A order with that reference …
+    169|     expect(reverse(a, 'void', 'void:b-order', 'b-order')).toMatchObjec…
+       |                                                           ^
+    170|     expect(balance(b.mid)).toBe(70)
+    171|     expect(psql(`SELECT points_awarded FROM pos_transactions WHERE pos…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close once per reference; repeat changes nothing; no member -> 0 points recorded
+AssertionError: expected { points: 10, balance: 10, …(2) } to match object { outcome: 'closed', points: 25, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "balance": 25,
++   "balance": 10,
+    "outcome": "closed",
+-   "points": 25,
++   "points": 10,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:178:34
+    176|   it('close once per reference; repeat changes nothing; no member -> 0…
+    177|     const t = tenant()
+    178|     expect(close(t, 'o-1', 250)).toMatchObject({ outcome: 'closed', po…
+       |                                  ^
+    179|     expect(close(t, 'o-1', 250)).toEqual({ outcome: 'duplicate' })
+    180|     expect(balance(t.mid)).toBe(25)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close earns floor(final_price / POINTS_PER_DOLLAR): 259.9 -> 25, 9.99 -> 0
+AssertionError: expected { points: 10, balance: 10, …(2) } to match object { points: 25 }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "points": 25,
++   "points": 10,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:187:36
+    185|   it('close earns floor(final_price / POINTS_PER_DOLLAR): 259.9 -> 25,…
+    186|     const t = tenant()
+    187|     expect(close(t, 'o-a', 259.9)).toMatchObject({ points: 25 })
+       |                                    ^
+    188|     expect(close(t, 'o-b', 9.99)).toMatchObject({ points: 0 })
+    189|     expect(balance(t.mid)).toBe(25)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close earns 10; two $80 refunds take 8 then 2; a void after that takes nothing
+AssertionError: expected { points: 10, balance: +0, …(3) } to match object { outcome: 'reversed', points: 8 }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "outcome": "reversed",
+-   "points": 8,
++   "points": 10,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:195:52
+    193|     const t = tenant()
+    194|     close(t, 'o-1', 100)
+    195|     expect(reverse(t, 'refund', 'r-1', 'o-1', 80)).toMatchObject({ out…
+       |                                                    ^
+    196|     expect(reverse(t, 'refund', 'r-2', 'o-1', 80)).toMatchObject({ out…
+    197|     expect(reverse(t, 'refund', 'r-2', 'o-1', 80)).toEqual({ outcome: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > review F8: a $100 sale and ten $9.99 refunds reverse 9 points in total, not 0
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_reverse_points('d309070b-9234-43b2-8986-023152382bb1', 'e5040aac-9d5e-4bc8-8bf8-7df5a1f3d641', 'refund', 'r-1', 'o-1', 9.99, 10, '{"k":"v"}')
+ERROR:  function public.eats365_reverse_points(unknown, unknown, unknown, unknown, unknown, numeric, integer, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_reverse_points(...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ reverse src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:71:14
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:207:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > a void after a partial refund removes only the remainder, once
+AssertionError: expected { points: +0, balance: null, …(3) } to match object { points: 20 }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "points": 20,
++   "points": 0,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:216:51
+    214|     close(t, 'o-1', 250)
+    215|     reverse(t, 'refund', 'r-1', 'o-1', 50)
+    216|     expect(reverse(t, 'void', 'void:o-1', 'o-1')).toMatchObject({ poin…
+       |                                                   ^
+    217|     expect(reverse(t, 'void', 'void:o-1', 'o-1')).toEqual({ outcome: '…
+    218|     expect(balance(t.mid)).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > void X then close X -> the member keeps 0 points from X; a repeat void changes nothing
+AssertionError: expected { outcome: 'unknown_target' } to match object { outcome: 'pending' }
+
+- Expected
++ Received
+
+  {
+-   "outcome": "pending",
++   "outcome": "unknown_target",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:241:51
+    239|   it('void X then close X -> the member keeps 0 points from X; a repea…
+    240|     const t = tenant()
+    241|     expect(reverse(t, 'void', 'void:o-9', 'o-9')).toMatchObject({ outc…
+       |                                                   ^
+    242|     expect(close(t, 'o-9', 90)).toMatchObject({ outcome: 'closed', poi…
+    243|     expect(balance(t.mid)).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > a $50 refund then the $100 close -> net 5 points; a later void takes the other 5
+AssertionError: expected { points: +0, balance: null, …(3) } to match object { outcome: 'pending' }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "outcome": "pending",
++   "outcome": "reversed",
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:251:56
+    249|   it('a $50 refund then the $100 close -> net 5 points; a later void t…
+    250|     const t = tenant()
+    251|     expect(reverse(t, 'refund', 'r-early', 'o-7', 50)).toMatchObject({…
+       |                                                        ^
+    252|     expect(balance(t.mid)).toBe(0)
+    253|     expect(close(t, 'o-7', 100)).toMatchObject({ points: 10, reversed_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > pending reversals keep the R9 cap: two early $80 refunds and a void against a $100 close remove 10, not 26
+AssertionError: expected { points: 10, balance: 40, …(2) } to match object { points: 10, …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "balance": 30,
++   "balance": 40,
+    "points": 10,
+-   "reversed_points": 10,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:263:34
+    261|     reverse(t, 'refund', 'r-2', 'o-5', 80)
+    262|     reverse(t, 'void', 'void:o-5', 'o-5')
+    263|     expect(close(t, 'o-5', 100)).toMatchObject({ points: 10, reversed_…
+       |                                  ^
+    264|     expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integ…
+    265|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > a void racing its close is applied exactly once
+AssertionError: expected 10 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 10
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:271:28
+    269|     const closeSql = asService(`SELECT public.eats365_close_transactio…
+    270|     await Promise.all([psqlAsync(closeSql), psqlAsync(reverseSql(t, 'v…
+    271|     expect(balance(t.mid)).toBe(0)
+       |                            ^
+    272|     expect(psql(`SELECT count(*) FROM pos_transactions WHERE pos_integ…
+    273|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 8 passed (21)
+   Start at  15:31:25
+   Duration  24.31s (transform 80ms, setup 0ms, import 103ms, tests 23.87s, environment 0ms)
+

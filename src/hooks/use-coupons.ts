@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useTenant } from '@/hooks/use-tenant'
+import type { PosTerms } from '@/domain/eats365/pos-terms'
 
 export interface CouponListItem {
   id: string
@@ -16,6 +17,8 @@ export interface CouponListItem {
   expiresAt: string | null
   description: string | null
   createdAt: string
+  /** EATS-003: present only when the coupon has Eats365 till terms. */
+  posTerms?: PosTerms
 }
 
 export interface CouponsResponse {

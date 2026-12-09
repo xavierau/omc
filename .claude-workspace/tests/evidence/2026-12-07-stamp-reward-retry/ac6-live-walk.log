@@ -1,0 +1,51 @@
+# EATS-005 AC-6 live walk, 2026-12-07T11:29:10Z: own next dev :3157 (APFS clone of the branch working copy, no .env files, local Supabase 127.0.0.1:55621/55622, send keys dummied, CRON_SECRET a random value held in a 600 file), curl.
+seed: restaurant eea4b485-1ce2-4413-9a55-4f6251644a86, integration 24e6d775-385a-4f3f-96a1-55f030158d20, member aa3b9eb4-a346-4a8d-a491-d6eb820b4c11 (fake phone), reward 'Walk free coffee' ($30, till code COF30, 14 days), campaign 'Walk coffee card' 2 stamps, cap 2/day
+
+== 1. before any bill
+POST member/query -> [HTTP 200]
+{"message_code": 0, "extra_information": [{"title": {"default": "Stamps", "en": "Stamps", "tc": "印花", "sc": "印花"}, "value": "0/2 — Walk coffee card"}], "coupon_list": []}
+
+== 2. close w-1
+POST transaction/close ref=w-1 final_price=120 -> {"message_code":0} [HTTP 200]
+  cards: in_progress:1/2
+  coupons: 0; reward_redeem events: -
+
+== 3. arm a LOCAL-ONLY fault: a trigger on coupons that refuses inserts for this member (no app code involved)
+  fault armed
+
+== 4. close w-2: completes the card; the mint (after the answer) fails
+POST transaction/close ref=w-2 final_price=120 -> {"message_code":0} [HTTP 200]
+  cards: completed:2/2 issued=false failed=false
+  coupons: 0; reward_redeem events: -
+
+== 5. till sees no reward coupon
+POST member/query -> [HTTP 200]
+{"message_code": 0, "extra_information": [{"title": {"default": "Stamps", "en": "Stamps", "tc": "印花", "sc": "印花"}, "value": "0/2 — Walk coffee card"}], "coupon_list": []}
+
+== 6. drop the fault
+  fault dropped
+
+== 7. let the 10-minute grace pass: completed_at moved back 11 minutes (this card only)
+  pending cards in the whole local DB (must be this walk's only): true
+
+== 8. cron without / with a wrong Bearer
+GET /api/cron/stamp-rewards (no auth) -> {"error":"Unauthorized"} [HTTP 401]
+GET /api/cron/stamp-rewards (Bearer wrong) -> {"error":"Unauthorized"} [HTTP 401]
+  cards: completed:2/2 issued=false failed=false
+  coupons: 0; reward_redeem events: -
+
+== 9. cron with the Bearer
+GET /api/cron/stamp-rewards (Bearer CRON_SECRET) -> {"stampRewardsIssued":1,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0} [HTTP 200]
+  cards: completed:2/2 issued=true failed=false
+  coupons: 1; reward_redeem events: true
+
+== 10. till lists the reward coupon
+POST member/query -> [HTTP 200]
+{"message_code": 0, "extra_information": [{"title": {"default": "Stamps", "en": "Stamps", "tc": "印花", "sc": "印花"}, "value": "0/2 — Walk coffee card"}], "coupon_list": [{"coupon_id": "a013bd89-d475-4e40-abb9-7f59095e0e65", "name": {"default": "Store discount COF30"}, "offer_list": [], "condition_list": [], "is_dine_in_supported": true, "is_pick_up_supported": true, "is_delivery_supported": true, "is_verification_code_supported": false, "is_referring_store_defined_discount": true, "discount_code": "COF30", "override_end_time": true, "has_end_time": true, "end_time": 1797852557880}]}
+  coupon row: reward|Walk free coffee|fixed_amount|30|COF30|card=true
+
+== 11. second cron call mints nothing
+GET /api/cron/stamp-rewards (Bearer CRON_SECRET) -> {"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0} [HTTP 200]
+  cards: completed:2/2 issued=true failed=false
+  coupons: 1; reward_redeem events: true
+# cleanup 2026-12-07T11:29:35Z: deleted every row of restaurant eea4b485-1ce2-4413-9a55-4f6251644a86; rows left (restaurant, coupons, integration, fault function): 0

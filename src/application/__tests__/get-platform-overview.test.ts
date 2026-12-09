@@ -11,13 +11,17 @@ import {
 import { getPlatformOverview } from '../get-platform-overview'
 
 function createCountChain(count: number, gteCount?: number) {
+  const result = { count: gteCount ?? count }
+  // EATS-001: the redemption count adds .is('rolled_back_at', null) after .gte; others await .gte.
+  const is = vi.fn().mockResolvedValue(result)
   const selectResult = {
     count,
-    gte: vi.fn().mockResolvedValue({ count: gteCount ?? count }),
+    gte: vi.fn().mockImplementation(() => Object.assign(Promise.resolve(result), { is })),
     eq: vi.fn().mockReturnThis(),
   }
   return {
     select: vi.fn().mockReturnValue(selectResult),
+    is,
   }
 }
 
@@ -84,6 +88,7 @@ describe('getPlatformOverview', () => {
     expect(result.newMembers30d).toBe(15)
     expect(result.receiptsProcessed30d).toBe(50)
     expect(result.couponsRedeemed30d).toBe(20)
+    expect(redemptionsChain.is).toHaveBeenCalledWith('rolled_back_at', null)
     expect(result.messagesSent30d).toBe(200)
     expect(result.recentTenants).toHaveLength(1)
     expect(result.recentTenants[0]).toEqual({

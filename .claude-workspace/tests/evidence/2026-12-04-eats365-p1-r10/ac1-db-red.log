@@ -1,0 +1,93 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  column "pos_offer_list" of relation "coupons" does not exist
+LINE 2:                                expires_at, pos_offer_list, p...
+                                                   ^
+ERROR:  column "pos_offer_list" of relation "coupons" does not exist
+LINE 2:                                expires_at, pos_offer_list, p...
+                                                   ^
+ERROR:  column "pos_offer_list" of relation "coupons" does not exist
+LINE 2:                                expires_at, pos_offer_list, p...
+                                                   ^
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts (40 tests | 3 failed | 37 skipped) 860ms
+     × free item (offer_type 5) with a condition: listed with both lists as stored, then redeemed once 235ms
+     × an empty stored offer list and no discount -> not listed, redeem unsupported 208ms
+     × a stored value that is not an array is refused by the table 195ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > r10 (migration 105): a stored POS offer list makes a coupon one the till can apply > free item (offer_type 5) with a condition: listed with both lists as stored, then redeemed once
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, discount_type, discount_value,
+                               expires_at, pos_offer_list, pos_condition_list)
+          VALUES ('0b667f15-6091-4254-8991-07d48719b239', '26875d0a-330d-4d63-94be-2d9e8728fd9c', 'ff2c1eb1-94ab-4e14-ac82-243301272b05', 'promo', 'E0B667', 'active', true, NULL, NULL,
+                  now() + interval '1 day', '[{"offer_type": 5, "product_code_list": ["000001"]}]'::jsonb, '[{"quantity": 5, "condition_type": 3}]'::jsonb)
+ERROR:  column "pos_offer_list" of relation "coupons" does not exist
+LINE 2:                                expires_at, pos_offer_list, p...
+                                                   ^
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ storedCoupon src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:462:5
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:476:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > r10 (migration 105): a stored POS offer list makes a coupon one the till can apply > an empty stored offer list and no discount -> not listed, redeem unsupported
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, discount_type, discount_value,
+                               expires_at, pos_offer_list, pos_condition_list)
+          VALUES ('8ff7a9c5-16c1-44fa-b643-1e92a2bdc19e', '43bf1ad7-7c75-4431-ba70-e38cf06c8347', '7f001498-6773-417e-be9f-82f38ba6aa38', 'promo', 'E8FF7A', 'active', true, NULL, NULL,
+                  now() + interval '1 day', '[]'::jsonb, NULL)
+ERROR:  column "pos_offer_list" of relation "coupons" does not exist
+LINE 2:                                expires_at, pos_offer_list, p...
+                                                   ^
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ storedCoupon src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:462:5
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:484:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > r10 (migration 105): a stored POS offer list makes a coupon one the till can apply > a stored value that is not an array is refused by the table
+AssertionError: expected [Function] to throw error matching /coupons_pos_offer_list_is_array/ but got 'Command failed: psql -X -h 127.0.0.1 …'
+
+- Expected:
+/coupons_pos_offer_list_is_array/
+
++ Received:
+"Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc INSERT INTO coupons (id, restaurant_id, member_id, type, code, status, is_active, discount_type, discount_value,
+                               expires_at, pos_offer_list, pos_condition_list)
+          VALUES ('645b5b3d-b39c-4dc5-92bd-107e4b6c5520', '74e46cc1-f33a-485f-b7c4-12c1463888f5', '4ad95763-4a3b-4a3b-bed0-5d22ecf42290', 'promo', 'E645B5', 'active', true, NULL, NULL,
+                  now() + interval '1 day', '{\"offer_type\": 1}'::jsonb, NULL)
+ERROR:  column \"pos_offer_list\" of relation \"coupons\" does not exist
+LINE 2:                                expires_at, pos_offer_list, p...
+                                                   ^
+"
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:491:65
+    489|   it('a stored value that is not an array is refused by the table', ()…
+    490|     const t = tenant()
+    491|     expect(() => storedCoupon(t, `'{"offer_type": 1}'::jsonb`)).toThro…
+       |                                                                 ^
+    492|     expect(() => storedCoupon(t, `'[{"offer_type": 1, "discount_percen…
+    493|       .toThrow(/coupons_pos_condition_list_is_array/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 37 skipped (40)
+   Start at  12:18:59
+   Duration  1.15s (transform 50ms, setup 0ms, import 66ms, tests 860ms, environment 0ms)
+

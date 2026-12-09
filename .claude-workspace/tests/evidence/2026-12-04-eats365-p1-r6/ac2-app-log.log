@@ -1,0 +1,12 @@
+[eats365] member/query sid=b4be7cca… status=200 code=0 by=member_id
+ POST /api/integrations/eats365/member/query 200 in 195ms (next.js: 104ms, application-code: 92ms)
+[eats365] member/query sid=b4be7cca… status=200 code=0 by=member_id
+ POST /api/integrations/eats365/member/query 200 in 22ms (next.js: 1.1ms, application-code: 21ms)
+[eats365] member/query sid=b4be7cca… status=200 code=0 by=phone_number phone=***0000
+ POST /api/integrations/eats365/member/query 200 in 21ms (next.js: 0.7ms, application-code: 20ms)
+[eats365] member/query sid=b4be7cca… status=200 code=0 by=phone_number phone=***0000
+ POST /api/integrations/eats365/member/query 200 in 17ms (next.js: 0.9ms, application-code: 16ms)
+[eats365] member/query sid=b4be7cca… status=200 code=0 by=phone_number phone=***0000
+ POST /api/integrations/eats365/member/query 200 in 18ms (next.js: 1.2ms, application-code: 16ms)
+[eats365] member/query sid=b4be7cca status=invalid reason=schema issues=identifier:invalid_type types=identifier:number,identifier_type:string identifier_type=member_id ctype=application/json
+ POST /api/integrations/eats365/member/query 400 in 11ms (next.js: 0.9ms, application-code: 10ms)

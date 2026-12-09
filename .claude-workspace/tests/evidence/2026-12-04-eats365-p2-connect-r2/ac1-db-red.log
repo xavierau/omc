@@ -1,0 +1,9 @@
+     × M1: two concurrent replaces -> one 200 whose key authenticates, one 409 with no key 445ms
+     × M2: an integration deleted between the read and the write -> 404, no key 164ms
+     × M1: two concurrent switch-offs -> one 200, one 409, one audit row 164ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+AssertionError: expected 200 to be 404 // Object.is equality
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+ Test Files  1 failed (1)
+      Tests  3 failed (3)

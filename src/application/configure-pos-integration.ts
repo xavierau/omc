@@ -15,7 +15,6 @@ interface CreateInput {
   provider?: PosProvider
   name: string
   fieldMapping?: PosFieldMapping
-  credentials?: Record<string, unknown>
 }
 
 interface CreateResult {
@@ -37,7 +36,7 @@ export async function createIntegration(input: CreateInput): Promise<CreateResul
     status: 'active',
     webhookSecret,
     fieldMapping: input.fieldMapping ?? null,
-    credentials: input.credentials ?? null,
+    credentials: null,
   })
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.VERCEL_URL ?? 'http://localhost:3000'

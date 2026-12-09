@@ -1,0 +1,62 @@
+# pos-terms DB tests, verbose, on 02735a22e8e824187a42c0f792692cd3aba20fbf 2026-12-08T07:12:35Z
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-1: POST stores the terms; GET returns them 118ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with code + item offer -> 400, nothing written 104ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with item offer without product codes -> 400, nothing written 108ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-3: create sets the terms; /member/query returns them for the member 98ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-3: edit sets a discount code; /member/query returns discount_code 48ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with code + item offer -> 400, nothing written 109ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with % of 0 -> 400, nothing written 118ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with item offer without product codes -> 400, nothing written 99ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with % over 100 -> 400, nothing written 96ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with % over 100 -> 400, nothing written 98ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with amount 0 -> 400, nothing written 98ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with amount below 0 -> 400, nothing written 100ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with condition quantity 0 -> 400, nothing written 103ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with condition quantity 0 -> 400, nothing written 98ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with unknown extra field -> 400, nothing written 104ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with unknown extra field -> 400, nothing written 110ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with discount code blank after trim -> 400, nothing written 109ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with discount code of 65 characters -> 400, nothing written 103ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with discount code blank after trim -> 400, nothing written 103ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with discount code with a control character -> 400, nothing written 96ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with discount code of 65 characters -> 400, nothing written 96ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with discount code with a control character -> 400, nothing written 95ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with code + item offer -> 400, row unchanged 105ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with code + item offer -> 400, row unchanged 105ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with item offer without product codes -> 400, row unchanged 97ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with % of 0 -> 400, row unchanged 115ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with item offer without product codes -> 400, row unchanged 117ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with % over 100 -> 400, row unchanged 124ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with % over 100 -> 400, row unchanged 124ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with amount 0 -> 400, row unchanged 126ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with amount below 0 -> 400, row unchanged 126ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with condition quantity 0 -> 400, row unchanged 109ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with condition quantity 0 -> 400, row unchanged 110ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with unknown extra field -> 400, row unchanged 109ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with unknown extra field -> 400, row unchanged 108ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with discount code blank after trim -> 400, row unchanged 104ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with discount code blank after trim -> 400, row unchanged 104ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with discount code of 65 characters -> 400, row unchanged 112ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with discount code of 65 characters -> 400, row unchanged 112ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with discount code with a control character -> 400, row unchanged 102ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with discount code with a control character -> 400, row unchanged 102ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-5: PATCH of another restaurant's coupon -> 404, its row unchanged 108ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: the DB CHECK refuses a discount code with an offer list on a reward 53ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-5: PATCH of an own coupon -> 200; a PATCH without posTerms keeps them 63ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-5: PUT of another restaurant's reward -> 404, its row unchanged 118ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-5: PUT of an own reward -> 200 and the terms change; a status toggle keeps them 110ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > S2: a 64-character discount code is accepted on POST 47ms
+ ✓ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > minor 3: PUT with a non-UUID id -> 404 1ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > S1: an edit saved from the form without a date change keeps expires_at byte-identical 242ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > S1: an edit saved from the form with a changed date updates expires_at 99ms
+ ✓ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > minor 3: PATCH with a non-UUID id -> 404 5ms
+
+ Test Files  2 passed (2)
+      Tests  51 passed (51)
+   Start at  15:12:36
+   Duration  3.46s (transform 312ms, setup 0ms, import 789ms, tests 5.65s, environment 0ms)
+
+exit=0
