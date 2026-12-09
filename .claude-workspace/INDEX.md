@@ -171,6 +171,7 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-08-eats365-stack-merge-develop-handoff](artifacts/2026-12-08-eats365-stack-merge-develop-handoff.md) — EATS-001 stack: develop 24cd6516 (#263) merged into all 5 branches (dev)
 - [2026-12-07-stamp-reward-retry-r2-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff.md) — EATS-005 r2 dev handoff: review C1, I1, M1, M3 fixed (dev)
 - [2026-12-07-stamp-reward-retry-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-dev-handoff.md) — EATS-005 dev handoff: AC-1..AC-7 pass, PR #267 (dev)
 - [2026-12-07-stamp-reward-retry-impl](artifacts/2026-12-07-stamp-reward-retry-impl.md) — EATS-005 impl note: mig 108, issue routine, cron reconcile (dev)

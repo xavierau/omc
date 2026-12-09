@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-09 | dev | EATS-001 stack: merge develop (#263) into #259-#267 | done | artifacts/2026-12-08-eats365-stack-merge-develop-handoff | main: review e452acbf, then merge the stack bottom-up | none |
 | 2026-12-07 | dev | EATS-005 r2 review C1, I1, M1, M3 | done | artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff | main: re-review f9dc16f4..head (PR #267) | none |
 | 2026-12-07 | dev | EATS-005 stamp card reward retry (mig 108, cron reconcile) | done | artifacts/2026-12-07-stamp-reward-retry-dev-handoff | main: review PR #267 (4f8aecc0..head) | none |
 | 2026-12-04 | dev | EATS-002 r2 review M1-M5 | done | artifacts/2026-12-04-eats365-p2-connect-r2-dev-handoff | main: re-review 79151dfb..head (PR #262) | none |
