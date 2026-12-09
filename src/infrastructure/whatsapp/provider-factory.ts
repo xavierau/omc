@@ -1,6 +1,8 @@
 import { kapsoMessagingAdapter } from './kapso/messaging-adapter'
 import { kapsoTemplateAdapter } from './kapso/template-adapter'
 import { kapsoWebhookAdapter } from './kapso/webhook-adapter'
+import { mirrorMessaging, mirrorTemplates } from './inbox-mirror'
+import { automatedSendRecorder } from '@/application/inbox/inbox-deps'
 import type { WhatsAppMessagingPort } from '@/domain/ports/whatsapp-messaging'
 import type { WhatsAppTemplatePort } from '@/domain/ports/whatsapp-templates'
 import type { WhatsAppWebhookPort } from '@/domain/ports/whatsapp-webhooks'
@@ -8,6 +10,8 @@ import type { WhatsAppWebhookPort } from '@/domain/ports/whatsapp-webhooks'
 let messagingInstance: WhatsAppMessagingPort | null = null
 let templateInstance: WhatsAppTemplatePort | null = null
 let webhookInstance: WhatsAppWebhookPort | null = null
+let baseMessagingInstance: WhatsAppMessagingPort | null = null
+let baseTemplateInstance: WhatsAppTemplatePort | null = null
 
 const KNOWN_PROVIDERS = new Set(['kapso'])
 
@@ -34,14 +38,29 @@ function createWebhooks(provider: string): WhatsAppWebhookPort {
   throw new Error(`No webhook adapter for provider: ${provider}`)
 }
 
+/**
+ * INBOX-001 R9: every automated send goes through these, decorated so it is
+ * mirrored into the diner's inbox thread (inbox-mirror.ts).
+ */
 export function getMessagingProvider(): WhatsAppMessagingPort {
-  if (!messagingInstance) messagingInstance = createMessaging(getProvider())
+  if (!messagingInstance) messagingInstance = mirrorMessaging(getBaseMessagingProvider(), automatedSendRecorder())
   return messagingInstance
 }
 
 export function getTemplateProvider(): WhatsAppTemplatePort {
-  if (!templateInstance) templateInstance = createTemplates(getProvider())
+  if (!templateInstance) templateInstance = mirrorTemplates(getBaseTemplateProvider(), automatedSendRecorder())
   return templateInstance
+}
+
+/** The undecorated ports: staff sends (INBOX-001 W2) record themselves with authorship, so they must not be mirrored. */
+export function getBaseMessagingProvider(): WhatsAppMessagingPort {
+  if (!baseMessagingInstance) baseMessagingInstance = createMessaging(getProvider())
+  return baseMessagingInstance
+}
+
+export function getBaseTemplateProvider(): WhatsAppTemplatePort {
+  if (!baseTemplateInstance) baseTemplateInstance = createTemplates(getProvider())
+  return baseTemplateInstance
 }
 
 export function getWebhookProvider(): WhatsAppWebhookPort {
@@ -53,4 +72,13 @@ export function _resetProviders(): void {
   messagingInstance = null
   templateInstance = null
   webhookInstance = null
+  baseMessagingInstance = null
+  baseTemplateInstance = null
+}
+
+/** Test seam (INBOX-001 R16): put fakes under the decorators so no test can reach Kapso. */
+export function _setBaseProvidersForTest(fakes: { messaging: WhatsAppMessagingPort; templates: WhatsAppTemplatePort }): void {
+  _resetProviders()
+  baseMessagingInstance = fakes.messaging
+  baseTemplateInstance = fakes.templates
 }

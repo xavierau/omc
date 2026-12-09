@@ -117,6 +117,7 @@ async function runTool(name: AgentToolName, ctx: AgentToolContext, args: Record<
     case 'list_rewards':
       return { rewards: await ctx.data.listRewards(ctx.key.restaurantId) }
     case 'handoff_to_staff': {
+      // INBOX-001 F1: the worker's silence store also sets inbox handover (agent-deps.ts, handoverAwareSilences).
       const until = new Date(ctx.now().getTime() + ctx.handoffSilenceHours * 3_600_000)
       await ctx.silences.silenceUntil(ctx.key, until.toISOString())
       const contact = await ctx.data.getContactAction(ctx.key.restaurantId)

@@ -22,6 +22,8 @@ import { bookingRoomStore } from '@/infrastructure/supabase/repositories/booking
 import { bookingDepositStore } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { depositChannelPorts, startDepositDeps } from '@/application/payments/payment-deps'
 import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
+import { inboxHandoverStore } from '@/infrastructure/supabase/repositories/inbox-conversation-repository'
+import { handoverAwareSilences } from '@/application/inbox/agent-handover'
 import type { AdmitAgentDeps, AgentLogFn } from './admit-inbound-for-agent'
 import type { AgentBookingWorkerDeps, AgentWorkerDeps } from './process-agent-reply'
 import type { PurgeAgentDeps } from './purge-agent-messages'
@@ -78,7 +80,8 @@ export function agentWorkerDeps(
   return {
     getConfig: readAgentConfig,
     messages: agentMessageStore,
-    silences: agentSilenceStore,
+    // INBOX-001 F1: handoff_to_staff also hands the conversation to staff in the inbox.
+    silences: handoverAwareSilences(agentSilenceStore, inboxHandoverStore, log),
     toolData: agentToolData,
     model: createGeminiAgentClient(),
     isWindowOpen: (key) => isWindowOpen({ restaurantId: key.restaurantId, phoneE164: key.phone }),

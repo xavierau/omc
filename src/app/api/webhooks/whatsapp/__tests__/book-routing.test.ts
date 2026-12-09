@@ -7,6 +7,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 vi.mock('../service-window', () => ({ bumpServiceWindow: vi.fn() }))
 vi.mock('@/application/restore-member-reachability', () => ({ restoreMemberReachability: vi.fn() }))
 vi.mock('../optin-prompt', () => ({ maybePromptOptin: vi.fn() }))
+// INBOX-001: the handover gate reads the inbox; no conversation is handed over here.
+vi.mock('../handover-gate', () => ({ botMayReply: vi.fn(async () => true) }))
 vi.mock('../language-handler', () => ({
   maybeHandleLanguageCommand: vi.fn(async () => false),
   maybeDetectLanguageForExistingMember: vi.fn(),

@@ -217,10 +217,18 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
       expect(handleContact).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, RESTAURANT_A)
     })
 
-    it('routes a Chinese synonym 客服 to handleContact', async () => {
-      await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A)
+    it('routes a Chinese synonym 聯絡我們 to handleContact', async () => {
+      await routeMessage(makeMessage({ text: '聯絡我們' }), RESTAURANT_A)
 
       expect(handleContact).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, RESTAURANT_A)
+    })
+
+    // INBOX-001 F1 (owner 2026-12-09): 客服 is a handover keyword now — it hands
+    // the diner to staff and gets no bot reply, so it no longer reaches CONTACT.
+    it('客服 starts the handover instead of the contact reply', async () => {
+      await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A)
+
+      expect(handleContact).not.toHaveBeenCalled()
     })
   })
 

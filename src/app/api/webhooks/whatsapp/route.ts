@@ -13,6 +13,8 @@ import { routeStatusEvent } from './status-handlers'
 import { routeQualityEvent } from './quality-handlers'
 import { routeTemplateStatusEvent } from './template-status-handlers'
 import { resolveRestaurant } from './resolve-tenant'
+import { ingestInboxWebhook } from '@/application/inbox/ingest-inbox-webhook'
+import { ingestInboxDeps } from '@/application/inbox/inbox-deps'
 import type { LogFn } from '@/domain/ports/whatsapp-webhooks'
 
 export async function POST(request: NextRequest) {
@@ -45,6 +47,11 @@ export async function POST(request: NextRequest) {
       log('warn', 'webhook.unknown_restaurant', { reason: 'no matching restaurant' })
       return NextResponse.json({ status: 'ignored' })
     }
+
+    // INBOX-001 (AC-1, AC-3, R4): every inbound message and delivery status of
+    // this POST into the restaurant's inbox, before any routing, so the gate in
+    // routeMessage sees the stored row. Never throws; dedupes per restaurant.
+    await ingestInboxWebhook(body, restaurantId, log, ingestInboxDeps())
 
     const kind = classifyWebhookKind(body)
     log('info', 'webhook.kind', { kind })
