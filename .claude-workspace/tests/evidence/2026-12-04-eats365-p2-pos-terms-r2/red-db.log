@@ -1,0 +1,184 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stderr | src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > minor 3: PUT with a non-UUID id -> 404
+Failed to update reward: Error: updateRewardForRestaurant: invalid input syntax for type uuid: "not-a-uuid"
+    at updateRewardForRestaurant (/Users/xavierau/Code/js/whatsapp-crm--eats365/src/infrastructure/supabase/repositories/reward-repository.ts:130:20)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at Module.PUT (/Users/xavierau/Code/js/whatsapp-crm--eats365/src/app/api/dashboard/rewards/route.ts:91:20)
+    at /Users/xavierau/Code/js/whatsapp-crm--eats365/src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts:141:17
+    at file:///Users/xavierau/Code/js/whatsapp-crm--eats365/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts (26 tests | 7 failed) 4838ms
+     × AC-4: POST with discount code blank after trim -> 400, nothing written 112ms
+     × AC-4: POST with discount code of 65 characters -> 400, nothing written 125ms
+     × AC-4: POST with discount code with a control character -> 400, nothing written 91ms
+     × AC-4: PUT with discount code blank after trim -> 400, row unchanged 108ms
+     × AC-4: PUT with discount code of 65 characters -> 400, row unchanged 110ms
+     × AC-4: PUT with discount code with a control character -> 400, row unchanged 144ms
+     × minor 3: PUT with a non-UUID id -> 404 13ms
+stderr | src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > minor 3: PATCH with a non-UUID id -> 404
+Coupon update API error: Error: updateCouponForRestaurant: invalid input syntax for type uuid: "not-a-uuid"
+    at updateCouponForRestaurant (/Users/xavierau/Code/js/whatsapp-crm--eats365/src/infrastructure/supabase/repositories/coupon-repository.ts:214:20)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at updateCouponUseCase (/Users/xavierau/Code/js/whatsapp-crm--eats365/src/application/update-coupon.ts:39:18)
+    at Module.PATCH (/Users/xavierau/Code/js/whatsapp-crm--eats365/src/app/api/dashboard/coupons/[id]/route.ts:31:20)
+    at /Users/xavierau/Code/js/whatsapp-crm--eats365/src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts:181:17
+    at file:///Users/xavierau/Code/js/whatsapp-crm--eats365/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts (25 tests | 8 failed) 4570ms
+     × AC-4: POST with discount code blank after trim -> 400, nothing written 140ms
+     × AC-4: POST with discount code of 65 characters -> 400, nothing written 85ms
+     × AC-4: POST with discount code with a control character -> 400, nothing written 104ms
+     × AC-4: PATCH with discount code blank after trim -> 400, row unchanged 140ms
+     × AC-4: PATCH with discount code of 65 characters -> 400, row unchanged 127ms
+     × AC-4: PATCH with discount code with a control character -> 400, row unchanged 129ms
+     × S1: an edit saved from the form without a date change keeps expires_at byte-identical 233ms
+     × minor 3: PATCH with a non-UUID id -> 404 8ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with discount code blank after trim -> 400, nothing written
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with discount code of 65 characters -> 400, nothing written
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: POST with discount code with a control character -> 400, nothing written
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts:125:24
+    123|     const res = await post({ type: 'shared', code: code(), posTerms })
+    124|
+    125|     expect(res.status).toBe(400)
+       |                        ^
+    126|     expect(countA()).toBe(before)
+    127|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with discount code blank after trim -> 400, row unchanged
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with discount code of 65 characters -> 400, row unchanged
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > AC-4: PATCH with discount code with a control character -> 400, row unchanged
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts:135:24
+    133|     const res = await patch(own, { description: 'changed', posTerms })
+    134|
+    135|     expect(res.status).toBe(400)
+       |                        ^
+    136|     expect(rowOf(own)).toBe(before)
+    137|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > S1: an edit saved from the form without a date change keeps expires_at byte-identical
+AssertionError: expected '2026-12-31 00:00:00+00' to be '2026-12-31 15:59:59+00' // Object.is equality
+
+Expected: "2026-12-31 15:59:59+00"
+Received: "2026-12-31 00:00:00+00"
+
+ ❯ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts:165:26
+    163|
+    164|     expect(res.status).toBe(200)
+    165|     expect(expiryOf(id)).toBe(before)
+       |                          ^
+    166|     expect(psql(`SELECT expires_at = '2026-12-31T15:59:59Z'::timestamp…
+    167|     expect(JSON.parse(rowOf(id))).toMatchObject({ pos_offer_list: FREE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: coupon till terms through a real PostgREST > minor 3: PATCH with a non-UUID id -> 404
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ ❯ src/app/api/dashboard/coupons/__tests__/pos-terms.postgrest.db.test.ts:183:24
+    181|     const res = await patch('not-a-uuid', { description: 'x' })
+    182|
+    183|     expect(res.status).toBe(404)
+       |                        ^
+    184|   })
+    185| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with discount code blank after trim -> 400, nothing written
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with discount code of 65 characters -> 400, nothing written
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: POST with discount code with a control character -> 400, nothing written
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts:91:24
+     89|     const res = await POST(req('POST', { ...base, posTerms }))
+     90|
+     91|     expect(res.status).toBe(400)
+       |                        ^
+     92|     expect(countA()).toBe(before)
+     93|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with discount code blank after trim -> 400, row unchanged
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with discount code of 65 characters -> 400, row unchanged
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > AC-4: PUT with discount code with a control character -> 400, row unchanged
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts:101:24
+     99|     const res = await PUT(req('PUT', { id: own, name: 'changed', posTe…
+    100|
+    101|     expect(res.status).toBe(400)
+       |                        ^
+    102|     expect(rowOf(own)).toBe(before)
+    103|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts > EATS-003: reward till terms through a real PostgREST > minor 3: PUT with a non-UUID id -> 404
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ ❯ src/app/api/dashboard/rewards/__tests__/pos-terms.postgrest.db.test.ts:143:24
+    141|     const res = await PUT(req('PUT', { id: 'not-a-uuid', name: 'x' }))
+    142|
+    143|     expect(res.status).toBe(404)
+       |                        ^
+    144|   })
+    145| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  15 failed | 36 passed (51)
+   Start at  16:16:51
+   Duration  6.43s (transform 994ms, setup 0ms, import 2.08s, tests 9.41s, environment 0ms)
+

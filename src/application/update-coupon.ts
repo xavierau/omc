@@ -1,8 +1,10 @@
 import { Coupon } from '@/domain/entities/coupon'
 import { findCouponByIdForRestaurant, updateCouponForRestaurant } from '@/infrastructure/supabase/repositories/coupon-repository'
+import { parsePosTermsInput } from '@/application/eats365-crm/pos-terms'
 
 export interface UpdateCouponInput {
   id: string
+  /** EATS-003 R1: only a coupon of this restaurant is changed. */
   restaurantId: string
   description?: string | null
   discountType?: Coupon['discountType']
@@ -10,6 +12,8 @@ export interface UpdateCouponInput {
   maxUses?: number | null
   expiresAt?: string | null
   isActive?: boolean
+  /** EATS-003: Eats365 till terms as sent by the form; validated here (R2). undefined = unchanged. */
+  posTerms?: unknown
 }
 
 export type UpdateCouponResult =
@@ -32,7 +36,12 @@ export async function updateCouponUseCase(
     return { success: false, reason: 'invalid', message: 'Max uses must be at least 1.' }
   }
 
-  const { id, restaurantId, ...changes } = input
-  const coupon = await updateCouponForRestaurant(id, restaurantId, changes)
+  const posTerms = input.posTerms === undefined ? null : parsePosTermsInput(input.posTerms)
+  if (posTerms && !posTerms.ok) return { success: false, reason: 'invalid', message: posTerms.message }
+
+  // The raw posTerms input is replaced by its parsed terms; undefined fields stay unchanged.
+  const { id, restaurantId, ...rest } = input
+  const changes = Object.fromEntries(Object.entries(rest).filter(([k, v]) => k !== 'posTerms' && v !== undefined))
+  const coupon = await updateCouponForRestaurant(id, restaurantId, { ...changes, ...(posTerms ? { posTerms: posTerms.terms } : {}) })
   return coupon ? { success: true, coupon } : NOT_FOUND
 }

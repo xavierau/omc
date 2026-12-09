@@ -1,0 +1,8 @@
+# AC-6, 2026-12-04T07:39:37Z
+$ python3 ~/.claude/bin/resource-lock.py heavy -- npx tsc --noEmit
+tsc exit 0
+$ python3 ~/.claude/bin/resource-lock.py heavy -- pnpm test
+ Test Files  830 passed | 33 skipped (863)
+      Tests  9923 passed | 353 skipped | 2 todo (10278)
+   Duration  45.79s (transform 32.02s, setup 0ms, import 137.70s, tests 41.35s, environment 61ms)
+suite exit 0 (DB-gated files skip without RUN_DB_TESTS; they ran separately: green-db.log)

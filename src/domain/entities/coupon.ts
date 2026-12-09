@@ -1,3 +1,5 @@
+import type { PosTerms } from '@/domain/eats365/pos-terms'
+
 export interface Coupon {
   id: string
   restaurantId: string
@@ -19,6 +21,8 @@ export interface Coupon {
   createdAt: string
   /** EATS-001: a POS-defined discount the Eats365 POS applies (coupon row IX). */
   posDiscountCode?: string | null
+  /** EATS-003: the stored till terms (code, offers, conditions); present only when any is set. */
+  posTerms?: PosTerms
 }
 
 export function isSharedCoupon(coupon: Coupon): boolean {

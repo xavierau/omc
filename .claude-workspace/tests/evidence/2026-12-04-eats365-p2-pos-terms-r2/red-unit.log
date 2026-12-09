@@ -1,0 +1,125 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ❯ src/components/dashboard/__tests__/coupon-form-model.test.ts (6 tests | 3 failed) 8ms
+     × sends no expiresAt when the date was not changed 4ms
+     × sends a date set on a coupon that had none 1ms
+     × sends neither type nor code: PATCH ignores them and the dialog shows them read-only 1ms
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts (28 tests | 1 failed) 17ms
+     × EATS-003 r2 (review S2): a blank code is refused, not read as none; send null for no code 4ms
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts (22 tests | 6 failed) 14ms
+     × a discount code blank after trim (r2, review S2) 4ms
+     × a discount code of 65 characters (r2, review S2) 1ms
+     × a discount code of 1 MB (r2, review S2) 1ms
+     × a discount code with a control character (r2, review S2) 0ms
+     × a discount code with a line break inside (r2, review S2) 1ms
+     × a discount code with DEL (r2, review S2) 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/dashboard/__tests__/coupon-form-model.test.ts > couponRequestBody: edit (S1) > sends no expiresAt when the date was not changed
+AssertionError: expected { Object (type, code, ...) } to not have property "expiresAt"
+
+- Expected:
+undefined
+
++ Received:
+"2026-12-31"
+
+ ❯ src/components/dashboard/__tests__/coupon-form-model.test.ts:18:22
+     16|     const body = couponRequestBody(couponFormOf(loaded), loaded)
+     17|
+     18|     expect(body).not.toHaveProperty('expiresAt')
+       |                      ^
+     19|     expect(body).toMatchObject({ discountType: 'fixed_amount', discoun…
+     20|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/components/dashboard/__tests__/coupon-form-model.test.ts > couponRequestBody: edit (S1) > sends a date set on a coupon that had none
+AssertionError: expected { Object (type, code, ...) } to not have property "expiresAt"
+
+- Expected:
+undefined
+
++ Received:
+null
+
+ ❯ src/components/dashboard/__tests__/coupon-form-model.test.ts:37:65
+     35|     const loaded = coupon({ expiresAt: null })
+     36|     expect(couponRequestBody({ ...couponFormOf(loaded), expiresAt: '20…
+     37|     expect(couponRequestBody(couponFormOf(loaded), loaded)).not.toHave…
+       |                                                                 ^
+     38|   })
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/components/dashboard/__tests__/coupon-form-model.test.ts > couponRequestBody: edit (S1) > sends neither type nor code: PATCH ignores them and the dialog shows them read-only
+AssertionError: expected { type: 'promo', code: 'OTHER', …(5) } to not have property "type"
+
+- Expected:
+undefined
+
++ Received:
+"promo"
+
+ ❯ src/components/dashboard/__tests__/coupon-form-model.test.ts:44:22
+     42|     const body = couponRequestBody({ ...couponFormOf(loaded), type: 'p…
+     43|
+     44|     expect(body).not.toHaveProperty('type')
+       |                      ^
+     45|     expect(body).not.toHaveProperty('code')
+     46|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code blank after trim (r2, review S2)
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code of 65 characters (r2, review S2)
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code of 1 MB (r2, review S2)
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code with a control character (r2, review S2)
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code with a line break inside (r2, review S2)
+ FAIL  src/application/eats365-crm/__tests__/pos-terms-input.test.ts > parsePosTermsInput: refused (AC-4) > a discount code with DEL (r2, review S2)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/application/eats365-crm/__tests__/pos-terms-input.test.ts:57:20
+     55|   ])('%s', (_label, raw) => {
+     56|     const out = parsePosTermsInput(raw)
+     57|     expect(out.ok).toBe(false)
+       |                    ^
+     58|     if (!out.ok) expect(out.message).toMatch(/\S/)
+     59|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-terms.test.ts > review N2 (r11): a coupon is written with a stored offer list or a POS discount code, never both > EATS-003 r2 (review S2): a blank code is refused, not read as none; send null for no code
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/application/eats365-crm/__tests__/pos-terms.test.ts:90:104
+     88|
+     89|   it('EATS-003 r2 (review S2): a blank code is refused, not read as no…
+     90|     expect(CouponPosTermsWrite.safeParse({ posDiscountCode: '  ', offe…
+       |                                                                                                        ^
+     91|   })
+     92|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  10 failed | 46 passed (56)
+   Start at  16:16:40
+   Duration  722ms (transform 311ms, setup 0ms, import 682ms, tests 39ms, environment 0ms)
+

@@ -1716,6 +1716,33 @@
           "status_note": "2026-12-04: implemented on feature/eats365-p2-dashboard-connect, PR #262 stacked on #259 (base feature/eats365-p1-crm-core). Live walk on local Supabase: create, P1 200, rotate old 401 new 200, off 401, on 200. Not deployed."
         },
         {
+          "id": "EATS-003",
+          "title": "Eats365 P2 slice 2: till terms on the reward and coupon forms (discount code, or item offer 3/4/5 with min spend / buy N)",
+          "description": "Restaurant admins set what the Eats365 till applies on the reward and coupon forms: this item's own discount (default), an Eats365 discount code, or one item offer (% off, $ off, free item; product codes) with optional minimum spend and buy-N conditions. Migration 106 gives rewards the coupons' three till-term columns and CHECKs; minted reward coupons (points and stamp card) copy the reward's terms; /member/query returns them. Reward and coupon writes are scoped by restaurant. Section shows only with an Eats365 integration.",
+          "priority": "high",
+          "labels": [
+            "integration",
+            "eats365",
+            "pos",
+            "dashboard",
+            "rewards",
+            "coupons"
+          ],
+          "branch": "feature/eats365-p2-pos-terms-forms",
+          "related": [
+            "kanban:EATS-001",
+            "kanban:EATS-002"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-04-eats365-pos-terms-forms",
+            "plans/2026-12-04-eats365-pos-terms-forms",
+            "artifacts/2026-12-04-eats365-p2-pos-terms-impl",
+            "artifacts/2026-12-04-eats365-p2-pos-terms-dev-handoff",
+            "tests/evidence/2026-12-04-eats365-p2-pos-terms"
+          ],
+          "status_note": "2026-12-04: implemented on feature/eats365-p2-pos-terms-forms, PR stacked on feature/eats365-p2-dashboard-connect (#262). Local walk: free-item reward saved in the form, redeemed with points, /member/query returns offer_type 5 + min spend; discount-code reward returns discount_code. Migration 106 applied locally only. Not deployed."
+        },
+        {
           "id": "WONB-008",
           "mvp_critical": true,
           "title": "Re-confirmation campaign type — Strong-grade only, hard pacing, Green-rating gate",

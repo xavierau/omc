@@ -1,6 +1,9 @@
 import { Coupon } from '@/domain/entities/coupon'
+import type { PosTerms } from '@/domain/eats365/pos-terms'
+import { posTermsOfRow } from './pos-terms-columns'
 
 export function mapRowToCoupon(row: Record<string, unknown>): Coupon {
+  const posTerms = posTermsOfRow(row)
   return {
     id: row.id as string,
     restaurantId: row.restaurant_id as string,
@@ -21,6 +24,7 @@ export function mapRowToCoupon(row: Record<string, unknown>): Coupon {
     campaignId: (row.campaign_id as string) ?? null,
     createdAt: row.created_at as string,
     posDiscountCode: (row.pos_discount_code as string | null | undefined) ?? undefined,
+    ...(posTerms ? { posTerms } : {}),
   }
 }
 
@@ -48,6 +52,8 @@ export interface CreateCouponParams {
    * migration 090). Omitted/false leaves the column to its DB default.
    */
   welcomeOffer?: boolean
+  /** EATS-003: the Eats365 till terms; omitted leaves the three columns NULL. */
+  posTerms?: PosTerms
 }
 
 export interface ListCouponsParams {

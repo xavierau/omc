@@ -77,9 +77,22 @@ describe('updateCouponUseCase', () => {
     expect(updateCouponForRestaurant).not.toHaveBeenCalled()
   })
 
+  it('returns failure for invalid till terms and writes nothing (EATS-003 R2)', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
+
+    const result = await updateCouponUseCase({
+      id: 'c-1',
+      restaurantId: 'r-1',
+      posTerms: { posDiscountCode: 'VIP', offers: [{ offer_type: 5, product_code_list: ['A'] }], conditions: null },
+    })
+
+    expect(result).toMatchObject({ success: false, reason: 'invalid' })
+    expect(updateCouponForRestaurant).not.toHaveBeenCalled()
+  })
+
   it('updates coupon and returns success on happy path', async () => {
-    const existing = buildCoupon()
     const updated = buildCoupon({ description: 'Updated' })
+    const existing = buildCoupon()
     vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(existing)
     vi.mocked(updateCouponForRestaurant).mockResolvedValue(updated)
 
@@ -93,5 +106,15 @@ describe('updateCouponUseCase', () => {
     expect(updateCouponForRestaurant).toHaveBeenCalledWith('c-1', 'r-1', {
       description: 'Updated',
     })
+  })
+
+  it('passes validated till terms to the scoped write', async () => {
+    vi.mocked(findCouponByIdForRestaurant).mockResolvedValue(buildCoupon())
+    vi.mocked(updateCouponForRestaurant).mockResolvedValue(buildCoupon())
+    const posTerms = { posDiscountCode: null, offers: [{ offer_type: 5, product_code_list: ['ICE01'] }], conditions: null }
+
+    await updateCouponUseCase({ id: 'c-1', restaurantId: 'r-1', posTerms })
+
+    expect(updateCouponForRestaurant).toHaveBeenCalledWith('c-1', 'r-1', { posTerms })
   })
 })

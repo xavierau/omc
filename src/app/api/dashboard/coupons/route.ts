@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
       discountValue: body.discountValue ?? null,
       maxUses: body.maxUses ?? null,
       description: body.description ?? null,
+      posTerms: body.posTerms,
     })
 
     if (!result.success) {

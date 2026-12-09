@@ -37,6 +37,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       maxUses: body.maxUses,
       expiresAt: body.expiresAt,
       isActive: body.isActive,
+      posTerms: body.posTerms,
     })
 
     if (!result.success) {

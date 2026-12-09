@@ -80,11 +80,14 @@ describe('review N2 (r11): a coupon is written with a stored offer list or a POS
     expect(out.success).toBe(false)
   })
 
-  it('either one alone, or neither -> accepted as given; a blank code counts as none', () => {
+  it('either one alone, or neither -> accepted as given', () => {
     expect(CouponPosTermsWrite.parse({ posDiscountCode: null, offers, conditions: null })).toEqual({ posDiscountCode: null, offers, conditions: null })
     expect(CouponPosTermsWrite.parse({ posDiscountCode: 'ref_id', offers: null, conditions: null }).posDiscountCode).toBe('ref_id')
-    expect(CouponPosTermsWrite.parse({ posDiscountCode: '  ', offers, conditions: null }).offers).toEqual(offers)
     expect(CouponPosTermsWrite.parse({ posDiscountCode: null, offers: null, conditions: null }).offers).toBeNull()
+  })
+
+  it('EATS-003 r2 (review S2): a blank code is refused, not read as none; send null for no code', () => {
+    expect(CouponPosTermsWrite.safeParse({ posDiscountCode: '  ', offers, conditions: null }).success).toBe(false)
   })
 
   it('the lists are still checked against the YAML schema on write', () => {

@@ -1,5 +1,7 @@
 import { createServerSupabaseClient } from '../client'
 import { Reward } from '@/domain/entities/reward'
+import type { PosTerms } from '@/domain/eats365/pos-terms'
+import { posTermsColumns, posTermsOfRow } from './pos-terms-columns'
 
 export interface CreateRewardParams {
   restaurantId: string
@@ -9,9 +11,12 @@ export interface CreateRewardParams {
   discountValue: number
   couponExpiryDays?: number
   sortOrder?: number
+  /** EATS-003: validated till terms; omitted leaves the columns NULL. */
+  posTerms?: PosTerms
 }
 
-function mapRowToReward(row: Record<string, unknown>): Reward {
+export function mapRowToReward(row: Record<string, unknown>): Reward {
+  const posTerms = posTermsOfRow(row)
   return {
     id: row.id as string,
     restaurantId: row.restaurant_id as string,
@@ -22,6 +27,7 @@ function mapRowToReward(row: Record<string, unknown>): Reward {
     couponExpiryDays: Number(row.coupon_expiry_days),
     isActive: row.is_active as boolean,
     sortOrder: Number(row.sort_order),
+    ...(posTerms ? { posTerms } : {}),
   }
 }
 
@@ -89,6 +95,7 @@ export async function createReward(
       discount_value: params.discountValue,
       coupon_expiry_days: params.couponExpiryDays ?? 30,
       sort_order: params.sortOrder ?? 0,
+      ...(params.posTerms ? posTermsColumns(params.posTerms) : {}),
     })
     .select('*')
     .single()
@@ -104,6 +111,16 @@ export async function updateReward(
   changes: Partial<Omit<Reward, 'id' | 'restaurantId'>>
 ): Promise<Reward | null> {
   const supabase = createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('rewards').update(rewardUpdate(changes))
+    .eq('id', id).eq('restaurant_id', restaurantId)
+    .select('*').maybeSingle()
+
+  if (error) throw new Error(`updateReward: ${error.message}`)
+  return data ? mapRowToReward(data) : null
+}
+
+function rewardUpdate(changes: Partial<Omit<Reward, 'id' | 'restaurantId'>>): Record<string, unknown> {
   const update: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
   }
@@ -115,12 +132,6 @@ export async function updateReward(
   if (changes.couponExpiryDays !== undefined) update.coupon_expiry_days = changes.couponExpiryDays
   if (changes.isActive !== undefined) update.is_active = changes.isActive
   if (changes.sortOrder !== undefined) update.sort_order = changes.sortOrder
-
-  const { data, error } = await supabase
-    .from('rewards').update(update)
-    .eq('id', id).eq('restaurant_id', restaurantId)
-    .select('*').maybeSingle()
-
-  if (error) throw new Error(`updateReward: ${error.message}`)
-  return data ? mapRowToReward(data) : null
+  if (changes.posTerms !== undefined) Object.assign(update, posTermsColumns(changes.posTerms))
+  return update
 }

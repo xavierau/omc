@@ -1,6 +1,8 @@
 import { createServerSupabaseClient } from '../client'
 import { Coupon } from '@/domain/entities/coupon'
+import type { PosTerms } from '@/domain/eats365/pos-terms'
 import { mapRowToCoupon, CreateCouponParams, ListCouponsParams, ListCouponsResult } from './coupon-mapper'
+import { posTermsColumns } from './pos-terms-columns'
 
 export type { CreateCouponParams, ListCouponsParams, ListCouponsResult }
 
@@ -29,6 +31,7 @@ export async function createCoupon(params: CreateCouponParams): Promise<Coupon> 
       campaign_id: params.campaignId ?? null,
       // WONB-020 r4 H2: sent only when true, so every other insert is unchanged.
       ...(params.welcomeOffer ? { welcome_offer: true } : {}),
+      ...(params.posTerms ? posTermsColumns(params.posTerms) : {}),
     })
     .select('*')
     .single()
@@ -181,7 +184,7 @@ export async function listCoupons(params: ListCouponsParams): Promise<ListCoupon
 
 export type CouponChanges = Partial<Pick<Coupon, 'description' | 'discountType' | 'discountValue' | 'maxUses' | 'expiresAt' | 'isActive'>>
 
-function toCouponUpdate(changes: CouponChanges): Record<string, unknown> {
+function toCouponUpdate(changes: CouponChanges & { posTerms?: PosTerms }): Record<string, unknown> {
   const update: Record<string, unknown> = {}
   if (changes.description !== undefined) update.description = changes.description
   if (changes.discountType !== undefined) update.discount_type = changes.discountType
@@ -189,6 +192,7 @@ function toCouponUpdate(changes: CouponChanges): Record<string, unknown> {
   if (changes.maxUses !== undefined) update.max_uses = changes.maxUses
   if (changes.expiresAt !== undefined) update.expires_at = changes.expiresAt
   if (changes.isActive !== undefined) update.is_active = changes.isActive
+  if (changes.posTerms !== undefined) Object.assign(update, posTermsColumns(changes.posTerms))
   return update
 }
 
@@ -197,7 +201,7 @@ function toCouponUpdate(changes: CouponChanges): Record<string, unknown> {
 export async function updateCouponForRestaurant(
   id: string,
   restaurantId: string,
-  changes: CouponChanges
+  changes: CouponChanges & { posTerms?: PosTerms }
 ): Promise<Coupon | null> {
   const supabase = createServerSupabaseClient()
   const { data, error } = await supabase

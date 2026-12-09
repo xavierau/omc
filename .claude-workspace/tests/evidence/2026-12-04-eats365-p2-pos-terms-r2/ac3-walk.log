@@ -1,0 +1,13 @@
+# EATS-003 r2 AC-3 walk, 2026-12-04T08:24:50Z: own next dev :3197 (APFS clone, no .env files), local Supabase whatsapp-crm-w4, own restaurant 'EATS-003 r2 walk'.
+# Seeded coupon R2WALK01 with expires_at 2026-12-31T15:59:59Z. Edited 3 times from the row Edit action (zh-HK: item offer free ICE01; zh-HK: description; en: save unchanged) without touching the date.
+PATCH lines from the dev logs:
+ PATCH /api/dashboard/coupons/55966c3a-eb71-4912-b6c3-42c192393c16 200 in 2.0s 
+ PATCH /api/dashboard/coupons/55966c3a-eb71-4912-b6c3-42c192393c16 200 in 131ms 
+ PATCH /api/dashboard/coupons/55966c3a-eb71-4912-b6c3-42c192393c16 200 in 1208ms 
+PUT lines:
+ PUT /api/dashboard/rewards 200 in 155ms 
+ PUT /api/dashboard/rewards 200 in 102ms 
+stored after the walk:
+R2WALK01 expires_at=2026-12-31 15:59:59+00 description=$1 off (walk r2) pos_offer_list=[{"offer_type": 5, "product_code_list": ["ICE01"]}]
+UI checks (DOM): edit dialog type select disabled=true, code input readOnly=true, Generate button absent (zh-HK and en); saved-toast role=status text '已儲存' (zh-HK) / 'Saved' (en) after coupon and reward saves.
+390x844x2 layout audit of the coupon edit dialog: 0 blocking, 4 warnings (see layout-coupon-edit-390.json).
