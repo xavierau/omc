@@ -7,9 +7,15 @@
 //   2. the ended-but-within-honor campaign the member has an in_progress card on.
 // apply_stamp itself does not gate on campaign status, so this resolver is the only
 // place the grace path must be honored.
+//
+// Two variants: the lenient one (staff scans, /member/query) treats a failed read as "no
+// campaign", which is harmless there because nothing is stored. The OrThrow one (POS bills,
+// EATS-004 review S2) throws on a failed read, because its null is recorded as the sale's final
+// stamp decision and a transient error must leave the sale undecided for the till's retry.
 import { createServerSupabaseClient } from '../client'
 import {
   findActiveStampCampaign,
+  findActiveStampCampaignOrThrow,
   type ActiveStampCampaign,
 } from './stamp-campaign-repository'
 
@@ -19,15 +25,26 @@ export async function findStampableCampaignForMember(
 ): Promise<ActiveStampCampaign | null> {
   const active = await findActiveStampCampaign(restaurantId)
   if (active) return active
-  return findHonorWindowCampaign(restaurantId, memberId)
+  return findHonorWindowCampaign(restaurantId, memberId, false)
+}
+
+/** null only when both reads succeeded and found nothing; a failed read throws. */
+export async function findStampableCampaignForMemberOrThrow(
+  restaurantId: string,
+  memberId: string
+): Promise<ActiveStampCampaign | null> {
+  const active = await findActiveStampCampaignOrThrow(restaurantId)
+  if (active) return active
+  return findHonorWindowCampaign(restaurantId, memberId, true)
 }
 
 async function findHonorWindowCampaign(
   restaurantId: string,
-  memberId: string
+  memberId: string,
+  throwOnError: boolean
 ): Promise<ActiveStampCampaign | null> {
   const supabase = createServerSupabaseClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('member_stamp_cards')
     .select(
       'campaign_id, stamp_campaigns!inner(id, stamps_required, reward_id, ' +
@@ -37,6 +54,7 @@ async function findHonorWindowCampaign(
     .eq('member_id', memberId)
     .eq('status', 'in_progress')
     .gt('stamp_campaigns.honor_until', new Date().toISOString())
+  if (error && throwOnError) throw new Error(`findHonorWindowCampaign: ${error.code ?? error.message}`)
 
   const rows = (data ?? []) as unknown as HonorCardRow[]
   const campaign = pickEndedHonorCampaign(rows)

@@ -1,0 +1,6 @@
+# EATS-004 r2 push, 2026-12-06T04:31:13Z
+code commit: 438af846818fe6c825ed44cf08c062e04c1a7045
+records commit: 38d1b69346a22ea468bb82e33d0374e6db95c0a8
+push 1: a2232f18..38d1b693 feature/eats365-p2-pos-stamps; ls-remote = 38d1b69346a22ea468bb82e33d0374e6db95c0a8 = local HEAD
+PR #266 body: section 'r2 (review reviews/2026-12-06-eats365-pos-stamps-review, CONDITIONAL)' added (1 match)
+this log is committed on top; its own push verified below in the dev's final report (ls-remote == HEAD)

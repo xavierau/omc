@@ -1,0 +1,42 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > AC-5 (R7): the completing POS stamp mints the reward coupon, listed by /member/query; nothing is sent
+[eats365] transaction/close sid=8c5b38c1-ee34-4486-982e-e82314598f42 ref=ac5-a-29033857-8a27-4f2b-9b32-044de1f1e916 stamp=stamped
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > AC-5 (R7): the completing POS stamp mints the reward coupon, listed by /member/query; nothing is sent
+[eats365] transaction/close sid=8c5b38c1-ee34-4486-982e-e82314598f42 status=200 code=0
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > AC-5 (R7): the completing POS stamp mints the reward coupon, listed by /member/query; nothing is sent
+[eats365] transaction/close sid=8c5b38c1-ee34-4486-982e-e82314598f42 ref=ac5-b-29033857-8a27-4f2b-9b32-044de1f1e916 stamp=stamped
+
+stdout | src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > AC-5 (R7): the completing POS stamp mints the reward coupon, listed by /member/query; nothing is sent
+[eats365] transaction/close sid=8c5b38c1-ee34-4486-982e-e82314598f42 status=200 code=0
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts (7 tests | 1 failed) 4618ms
+     × AC-5 (R7): the completing POS stamp mints the reward coupon, listed by /member/query; nothing is sent 354ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts > EATS-004: stamps from POS bills through the real routes > AC-5 (R7): the completing POS stamp mints the reward coupon, listed by /member/query; nothing is sent
+AssertionError: expected 'reward|Free coffee|fixed_amount|30.00…' to be 'reward|Free coffee|fixed_amount|30|tr…' // Object.is equality
+
+Expected: "reward|Free coffee|fixed_amount|30|true"
+Received: "reward|Free coffee|fixed_amount|30.00|true"
+
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.postgrest.db.test.ts:170:21
+    168|     const coupons = psql(`SELECT type || '|' || description || '|' || …
+    169|                             FROM coupons WHERE member_id = '${mid}'`)
+    170|     expect(coupons).toBe('reward|Free coffee|fixed_amount|30|true')
+       |                     ^
+    171|     const out = await query(fastCard, mid)
+    172|     expect(out.member.coupon_list).toHaveLength(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  11:25:47
+   Duration  6.56s (transform 772ms, setup 0ms, import 1.64s, tests 4.62s, environment 0ms)
+

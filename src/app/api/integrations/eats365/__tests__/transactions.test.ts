@@ -266,3 +266,60 @@ describe('R8: bad totals -> HTTP 400, no points, no write', () => {
     expect(writes()).toEqual([])
   })
 })
+
+// EATS-004: the stamp steps after the points RPC (on real Postgres in pos-stamps.db.test.ts and
+// pos-stamps.postgrest.db.test.ts). Here: which calls run them, with which keys.
+describe('EATS-004: close stamps, void unstamps, refund never touches stamps', () => {
+  const CAMPAIGN = '6a000000-0000-4000-8000-000000000001'
+  const stampScript = (closeOut: unknown) => setup((q) => {
+    if (q.table === 'members') return { data: [memberRow()] }
+    if (q.table === 'stamp_campaigns') return { data: { id: CAMPAIGN, stamps_required: 8, reward_id: 'r', max_stamps_per_day: 1 } }
+    if (q.table === 'rpc:eats365_close_transaction') return { data: closeOut }
+    if (q.table === 'rpc:eats365_pos_stamp') return { data: { outcome: 'stamped', replay: true } }
+    return undefined
+  })
+
+  it.each([
+    ['closed', { outcome: 'closed', transaction_id: TX, points: 25, reversed_points: 0, balance: 145 }],
+    ['duplicate (a retry completes a missed stamp)', { outcome: 'duplicate' }],
+  ])('%s -> the stamp RPC with the sale key, the campaign the staff scan would use, scoped', async (_n, out) => {
+    const ctx = stampScript(out)
+    expect(await (await close(post(CLOSE, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_pos_stamp')).toEqual({
+      p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_member_id: MEMBER_ID,
+      p_sale_key: `sale:${ORDER_REF}`, p_campaign_id: CAMPAIGN,
+    })
+    for (const send of sends()) expect(send).not.toHaveBeenCalled()
+  })
+
+  it('no member, or final_price 0 -> no stamp RPC', async () => {
+    let ctx = stampScript({ outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: null })
+    await close(post({ order: CLOSE.order }, authed(ctx)))
+    expect(rpcArgs('eats365_pos_stamp')).toBeUndefined()
+    ctx = stampScript({ outcome: 'closed', transaction_id: TX, points: 0, reversed_points: 0, balance: 120 })
+    await close(post({ ...CLOSE, order: { ...CLOSE.order, final_price: 0 } }, authed(ctx)))
+    expect(rpcArgs('eats365_pos_stamp')).toBeUndefined()
+  })
+
+  it('the stamp RPC fails -> still 0 (R6)', async () => {
+    const ctx = setup((q) => {
+      if (q.table === 'members') return { data: [memberRow()] }
+      if (q.table === 'rpc:eats365_close_transaction') return { data: { outcome: 'closed', transaction_id: TX, points: 25, reversed_points: 0, balance: 145 } }
+      if (q.table === 'rpc:eats365_pos_stamp') return { error: { message: 'boom' } }
+      return undefined
+    })
+    const res = await close(post(CLOSE, authed(ctx)))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ message_code: 0 })
+  })
+
+  it('void -> the unstamp RPC for that sale of this integration; refund -> none', async () => {
+    let ctx = script(null, { eats365_reverse_points: { outcome: 'duplicate' }, eats365_pos_unstamp: { outcome: 'already_reversed' } })
+    expect(await (await voidTx(post({ member_id: MEMBER_ID, reference_id: ORDER_REF }, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_pos_unstamp')).toEqual({ p_integration_id: ctx.sid, p_restaurant_id: REST_A, p_sale_key: `sale:${ORDER_REF}` })
+    ctx = script(null, { eats365_reverse_points: { outcome: 'reversed', transaction_id: TX, member_id: MEMBER_ID, points: 5, balance: 1 } })
+    await refund(post({ order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 50 } }, authed(ctx)))
+    expect(rpcArgs('eats365_pos_unstamp')).toBeUndefined()
+    expect(rpcArgs('eats365_pos_stamp')).toBeUndefined()
+  })
+})

@@ -1,0 +1,21 @@
+# app log lines for this walk (own :3197); no send, Kapso or WhatsApp line
+[eats365] member/query sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0 by=member_id
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-1 stamp=stamped
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] member/query sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0 by=member_id
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-1 stamp=stamped
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-1 stamp=stamped
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] transaction/void sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-1 stamp=reversed
+[eats365] transaction/void sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] member/query sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0 by=member_id
+[eats365] transaction/void sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-1 stamp=already_reversed
+[eats365] transaction/void sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-2 stamp=stamped
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-3 stamp=stamped
+[eats365] transaction/close sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0
+[eats365] member/query sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0 by=member_id
+[eats365] transaction/void sid=f16083bb-f75c-471d-a740-d65398840022 ref=w-3 stamp=card_completed
+[eats365] transaction/void sid=f16083bb-f75c-471d-a740-d65398840022 status=200 code=0

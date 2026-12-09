@@ -1,0 +1,8 @@
+# 2026-12-06T03:38:09Z tsc
+resource-lock: waiting for 'heavy' (held by PID 17280 CWD /private/var/folders/51/cy02jm357yjfr5m4hcrn3yxh0000gn/T/invspot-local-ci-t6hl4hk_/server CMD sh -c echo "__LOCAL_CI_LOCK_HELD_AT__ $(date +%s)"; pnpm typecheck && pnpm typecheck:tests && pnpm test)
+tsc exit 0
+# 2026-12-06T03:47:29Z npm test
+ Test Files  833 passed | 35 skipped (868)
+      Tests  9945 passed | 402 skipped | 2 todo (10349)
+   Duration  71.84s (transform 52.83s, setup 0ms, import 229.97s, tests 53.83s, environment 101ms)
+npm test: 0 failed (exit status not captured by the pipe; the background task reported exit 0). Was 832 files / 9943 tests at r1 (ac8-gate.log); +1 file / +2 tests = after-response.test.ts; no test removed.

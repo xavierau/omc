@@ -1,0 +1,403 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('ceeb...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('3ab1...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_unstamp(unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_unstamp('29...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('8e02...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('d567...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('2541...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('0f19...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('53ac...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('4330...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('67ae...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('c3cb...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('73f4...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('5c62...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('2d54...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('1822...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function "public.eats365_pos_stamp(uuid, uuid, uuid, text, uuid)" does not exist
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts (16 tests | 16 failed) 10536ms
+     × close with member and final_price > 0 -> +1 on the stampable campaign; points as before 451ms
+     × no member / final_price 0 / no stampable campaign -> no stamp 361ms
+     × a void that arrived before its close -> that close adds no stamp 361ms
+     × a same-day staff scan with cap 1 -> the bill adds none (and the reverse order too) 425ms
+     × cap 2 -> two bills the same day stamp twice, a third does not 339ms
+     × 3 closes of the same reference -> 1 stamp, the later ones replay the decision 580ms
+     × the stamp step never ran on the first close -> the retry (duplicate) adds exactly 1 569ms
+     × a capped bill stays capped: a later retry does not stamp 426ms
+     × void -> card -1 with an audited reversal; a second void changes nothing 362ms
+     × a close retry after the void never re-stamps 387ms
+     × void of an unknown reference, or of another integration's reference -> nothing changes 1224ms
+     × void after the card completed -> stamp and card kept 751ms
+     × refund leaves stamps unchanged 697ms
+     × stamp and reversal events: actor NULL, data with source eats365, integration id and sale key 568ms
+     × B's member through A's integration -> no stamp 1047ms
+     × the new RPCs are not executable by anon or authenticated 79ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap > close with member and final_price > 0 -> +1 on the stampable campaign; points as before
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('ceebe4e5-af40-4e53-b8e7-9f6678fe3e71', '2adaab98-f1d0-4c92-8b58-98464a9841fb', 'e3fc0533-f12c-4928-a3f2-f8d2425372d2', 'sale:o-1', '06d4336f-8aa8-4c2b-ac67-15ff2fd5a355')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('ceeb...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:86:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap > no member / final_price 0 / no stampable campaign -> no stamp
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('3ab1d4cc-62df-4671-949c-7d21d84215c1', 'abd1d6f5-864e-4b22-8f74-52e3b84ec064', '83124a0d-3d87-4160-a44e-20744843b152', 'sale:guest', '00c1e75d-25c7-4a76-bd29-dbd4837b21c1')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('3ab1...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:95:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap > a void that arrived before its close -> that close adds no stamp
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_unstamp('29a62dff-8f14-4bbe-a62b-cb1b7ddcab07', '6ad64350-afd2-4952-888f-e7b9f2f914f6', 'sale:early')
+ERROR:  function public.eats365_pos_unstamp(unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_unstamp('29...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ unstamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:64:14
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:107:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap > a same-day staff scan with cap 1 -> the bill adds none (and the reverse order too)
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('8e023987-6f30-4915-89d9-cad15a65638c', '200a79f4-053e-4a53-ba25-c4b807088145', '4378564c-68f6-42e2-8282-baab9a4a725f', 'sale:after-scan', '8bfa97dd-e32d-4d95-969c-96518f678e28')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('8e02...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:115:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-1 (R2): a paid bill for a known member adds 1 stamp under the shared daily cap > cap 2 -> two bills the same day stamp twice, a third does not
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('d567c69c-8ddc-4337-9cf3-cda645f5611c', 'af1c943b-bdc1-4f6f-a61a-5207109b6e7c', '2f423df7-3809-4b79-8a2c-4d086d20fd94', 'sale:a', '0b03bfc8-1cea-4219-944f-10fb82f8b47c')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('d567...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:127:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-2 (R2): one stamp per (integration, sale reference) > 3 closes of the same reference -> 1 stamp, the later ones replay the decision
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('2541fdb1-915f-4ebe-8bad-e322528f7e52', 'c32a9a00-6366-4a32-9ebd-8448c3ce3fa5', 'c6af0847-2775-4aad-adde-38a17264d2de', 'sale:dup', 'f1f5045a-509a-4f3f-850c-9d4f55ad8bcd')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('2541...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:137:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-2 (R2): one stamp per (integration, sale reference) > the stamp step never ran on the first close -> the retry (duplicate) adds exactly 1
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('0f19bbfd-2381-4f62-b8ff-f5695d25f610', 'a31522c0-96d8-4d7a-a565-45f7c40ebf33', '3b3988e5-a067-47f0-8958-ea59d127d09a', 'sale:missed', 'f325a662-e758-40c5-9a04-015d83cb72be')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('0f19...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:151:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-2 (R2): one stamp per (integration, sale reference) > a capped bill stays capped: a later retry does not stamp
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('53ac6d30-7383-4822-bbea-6d91b9b4789c', 'bc9f274e-c57d-4dad-a9da-c7792ad394e8', '6322c6b1-c5f0-419c-8b33-455fc6177b75', 'sale:capped', '1d30e373-553a-4bc6-81d5-0707705b1951')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('53ac...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:159:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-3 (R3): void reverses only that sale's stamp, once > void -> card -1 with an audited reversal; a second void changes nothing
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('4330f4fa-3dfd-406e-9d32-fe0ff5df37c7', 'ac36edc1-136c-429f-acb5-a21ae2075f0b', 'bd5f927f-272a-4762-83e3-1216a5218197', 'sale:v1', '44cd5ddf-f2b7-462a-b389-9fb53f932177')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('4330...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:168:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-3 (R3): void reverses only that sale's stamp, once > a close retry after the void never re-stamps
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('67ae601b-d8e5-47f9-8341-7ceaea9e637d', '99419ea7-3158-49a6-97ba-2a3db3a3313e', 'a8afb809-287f-4fa7-945b-fc4d2230869c', 'sale:vr', 'e5792b8b-0429-4107-b105-4e648821fdb7')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('67ae...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:181:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-3 (R3): void reverses only that sale's stamp, once > void of an unknown reference, or of another integration's reference -> nothing changes
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('c3cb8e77-b235-4fc4-b083-38b7162c6475', '5ecbf003-197b-4f00-9fcb-5e75ecda0cc2', 'bf2f271c-528f-4a57-a80d-6e997cd18c06', 'sale:mine', '766276f8-32a4-426c-a5d2-9eea8d8d6435')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('c3cb...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:190:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-3 (R3): void reverses only that sale's stamp, once > void after the card completed -> stamp and card kept
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('73f47ced-077a-4b29-81f2-7e8033709f1c', '5f79bec2-6481-4334-bddc-656710eac893', 'd732d6b4-3989-485b-b00b-714fcff84a49', 'sale:done', 'a4de75ba-cead-40ba-a095-b23432b38994')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('73f4...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:201:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-3 (R3): void reverses only that sale's stamp, once > refund leaves stamps unchanged
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('5c62a23b-5c6b-49ad-ab83-8d798cc6c743', 'cac77e88-c12d-42d3-a2bc-d2a931b34a21', 'e0231f33-2b98-4b4d-8e4d-6e74efb41fa3', 'sale:rf', 'b5c15d0c-a78e-41c9-a060-711b22fe5816')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('5c62...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:209:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-4 (R1, R4): POS actor, tenant re-check, service_role only > stamp and reversal events: actor NULL, data with source eats365, integration id and sale key
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('2d5436aa-bf6d-4c56-a0b5-43aa4e6bdb23', '03d3c375-1b6c-4150-a9dd-d9e9a0b16c13', 'bc721b2b-83e8-4b35-b08b-bbb21b8f04bb', 'sale:ev', '1e5078d4-a4ea-4812-ab12-7f01877d7e8f')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('2d54...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ bill src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:68:10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:219:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-4 (R1, R4): POS actor, tenant re-check, service_role only > B's member through A's integration -> no stamp
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_pos_stamp('1822a7e9-1936-4ff2-aeb5-df4ff63b9af3', 'f5f00f30-f382-4910-8866-4a8bc77fe732', '11ef9e45-e4f3-4556-9b74-e1c0f1726597', 'sale:cross', '63e6ad44-45f2-4fed-9d50-9811cde0e7fa')
+ERROR:  function public.eats365_pos_stamp(unknown, unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_pos_stamp('1822...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ stamp src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:62:14
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:233:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/pos-stamps.db.test.ts > AC-4 (R1, R4): POS actor, tenant re-check, service_role only > the new RPCs are not executable by anon or authenticated
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SELECT has_function_privilege('authenticated', 'public.eats365_pos_stamp(uuid, uuid, uuid, text, uuid)', 'EXECUTE') || '|' ||
+                          has_function_privilege('anon', 'public.eats365_pos_stamp(uuid, uuid, uuid, text, uuid)', 'EXECUTE') || '|' ||
+                          has_function_privilege('service_role', 'public.eats365_pos_stamp(uuid, uuid, uuid, text, uuid)', 'EXECUTE')
+ERROR:  function "public.eats365_pos_stamp(uuid, uuid, uuid, text, uuid)" does not exist
+
+ ❯ psql src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:21:3
+     19| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     20| const psql = (sql: string) =>
+     21|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     22| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+     23| const PPD = 10
+ ❯ src/application/eats365-crm/__tests__/pos-stamps.db.test.ts:241:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  16 failed (16)
+   Start at  11:21:22
+   Duration  10.75s (transform 45ms, setup 0ms, import 60ms, tests 10.54s, environment 0ms)
+

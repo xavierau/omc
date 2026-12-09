@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-06",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1573,6 +1573,25 @@
             "booking",
             "frontend"
           ]
+        },
+        {
+          "id": "EATS-005",
+          "title": "Retry reward mint after a stamp card completes (staff and POS paths): stored reward-issued marker + retry/reconcile; required before the Eats365 production release",
+          "description": "From review reviews/2026-12-06-eats365-pos-stamps-review (dev's noted behaviour 3, rated accept for the POC, fix before production). When apply_stamp completes a card, the reward coupon is minted after the stamp has committed and a failed mint is only logged; nobody retries it. On the POS path (EATS-004) no cashier sees the failure, and since r2 the mint runs after the till's answer, so a process restart in between also loses it: the member silently loses an earned reward. Add a stored reward-issued marker on the completed card (or a reconcile of completed cards with no reward_redeem event) and a retry/reconcile job, for both the staff-scan and the POS completion paths. Required before the Eats365 production release.",
+          "priority": "high",
+          "labels": [
+            "eats365",
+            "pos",
+            "stamps",
+            "loyalty",
+            "reliability"
+          ],
+          "related": [
+            "kanban:EATS-004"
+          ],
+          "workspace_artifacts": [
+            "reviews/2026-12-06-eats365-pos-stamps-review"
+          ]
         }
       ]
     },
@@ -1761,6 +1780,36 @@
             "WAQ-006"
           ],
           "playbook_ref": "docs/playbooks/staff-number-onboarding-and-marketing.md §6.2 Strategy B"
+        },
+        {
+          "id": "EATS-004",
+          "title": "Eats365 P2 slice 4: stamps from POS bills (close stamps, void reverses, progress at the till)",
+          "description": "A /transaction/close for a known member with final_price > 0 adds 1 stamp to the stampable campaign under the daily cap shared with staff scans, once per order (retries included); a void takes it back while the card is in progress; a completing stamp mints the reward coupon with no WhatsApp; /member/query shows stamp progress in extra_information. Migration 107: eats365_pos_stamp / eats365_pos_unstamp (SECURITY DEFINER, service_role only) over apply_stamp / reverse_stamp, actor NULL, events tagged source eats365 + integration id + sale key. Refunds never touch stamps.",
+          "priority": "high",
+          "labels": [
+            "integration",
+            "eats365",
+            "pos",
+            "stamps",
+            "loyalty"
+          ],
+          "branch": "feature/eats365-p2-pos-stamps",
+          "related": [
+            "kanban:EATS-001",
+            "kanban:EATS-003",
+            "kanban:EATS-005"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-05-eats365-pos-stamps",
+            "threats/2026-12-05-eats365-pos-stamps",
+            "plans/2026-12-05-eats365-pos-stamps",
+            "artifacts/2026-12-05-eats365-pos-stamps-impl",
+            "artifacts/2026-12-05-eats365-pos-stamps-dev-handoff",
+            "tests/evidence/2026-12-05-eats365-pos-stamps",
+            "reviews/2026-12-06-eats365-pos-stamps-review",
+            "artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff"
+          ],
+          "status_note": "2026-12-05: implemented on feature/eats365-p2-pos-stamps, PR stacked on feature/eats365-p2-pos-terms-forms. Local curl walk: close +1, retries no change, void -1 once, completion mints the reward coupon (no send), /member/query extra_information '1/2 — <campaign>'. Stamp-history label dropped by main ruling 2026-12-05 (no such list exists; slice 5). Migration 107 applied locally only. Not deployed."
         }
       ]
     },

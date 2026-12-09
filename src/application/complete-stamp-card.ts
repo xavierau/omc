@@ -6,7 +6,7 @@
 // the caller (applyStampUseCase) treats this as best-effort.
 import { getStampCardById, openNextStampCard } from '@/infrastructure/supabase/repositories/stamp-card-repository'
 import { getRewardById } from '@/infrastructure/supabase/repositories/reward-repository'
-import { mintAndDeliverReward } from '@/application/mint-and-deliver-reward'
+import { mintAndDeliverReward, mintRewardCoupon, type MintRewardRecord } from '@/application/mint-and-deliver-reward'
 import { emitEvent } from '@/application/emit-event'
 import { Language } from '@/domain/value-objects/language'
 
@@ -23,13 +23,7 @@ export interface CompleteStampCardParams {
 export async function completeStampCardUseCase(
   params: CompleteStampCardParams
 ): Promise<void> {
-  const card = await getStampCardById(params.cardId)
-  if (!card) throw new Error(`completeStampCard: card not found ${params.cardId}`)
-
-  const reward = await getRewardById(card.rewardId)
-  if (!reward) throw new Error(`completeStampCard: reward not found ${card.rewardId}`)
-
-  const code = await mintAndDeliverReward({
+  await completeCard(params, (reward) => mintAndDeliverReward({
     reward,
     restaurantId: params.restaurantId,
     memberId: params.memberId,
@@ -37,7 +31,32 @@ export async function completeStampCardUseCase(
     phoneNumberId: params.phoneNumberId,
     language: Language.fromCodeOrDefault(params.language, Language.default()),
     source: 'stamp_campaign',
-  })
+  }))
+}
+
+export type CompletePosStampCardParams = Pick<CompleteStampCardParams, 'restaurantId' | 'memberId' | 'campaignId' | 'cardId'>
+
+/**
+ * EATS-004 (threat R7): a card completed by an Eats365 bill. The same coupon, event and next card
+ * as a staff-scan completion, but no WhatsApp: the coupon shows at the till and in the dashboard.
+ */
+export async function completePosStampCard(params: CompletePosStampCardParams): Promise<void> {
+  await completeCard(params, (reward) => mintRewardCoupon({
+    reward, restaurantId: params.restaurantId, memberId: params.memberId,
+  }))
+}
+
+async function completeCard(
+  params: CompletePosStampCardParams,
+  mint: (reward: MintRewardRecord) => Promise<string>
+): Promise<void> {
+  const card = await getStampCardById(params.cardId)
+  if (!card) throw new Error(`completeStampCard: card not found ${params.cardId}`)
+
+  const reward = await getRewardById(card.rewardId)
+  if (!reward) throw new Error(`completeStampCard: reward not found ${card.rewardId}`)
+
+  const code = await mint(reward)
 
   await logCompletion(params, card.rewardId, reward.name, code)
   await openNextStampCard({
@@ -48,7 +67,7 @@ export async function completeStampCardUseCase(
 }
 
 async function logCompletion(
-  params: CompleteStampCardParams,
+  params: CompletePosStampCardParams,
   rewardId: string,
   rewardName: string,
   code: string

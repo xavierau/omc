@@ -1,0 +1,71 @@
+== double apply in one transaction, rolled back
+BEGIN
+psql:supabase/migrations/107_eats365_pos_stamps.sql:31: NOTICE:  column "stamp_outcome" of relation "pos_transactions" already exists, skipping
+psql:supabase/migrations/107_eats365_pos_stamps.sql:31: NOTICE:  column "stamp_event_id" of relation "pos_transactions" already exists, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/107_eats365_pos_stamps.sql:31: NOTICE:  column "stamp_outcome" of relation "pos_transactions" already exists, skipping
+psql:supabase/migrations/107_eats365_pos_stamps.sql:31: NOTICE:  column "stamp_event_id" of relation "pos_transactions" already exists, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+psql:supabase/migrations/107_eats365_pos_stamps.sql:37: NOTICE:  relation "idx_pos_transactions_stamp_event" already exists, skipping
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+ stamp_event_idx 
+-----------------
+               1
+(1 row)
+
+ROLLBACK
+double-apply ok
+== apply on local
+psql:supabase/migrations/107_eats365_pos_stamps.sql:31: NOTICE:  column "stamp_outcome" of relation "pos_transactions" already exists, skipping
+psql:supabase/migrations/107_eats365_pos_stamps.sql:31: NOTICE:  column "stamp_event_id" of relation "pos_transactions" already exists, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+apply ok
+CREATE INDEX idx_pos_transactions_stamp_event ON public.pos_transactions USING btree (stamp_event_id) WHERE (stamp_event_id IS NOT NULL)
+eats365_lock_sale definer=true search_path=public, pg_temp
+eats365_pos_stamp definer=true search_path=public, pg_temp
+eats365_pos_unstamp definer=true search_path=public, pg_temp
+false|false
