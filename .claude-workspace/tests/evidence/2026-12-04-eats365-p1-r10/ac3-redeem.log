@@ -1,0 +1,6 @@
+(earlier attempts, my shell quoting: zsh did not split the loop variable, then broken JSON quoting; every call answered 2005 Invalid request / not_json, nothing written)
+redeem II e91af4d4-524f-4a6f-b8c4-f6b6edd5072a token r10-II: {"reference_id":"60d670ed-9ce2-4375-b2ab-0203b0f41eaf","message_code":0}
+redeem II again, token r10-II-b: {"message_code":2001,"message":"Coupon is redeemed"}
+redeem VIII ba0d5d65-6f13-48c5-a494-c6f6741c7637 token r10-VIII: {"reference_id":"131d4271-e75a-4b07-99f4-286ce47c9318","message_code":0}
+redeem VIII again, token r10-VIII-b: {"message_code":2001,"message":"Coupon is redeemed"}
+member/query after: 0 7 coupons: ['I', 'III', 'IV', 'V', 'VI', 'VII', 'IX']

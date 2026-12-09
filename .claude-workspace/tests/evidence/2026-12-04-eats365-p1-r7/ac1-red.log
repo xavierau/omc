@@ -1,0 +1,142 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons
+[eats365] member/query sid=a5b60177-8794-45b7-b94b-9fb1a43ba5fd status=200 code=0 by=phone_number phone=***4567
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>" > stored +85290000000 -> +852 90000000
+[eats365] member/query sid=aa4498cf-c62e-4a3f-93ae-55831de59718 status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>" > stored +85261234567 -> +852 61234567
+[eats365] member/query sid=8338b62b-4f2d-48d9-8198-8dbc92f6791a status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>" > stored +447700900123 -> +44 7700900123
+[eats365] member/query sid=9416558f-7b27-4b40-ad7a-981976e4015c status=200 code=0 by=member_id
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > phone_number "" -> HTTP 200 code 1000, no member, no query
+[eats365] member/query sid=4385f184 status=invalid reason=schema issues=identifier:too_small types=identifier:string,identifier_type:string identifier_type=phone_number ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > phone_number "   " -> HTTP 200 code 1000, no member, no query
+[eats365] member/query sid=2e2e70bc status=invalid reason=schema issues=identifier:too_small types=identifier:string,identifier_type:string identifier_type=phone_number ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > member_id "" -> HTTP 200 code 1000, no member, no query
+[eats365] member/query sid=f068440b status=invalid reason=schema issues=identifier:too_small types=identifier:string,identifier_type:string identifier_type=member_id ctype=application/json
+
+stdout | src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > member_id " \t " -> HTTP 200 code 1000, no member, no query
+[eats365] member/query sid=56224ae4 status=invalid reason=schema issues=identifier:too_small types=identifier:string,identifier_type:string identifier_type=member_id ctype=application/json
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts (36 tests | 8 failed) 50ms
+     × phone with country code -> 0 with the member, points and redeemable coupons 16ms
+     × stored +85290000000 -> +852 90000000 1ms
+     × stored +85261234567 -> +852 61234567 1ms
+     × stored +447700900123 -> +44 7700900123 1ms
+     × phone_number "" -> HTTP 200 code 1000, no member, no query 1ms
+     × phone_number "   " -> HTTP 200 code 1000, no member, no query 0ms
+     × member_id "" -> HTTP 200 code 1000, no member, no query 1ms
+     × member_id " \t " -> HTTP 200 code 1000, no member, no query 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > AC-3: member by phone or id > phone with country code -> 0 with the member, points and redeemable coupons
+AssertionError: expected { …(8) } to match object { …(6) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "accumulated_points": 120,
+    "first_name": "Test Diner",
+    "last_name": "",
+    "member_id": "1a000000-0000-4000-8000-000000000001",
+-   "phone_number": "+852 61234567",
++   "phone_number": "+85261234567",
+    "point_balance": 120,
+  }
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:48:25
+     46|     expect(body.message_code).toBe(0)
+     47|     expect(body.metadata).toEqual({})
+     48|     expect(body.member).toMatchObject({
+       |                         ^
+     49|       member_id: MEMBER_ID, phone_number: '+852 61234567', first_name:…
+     50|       point_balance: 120, accumulated_points: 120,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>" > stored +85290000000 -> +852 90000000
+AssertionError: expected '+85290000000' to be '+852 90000000' // Object.is equality
+
+Expected: "+852 90000000"
+Received: "+85290000000"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:155:38
+    153|     const ctx = withMember(memberRow({ phone: stored }))
+    154|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    155|     expect(body.member.phone_number).toBe(shown)
+       |                                      ^
+    156|   })
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>" > stored +85261234567 -> +852 61234567
+AssertionError: expected '+85261234567' to be '+852 61234567' // Object.is equality
+
+Expected: "+852 61234567"
+Received: "+85261234567"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:155:38
+    153|     const ctx = withMember(memberRow({ phone: stored }))
+    154|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    155|     expect(body.member.phone_number).toBe(shown)
+       |                                      ^
+    156|   })
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): phone_number is "+<country code> <national number>" > stored +447700900123 -> +44 7700900123
+AssertionError: expected '+447700900123' to be '+44 7700900123' // Object.is equality
+
+Expected: "+44 7700900123"
+Received: "+447700900123"
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:155:38
+    153|     const ctx = withMember(memberRow({ phone: stored }))
+    154|     const body = await (await POST(post({ identifier_type: 'member_id'…
+    155|     expect(body.member.phone_number).toBe(shown)
+       |                                      ^
+    156|   })
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > phone_number "" -> HTTP 200 code 1000, no member, no query
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > phone_number "   " -> HTTP 200 code 1000, no member, no query
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > member_id "" -> HTTP 200 code 1000, no member, no query
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > r7 (owner test run 2026-12-04): an empty identifier is not found, not a bad request > member_id " \t " -> HTTP 200 code 1000, no member, no query
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ src/app/api/integrations/eats365/__tests__/member-query.test.ts:177:24
+    175|     const ctx = withMember(memberRow())
+    176|     const res = await POST(post({ identifier_type, identifier }, authe…
+    177|     expect(res.status).toBe(200)
+       |                        ^
+    178|     expect(await res.json()).toEqual({ message_code: 1000, message: 'M…
+    179|     expect(db.current.queries.filter((q) => q.table === 'members')).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 28 passed (36)
+   Start at  11:34:33
+   Duration  602ms (transform 148ms, setup 0ms, import 318ms, tests 50ms, environment 0ms)
+

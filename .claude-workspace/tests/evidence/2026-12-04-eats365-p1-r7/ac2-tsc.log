@@ -1,0 +1,1 @@
+python3 ~/.claude/bin/resource-lock.py heavy -- npx tsc --noEmit -> exit 0, no output (2026-12-04 ~03:32Z)

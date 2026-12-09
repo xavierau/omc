@@ -1,0 +1,251 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts (33 tests | 10 failed) 15671ms
+     × review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused 284ms
+     × the shared token rule: other coupon -> token_mismatch, rolled back -> used, live -> replay, unused -> null 486ms
+     × a shared coupon with a live redemption is not listed; once rolled back it is; another restaurant sees nothing 521ms
+     × 0 -> already rolled back; coupon active again and redeemable with a new token 362ms
+     × A's Sid cannot redeem, roll back or void B's things; B is unchanged 462ms
+     × an unprefixed or bare key is refused, nothing written 235ms
+     × close 120 (12 points), refund -120 -> reverses 12, stored amount 120 235ms
+     × an early -50 refund waits as +50 and is applied by the $100 close: net 5 232ms
+     × another member -> not_found, the redemption and coupon unchanged; the right member -> rolled_back 274ms
+     × no member_id -> rolled back as before 274ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('93b511f8-f3ad-4ba3-86c0-cde2c42644ce', 'eb7fab54-4957-46c0-a187-904d30482d64', 'cc32af16-d955-4519-a0c7-ff117dabf39d', NULL)
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:115:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review G2 (R10): a token reused concurrently is judged like a sequential reuse > the shared token rule: other coupon -> token_mismatch, rolled back -> used, live -> replay, unused -> null
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('ad2cdcf6-9039-40f0-8dbd-a1fbeb5d15dc', '8826cde0-1db8-44e0-a836-cbf2aee53049', 'f87556de-5709-4282-baa7-f02cd32ad0f5', NULL)
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:165:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review G3 (spec AC-3): the listed coupons are filtered before the limit > a shared coupon with a live redemption is not listed; once rolled back it is; another restaurant sees nothing
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('55a095ed-3e5f-46cf-95d8-2bdfe354d6e6', '507cc1e3-79c9-4de0-9955-834edd9cd538', 'e1da10e0-2072-4b39-b23d-39befa37ece1', NULL)
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:197:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-7: rollback gives the coupon back once, and the campaign counter with it > 0 -> already rolled back; coupon active again and redeemable with a new token
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('31a06e67-c3c5-44d8-a95d-544d0ee632f0', 'aba198bf-9137-4cf4-afbe-97456002f8b0', '237cf4d6-f776-4820-afad-3a2653c3a2aa', NULL)
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:211:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R3: another restaurant behaves as if it did not exist > A's Sid cannot redeem, roll back or void B's things; B is unchanged
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('339d332e-90b8-43da-96d1-c5a398ac5935', 'dabcce44-7fe7-4bdb-85b8-e765c99418af', 'e43505de-ceae-4a4f-b6f4-632c944c56d4', NULL)
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:226:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review H2: void and refund keys live in their own namespace, never the sale one > an unprefixed or bare key is refused, nothing written
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:363:69
+    361|     const t = tenant(0)
+    362|     close(t, 'o-b', 100)
+    363|     expect(() => psql(reverseSql(t, 'refund', 'r-raw', 'o-b', 50))).to…
+       |                                                                     ^
+    364|     expect(() => psql(reverseSql(t, 'void', 'o-b', 'o-b', null))).toTh…
+    365|     expect(() => psql(reverseSql(t, 'refund', 'refund:', 'o-b', 50))).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review H3: a negative refund final_price counts by its absolute value > close 120 (12 points), refund -120 -> reverses 12, stored amount 120
+AssertionError: expected { points: +0, balance: null, …(3) } to match object { outcome: 'reversed', points: 12 }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "outcome": "reversed",
+-   "points": 12,
++   "points": 0,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:376:64
+    374|     const t = tenant(0)
+    375|     close(t, 'o-h3', 120)
+    376|     expect(reverse(t, 'refund', 'refund:r-neg', 'o-h3', -120)).toMatch…
+       |                                                                ^
+    377|     expect(balance(t.mid)).toBe(0)
+    378|     expect(Number(psql(`SELECT amount FROM pos_transactions WHERE pos_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review H3: a negative refund final_price counts by its absolute value > an early -50 refund waits as +50 and is applied by the $100 close: net 5
+AssertionError: expected { points: 10, balance: 10, …(3) } to match object { Object (points, reversed_points, ...) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "balance": 5,
++   "balance": 10,
+    "points": 10,
+-   "reversed_points": 5,
++   "reversed_points": 0,
+  }
+
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:384:36
+    382|     const t = tenant(0)
+    383|     expect(reverse(t, 'refund', 'refund:r-neg-early', 'o-h3b', -50)).t…
+    384|     expect(close(t, 'o-h3b', 100)).toMatchObject({ points: 10, reverse…
+       |                                    ^
+    385|   })
+    386| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review H6: rollback with a member_id must name the redemption's member > another member -> not_found, the redemption and coupon unchanged; the right member -> rolled_back
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('f532cec1-0d62-4627-bf4d-f4018100de27', '2968e8ff-e547-4e0e-9362-5c36c609faa2', 'f254f810-76eb-4aba-9e00-88727c3d8fa7', '4d8b1481-6412-439f-a25c-2f5d1123e4cf')
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:393:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review H6: rollback with a member_id must name the redemption's member > no member_id -> rolled back as before
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc SET ROLE service_role; SELECT public.eats365_rollback_coupon('4ef303e9-76b3-472e-abeb-f06c96dca488', '43cbfab4-2af0-49fb-abed-71b0d69c326b', '1187c833-035a-4d49-b9c8-508ef0f91a5c', NULL)
+ERROR:  function public.eats365_rollback_coupon(unknown, unknown, unknown, unknown) does not exist
+LINE 1: SET ROLE service_role; SELECT public.eats365_rollback_coupon...
+                                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+ ❯ psql src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:24:31
+     22| const args = (sql: string) => [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc'…
+     23| const env = () => ({ ...process.env, PGPASSWORD: process.env.PGPASSWOR…
+     24| const psql = (sql: string) => execFileSync('psql', args(sql), { env: e…
+       |                               ^
+     25| const psqlAsync = async (sql: string) => (await execFileAsync('psql', …
+     26| const asService = (sql: string) => `SET ROLE service_role; ${sql}`
+ ❯ rollback src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:63:3
+ ❯ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts:404:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 23 passed (33)
+   Start at  09:55:01
+   Duration  15.87s (transform 46ms, setup 0ms, import 61ms, tests 15.67s, environment 0ms)
+

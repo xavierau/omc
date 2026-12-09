@@ -134,4 +134,14 @@ describe('linkPosCustomer', () => {
     // Per-transaction flow: adjustMemberPoints called with negative points
     expect(adjustMemberPoints).toHaveBeenCalledWith('member-1', -10)
   })
+
+  it('review G6: a void takes the points of the whole amount back, like a refund', async () => {
+    const tx = buildPosTransaction({ id: 'tx-v', memberId: null, type: 'void', amount: 100 })
+    vi.mocked(findUnlinkedTransactionsByPhone).mockResolvedValue([tx])
+
+    const result = await linkPosCustomer('rest-1', 'member-1', '+85291234567')
+
+    expect(result.totalPoints).toBe(-10)
+    expect(claimUnlinkedTransaction).toHaveBeenCalledWith('tx-v', 'member-1', -10)
+  })
 })

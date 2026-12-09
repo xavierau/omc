@@ -1,0 +1,31 @@
+# AC-2 2026-12-03T08:31:25Z RUN_DB_TESTS=1 PGPORT=55622 (local w4, migration 104 r2)
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > same token twice -> same reference, used once, redemption row carries integration + token 788ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > two tokens racing on one personal coupon -> exactly one redeemed and one used 529ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > the same token racing -> one redemption, every caller gets its reference 605ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > expired / inactive / a token reused for another coupon 1053ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F3: a token whose redemption was rolled back is "used" (2001), never a success; the coupon stays unused 728ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F7 (spec AC-4): an unsubscribed member's coupon -> not_found (2000), nothing written 724ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > review F4 (spec AC-3): a coupon with no till offer and no pos_discount_code -> unsupported; a POS code alone is enough 1210ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-7: rollback gives the coupon back once, and the campaign counter with it > 0 -> already rolled back; coupon active again and redeemable with a new token 1157ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R3: another restaurant behaves as if it did not exist > A's Sid cannot redeem, roll back or void B's things; B is unchanged 1299ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close once per reference; repeat changes nothing; no member -> 0 points recorded 719ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close earns floor(final_price / POINTS_PER_DOLLAR): 259.9 -> 25, 9.99 -> 0 505ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > close earns 10; two $80 refunds take 8 then 2; a void after that takes nothing 1095ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > review F8: a $100 sale and ten $9.99 refunds reverse 9 points in total, not 0 1295ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > a void after a partial refund removes only the remainder, once 609ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > concurrent refunds never total more than the award 683ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > AC-8..AC-10 + R9: points per order, reversals capped at what the order earned > the balance never goes below 0 when the member already spent the points 601ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > void X then close X -> the member keeps 0 points from X; a repeat void changes nothing 673ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > a $50 refund then the $100 close -> net 5 points; a later void takes the other 5 667ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > pending reversals keep the R9 cap: two early $80 refunds and a void against a $100 close remove 10, not 26 652ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > review F5: a void or refund that arrives before its close is kept and applied at the close > a void racing its close is applied exactly once 548ms
+ ✓ src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > grants: the RPCs are service_role only > anon and authenticated cannot execute them 240ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  16:31:27
+   Duration  18.89s (transform 60ms, setup 0ms, import 80ms, tests 18.45s, environment 0ms)
+

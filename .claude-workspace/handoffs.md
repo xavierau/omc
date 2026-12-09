@@ -2,6 +2,17 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | dev | EATS-001 P1 r11 review S1 S2 S3 N1 N2 | done | artifacts/2026-12-04-eats365-p1-r11-dev-handoff | main: re-review S1/S2 on 12ae5820..head | none |
+| 2026-12-04 | dev | EATS-001 P1 r10 coupons carry stored POS offer/condition lists | done | artifacts/2026-12-04-eats365-p1-r10-dev-handoff | main: re-review 8f7e7c32..head; owner: --reset-coupons + test-center rerun | none |
+| 2026-12-04 | dev | EATS-001 P1 r9 phone_number back to plain E.164 | done | artifacts/2026-12-04-eats365-p1-r9-dev-handoff | main: re-review 04e7fb61..head; owner: test-center rerun | none |
+| 2026-12-04 | dev | EATS-001 P1 r8 optional request_token, 2001, coupon reset | done | artifacts/2026-12-04-eats365-p1-r8-dev-handoff | main: re-review 61a563ae..head; owner: --reset-coupons, test-center rerun | none |
+| 2026-12-04 | dev | EATS-001 P1 r7 phone format + empty identifier | done | artifacts/2026-12-04-eats365-p1-r7-dev-handoff | main: re-review 8b9891e2..head; owner: test-center rerun | none |
+| 2026-12-04 | dev | EATS-001 P1 r6 test-center fixes | done | artifacts/2026-12-04-eats365-p1-r6-dev-handoff | main: re-review 527fd43e..head; owner: restart dev app, test-center rerun | none |
+| 2026-12-04 | dev | EATS-001 P1 r5 member plan + leaked SID | done | artifacts/2026-12-04-eats365-p1-r5-dev-handoff | main: re-review fbe4007e..head; owner: test-center rerun | none |
+| 2026-12-04 | dev | EATS-001 P1 r4 third review fixes | done | artifacts/2026-12-04-eats365-p1-r4-dev-handoff | main: re-review b8b229ac..head | none |
+| 2026-12-03 | dev | EATS-001 P1 r3 second review fixes | done | artifacts/2026-12-03-eats365-p1-r3-dev-handoff | main: re-review 98400fab..head | none |
+| 2026-12-03 | dev | EATS-001 P1 r2 review fixes | done | artifacts/2026-12-03-eats365-p1-r2-dev-handoff | main: F1 104-to-PROD/DEV ruling, F9 accept-false; re-review f4c37b27..head | none |
+| 2026-12-03 | dev | EATS-001 P1 Eats365 CRM core | done | artifacts/2026-12-03-eats365-p1-dev-handoff | main: /code-review mig 104 + coupon/points; owner: test center run | none |
 | 2026-12-02 | dev | BOOK-022 Day view + Table | done | artifacts/2026-12-02-book-022-handoff | main: review PR; merge after #252; apply 102 after 099–101 | none |
 | 2026-12-02 | dev | BOOK-019 seated slot limit | done | artifacts/2026-12-02-book-019-handoff | main: review PR; apply 099 after 098 before deploy | none |
 | 2026-12-02 | dev | BOOK-016 Link existing Stripe | done | artifacts/2026-12-02-book-016-handoff | main: review PR #250; owner: OAuth setup + client id (real walk deferred) | none |

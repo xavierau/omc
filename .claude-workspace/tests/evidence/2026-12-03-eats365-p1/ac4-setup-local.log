@@ -1,0 +1,23 @@
+## AC-4: local run (NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55621, shared local stack)
+$ npx tsx scripts/eats365-crm-setup.ts --restaurant eats365-test-kitchen --phone <fake test number> --create
+Restaurant: Eats365 Test Kitchen (b187c7ac-4f74-45fc-9d20-1d1497168a12)
+Test member: f1763e9c-951f-4e9d-befd-e4515d4df8f7 phone +852****0365
+Coupon I: cfe7d4b1-8249-48fc-b71d-44792c1b8d43
+Coupon II: 6dd26c2b-5f3c-4f36-8c32-fc3ed0b2a08a
+Coupon III: f736ab2e-0304-4f26-aa05-547e07993e0a
+Coupon IV: 7d1080ad-df06-4c77-8f51-d69f4f4b2da3
+Coupon IX: 13891701-3a3b-4343-94b0-12ed79b3f0dd
+SID: d357a2d2-4ef7-40cf-a4fe-fc37494063e4
+Key (shown once, store it in the test center now): <the test Key, redacted>
+exit=0
+
+## stored row (no plain-text key; credentials hold only key_sha256)
+d357a2d2-4ef7-40cf-a4fe-fc37494063e4|eats365|active|key_sha256|64
+row contains the key: 0
+
+## seeded coupons
+EATS365 I 10% off|percentage|10.00||t
+EATS365 II 15% off|percentage|15.00||f
+EATS365 III $20 off|fixed_amount|20.00||t
+EATS365 IV $25 off|fixed_amount|25.00||f
+EATS365 IX store discount|||ref_id|t

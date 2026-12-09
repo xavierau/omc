@@ -1,0 +1,17 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: void key must be void:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  09:55:37
+   Duration  16.87s (transform 57ms, setup 0ms, import 71ms, tests 16.68s, environment 0ms)
+

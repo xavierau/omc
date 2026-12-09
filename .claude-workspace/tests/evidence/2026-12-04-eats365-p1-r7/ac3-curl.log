@@ -1,0 +1,24 @@
+> POST /member/query body={"identifier_type":"phone_number","identifier":"+852 90000000"}
+{"member": {"member_id": "0f30add8-62e2-4d63-bf3b-79c2e035d242", "phone_number": "+852 90000000", "first_name": "Eats365 Test Diner", "last_name": "", "point_balance": 0, "accumulated_points": 0, "coupon_list": "<5 coupons>", "member_plan": {"name": {"default": "Member", "tc": "會員", "sc": "会员", "en": "Member"}, "discount_off": 0, "non_discountable_product_code_list": [], "code": "standard"}}, "metadata": {}, "message_code": 0}
+< HTTP 200
+> POST /member/query body={"identifier_type":"phone_number","identifier":"+85290000000"}
+{"member": {"member_id": "0f30add8-62e2-4d63-bf3b-79c2e035d242", "phone_number": "+852 90000000", "first_name": "Eats365 Test Diner", "last_name": "", "point_balance": 0, "accumulated_points": 0, "coupon_list": "<5 coupons>", "member_plan": {"name": {"default": "Member", "tc": "會員", "sc": "会员", "en": "Member"}, "discount_off": 0, "non_discountable_product_code_list": [], "code": "standard"}}, "metadata": {}, "message_code": 0}
+< HTTP 200
+> POST /member/query body={"identifier_type":"member_id","identifier":"0f30add8-62e2-4d63-bf3b-79c2e035d242"}
+{"member": {"member_id": "0f30add8-62e2-4d63-bf3b-79c2e035d242", "phone_number": "+852 90000000", "first_name": "Eats365 Test Diner", "last_name": "", "point_balance": 0, "accumulated_points": 0, "coupon_list": "<5 coupons>", "member_plan": {"name": {"default": "Member", "tc": "會員", "sc": "会员", "en": "Member"}, "discount_off": 0, "non_discountable_product_code_list": [], "code": "standard"}}, "metadata": {}, "message_code": 0}
+< HTTP 200
+> POST /member/query body={"identifier_type":"member_id","identifier":""}
+{"message_code": 1000, "message": "Member is not found"}
+< HTTP 200
+> POST /member/query body={"identifier_type":"phone_number","identifier":""}
+{"message_code": 1000, "message": "Member is not found"}
+< HTTP 200
+> POST /member/query body={"identifier_type":"phone_number","identifier":"   "}
+{"message_code": 1000, "message": "Member is not found"}
+< HTTP 200
+> POST /member/query body={"identifier_type":"member_id","identifier":12345}
+{"message": "Invalid request"}
+< HTTP 400
+> POST /member/query body={"identifier_type":"member_id","identifier":""} (no key)
+{"message": "Unauthorized"}
+< HTTP 401

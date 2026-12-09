@@ -1,0 +1,12 @@
+== apply 2026-12-04T04:46:24Z
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+psql:/private/tmp/claude-501/-Users-xavierau-Code-js-whatsapp-crm/87c2eec4-f462-4ae0-86b2-f892dc7a7079/scratchpad/r11-reapply.sql:104: NOTICE:  constraint "coupons_pos_offer_list_or_discount_code" of relation "coupons" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+COMMIT
+exit=0
+eats365_close_transaction|p_integration_id uuid, p_restaurant_id uuid, p_member_id uuid, p_reference_id text, p_amount numeric, p_points_per_dollar numeric, p_payload jsonb|t|f|f|t
+eats365_reverse_points|p_integration_id uuid, p_restaurant_id uuid, p_type text, p_external_id text, p_target_id text, p_amount numeric, p_points_per_dollar numeric, p_payload jsonb|t|f|f|t
+coupons_pos_offer_list_or_discount_code|CHECK (((pos_offer_list IS NULL) OR (NULLIF(btrim(pos_discount_code), ''::text) IS NULL)))

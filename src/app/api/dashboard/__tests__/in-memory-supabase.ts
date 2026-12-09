@@ -49,6 +49,11 @@ function query(rows: Row[], options: Options) {
       filters.push((row) => row[column] === value)
       return chain
     },
+    // `.is(column, null)`: a missing column reads as NULL, as in a row without it.
+    is: (column: string, value: null) => {
+      filters.push((row) => (row[column] ?? null) === value)
+      return chain
+    },
     single: async (): Promise<Result> => {
       if (typeError) return { data: null, error: typeError }
       const found = run()

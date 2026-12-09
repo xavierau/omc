@@ -1,0 +1,9 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+
+ Test Files  6 passed | 2 skipped (8)
+      Tests  125 passed | 41 skipped (166)
+   Start at  11:46:43
+   Duration  1.03s (transform 1.32s, setup 0ms, import 2.42s, tests 433ms, environment 1ms)
+

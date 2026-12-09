@@ -1,0 +1,10 @@
+# G4 tests (fixed beforeEach) against r2 coupons.ts/transactions.ts (HEAD 98400fab), 2026-12-03T15:47:35Z
+     × emitEvent throws -> 200, reference_id, message_code 0 13ms
+     × close: emitEvent throws -> 200 code 0, the sale and last visit stand 14ms
+     × void: emitEvent throws -> 200 code 0 2ms
+     × refund: emitEvent throws -> 200 code 0 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { message_code: 2005, …(1) } to deeply equal { …(2) }
+AssertionError: expected 500 to be 200 // Object.is equality
+AssertionError: expected 500 to be 200 // Object.is equality
+      Tests  4 failed | 41 skipped (45)

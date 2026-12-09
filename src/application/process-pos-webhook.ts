@@ -59,6 +59,7 @@ export async function processPosWebhook(
 
   log('info', 'pos.event_parsed', { type: event.type, txId: event.externalTransactionId })
 
+  // A void reverses its sale the same way a refund does (review G6).
   const result = event.type === 'sale'
     ? await awardPosPoints(event, integration)
     : await deductPosPoints(event, integration)

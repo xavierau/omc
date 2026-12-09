@@ -1,0 +1,4 @@
+2026-12-04T04:50:45+00:00 POST :3199 /api/integrations/eats365/member/query (own probe integration 83e47a94)
+http 200 message_code 0
+member_id 17487367-1b1b-4fbf-8897-3c912da5672f phone ...0011 coupons 9
+coupon titles ['EATS365 I 10% off', 'EATS365 II 15% off', 'EATS365 III $20 off', 'EATS365 IV $25 off', 'EATS365 V 20% off item', 'EATS365 VI 25% off item', 'EATS365 VII $10 off items', 'EATS365 VIII free item', 'EATS365 IX store discount']

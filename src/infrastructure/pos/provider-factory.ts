@@ -13,6 +13,7 @@ const KNOWN_PROVIDERS = new Set<PosProvider>([
   'generic',
   'ichef',
   'square',
+  'eats365',
 ])
 
 export function createPosProvider(

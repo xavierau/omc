@@ -6,6 +6,23 @@
       "label": "Backlog",
       "tasks": [
         {
+          "id": "LOY-EARN-001",
+          "title": "Per-restaurant earning settings",
+          "description": "Owner 2026-12-03 ('go defaults'). Per-restaurant earning settings: (1) HK$ per point, replacing the global POINTS_PER_DOLLAR in award-points, award/deduct-pos-points, link-pos-customer and the Eats365 close (the eats365 RPCs already take p_points_per_dollar from the app); (2) points basis: amount paid vs amount minus service charge; (3) minimum spend per stamp on stamp campaigns (default none).",
+          "priority": "medium",
+          "labels": [
+            "loyalty",
+            "points",
+            "settings"
+          ],
+          "related": [
+            "kanban:EATS-001"
+          ],
+          "workspace_artifacts": [
+            "plans/2026-12-03-eats365-roadmap"
+          ]
+        },
+        {
           "id": "MEM-002",
           "title": "Blended contact engagement score: delivery + read rate + replied in last 90d (conversation_windows), opt-out/unreachable force red",
           "description": "Follow-up to MEM-001/001b (owner accepted 2026-10-07). Replace the delivery-only rating with a blended engagement score: delivery rate + read rate + replied within 90d (conversation_windows). Opt-out or unreachable force red. Must keep list column and detail evidence on one shared classifier.",
@@ -1645,6 +1662,34 @@
     "in_progress": {
       "label": "In Progress",
       "tasks": [
+        {
+          "id": "EATS-001",
+          "title": "Eats365 POS integration P1: Third-Party CRM endpoints (member, coupons, points), local tunnel, setup script",
+          "description": "Owner 2026-12-03: Eats365 partner, CRM-type portal project, so the POS calls our server. P1 of 3 (P2 merchant UI + prod, P3 booking). Seven endpoints per Eats365 API 20250410 (member query, coupon redeem/rollback, transaction close/void/refund) with Key+Sid auth, migration 104 (atomic RPCs), host-conditioned rewrites (EATS365_CRM_HOSTS), local-only setup script, path-restricted Cloudflare Tunnel omc-eats365-dev.activedevelopment.cloud (no Access).",
+          "priority": "high",
+          "labels": [
+            "integration",
+            "eats365",
+            "pos"
+          ],
+          "branch": "feature/eats365-p1-crm-core",
+          "related": [
+            "kanban:INT-001",
+            "kanban:LOY-EARN-001"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-03-eats365-crm-p1",
+            "threats/2026-12-03-eats365-crm-p1",
+            "plans/2026-12-03-eats365-crm-p1",
+            "artifacts/2026-12-03-eats365-p1-impl",
+            "artifacts/2026-12-03-eats365-p1-dev-handoff",
+            "tests/evidence/2026-12-03-eats365-p1",
+            "plans/2026-12-03-eats365-roadmap",
+            "artifacts/2026-12-03-eats365-p1-r2-dev-handoff",
+            "tests/evidence/2026-12-03-eats365-p1-r2"
+          ],
+          "status_note": "2026-12-03: implemented in worktree whatsapp-crm--eats365 (slot 13, port 3130); endpoints pass end to end through the tunnel against local Supabase. Next: owner runs the Eats365 test center (spec AC-12). PR #259 into develop (head d392edd5). r2 2026-12-03: /code-review F1-F9 fixed or answered on the same PR (migration 104 edited in place; release precondition: 104 before any build with this code)."
+        },
         {
           "id": "WONB-008",
           "mvp_critical": true,

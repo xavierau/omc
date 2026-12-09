@@ -80,6 +80,7 @@ async function fetchRedemptionRate(
     .from('coupon_redemptions')
     .select('*', { count: 'exact', head: true })
     .eq('restaurant_id', restaurantId)
+    .is('rolled_back_at', null) // EATS-001: a POS rollback undoes the redemption
 
   return Math.round(((redemptionCount ?? 0) / totalCoupons) * 100)
 }

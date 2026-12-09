@@ -1,0 +1,20 @@
+## R2: app log of the e2e run (34 [eats365] lines)
+key occurrences: 0
+full phone occurrences (with +): 0
+full phone occurrences (digits): 0
+Authorization header occurrences: 0
+sample lines:
+[eats365] coupon/redeem sid=d357a2d2-4ef7-40cf-a4fe-fc37494063e4 status=200 code=0
+[eats365] coupon/rollback sid=d357a2d2-4ef7-40cf-a4fe-fc37494063e4 status=200 code=0
+[eats365] member/query sid=- status=401
+[eats365] transaction/close sid=d357a2d2-4ef7-40cf-a4fe-fc37494063e4 status=200 code=0
+[eats365] transaction/void sid=d357a2d2-4ef7-40cf-a4fe-fc37494063e4 status=200 code=0
+
+## OQ-1: other hosts unaffected (direct to localhost:3130, Host: localhost)
+GET /coupon/ABC123 -> 404 text/html; charset=utf-8 html=1
+POST /member/query (no rewrite on this host) -> 404
+POST /api/integrations/eats365/member/query no key -> {"message":"Unauthorized"} 401
+POST /member/query with Host: omc-eats365-dev.activedevelopment.cloud no key -> {"message":"Unauthorized"} 401
+GET /coupon/<a real seeded code> on localhost -> 200 text/html; charset=utf-8 (the coupon page)
+GET /coupon/redeem on localhost -> 404 text/html; charset=utf-8 (page route, not the API)
+GET /coupon/redeem with the CRM Host -> 405 (rewritten to the POST-only API route)

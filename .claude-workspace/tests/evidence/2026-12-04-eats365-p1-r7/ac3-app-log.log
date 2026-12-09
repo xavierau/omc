@@ -1,0 +1,8 @@
+[eats365] member/query sid=<own-integration> status=200 code=0 by=phone_number phone=***0000
+[eats365] member/query sid=<own-integration> status=200 code=0 by=phone_number phone=***0000
+[eats365] member/query sid=<own-integration> status=200 code=0 by=member_id
+[eats365] member/query sid=<own-integration> status=200 code=1000 by=member_id
+[eats365] member/query sid=<own-integration> status=200 code=1000 by=phone_number phone=***
+[eats365] member/query sid=<own-integration> status=200 code=1000 by=phone_number phone=***
+[eats365] member/query sid=2b55e208 status=invalid reason=schema issues=identifier:invalid_type types=identifier:number,identifier_type:string identifier_type=member_id ctype=application/json
+[eats365] member/query sid=<own-integration> status=401

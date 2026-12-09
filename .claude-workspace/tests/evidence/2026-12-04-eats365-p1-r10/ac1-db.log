@@ -1,0 +1,21 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--eats365
+
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: void key must be void:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  eats365_reverse_points: refund key must be refund:<reference>
+CONTEXT:  PL/pgSQL function eats365_reverse_points(uuid,uuid,text,text,text,numeric,numeric,jsonb) line 14 at RAISE
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_offer_list_is_array"
+DETAIL:  Failing row contains (d33807a6-e69c-4ab5-a133-b3acf8554864, 61788187-ae45-4dbd-be61-4b1fe60b14b5, promo, ED3380, active, 11fb06db-b5f5-46ac-9a87-d3adadfb17bf, 2026-12-05 04:20:24.116701+00, null, 2026-12-04 04:20:24.116701+00, null, null, null, 0, t, null, null, null, t, f, null, {"offer_type": 1}, null).
+ERROR:  new row for relation "coupons" violates check constraint "coupons_pos_condition_list_is_array"
+DETAIL:  Failing row contains (e672626a-0c01-4e36-a32e-80bdfdcf94cd, 61788187-ae45-4dbd-be61-4b1fe60b14b5, promo, EE6726, active, 11fb06db-b5f5-46ac-9a87-d3adadfb17bf, 2026-12-05 04:20:24.188738+00, null, 2026-12-04 04:20:24.188738+00, null, null, null, 0, t, null, null, null, t, f, null, [{"offer_type": 1, "discount_percentage": 10}], "x").
+
+ Test Files  2 passed (2)
+      Tests  45 passed (45)
+   Start at  12:20:01
+   Duration  25.66s (transform 389ms, setup 0ms, import 777ms, tests 25.83s, environment 0ms)
+
