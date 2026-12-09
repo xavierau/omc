@@ -47,6 +47,29 @@ decisions:
   - "Member link opens the existing MemberDetailPanel in place (members page has no deep link and is outside files_allowed) [decide_yourself]"
   - "WHATSAPP_PROVIDER=fake (dev/test only, refused in production) for the browser walk; Kapso base URL is hard-coded so no local fake server was possible [decide_yourself]"
   - "Ctrl/⌘+Enter sends, Enter is a newline (IME safety) [decide_yourself]"
+failed:
+  - "First zh-HK walk run: 2 of 28 checks failed on walk-script bugs (emoji text also in the list preview; pending-template check ran before the list loaded); fixed the script, re-seeded, re-run 28/28"
+  - "Seed script first run under node type-stripping failed (parameter properties); switched to npx tsx with extensionless imports"
+invariants:
+  - "Every inbox read and write filters restaurant_id in SQL; a foreign or unknown id is 404 and writes nothing"
+  - "Staff message text never leaves inbox_messages ciphertext: whatsapp_messages.content_preview is '[staff message]' or the template name; audit rows carry ids only"
+  - "A retry makes at most one provider call (claim_inbox_retry); the agent worker sends nothing once handover is set"
+  - "WHATSAPP_PROVIDER=fake is refused unless NODE_ENV is development or test"
+unverified:
+  - "Migration 110 on DEV/prod (applied only to the shared local stack, not recorded in schema_migrations)"
+  - "Route-level Impeccable detector (authenticated routes redirect to /login); layout audit used instead"
+  - "Behaviour with more than one Next process (the 30/min limiter is in-process)"
+  - "Real Kapso/Meta send of a staff text or template (fake provider only, by brief)"
+review_focus:
+  - "src/app/api/dashboard/inbox/inbox-http.ts (role gate, 415, zod, error mapping) and every route's requireUuid"
+  - "supabase/migrations/110_inbox_staff_read.sql claim/finish retry and list view filters"
+  - "src/application/inbox/send-staff-message.ts check order (window, consent, rate limit before the provider call)"
+  - "src/application/agent/process-agent-reply.ts handedOver() placement and the silencedByThisRun exception"
+  - "src/infrastructure/whatsapp/provider-factory.ts fake-provider production refusal"
+scope_drift:
+  - "provider-factory.ts gained WHATSAPP_PROVIDER=fake (dev/test only) for the browser walk; within files_allowed, not named in the brief"
+  - "Removed the untracked AGENTS.md that next dev generated during the walk (it is re-created by next dev)"
+next_step: "Review commit 72b90070 on draft PR 269 with /code-review and a security pass on the auth and send paths, then run the owner walk."
 fyi:
   - "Not done: route-level Impeccable detector (authenticated routes redirect to /login); layout audit used instead"
   - "Migration 110 applied only to the shared local stack (psql, not recorded in schema_migrations, as W1); DEV/prod untouched"
