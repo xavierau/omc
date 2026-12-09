@@ -1,0 +1,4 @@
+$ impeccable detect --json <eats365-connect.tsx eats365-connection-card.tsx eats365-key-reveal.tsx integration-list.tsx [id]/page.tsx>
+[]
+
+exit 0 (0 findings). Rendered pass not run: the routes need a signed-in session the detector cannot carry.

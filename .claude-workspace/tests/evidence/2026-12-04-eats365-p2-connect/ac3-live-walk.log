@@ -1,0 +1,37 @@
+# EATS-002 AC-3 live walk, own next dev :3199 (APFS clone of the tree), local Supabase whatsapp-crm-w4, own restaurant A + admin/staff users, B = second own restaurant
+# P1 call: POST /api/integrations/eats365/member/query {identifier_type: member_id, unknown id}; key never printed (probe prints the variable name only)
+05:15:14Z after create key=KEY1 sid=dbb51878… -> HTTP 200 message_code=1000
+05:15:51Z after rotate (old key) key=KEY1 sid=dbb51878… -> HTTP 401 message_code=None
+05:15:51Z after rotate (new key) key=KEY2 sid=dbb51878… -> HTTP 200 message_code=1000
+05:16:07Z switched off key=KEY2 sid=dbb51878… -> HTTP 401 message_code=None
+05:16:16Z switched on again key=KEY2 sid=dbb51878… -> HTTP 200 message_code=1000
+--- R1/R2/R3 API checks with the real admin session (restaurant A), from the browser ---
+admin generic POST provider eats365 -> 400 provider_not_allowed
+admin generic POST credentials -> 400 credentials_not_allowed
+admin generic PATCH credentials on eats365 row -> 400 {"error":"eats365_managed_field","field":"credentials"}
+admin generic PATCH status on eats365 row -> 400 {"error":"eats365_managed_field","field":"status"}
+admin rotate restaurant B integration id -> 404
+admin status restaurant B integration id -> 404
+admin GET detail -> 200, no key_sha256, no credentials; eats365 = {keyLast4: f507, keyRotatedAt: 2026-12-04T05:15:46.647Z, hostUrl: https://app.ohmyclient.io/api/integrations/eats365}
+admin GET list -> 200, no key_sha256
+--- DB (service role) ---
+restaurant B integration: status active | still the seeded key hash: True
+app log (      53 lines) contains KEY1: 0, KEY2: 0
+[eats365] member/query sid=dbb51878-7a12-4a30-a20e-4684444ca20a status=200 code=1000 by=member_id
+[eats365] member/query sid=dbb51878-7a12-4a30-a20e-4684444ca20a status=401
+[eats365] member/query sid=dbb51878-7a12-4a30-a20e-4684444ca20a status=200 code=1000 by=member_id
+[eats365] member/query sid=dbb51878-7a12-4a30-a20e-4684444ca20a status=401
+[eats365] member/query sid=dbb51878-7a12-4a30-a20e-4684444ca20a status=200 code=1000 by=member_id
+audit: 05:14:36Z actor=walk-admin eats365_key None -> 6994
+audit: 05:15:46Z actor=walk-admin eats365_key 6994 -> f507
+audit: 05:16:03Z actor=walk-admin status active -> inactive
+audit: 05:16:09Z actor=walk-admin status inactive -> active
+audit rows contain KEY1/KEY2: False False
+--- AC-5 / R1 with the real staff session (restaurant A), from the browser ---
+staff list page: no "Connect Eats365" control; the eats365 row is listed
+staff detail page: SID, host URL, last4 f507, replaced-at, status; read-only note; no replace/switch controls
+staff POST /api/dashboard/pos-integrations/eats365 -> 403
+staff POST .../{sid}/eats365/rotate-key -> 403
+staff POST .../{sid}/eats365/status {inactive} -> 403
+staff generic POST provider eats365 -> 400 provider_not_allowed
+staff GET detail -> 200, status active, keyLast4 f507, no credentials field

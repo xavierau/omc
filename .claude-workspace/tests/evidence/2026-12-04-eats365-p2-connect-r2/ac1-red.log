@@ -1,0 +1,29 @@
+     × en carries every integrations.* key as a non-empty string 10ms
+     × zh-HK carries every integrations.* key as a non-empty string 1ms
+     × the integrations namespace has no keys beyond what this test tracks (catches an unlocalized new string) 3ms
+     × R4: the old key stops at once and the new key works 3ms
+     × R5: records old and new last4 with the actor, never either key 2ms
+     × R3: another restaurant's integration id is not found and is left unchanged 4ms
+     × M1: a key replaced between the read and the write -> conflict, no key returned, no audit, the other key still works 3ms
+     × M2: an integration deleted between the read and the write -> not_found, no key, no audit 1ms
+     × a non-eats365 integration of the same restaurant is not found 1ms
+     × R4: off answers 401 to the POS; on again restores the same key 1ms
+     × R5: records old and new status with the actor 0ms
+     × R3: another restaurant's integration id is not found and stays active 1ms
+     × M1: a status changed between the read and the write -> conflict, no audit 0ms
+     × M2: an integration deleted between the read and the write -> not_found, no audit 0ms
+     × R3: an id the caller's restaurant does not own answers 404 5ms
+     × admin switches it, scoped to the caller's restaurant and actor 3ms
+     × M1: a concurrent change answers 409 and nothing is changed 1ms
+     × refuses with 400 eats365_managed_field and never deletes 6ms
+     × conflict reads "changed elsewhere"; anything else keeps its own failure text 3ms
+     × connecting and revealed hold an unsaved key; idle and naming do not 2ms
+     × the list hides the create form but keeps the panel while locked 3ms
+     × R3: an id the caller's restaurant does not own answers 404 5ms
+     × R2: admin gets the new key once, no-store; logs never carry it 4ms
+     × M1: a concurrent replace answers 409 with no key in the body 1ms
+     × refuses with 400 eats365_managed_field and mints no secret 4ms
+     × refuses with 400 eats365_managed_field and never writes 5ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  9 failed | 1 skipped (10)
+      Tests  26 failed | 60 passed | 3 skipped (89)

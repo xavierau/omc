@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-04-eats365-dashboard-connect](specs/2026-12-04-eats365-dashboard-connect.md) — EATS-002 PRD: restaurant connects Eats365 from the dashboard (main)
 - [2026-12-03-eats365-crm-p1](specs/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 PRD: Eats365 POS calls our CRM endpoints (main)
 - [2026-12-02-book-022-calendar-day-view-table](specs/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 PRD: calendar Day view + staff-only Table (main)
 - [2026-12-02-book-019-seated-slot-limit](specs/2026-12-02-book-019-seated-slot-limit.md) — BOOK-019 PRD: per-slot limit counts guests still seated (main)
@@ -21,6 +22,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-04-eats365-dashboard-connect](plans/2026-12-04-eats365-dashboard-connect.md) — EATS-002 plan: connect card, rotate, on/off, 6 steps (main)
 - [2026-12-03-eats365-roadmap](plans/2026-12-03-eats365-roadmap.md) — Eats365 roadmap P1-P3 + owner decisions, earning settings (main)
 - [2026-12-03-eats365-crm-p1](plans/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 plan: migration, 7 routes, setup script, tunnel (main)
 - [2026-12-02-book-022-calendar-day-view-table](plans/2026-12-02-book-022-calendar-day-view-table.md) — BOOK-022 plan: migration 102, tableClash, Day view layout (main)
@@ -45,6 +47,7 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-04-eats365-dashboard-connect](threats/2026-12-04-eats365-dashboard-connect.md) — EATS-002 threat model: R1-R5, APPROVED (main)
 - [2026-12-03-eats365-crm-p1](threats/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 threat model: R1-R13, CONDITIONAL (main)
 - [2026-12-02-book-016-link-existing-stripe](threats/2026-12-02-book-016-link-existing-stripe.md) — BOOK-016 addendum: APPROVED, R71–R75 (main)
 - [2026-11-29-book-017-refunded-another-way](threats/2026-11-29-book-017-refunded-another-way.md) — BOOK-017 addendum: APPROVED, R67–R70 (main)
@@ -74,6 +77,7 @@ no artifact files were lost._
 - [2026-08-28-tag-001-release-runbook](deploys/2026-08-28-tag-001-release-runbook.md) — #138/#139 to prod: #142 → #143 → main 8b18af7 → release 1493ad7, deploy facts, on-box probe of 065–068, blast radius, no-browser-walk caveat (claude)
 
 ### Reviews
+- [2026-12-04-eats365-p2-connect-review](reviews/2026-12-04-eats365-p2-connect-review.md) — EATS-002 PR #262 review: APPROVED, 0 blocking, 0 should-fix, 5 minor (verifier)
 - [2026-12-04-eats365-p1-r4-r10-review](reviews/2026-12-04-eats365-p1-r4-r10-review.md) — EATS-001 r4-r10 re-review: CONDITIONAL, 0 blocking, 3 should-fix, 5 nits (verifier)
 - [2026-12-04-sec-reward-coupon-scope-review](reviews/2026-12-04-sec-reward-coupon-scope-review.md) — PR #263 SEC-006 review: APPROVED, 0 critical, 4 sibling handlers (verifier)
 - [2026-12-02-book-022-code-review](reviews/2026-12-02-book-022-code-review.md) — BOOK-022 /code-review: 8 findings, 7 fixed, month click escalated (dev)
@@ -128,6 +132,8 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-04-eats365-p2-connect-r2](tests/evidence/2026-12-04-eats365-p2-connect-r2/) — EATS-002 r2: red/green, real-DB race, tsc (dev)
+- [evidence/2026-12-04-eats365-p2-connect](tests/evidence/2026-12-04-eats365-p2-connect/) — EATS-002 evidence: red/green, tsc, live walk, zh-HK/en shots (dev)
 - [evidence/2026-12-04-eats365-p1-r11](tests/evidence/2026-12-04-eats365-p1-r11/) — EATS-001 P1 r11 evidence: S1/S2/N1/N2 red/green, DB 44/44, local re-apply (dev)
 - [evidence/2026-12-03-eats365-p1-r3](tests/evidence/2026-12-03-eats365-p1-r3/) — EATS-001 P1 r3 evidence: G1-G9 red/green, DB 26/26, tsc, full suite (dev)
 - [evidence/2026-12-03-eats365-p1-r2](tests/evidence/2026-12-03-eats365-p1-r2/) — EATS-001 P1 r2 evidence: F1-F9 red/green, DB 21/21, dev-app local proof (dev)
@@ -150,6 +156,9 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-04-eats365-p2-connect-r2-dev-handoff](artifacts/2026-12-04-eats365-p2-connect-r2-dev-handoff.md) — EATS-002 r2: M1-M5 fixed (dev)
+- [2026-12-04-eats365-p2-connect-impl](artifacts/2026-12-04-eats365-p2-connect-impl.md) — EATS-002 implementation note: routes, connection use cases, card (dev)
+- [2026-12-04-eats365-p2-connect-dev-handoff](artifacts/2026-12-04-eats365-p2-connect-dev-handoff.md) — EATS-002 dev handoff: connect card, PR stacked on #259 (dev)
 - [2026-12-04-eats365-p1-r11-dev-handoff](artifacts/2026-12-04-eats365-p1-r11-dev-handoff.md) — EATS-001 P1 r11: sale: keys (S1), masked invalid-body log (S2), N1, N2, threat notes (dev)
 - [2026-12-03-eats365-p1-impl](artifacts/2026-12-03-eats365-p1-impl.md) — EATS-001 P1 implementation note: mig 104, routes, tunnel (dev)
 - [2026-12-03-eats365-p1-r3-dev-handoff](artifacts/2026-12-03-eats365-p1-r3-dev-handoff.md) — EATS-001 P1 r3 dev handoff: second /code-review G1-G9 (dev)

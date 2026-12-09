@@ -183,3 +183,17 @@ describe('PATCH /api/dashboard/pos-integrations/[id]/settings', () => {
     )
   })
 })
+
+// EATS-002 r2 (review M5): the generic settings (welcome template, consent,
+// outbound webhook) do not apply to an eats365 row.
+describe('PATCH …/settings — EATS-002 eats365 rows', () => {
+  it('refuses with 400 eats365_managed_field and never writes', async () => {
+    vi.mocked(getIntegration).mockResolvedValue({ ...INTEGRATION, provider: 'eats365' })
+
+    const res = await PATCH(patchReq({ outboundEvents: ['member.created'] }), ctxParams())
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'eats365_managed_field', field: 'settings' })
+    expect(updateIntegrationSettings).not.toHaveBeenCalled()
+  })
+})

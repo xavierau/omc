@@ -1691,6 +1691,31 @@
           "status_note": "2026-12-03: implemented in worktree whatsapp-crm--eats365 (slot 13, port 3130); endpoints pass end to end through the tunnel against local Supabase. Next: owner runs the Eats365 test center (spec AC-12). PR #259 into develop (head d392edd5). r2 2026-12-03: /code-review F1-F9 fixed or answered on the same PR (migration 104 edited in place; release precondition: 104 before any build with this code)."
         },
         {
+          "id": "EATS-002",
+          "title": "Eats365 P2 slice 1: restaurant connects Eats365 from the dashboard (SID, Key, host URL; replace key; on/off)",
+          "description": "Owner 2026-12-04 chose P2 slice 1 first. Admin-only Connect Eats365 on /dashboard/integrations with a one-time SID/Key/host-URL panel, an Eats365 card on the detail page (last 4, replaced-at, status), replace key and switch on/off with confirms, staff read-only. Closes the P1 gap where the generic create route accepted provider eats365 and client credentials from a staff login.",
+          "priority": "high",
+          "labels": [
+            "integration",
+            "eats365",
+            "pos",
+            "dashboard"
+          ],
+          "branch": "feature/eats365-p2-dashboard-connect",
+          "related": [
+            "kanban:EATS-001"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-04-eats365-dashboard-connect",
+            "threats/2026-12-04-eats365-dashboard-connect",
+            "plans/2026-12-04-eats365-dashboard-connect",
+            "artifacts/2026-12-04-eats365-p2-connect-impl",
+            "artifacts/2026-12-04-eats365-p2-connect-dev-handoff",
+            "tests/evidence/2026-12-04-eats365-p2-connect"
+          ],
+          "status_note": "2026-12-04: implemented on feature/eats365-p2-dashboard-connect, PR #262 stacked on #259 (base feature/eats365-p1-crm-core). Live walk on local Supabase: create, P1 200, rotate old 401 new 200, off 401, on 200. Not deployed."
+        },
+        {
           "id": "WONB-008",
           "mvp_critical": true,
           "title": "Re-confirmation campaign type — Strong-grade only, hard pacing, Green-rating gate",

@@ -1,4 +1,6 @@
 import type { PosIntegration } from '@/domain/entities/pos-integration'
+import { readEats365KeyView, type Eats365KeyView } from '@/application/eats365-crm/credentials'
+import { eats365CrmHostUrl } from '@/application/eats365-crm/host-url'
 
 /**
  * Dashboard-safe projection of a POS integration. Every dashboard read MUST
@@ -16,10 +18,12 @@ export interface PublicIntegration {
   secretLast4: string | null
   createdAt: string
   updatedAt: string
+  /** eats365 rows only (EATS-002 AC-2): which key is live, never the key or its hash. */
+  eats365?: Eats365KeyView & { hostUrl: string }
 }
 
 export function toPublicIntegration(integration: PosIntegration): PublicIntegration {
-  return {
+  const base: PublicIntegration = {
     id: integration.id,
     restaurantId: integration.restaurantId,
     provider: integration.provider,
@@ -30,4 +34,6 @@ export function toPublicIntegration(integration: PosIntegration): PublicIntegrat
     createdAt: integration.createdAt,
     updatedAt: integration.updatedAt,
   }
+  if (integration.provider !== 'eats365') return base
+  return { ...base, eats365: { ...readEats365KeyView(integration.credentials), hostUrl: eats365CrmHostUrl() } }
 }

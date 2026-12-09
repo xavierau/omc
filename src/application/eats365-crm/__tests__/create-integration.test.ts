@@ -16,7 +16,12 @@ describe('createEats365Integration', () => {
     expect(key).toMatch(/^[0-9a-f]{64}$/)
     const stored = vi.mocked(createPosIntegration).mock.calls[0][0]
     expect(stored).toMatchObject({ restaurantId: 'rest-1', provider: 'eats365', status: 'active' })
-    expect(stored.credentials).toEqual({ key_sha256: hashEats365Key(key) })
+    // EATS-002 plan step 1: plus last4 and when the key was set, for the dashboard.
+    expect(stored.credentials).toEqual({
+      key_sha256: hashEats365Key(key),
+      key_last4: key.slice(-4),
+      key_rotated_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
+    })
     expect(JSON.stringify(stored)).not.toContain(key)
   })
 
