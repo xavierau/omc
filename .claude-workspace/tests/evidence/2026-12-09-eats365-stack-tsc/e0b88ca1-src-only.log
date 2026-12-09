@@ -1,0 +1,5 @@
+# DIAGNOSTIC tsc --noEmit at e0b88ca1f0d627dcf027beaeb208d455007460b0, excluding generated .next/ (scratch tsconfig extends repo tsconfig, incremental off)
+# started 2026-12-09T03:36:45Z
+resource-lock: waiting for 'heavy' (held by PID 71002 CWD /Users/xavierau/Code/upworkds/wineuncomplicated CMD node .claude-workspace/artifacts/2026-12-09-gift-page-cta-evidence/capture.cjs)
+# finished 2026-12-09T03:37:52Z
+# exit 0
