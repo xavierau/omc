@@ -2,6 +2,7 @@ import { kapsoMessagingAdapter } from './kapso/messaging-adapter'
 import { kapsoTemplateAdapter } from './kapso/template-adapter'
 import { kapsoWebhookAdapter } from './kapso/webhook-adapter'
 import { mirrorMessaging, mirrorTemplates } from './inbox-mirror'
+import { devFakeAllowed, devFakeMessaging, devFakeTemplates } from './dev-fake-provider'
 import { automatedSendRecorder } from '@/application/inbox/inbox-deps'
 import type { WhatsAppMessagingPort } from '@/domain/ports/whatsapp-messaging'
 import type { WhatsAppTemplatePort } from '@/domain/ports/whatsapp-templates'
@@ -17,6 +18,11 @@ const KNOWN_PROVIDERS = new Set(['kapso'])
 
 function getProvider(): string {
   const provider = process.env.WHATSAPP_PROVIDER ?? 'kapso'
+  // INBOX-001 W2: local browser walks only; a production build refuses it.
+  if (provider === 'fake') {
+    if (!devFakeAllowed(process.env.NODE_ENV)) throw new Error('WHATSAPP_PROVIDER=fake is refused outside development and test')
+    return provider
+  }
   if (!KNOWN_PROVIDERS.has(provider)) {
     throw new Error(`Unknown WhatsApp provider: "${provider}". Valid: ${[...KNOWN_PROVIDERS].join(', ')}`)
   }
@@ -25,11 +31,13 @@ function getProvider(): string {
 
 function createMessaging(provider: string): WhatsAppMessagingPort {
   if (provider === 'kapso') return kapsoMessagingAdapter
+  if (provider === 'fake') return devFakeMessaging()
   throw new Error(`No messaging adapter for provider: ${provider}`)
 }
 
 function createTemplates(provider: string): WhatsAppTemplatePort {
   if (provider === 'kapso') return kapsoTemplateAdapter
+  if (provider === 'fake') return devFakeTemplates()
   throw new Error(`No template adapter for provider: ${provider}`)
 }
 

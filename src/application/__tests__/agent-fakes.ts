@@ -350,6 +350,7 @@ export function workerHarness(options: { config?: Record<string, unknown>; model
     toolData: fakeToolData(),
     model,
     isWindowOpen: async () => windowOpen.value,
+    inboxHandoverActive: async () => false,
     getPhoneNumberId: async () => 'pn-1',
     sendText: async (phoneNumberId, phone, text) => (sends.push({ phoneNumberId, phone, text }), sendResult.value),
     sendFallback: async (phoneNumberId, phone, restaurantId) => (fallbacks.push({ phoneNumberId, phone, restaurantId }), true),

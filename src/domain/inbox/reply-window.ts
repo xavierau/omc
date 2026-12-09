@@ -32,3 +32,9 @@ export function replyWindow(lastInboundAt: string | null, now: Date): ReplyWindo
 export function windowAllowsFreeText(window: ReplyWindow): boolean {
   return window.state !== 'closed'
 }
+
+/** W2: the same window read from conversation_windows' expires_at (the send-time authority, R14); null = closed. */
+export function replyWindowUntil(closesAt: string | null, now: Date): ReplyWindow {
+  if (closesAt === null) return { state: 'closed', closesAt: null, remainingMinutes: 0 }
+  return replyWindow(new Date(Date.parse(closesAt) - REPLY_WINDOW_MS).toISOString(), now)
+}

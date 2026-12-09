@@ -85,6 +85,8 @@ export function agentWorkerDeps(
     toolData: agentToolData,
     model: createGeminiAgentClient(),
     isWindowOpen: (key) => isWindowOpen({ restaurantId: key.restaurantId, phoneE164: key.phone }),
+    // INBOX-001 AC-RACE: re-read before every send, so a reply queued before a staff handover never goes out.
+    inboxHandoverActive: (key) => inboxHandoverStore.isHandoverActive(key.restaurantId, key.phone),
     getPhoneNumberId: async (restaurantId) => (await getRestaurantPhoneNumberId(restaurantId)) || null,
     sendText: sendTextMessage,
     sendFallback,
