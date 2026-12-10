@@ -1852,9 +1852,10 @@
             "reviews/2026-12-10-inbox-001-code-review-r2",
             "deploys/2026-12-10-inbox-001-pilot-release",
             "artifacts/2026-12-10-dev-inbox-001-w3-handoff",
-            "artifacts/2026-12-10-dev-inbox-001-w2f-handoff"
+            "artifacts/2026-12-10-dev-inbox-001-w2f-handoff",
+            "artifacts/2026-12-10-dev-inbox-001-w3r3-handoff"
           ],
-          "status_note": "2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod. W2f: develop (WAQ-015 #276) merged into the branch; START/訂閱/重新訂閱 during a handover resubscribes silently, handover kept."
+          "status_note": "2026-12-10 W3 r3: BLOCKED at the release gate. The machine heavy lock was held 3.5 h by a hung gym-pa gradle build (PID 71745). Scope check passed (WAQ-015 rides along, ruling 1a). No prod write. deploys/2026-12-10-inbox-001-pilot-release § W3 r3. 2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod. W2f: develop (WAQ-015 #276) merged into the branch; START/訂閱/重新訂閱 during a handover resubscribes silently, handover kept."
         },
         {
           "id": "WAQ-015",
@@ -1873,9 +1874,10 @@
           ],
           "workspace_artifacts": [
             "artifacts/2026-12-10-waq-015-stop-marketing-only-impl",
-            "tests/evidence/2026-12-10-waq-015"
+            "tests/evidence/2026-12-10-waq-015",
+            "deploys/2026-12-10-inbox-001-pilot-release"
           ],
-          "status_note": "2026-12-10: fix on branch fix/waq-015-stop-marketing-only, PR into develop open; journal debugging_journals/2026-12-10-stop-revokes-all-consent.md."
+          "status_note": "2026-12-10: merged to develop (#276). Ships with the INBOX-001 pilot release (owner ruling 1a); W3 r3 blocked before release (heavy lock), not on prod yet. 2026-12-10: fix on branch fix/waq-015-stop-marketing-only, PR into develop open; journal debugging_journals/2026-12-10-stop-revokes-all-consent.md."
         },
         {
           "id": "EATS-007",

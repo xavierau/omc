@@ -6,10 +6,47 @@ created: 2026-12-10
 status: active
 supersedes: null
 superseded_by: null
-related: [kanban:INBOX-001, github:269, specs/2026-12-09-inbox-001-operator-inbox, threats/2026-12-09-inbox-001-operator-inbox, plans/2026-12-09-inbox-001-operator-inbox, reviews/2026-12-10-inbox-001-code-review, reviews/2026-12-10-inbox-001-code-review-r2, artifacts/2026-12-10-dev-inbox-001-w2e-handoff, artifacts/2026-12-10-dev-inbox-001-w2d-handoff, deploys/2026-11-19-agent-001-book-release-runbook, artifacts/2026-12-10-dev-inbox-001-w3-handoff, artifacts/2026-12-10-dev-inbox-001-w3r2-handoff, reviews/2026-12-10-prod-release-review, github:276]
+related: [kanban:INBOX-001, github:269, specs/2026-12-09-inbox-001-operator-inbox, threats/2026-12-09-inbox-001-operator-inbox, plans/2026-12-09-inbox-001-operator-inbox, reviews/2026-12-10-inbox-001-code-review, reviews/2026-12-10-inbox-001-code-review-r2, artifacts/2026-12-10-dev-inbox-001-w2e-handoff, artifacts/2026-12-10-dev-inbox-001-w2d-handoff, deploys/2026-11-19-agent-001-book-release-runbook, artifacts/2026-12-10-dev-inbox-001-w3-handoff, artifacts/2026-12-10-dev-inbox-001-w3r2-handoff, reviews/2026-12-10-prod-release-review, github:276, artifacts/2026-12-10-dev-inbox-001-w3r3-handoff, kanban:WAQ-015]
 ---
 
 # Deploy: INBOX-001 operator inbox to production, switched on for OhMyClient only
+
+## W3 r3 outcome (11:02–14:32Z): BLOCKED at the release gate, the machine's heavy lock is held; no prod write
+Owner go and ruling 1a (WAQ-015 rides along) were in hand, and the scope check passed. The gate step queued on the
+machine-wide `heavy` lock at about 11:05Z and **never got it**. The holder is another repo's build:
+`resource-lock.py heavy -- ./gradlew testDebugUnitTest assembleDebug assembleRelease`, PID 71745, cwd
+`/Users/xavierau/Code/kolin/gym-pa`, holding it since about 11:02Z. Its gradle daemon (PID 32931) last wrote to its log
+at 11:02:48Z ("Starting 20th build") and has written nothing in the 3.5 h since. At 14:31Z the daemon was at 627% CPU.
+So it is either hung or spinning. The release build (`release.sh`, step 5) needs the same lock. The rules say never
+kill the holder and never bypass the lock, so r3 stopped there.
+Evidence: `deploys/evidence/2026-12-10-inbox-001-w3r3/heavy-lock-holder.log`.
+
+| check (read-only) | result |
+|---|---|
+| refs (`ls-remote`, 11:02Z) | main `347b14e1`, develop `979c9fca`, release `a1237a08` (= box), feature `6ec01cc2` |
+| scope `origin/main..origin/develop` | #274 (EATS-007 record, docs), #275 (`.claude/kanban.json` only), #276 WAQ-015 (`75352c66`, `979c9fca`: the 15 `src/` files + journal + kanban). Nothing else: **passes** the `fixed` scope rule. `scope-check.log` |
+| merged tree | `origin/develop` is an ancestor of `6ec01cc2`. `origin/develop..origin/main` holds only the release merge commits `dfdf38b6`, `31f68524`, `347b14e1` (no tree diff). `git merge-tree origin/main 6ec01cc2` is clean, and its tree `c0b76059` equals `6ec01cc2`'s tree, so gating this tree gates the release |
+| feature delta vs develop (outside the workspace) | INBOX-001 only: `src/**` inbox, migrations 109–114, `.env.example`, `scripts/inbox-w2-*`, kanban. No package, lockfile, `deploy.sh` or `scripts/release.sh` change |
+| backup | **2513241770 COMPLETED 2026-12-09T19:31:18Z**, the latest. It qualifies until 19:00Z today. After that the release needs the 2026-12-10 backup (due around 19:31Z) to be COMPLETED |
+| prod (11:04Z) | box HEAD `a1237a08`; `RELEASE.json` source_commit `347b14e1`; BUILD_ID `TF7bbu0R0s8KUgliKZUQh`; app pid 1458022, worker pid 1458074 (uptime 1:33); disk 25,370 MB free; MemAvailable 1.9 GB; swap full but idle; load 0.13 |
+| DB baseline (11:04:12Z, read-only session, `pre-baseline.json`) | ledger max 108, none ≥ 109; no inbox tables; `content_preview` non-null: Kushiro **8,977**, 長盈行 599, Bicho 507; members `unsubscribed` **0**; `consent_records` marketing `opted_out` **0** (no `opted_out` row in any category) |
+| Forge env (names only) | GET 200, 28 keys, `INBOX_ENCRYPTION_KEY` **absent**, so it was not written |
+| Forge jobs | the 6 server-level jobs as in the prod review; no inbox-prune |
+| daemon logs | line marks at 11:04:33Z: app 27,242, worker 3,370 (box `logmarks.txt`) |
+| `run_inbox_prune` (113) | its `whatsapp_messages` purge is scoped by `EXISTS inbox_enabled_restaurants`, and the pilot has 0 `content_preview` rows, so the first run should purge nothing outside the inbox tables |
+
+**State after r3:** develop, main, `release`, PR #269 (still draft), the DB, the Forge env and the Forge jobs are unchanged.
+Writes by r3:
+- this record, the evidence folder and the handoff, on the feature branch;
+- on the box: `pre.sql`, `pre.json`, `logmarks.txt` and a refreshed `managed-backups.json` in `/home/forge/backups/2026-12-10-inbox-001/`;
+- in the tree: `.env.production.local` copied in (gitignored, not opened).
+
+**To resume (r4):** first free the heavy lock. Someone with authority over gym-pa (owner, or main via that session)
+stops or finishes PID 71745. Then run § Runbook from step 1. The scope check is recorded, and the env-step script and SQL files
+(`deploys/evidence/2026-12-10-inbox-001-w3r3/`: `env_step.py`, `pre.sql`, `post.sql`, `switch.sql`) are ready. `env_step.py check|apply` prints
+names and counts only, saves the GET copy on the box before the PUT, and refuses if the key is already there. If the run starts after 19:00Z, first
+wait for the 2026-12-10 managed backup to show COMPLETED. Re-take the DB baseline and the log marks at that point,
+because the 11:04Z ones will be stale.
 
 ## W3 r2 outcome (10:43–10:55Z): BLOCKED again at the scope check; nothing changed
 The r1 blocker is gone: prod serves `a1237a08` (main `347b14e1`, EATS-007), and `origin/release` = `a1237a08` = the
@@ -157,6 +194,15 @@ OhMyClient open on `https://app.ohmyclient.io/dashboard/inbox` (zh-HK UI, sideba
 | 8 | Tap the contact-us button (or send `CONTACT`) | **Today's flow** (redirect or form), no handover and no ack, because the AI is on (O4, O6) | NOT RUN |
 | 9 | Send a free-text request for a person without any keyword, e.g. `我想搵餐廳同事傾包場` | Either the agent answers it, or it calls `handoff_to_staff`: then the conversation turns awaiting staff and no bot reply follows; resolve afterwards (step 6) | NOT RUN |
 | 10 | Another restaurant's staff login (any non-OhMyClient tenant) | No 收件箱 item in the sidebar; `/dashboard/inbox` 404 | NOT RUN |
+
+### WAQ-015 phone steps (every restaurant; added r3; all NOT RUN)
+A member's phone, on a restaurant number with **no** open handover (a non-pilot restaurant, or OhMyClient after step 6).
+| # | step | expected | result |
+|---|---|---|---|
+| W1 | Send `STOP` | One reply saying promotions stop, and that the member card still works. The member stays a member; marketing consent turns `opted_out` | NOT RUN |
+| W2 | Send `MY CARD` (or tap the card button) | The member card still comes back as before | NOT RUN |
+| W3 | Send `START` (also try `訂閱` / `重新訂閱`) | One reply saying promotions are back on. Marketing consent turns `opted_in` and the member is active | NOT RUN |
+| W4 | Pilot only: while a conversation is awaiting staff, send `START` | No reply (silent during a handover, W2f); the resubscribe is still recorded; the message shows in the inbox thread | NOT RUN |
 
 Coexistence (Q3/O2): if OhMyClient's number also runs the WhatsApp Business App, replies typed on the phone app will
 not appear in the thread. That is expected in slice 1.
