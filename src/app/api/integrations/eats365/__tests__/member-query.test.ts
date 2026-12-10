@@ -387,3 +387,15 @@ describe('R5: coupon entries carry only the YAML coupon_list fields', () => {
     expect(JSON.stringify(body)).not.toContain('member_phone')
   })
 })
+
+describe('EATS-007: a reward coupon reaches the till under the reward name', () => {
+  it('reward coupon minted with title null shows its description; a promo coupon keeps its discount name', async () => {
+    const ctx = withMember(memberRow(), [
+      couponRow({ id: 'c-reward', type: 'reward', description: 'Free coffee' }),
+      couponRow({ id: 'c-promo', description: 'Lunch deal' }),
+    ])
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    const names = Object.fromEntries(body.member.coupon_list.map((c: { coupon_id: string; name: { default: string } }) => [c.coupon_id, c.name.default]))
+    expect(names).toEqual({ 'c-reward': 'Free coffee', 'c-promo': '10% off' })
+  })
+})

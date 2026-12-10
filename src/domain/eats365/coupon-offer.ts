@@ -68,9 +68,13 @@ function offersOf(coupon: Coupon): Eats365Offer[] {
   return []
 }
 
+// EATS-007: a reward coupon is minted with title null and the reward's name in
+// description (mint-and-deliver-reward), so the till shows that name, not the discount.
 function couponName(coupon: Coupon, storeCode: string | null): string {
   const title = coupon.title?.trim()
   if (title) return title
+  const rewardName = coupon.type === 'reward' ? coupon.description?.trim() : ''
+  if (rewardName) return rewardName
   if (storeCode) return `Store discount ${storeCode}`
   if (coupon.discountType === 'percentage' && coupon.discountValue) return `${coupon.discountValue}% off`
   if (coupon.discountType === 'fixed_amount' && coupon.discountValue) return `$${coupon.discountValue} off`
