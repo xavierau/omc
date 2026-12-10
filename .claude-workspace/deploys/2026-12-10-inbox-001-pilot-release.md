@@ -6,10 +6,49 @@ created: 2026-12-10
 status: active
 supersedes: null
 superseded_by: null
-related: [kanban:INBOX-001, github:269, specs/2026-12-09-inbox-001-operator-inbox, threats/2026-12-09-inbox-001-operator-inbox, plans/2026-12-09-inbox-001-operator-inbox, reviews/2026-12-10-inbox-001-code-review, reviews/2026-12-10-inbox-001-code-review-r2, artifacts/2026-12-10-dev-inbox-001-w2e-handoff, artifacts/2026-12-10-dev-inbox-001-w2d-handoff, deploys/2026-11-19-agent-001-book-release-runbook, artifacts/2026-12-10-dev-inbox-001-w3-handoff]
+related: [kanban:INBOX-001, github:269, specs/2026-12-09-inbox-001-operator-inbox, threats/2026-12-09-inbox-001-operator-inbox, plans/2026-12-09-inbox-001-operator-inbox, reviews/2026-12-10-inbox-001-code-review, reviews/2026-12-10-inbox-001-code-review-r2, artifacts/2026-12-10-dev-inbox-001-w2e-handoff, artifacts/2026-12-10-dev-inbox-001-w2d-handoff, deploys/2026-11-19-agent-001-book-release-runbook, artifacts/2026-12-10-dev-inbox-001-w3-handoff, artifacts/2026-12-10-dev-inbox-001-w3r2-handoff, reviews/2026-12-10-prod-release-review, github:276]
 ---
 
 # Deploy: INBOX-001 operator inbox to production, switched on for OhMyClient only
+
+## W3 r2 outcome (10:43–10:55Z): BLOCKED again at the scope check; nothing changed
+The r1 blocker is gone: prod serves `a1237a08` (main `347b14e1`, EATS-007), and `origin/release` = `a1237a08` = the
+box (`reviews/2026-12-10-prod-release-review`). **A new one replaces it.** The brief's fixed scope check ("right before
+the release PR") fails:
+
+| check (10:43–10:55Z, read-only) | result |
+|---|---|
+| refs (`ls-remote`) | main `347b14e1`, develop **`979c9fca`**, release `a1237a08`, feature `b4ad18f8` |
+| `origin/main..origin/develop` | `e10166f0`, `9f7b28f7`, `26d4862e` (#274 EATS-007 record, docs), `f8fa6ef0`, `2b129721` (#275 SEC-007 kanban only), **`75352c66`, `979c9fca` (#276 WAQ-015 "STOP opts out of marketing only", merged by xavierau 10:41:55Z)** |
+| outside `.claude-workspace/` | `.claude/kanban.json` **plus WAQ-015 code**: `src/app/api/webhooks/whatsapp/{handlers,member-handlers,my-card-handler,join-and-image-handlers,join-consent,fallback-menu,system-replies}.ts`, `src/application/resubscribe-marketing.ts` (new), `src/domain/services/command-keywords.ts`, `src/infrastructure/supabase/repositories/member-repository.ts`, 8 test files, `debugging_journals/2026-12-10-stop-revokes-all-consent.md`. No `supabase/`, package, lockfile, `deploy.sh` or `scripts/` change |
+| `escalate_if` 1 | **hit**: a develop → main release now ships WAQ-015 with INBOX-001. The review's snapshot (`2b129721`, kanban only) was taken one minute before #276 merged |
+| #269 vs develop (`git merge-tree`, no write) | conflicts: `.claude-workspace/{INDEX.md,active/deploys.md,handoffs.md}`, `.claude/kanban.json` (append-only rows) and **`src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts`**: WAQ-015's hoisted `membersUpdate` spy vs INBOX's `agent-config-repository` mock at the same spot. Keeping both blocks is the mechanical resolution. `handlers.ts`, `member-handlers.ts`, `system-replies.ts` auto-merge; INBOX's `recordUnsubscribe` then calls WAQ-015's `revokeMarketingConsentForUnsubscribe` (marketing only), the same writes as develop's `handleUnsubscribe` |
+| interaction to rule on | INBOX's handover gate exempts only STOP (`handover-gate.ts` `isStop` → `record_stop_only`). WAQ-015's new `START` / `訂閱` / `重新訂閱` route is not exempt, so during a handover (pilot only) a diner's START is swallowed: no resubscribe, no reply. Untested in the merged tree |
+| backup gate | latest managed backup `2513241770` COMPLETED 2026-12-09T19:31Z: qualifies until **19:00Z today** (brief) |
+| staff login | `~/.config/omc-inbox/staff-login` **absent**: AC-WALK is BLOCKED, and the staff steps join the Owner checklist below |
+
+**State after r2:** develop, main, `release`, PR #269 (still draft), the DB, the Forge env (`INBOX_ENCRYPTION_KEY` still
+absent) and the Forge jobs are unchanged. The only write is this record and the r2 handoff, on the feature branch.
+
+**To unblock (main's call):** (a) release WAQ-015 together with INBOX-001. That needs the owner's go for WAQ-015 on prod,
+plus a ruling on START during a handover (exempt START in `inboundGate` like STOP, or accept it for the pilot); or
+(b) release WAQ-015 first on its own, then INBOX-001; or (c) cut the release from `main` + #269 only. (c) breaks the
+develop → main flow, and every release record so far used develop → main. r3 then runs § Runbook unchanged, with
+the rollback handle **`a1237a08`** (`release-backup-a1237a08`), not `91bb0a00`.
+
+### Staff steps added to the Owner checklist (AC-WALK not run: no staff login)
+Staff login of OhMyClient on `https://app.ohmyclient.io` (zh-HK only). All **NOT RUN**.
+
+| # | step | expected | result |
+|---|---|---|---|
+| S1 | Log in; open the sidebar | 收件箱 item present, with an unread badge once step 1 has run | NOT RUN |
+| S2 | Open 收件箱 | list shows the conversation(s); none of another restaurant's | NOT RUN |
+| S3 | Open the thread | inbound, bot ("Automated") and staff bubbles in order | NOT RUN |
+| S4 | Open the template panel | approved templates listed; sending outside the 24 h window only via a template | NOT RUN |
+| S5 | Reply in Chinese, then a long multi-paragraph text; double-click Send | each arrives once on the phone; no duplicate bubble | NOT RUN |
+| S6 | Resolve, then Reopen | moves to Resolved (read-only), then back to Open | NOT RUN |
+
+## W3 r1 outcome (04:38–04:45Z)
 
 **Outcome: BLOCKED before any release step. Nothing merged into develop or main, nothing pushed to `release`, no
 DB, env, Forge-job or box write.** Only read-only pre-flight ran (below). Two reasons, both in the brief's `escalate_if`:
