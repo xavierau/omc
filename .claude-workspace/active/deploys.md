@@ -3,6 +3,7 @@
 [Back to INDEX](../INDEX.md)
 
 - [2026-12-10-inbox-001-pilot-release](../deploys/2026-12-10-inbox-001-pilot-release.md) — INBOX-001 pilot release: r2 blocked, develop carries WAQ-015 (#276) (dev)
+- [2026-12-10-eats365-name-release-runbook](../deploys/2026-12-10-eats365-name-release-runbook.md) — EATS-007 release a1237a0, till names verified (dev)
 - [2026-12-10-eats365-completion-journey](../deploys/2026-12-10-eats365-completion-journey.md) — EATS-001 prod: TEST bill completes card, one 108 coupon (dev)
 - [2026-12-09-eats365-release-runbook](../deploys/2026-12-09-eats365-release-runbook.md) — EATS-001 release 91bb0a0, migrations 104–108, stamp-rewards job (dev)
 - [2026-11-12-book-001-release-runbook](../deploys/2026-11-12-book-001-release-runbook.md) — BOOK-001 release 034998b, migration 082 (dev)

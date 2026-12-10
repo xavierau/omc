@@ -32,17 +32,41 @@ describe('getSystemReply', () => {
     })
   })
 
+  // WAQ-015: STOP is a marketing opt-out only; the diner stays a member.
   describe('unsubscribed', () => {
-    it('EN confirms unsubscribe and mentions JOIN', () => {
-      const text = getSystemReply('unsubscribed', Language.EN)
-      expect(text).toContain('unsubscribed')
-      expect(text).toContain('JOIN')
+    it('EN says promotions stop, loyalty is unaffected, and START turns them back on', () => {
+      expect(getSystemReply('unsubscribed', Language.EN)).toBe(
+        "You won't get promotional messages any more. Your points and rewards aren't affected. Reply START to receive them again."
+      )
     })
 
-    it('ZH confirms unsubscribe and mentions JOIN', () => {
-      const text = getSystemReply('unsubscribed', Language.ZH_HK)
-      expect(text).toContain('取消訂閱')
-      expect(text).toContain('JOIN')
+    it('ZH says promotions stop, loyalty is unaffected, and START turns them back on', () => {
+      expect(getSystemReply('unsubscribed', Language.ZH_HK)).toBe(
+        '已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。'
+      )
+    })
+  })
+
+  describe('resubscribed / alreadySubscribed (WAQ-015)', () => {
+    it('EN resubscribed', () => {
+      expect(getSystemReply('resubscribed', Language.EN)).toBe(
+        "You'll get our promotions again. Reply STOP anytime to stop."
+      )
+    })
+    it('ZH resubscribed', () => {
+      expect(getSystemReply('resubscribed', Language.ZH_HK)).toBe(
+        '已重新接收推廣訊息。回覆 STOP 可隨時停止。'
+      )
+    })
+    it('EN alreadySubscribed', () => {
+      expect(getSystemReply('alreadySubscribed', Language.EN)).toBe(
+        "You're already receiving our promotions."
+      )
+    })
+    it('ZH alreadySubscribed', () => {
+      expect(getSystemReply('alreadySubscribed', Language.ZH_HK)).toBe(
+        '你已經會收到推廣訊息。'
+      )
     })
   })
 

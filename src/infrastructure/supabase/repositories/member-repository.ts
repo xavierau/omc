@@ -164,3 +164,40 @@ export async function setMemberPreferredLanguageIfUnset(
   }
 }
 
+
+// WAQ-015: members.status is ('active','unsubscribed') (001). 'unsubscribed'
+// now means "opted out of marketing" — the diner is still a member.
+export type MemberStatus = 'active' | 'unsubscribed'
+
+/** Tenant-scoped status read; a DB error THROWS (never "no member"). */
+export async function findMemberStatus(
+  restaurantId: string,
+  memberId: string
+): Promise<MemberStatus | null> {
+  const { data, error } = await createServerSupabaseClient()
+    .from('members')
+    .select('status')
+    .eq('id', memberId)
+    .eq('restaurant_id', restaurantId)
+    .maybeSingle()
+  if (error) throw new Error(`findMemberStatus: ${error.message}`)
+  return (data?.status as MemberStatus | undefined) ?? null
+}
+
+/**
+ * WAQ-015: guarded unsubscribed → active flip, only from the diner's own
+ * START/JOIN keyword. True iff this call changed the row (idempotent).
+ */
+export async function reactivateMember(
+  restaurantId: string,
+  memberId: string
+): Promise<boolean> {
+  const { count, error } = await createServerSupabaseClient()
+    .from('members')
+    .update({ status: 'active' }, { count: 'exact' })
+    .eq('id', memberId)
+    .eq('restaurant_id', restaurantId)
+    .eq('status', 'unsubscribed')
+  if (error) throw new Error(`reactivateMember: ${error.message}`)
+  return (count ?? 0) > 0
+}

@@ -142,6 +142,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-10-waq-015](tests/evidence/2026-12-10-waq-015/) — WAQ-015 walk: STOP/CARD/START/JOIN on local Supabase, trapped sends (dev)
 - [evidence/2026-12-07-stamp-reward-retry-r2](tests/evidence/2026-12-07-stamp-reward-retry-r2/) — EATS-005 r2: red/green unit+DB, mig 108 local, gate, push (dev)
 - [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
 - [evidence/2026-12-06-eats365-pos-stamps-r2](tests/evidence/2026-12-06-eats365-pos-stamps-r2/) — EATS-004 r2: red/green DB, close latency, gate, push (dev)
@@ -178,6 +179,7 @@ no artifact files were lost._
 - [2026-12-09-inbox-001-w2-impl](artifacts/2026-12-09-inbox-001-w2-impl.md) — INBOX-001 W2 impl note: mig 110, staff inbox routes, UI, handover race fix, walk evidence (dev)
 - [2026-12-09-dev-inbox-001-w2b-handoff](artifacts/2026-12-09-dev-inbox-001-w2b-handoff.md) — INBOX-001 W2b dev handoff: contact-us handover when AI off, one ack (dev)
 - [2026-12-09-inbox-001-w2b-impl](artifacts/2026-12-09-inbox-001-w2b-impl.md) — INBOX-001 W2b impl note: mig 111 atomic start, contact-us decision, handover ack (dev)
+- [2026-12-10-waq-015-stop-marketing-only-impl](artifacts/2026-12-10-waq-015-stop-marketing-only-impl.md) — WAQ-015 impl: STOP marketing-only, START/JOIN resubscribe (dev)
 - [2026-12-08-eats365-stack-merge-develop-handoff](artifacts/2026-12-08-eats365-stack-merge-develop-handoff.md) — EATS-001 stack: develop 24cd6516 (#263) merged into all 5 branches (dev)
 - [2026-12-07-stamp-reward-retry-r2-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff.md) — EATS-005 r2 dev handoff: review C1, I1, M1, M3 fixed (dev)
 - [2026-12-07-stamp-reward-retry-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-dev-handoff.md) — EATS-005 dev handoff: AC-1..AC-7 pass, PR #267 (dev)
