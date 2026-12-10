@@ -8,7 +8,7 @@ import { LayoutDashboard, Users, Tag, Radio, Megaphone, MessageSquare, Ticket, Q
 import { cn } from '@/lib/utils'
 import { TenantSwitcher } from '@/components/dashboard/tenant-switcher'
 import { useBookingAvailability } from '@/hooks/use-booking-availability'
-import { useInboxUnread } from '@/hooks/use-inbox'
+import { useInboxNav, type InboxNav } from '@/hooks/use-inbox'
 
 type NavBadge = { count: number; label: string; testId: string }
 
@@ -76,7 +76,12 @@ export function agentNavItem(t: (key: string) => string) {
 /**
  * INBOX-001 W2 AC-5: the Inbox entry and its unread badge (this restaurant's
  * total; no badge at zero or when the inbox is unavailable to this user).
+ * W2d (spec O7): no entry at all while the restaurant's inbox is switched off.
  */
+export function inboxNavItems(t: (key: string, vars?: Record<string, number>) => string, nav: InboxNav) {
+  return nav.visible ? [inboxNavItem(t, nav.unread)] : []
+}
+
 export function inboxNavItem(t: (key: string, vars?: Record<string, number>) => string, unread: number | null) {
   return {
     label: t('inbox'),
@@ -114,13 +119,13 @@ export function Sidebar() {
   const t = useTranslations('nav')
   const tt = useTranslations('tags')
   const bookingMode = useBookingAvailability()?.mode ?? null
-  const inboxUnread = useInboxUnread()
+  const inboxNav = useInboxNav()
 
   const navItems: Array<{ label: string; href: string; icon: React.ComponentType<{ className?: string }>; badge?: NavBadge }> = [
     { label: t('overview'), href: '/dashboard', icon: LayoutDashboard },
     { label: t('members'), href: '/dashboard/members', icon: Users },
     { label: tt('title'), href: '/dashboard/tags', icon: Tag },
-    inboxNavItem(t, inboxUnread),
+    ...inboxNavItems(t, inboxNav),
     { label: t('liveFeed'), href: '/dashboard/feed', icon: Radio },
     { label: t('campaigns'), href: '/dashboard/campaigns', icon: Megaphone },
     ...bookingsNavFor(t, bookingMode),

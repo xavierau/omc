@@ -82,6 +82,7 @@ d('INBOX-001 W2 staff inbox on a real Supabase', { timeout: 120_000 }, () => {
     psql(`NOTIFY pgrst, 'reload schema'`)
     for (const [id, name] of [[A, 'W2 A'], [B, 'W2 B'], [PERF, 'W2 perf']]) {
       psql(`INSERT INTO restaurants (id, name, slug, whatsapp_number, kapso_phone_number_id) VALUES ('${id}', '${name}', 'inbox001-w2-${id}', '+85230000000', '${pnid()}')`)
+      psql(`INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('${id}')`) // W2d: inbox switched on (migration 113)
     }
   })
 

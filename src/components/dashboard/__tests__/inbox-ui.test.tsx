@@ -20,14 +20,14 @@ import zhHK from '@/messages/zh-HK.json'
 import type { InboxConversationSummaryDto, InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
 import { INBOX_VIEWS } from '@/domain/inbox/inbox-views'
-import { composerReducer, EMPTY_COMPOSER, inboxErrorCode, inboxLoadStatus, mergeConversations, mergeMessages, newestInbound } from '@/hooks/use-inbox'
+import { composerReducer, EMPTY_COMPOSER, inboxErrorCode, inboxLoadStatus, inboxNavFrom, mergeConversations, mergeMessages, newestInbound } from '@/hooks/use-inbox'
 import { InboxConversationList, InboxViewTabs } from '../inbox/inbox-list'
 import { InboxThreadPanel, ThreadBanners, ThreadState } from '../inbox/inbox-thread'
 import { TemplatePanel } from '../inbox/inbox-template-panel'
 import { TextComposer } from '../inbox/inbox-composer'
 import { InboxPageState } from '../inbox/inbox-screen'
 import { displayName, errorKey, groupByDay, INBOX_ERROR_CODES } from '../inbox/inbox-format'
-import { inboxNavItem } from '../sidebar'
+import { inboxNavItem, inboxNavItems } from '../sidebar'
 
 const XSS = '<img src=x onerror=alert(1)><script>alert(2)</script> https://evil.example/?a=<b>'
 const CID = '11111111-1111-4111-8111-111111111111'
@@ -280,6 +280,20 @@ describe('AC-5 list, views, page states and wiring', () => {
     expect(inboxNavItem(t, 7)).toMatchObject({ label: 't:inbox', href: '/dashboard/inbox', badge: { count: 7, label: 't:inboxUnread:7', testId: 'nav-inbox-unread' } })
     expect(inboxNavItem(t, 0).badge).toBeUndefined()
     expect(inboxNavItem(t, null).badge).toBeUndefined()
+  })
+
+  it('W2d AC-UI the sidebar has no Inbox entry while the unread endpoint answers 404 (switched off) or has not answered', () => {
+    const t = (k: string, vars?: Record<string, number>) => (vars ? `t:${k}:${vars.count}` : `t:${k}`)
+    const off = inboxNavFrom({ status: 404, body: { error: 'not_found' } })
+    expect(off).toEqual({ visible: false, unread: null })
+    expect(inboxNavItems(t, off!)).toEqual([])
+    expect(inboxNavItems(t, { visible: false, unread: null })).toEqual([])
+    const on = inboxNavFrom({ status: 200, body: { total: 4 } })
+    expect(inboxNavItems(t, on!)).toEqual([expect.objectContaining({ href: '/dashboard/inbox', badge: expect.objectContaining({ count: 4 }) })])
+    // On but unavailable or forbidden: the entry stays, without a badge (W2 behaviour).
+    for (const status of [503, 403, 500]) expect(inboxNavItems(t, inboxNavFrom({ status, body: null })!)).toEqual([expect.objectContaining({ badge: undefined })])
+    // A network failure keeps the last answer.
+    expect(inboxNavFrom({ status: 0, body: null })).toBeNull()
   })
 
   it('every inbox and nav key used here exists in en and zh-HK, and every error code has a sentence', () => {

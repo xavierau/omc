@@ -116,6 +116,8 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
     psql(`INSERT INTO restaurants (id, name, slug, whatsapp_number, kapso_phone_number_id, redirect_number, agent_config) VALUES
             ('${RID_OFF}', 'INBOX-001 W2b AI off', 'inbox001-off-${RID_OFF}', '+85230000001', '${PNID_OFF}', '+99900000099', '{"mode": "off"}'),
             ('${RID_ON}', 'INBOX-001 W2b AI on', 'inbox001-on-${RID_ON}', '+85230000002', '${PNID_ON}', '+99900000099', '{"mode": "auto"}')`)
+    // W2d (migration 113): all three restaurants have the inbox switched on; OFF/ON above is the AI agent mode.
+    psql(`INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('${RID}'), ('${RID_OFF}'), ('${RID_ON}')`)
   })
 
   beforeEach(() => {

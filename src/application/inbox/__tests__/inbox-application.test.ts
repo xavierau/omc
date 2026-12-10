@@ -155,7 +155,7 @@ describe('recordAutomatedSend (R9)', () => {
 
   it('records a successful send for the restaurant that owns the number, sealed', async () => {
     const record = vi.fn(async () => 'm1')
-    const d = { cipher: () => inboxCipherFrom(InboxKeyring.fromKeys(randomBytes(32))), restaurantFor: vi.fn(async () => R), record, now: () => NOW }
+    const d = { cipher: () => inboxCipherFrom(InboxKeyring.fromKeys(randomBytes(32))), restaurantFor: vi.fn(async () => R), inboxEnabled: async () => true, record, now: () => NOW }
     expect(await recordAutomatedSend({ phoneNumberId: 'pn', to: '85291234567', content, result: ok }, d)).toBe(true)
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ restaurantId: R, phoneE164: '+85291234567', providerMessageId: 'wamid.s', messageType: 'text', templateName: null }))
     expect(JSON.stringify(record.mock.calls)).not.toContain(SENTINEL)
@@ -163,10 +163,19 @@ describe('recordAutomatedSend (R9)', () => {
 
   it('records nothing without a wamid, a phone or a restaurant', async () => {
     const record = vi.fn()
-    const d = { cipher: () => inboxCipherFrom(null), restaurantFor: vi.fn(async () => null), record, now: () => NOW }
+    const d = { cipher: () => inboxCipherFrom(null), restaurantFor: vi.fn(async () => null), inboxEnabled: async () => true, record, now: () => NOW }
     expect(await recordAutomatedSend({ phoneNumberId: 'pn', to: '85291234567', content, result: { ...ok, ok: false, kapsoMessageId: null } }, d)).toBe(false)
     expect(await recordAutomatedSend({ phoneNumberId: 'pn', to: 'x', content, result: ok }, d)).toBe(false)
     expect(await recordAutomatedSend({ phoneNumberId: 'pn', to: '85291234567', content, result: ok }, d)).toBe(false)
+    expect(record).not.toHaveBeenCalled()
+  })
+
+  it('W2d AC-OFF records nothing for a restaurant whose inbox is switched off', async () => {
+    const record = vi.fn()
+    const inboxEnabled = vi.fn(async () => false)
+    const d = { cipher: () => inboxCipherFrom(null), restaurantFor: vi.fn(async () => R), inboxEnabled, record, now: () => NOW }
+    expect(await recordAutomatedSend({ phoneNumberId: 'pn', to: '85291234567', content, result: ok }, d)).toBe(false)
+    expect(inboxEnabled).toHaveBeenCalledWith(R)
     expect(record).not.toHaveBeenCalled()
   })
 })
@@ -176,15 +185,23 @@ describe('agentInboxHandover (F1)', () => {
 
   it('sets inbox handover (reason agent)', async () => {
     const store = handoverStore(false)
-    await agentInboxHandover(store, vi.fn())(key)
+    await agentInboxHandover(store, vi.fn(), async () => true)(key)
     expect(store.set).toHaveBeenCalledWith(R, '+85291234567', 'agent')
+  })
+
+  it('W2d AC-OFF the inbox switched off → no inbox write (the agent silence row is the only one)', async () => {
+    const store = handoverStore(false)
+    const enabled = vi.fn(async () => false)
+    await agentInboxHandover(store, vi.fn(), enabled)(key)
+    expect(enabled).toHaveBeenCalledWith(R, expect.any(Function))
+    expect(store.set).not.toHaveBeenCalled()
   })
 
   it('an inbox failure is logged (ids only) and never fails the tool', async () => {
     const store = handoverStore(false)
     store.setHandover = vi.fn(async () => { throw new Error('inbox.handover_set failed: 08006') })
     const log = vi.fn()
-    await expect(agentInboxHandover(store, log)(key)).resolves.toBeUndefined()
+    await expect(agentInboxHandover(store, log, async () => true)(key)).resolves.toBeUndefined()
     expect(log).toHaveBeenCalledWith('error', 'inbox.handover_set_failed', { restaurantId: R, error: 'inbox.handover_set failed: 08006' })
   })
 })

@@ -8,10 +8,13 @@ import { randomUUID } from 'node:crypto'
 
 vi.mock('@/infrastructure/supabase/guards/tenant-guard')
 vi.mock('@/application/inbox/staff-inbox-deps', () => ({ staffInboxDeps: vi.fn() }))
+// W2d (spec O7): the restaurant's inbox switch; ON for every test below unless one says otherwise.
+vi.mock('@/infrastructure/supabase/repositories/inbox-switch-repository', () => ({ readInboxSwitch: vi.fn() }))
 
 import { getTenantContext } from '@/infrastructure/supabase/guards/tenant-guard'
 import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 import { staffInboxDeps } from '@/application/inbox/staff-inbox-deps'
+import { readInboxSwitch } from '@/infrastructure/supabase/repositories/inbox-switch-repository'
 import { rateLimit } from '@/infrastructure/rate-limit/rate-limiter'
 import { fakeStaffInbox, type FakeConversation, type FakeStaffInbox } from '@/test-utils/fake-staff-inbox'
 import type { InboxTemplate } from '@/domain/inbox/staff-send-rules'
@@ -81,8 +84,48 @@ beforeEach(() => {
   vi.clearAllMocks()
   world = fakeStaffInbox()
   vi.mocked(staffInboxDeps).mockImplementation(() => world.deps)
+  vi.mocked(readInboxSwitch).mockImplementation(async (restaurantId) => restaurantId === A || restaurantId === B)
   convA = world.addConversation(A, { unreadCount: 3, contactName: '陳大文' })
   world.addMessage(convA, { body: world.keyring.seal('我想訂位') })
+})
+
+describe('W2d AC-OFF the inbox switched off → 404 on every route', () => {
+  it('AC-OFF an admin or staff user of a switched-off restaurant → 404 on every route, nothing read or written', async () => {
+    vi.mocked(readInboxSwitch).mockImplementation(async (restaurantId) => restaurantId !== A)
+    template()
+    const failed = failedStaffMessage(convA)
+    for (const role of ['admin', 'staff']) {
+      as(role)
+      for (const [name, call] of Object.entries({ ...getRoutes(convA.id), ...postRoutes(convA.id, failed.id) })) {
+        const res = await call()
+        expect({ name, status: res.status, body: await res.json() }).toEqual({ name, status: 404, body: { error: 'not_found' } })
+        expect(res.headers.get('cache-control')).toBe('no-store')
+      }
+    }
+    expect(vi.mocked(readInboxSwitch)).toHaveBeenCalledWith(A)
+    expect(world.writes).toEqual([])
+    expect(world.calls).toEqual([])
+    expect(world.audit).toEqual([])
+  })
+
+  it('AC-READFAIL the switch read fails → 404 (treated off) and one ids-only error line', async () => {
+    vi.mocked(readInboxSwitch).mockRejectedValue(new Error('inbox.switch_read failed: 57014'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    as('staff')
+    const res = await getRoutes(convA.id).unread()
+    expect(res.status).toBe(404)
+    expect(error.mock.calls.map((c) => JSON.parse(String(c[0])))).toEqual([
+      expect.objectContaining({ level: 'error', event: 'inbox.switch_read_failed', restaurantId: A, error: 'inbox.switch_read failed: 57014' }),
+    ])
+    expect(world.calls).toEqual([])
+    error.mockRestore()
+  })
+
+  it('AC-ON the same user with the switch on → 200 as before', async () => {
+    as('staff')
+    expect((await getRoutes(convA.id).unread()).status).toBe(200)
+    expect((await getRoutes(convA.id).list()).status).toBe(200)
+  })
 })
 
 describe('AC-R1 access: tenant guard, roles, restaurant scoping, 415, no-store', () => {

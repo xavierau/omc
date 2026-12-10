@@ -120,6 +120,7 @@ d('INBOX-001 W2c on a real Supabase', { timeout: 60_000 }, () => {
             ('${RID}', 'INBOX-001 W2c', 'inbox001-w2c-${RID}', '+85230000003', '${PNID}',
              '{"mode": "simple", "agentBooking": {"enabled": true, "publicId": "${publicId}"}}',
              '{"mode": "form", "notificationEmail": "owner@example.test", "topics": ["Private dining"]}')`)
+    psql(`INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('${RID}')`) // W2d: inbox switched on (migration 113)
   })
 
   beforeEach(() => {

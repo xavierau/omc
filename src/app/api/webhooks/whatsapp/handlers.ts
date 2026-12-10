@@ -15,6 +15,7 @@ import {
 import { resolveRoute, type RouteResult, type ResolvedRoute } from './route-resolver'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { handleHelp, handleUnknown } from './unknown-help-handlers'
+import { handleContact } from './contact-handler'
 import { handleContactUs } from './contact-us-handler'
 import { handleContactFormSubmission } from './contact-form-handler'
 import { handleBookCommand, maybeReplyToBookingIntent } from './book-handler'
@@ -36,7 +37,13 @@ import {
 type LogFn = (level: 'info' | 'warn' | 'error', event: string, data: unknown) => void
 const noop: LogFn = () => {}
 
-export async function routeMessage(message: KapsoMessage, restaurantId: string, log: LogFn = noop) {
+/** INBOX-001 W2d (spec O7): the restaurant's inbox switch, read once per webhook POST (route.ts). Absent = OFF. */
+export interface RouteOptions {
+  inboxOn?: boolean
+}
+
+export async function routeMessage(message: KapsoMessage, restaurantId: string, log: LogFn = noop, options: RouteOptions = {}) {
+  const inboxOn = options.inboxOn === true
   // WAQ-008: every inbound bumps the customer-service window. See
   // `service-window.ts` — the window is anchored on the user's webhook
   // `timestamp`, not server-receive time, and failure is non-fatal.
@@ -57,7 +64,8 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   // below runs — no opt-in prompt, language reply, route or agent. STOP is
   // still recorded. A handover keyword starts the handover and gets no reply.
   // W2c F3: the state-changing handlers still run, every bot message suppressed.
-  const gate = await inboundGate(message, restaurantId, log)
+  // W2d: inbox switched off → no gate at all (handover keywords are plain text).
+  const gate = inboxOn ? await inboundGate(message, restaurantId, log) : 'reply'
   if (gate === 'state_only') return runStateHandlersSilently(message, restaurantId, log)
   if (gate === 'none') return
 
@@ -76,7 +84,7 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
     ? await findMemberByPhone(restaurantId, PhoneNumber.create(message.from).value)
     : null
 
-  const result = await dispatchRoute(message, restaurantId, log)
+  const result = await dispatchRoute(message, restaurantId, log, inboxOn)
 
   // Silent script-based detection runs AFTER routing so it can never block
   // the primary flow. Only persists when the pre-loaded member exists and
@@ -94,7 +102,7 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   return result
 }
 
-async function dispatchRoute(message: KapsoMessage, restaurantId: string, log: LogFn) {
+async function dispatchRoute(message: KapsoMessage, restaurantId: string, log: LogFn, inboxOn: boolean) {
   const text = message.text ?? ''
   const phone = PhoneNumber.create(message.from).value
   const phoneNumberId = await getRestaurantPhoneNumberId(restaurantId)
@@ -114,7 +122,7 @@ async function dispatchRoute(message: KapsoMessage, restaurantId: string, log: L
   const resolved = resolveRoute(text, message.type)
   log('info', 'handler.route', { route: resolved.route, phone: maskPhone(phone) })
 
-  return dispatchByRoute({ resolved, message, restaurantId, phone, phoneNumberId, log })
+  return dispatchByRoute({ resolved, message, restaurantId, phone, phoneNumberId, log, inboxOn })
 }
 
 interface DispatchContext {
@@ -124,6 +132,7 @@ interface DispatchContext {
   phone: string
   phoneNumberId: string
   log: LogFn
+  inboxOn: boolean
 }
 
 // REPLY-003: routes whose function a tenant can switch off. A disabled function
@@ -140,7 +149,7 @@ const ROUTE_FEATURE: Partial<Record<ResolvedRoute, ReplyFeatureKey>> = {
 }
 
 async function dispatchByRoute(ctx: DispatchContext) {
-  const { resolved, message, restaurantId, phone, phoneNumberId, log } = ctx
+  const { resolved, message, restaurantId, phone, phoneNumberId, log, inboxOn } = ctx
 
   const gatedFeature = ROUTE_FEATURE[resolved.route]
   if (gatedFeature) {
@@ -160,6 +169,8 @@ async function dispatchByRoute(ctx: DispatchContext) {
     case 'HELP':
       return handleHelp(phoneNumberId, phone, restaurantId)
     case 'CONTACT':
+      // INBOX-001 O4 only when the inbox is on (W2d); off → today's contact-us chain.
+      if (!inboxOn) return handleContact(phoneNumberId, phone, restaurantId)
       return handleContactUs({ phoneNumberId, phone, restaurantId, log })
     case 'MY_CARD':
       return handleMyCard(phoneNumberId, phone, restaurantId)

@@ -195,6 +195,8 @@ d('INBOX-001 store on a real Supabase', { timeout: 60_000 }, () => {
       const rid = restaurant()
       const old = randomUUID(), fresh = randomUUID(), oldMsg = randomUUID(), newMsg = randomUUID(), waOld = randomUUID(), waNew = randomUUID()
       const out = psql(`BEGIN;
+        -- W2d: the whatsapp_messages purge covers switched-on restaurants only (migration 113).
+        INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('${rid}');
         INSERT INTO inbox_conversations (id, restaurant_id, phone_e164, last_message_at) VALUES
           ('${old}', '${rid}', '${fakePhone()}', now() - interval '13 months'),
           ('${fresh}', '${rid}', '${fakePhone()}', now() - interval '100 days');

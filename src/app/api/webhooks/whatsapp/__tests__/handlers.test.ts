@@ -231,10 +231,17 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
 
     // INBOX-001 F1 (owner 2026-12-09): 客服 is a handover keyword now — it hands
     // the diner to staff (one acknowledgement, O4), so it no longer reaches CONTACT.
-    it('客服 starts the handover instead of the contact reply', async () => {
-      await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A)
+    // W2d: only where the restaurant's inbox is switched on (route.ts passes inboxOn).
+    it('客服 starts the handover instead of the contact reply (inbox on)', async () => {
+      await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A, undefined, { inboxOn: true })
 
       expect(handleContact).not.toHaveBeenCalled()
+    })
+
+    it('W2d AC-OFF 客服 routes to handleContact while the inbox is off (the default)', async () => {
+      await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A)
+
+      expect(handleContact).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, RESTAURANT_A)
     })
   })
 

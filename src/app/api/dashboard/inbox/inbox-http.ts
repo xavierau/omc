@@ -4,6 +4,8 @@
  *   - getTenantContext(): signed in (else 401) with a role in the current
  *     restaurant (else 403). Platform admins without a tenant role get 403.
  *   - roles admin and staff only (an allowlist, as require-tenant-admin).
+ *   - W2d (spec O7): a restaurant whose inbox is switched off (or whose switch
+ *     cannot be read) has no inbox: 404 on every route.
  *   - POST: Content-Type application/json (else 415; a cross-site form cannot
  *     send it without a preflight) and a zod-validated body (else 422).
  *   - ids that are not UUIDs answer 404, as an unknown or foreign id does.
@@ -16,6 +18,7 @@ import { AuthError } from '@/infrastructure/supabase/guards/auth-guard'
 import { isValidUUID } from '@/infrastructure/validation/validators'
 import { InboxRequestError, type InboxActor } from '@/application/inbox/staff-inbox-types'
 import { safeErrorText } from '@/application/inbox/inbox-cipher'
+import { isInboxEnabled } from '@/application/inbox/inbox-deps'
 
 export const INBOX_ROLES = new Set(['admin', 'staff'])
 
@@ -26,6 +29,7 @@ export function inboxJson(body: unknown, status = 200): NextResponse {
 async function inboxActor(): Promise<InboxActor> {
   const ctx = await getTenantContext()
   if (!INBOX_ROLES.has(ctx.role)) throw new AuthError('Forbidden', 403)
+  if (!(await isInboxEnabled(ctx.restaurantId))) throw new InboxRequestError(404, 'not_found')
   return { userId: ctx.userId, restaurantId: ctx.restaurantId }
 }
 

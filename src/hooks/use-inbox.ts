@@ -276,15 +276,33 @@ export function useInboxTemplates(enabled: boolean) {
   return { status: current?.status ?? 'loading', templates: current?.templates ?? [] }
 }
 
-/** The sidebar badge: this restaurant's unread total, or null (no inbox access, inbox unavailable, or not loaded). */
-export function useInboxUnread(): number | null {
+/**
+ * The sidebar's Inbox entry: hidden until the unread endpoint has answered, and
+ * while it answers 404 (W2d, spec O7: the restaurant's inbox is switched off).
+ * `unread` is this restaurant's total, or null (no inbox access, inbox
+ * unavailable). A network failure keeps the last answer.
+ */
+export interface InboxNav {
+  visible: boolean
+  unread: number | null
+}
+
+const HIDDEN_NAV: InboxNav = { visible: false, unread: null }
+
+export function inboxNavFrom(res: JsonResult): InboxNav | null {
+  if (res.status === 0) return null
+  if (res.status === 404) return HIDDEN_NAV
+  const total = res.status === 200 ? (res.body as { total?: unknown } | null)?.total : null
+  return { visible: true, unread: typeof total === 'number' ? total : null }
+}
+
+export function useInboxNav(): InboxNav {
   const { restaurantId } = useTenant()
-  const [total, setTotal] = useState<{ key: string; value: number | null } | null>(null)
+  const [nav, setNav] = useState<{ key: string; value: InboxNav } | null>(null)
   const key = restaurantId ?? ''
   const refresh = useCallback(async () => {
-    const res = await requestJson('/api/dashboard/inbox/unread')
-    const value = res.status === 200 ? ((res.body as { total?: unknown })?.total) : null
-    setTotal({ key, value: typeof value === 'number' ? value : null })
+    const value = inboxNavFrom(await requestJson('/api/dashboard/inbox/unread'))
+    if (value) setNav({ key, value })
   }, [key])
   useEffect(() => {
     let active = true
@@ -300,8 +318,10 @@ export function useInboxUnread(): number | null {
     window.addEventListener(INBOX_CHANGED_EVENT, onChange)
     return () => window.removeEventListener(INBOX_CHANGED_EVENT, onChange)
   }, [refresh])
-  usePoll(() => void refresh(), INBOX_BADGE_POLL_MS, true)
-  return total?.key === key ? total.value : null
+  const current = nav?.key === key ? nav.value : null
+  // A switched-off restaurant answers 404: stop polling until the tenant changes.
+  usePoll(() => void refresh(), INBOX_BADGE_POLL_MS, current?.visible !== false)
+  return current ?? HIDDEN_NAV
 }
 
 /** Fired by the inbox page after a read or a resolve, so the badge does not wait for its next poll. */

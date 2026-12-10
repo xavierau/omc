@@ -14,7 +14,7 @@ import { routeQualityEvent } from './quality-handlers'
 import { routeTemplateStatusEvent } from './template-status-handlers'
 import { resolveRestaurant } from './resolve-tenant'
 import { ingestInboxWebhook } from '@/application/inbox/ingest-inbox-webhook'
-import { ingestInboxDeps } from '@/application/inbox/inbox-deps'
+import { ingestInboxDeps, isInboxEnabled } from '@/application/inbox/inbox-deps'
 import type { LogFn } from '@/domain/ports/whatsapp-webhooks'
 
 export async function POST(request: NextRequest) {
@@ -48,10 +48,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: 'ignored' })
     }
 
+    // INBOX-001 W2d (spec O7): the restaurant's inbox switch, read once per POST.
+    // OFF (or a failed read): nothing below touches the inbox; the bot is develop's.
+    const inboxOn = await isInboxEnabled(restaurantId, log)
+
     // INBOX-001 (AC-1, AC-3, R4): every inbound message and delivery status of
     // this POST into the restaurant's inbox, before any routing, so the gate in
     // routeMessage sees the stored row. Never throws; dedupes per restaurant.
-    await ingestInboxWebhook(body, restaurantId, log, ingestInboxDeps())
+    if (inboxOn) await ingestInboxWebhook(body, restaurantId, log, ingestInboxDeps())
 
     const kind = classifyWebhookKind(body)
     log('info', 'webhook.kind', { kind })
@@ -82,7 +86,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (kind === 'inbound') {
-      return handleInbound(request, body, restaurantId, log)
+      return handleInbound(request, body, { restaurantId, inboxOn }, log)
     }
 
     log('info', 'webhook.ignored', { reason: 'unrecognised payload' })
@@ -96,7 +100,7 @@ export async function POST(request: NextRequest) {
 async function handleInbound(
   request: NextRequest,
   body: unknown,
-  restaurantId: string,
+  tenant: { restaurantId: string; inboxOn: boolean },
   log: LogFn
 ): Promise<NextResponse> {
   const webhookHeaders = {
@@ -124,7 +128,7 @@ async function handleInbound(
     return NextResponse.json({ error: 'Idempotency claim failed' }, { status: 500 })
   }
 
-  await routeMessage(message, restaurantId, log)
+  await routeMessage(message, tenant.restaurantId, log, { inboxOn: tenant.inboxOn })
   log('info', 'webhook.response', { status: 200 })
   return NextResponse.json({ status: 'ok' })
 }

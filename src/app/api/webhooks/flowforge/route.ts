@@ -7,6 +7,7 @@ import { mapFlowForgeResultToReceipt } from '@/infrastructure/flowforge/receipt-
 import { handleParseResult } from '@/application/process-receipt'
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
 import { inboxHandoverStore } from '@/infrastructure/supabase/repositories/inbox-conversation-repository'
+import { isInboxEnabled } from '@/application/inbox/inbox-deps'
 import { withBotSendsSuppressed } from '@/infrastructure/whatsapp/send-suppression'
 
 export async function POST(request: NextRequest) {
@@ -71,8 +72,8 @@ async function getMemberPhone(memberId: string): Promise<string> {
   return data?.phone ?? ''
 }
 
-/** A failed lookup lets the bot reply, as the webhook gate (threat O4). */
+/** A failed lookup lets the bot reply, as the webhook gate (threat O4). W2d: never while the inbox is switched off. */
 async function handedOver(restaurantId: string, phone: string): Promise<boolean> {
-  if (!phone) return false
+  if (!phone || !(await isInboxEnabled(restaurantId))) return false
   return inboxHandoverStore.isHandoverActive(restaurantId, phone).catch(() => false)
 }
