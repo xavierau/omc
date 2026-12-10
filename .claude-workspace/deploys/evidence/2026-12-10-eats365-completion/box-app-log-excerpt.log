@@ -1,0 +1,13 @@
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[eats365] member/query sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=200 code=0 by=member_id
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c ref=TEST-C1210-X1 stamp=stamped replay=false
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=200 code=0
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c ref=TEST-C1210-X1 stamp=stamped replay=true
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=200 code=0
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c ref=TEST-C1210-X2 stamp=stamped replay=false
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=200 code=0
+[eats365] member/query sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=200 code=0 by=member_id
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[eats365] member/query sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=401
+[eats365] transaction/close sid=374711d4-6dfb-4e46-9eb2-00a0133c334c status=401
