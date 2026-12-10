@@ -1,0 +1,13 @@
+PASS restaurant B has no switch row (OFF) — rows=0
+PASS OFF: no Inbox item in the sidebar
+PASS OFF: no unread badge
+PASS OFF: GET /api/dashboard/inbox → 404 — status=404 body={"error":"not_found"}
+PASS OFF: GET /api/dashboard/inbox/unread → 404 — status=404
+PASS OFF: /dashboard/inbox → 404 — status=404
+PASS OFF: the inbox screen is not rendered
+PASS restaurant A has a switch row (ON) — rows=1
+PASS ON: the sidebar has the Inbox item
+PASS ON: the badge shows restaurant A unread total — badge=3 db=3
+PASS ON: the inbox list renders via the sidebar link
+PASS ON: GET /api/dashboard/inbox → 200 — status=200
+{"checks":12,"failed":0,"blockingAudits":0} console errors: 3

@@ -1,0 +1,220 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ERROR:  relation "inbox_enabled_restaurants" does not exist
+LINE 1: INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES...
+                    ^
+ERROR:  relation "inbox_enabled_restaurants" does not exist
+LINE 2:         INSERT INTO inbox_enabled_restaurants (restaurant_id...
+                            ^
+ERROR:  relation "inbox_enabled_restaurants" does not exist
+LINE 1: INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES...
+                    ^
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts (11 tests | 11 failed) 2075ms
+       × typed staff gets today's reply, not the handover acknowledgement 318ms
+       × typed 人工 gets today's reply, not the handover acknowledgement 128ms
+       × 客服 gets the CONTACT reply (the redirect CTA), as before W1 55ms
+       × contact-us at AI mode off (typed CONTACT and a tap) runs handleContact 91ms
+       × handoff_to_staff in an auto run writes only the agent silence row 123ms
+       × an inbound and an automated send leave 0 rows in the inbox tables 129ms
+       × a delivery receipt (Meta and Kapso v2 shapes) leaves 0 parked rows 637ms
+       × the prune run leaves its whatsapp_messages text intact (rolled back) 53ms
+       × ON: 人工 hands over with the one acknowledgement and stores the inbound 52ms
+       × ON: the prune run purges its old whatsapp_messages text (rolled back) 46ms
+       × treated off: no throw, today's reply, one ids-only log line, nothing stored 53ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > typed staff gets today's reply, not the handover acknowledgement
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > typed 人工 gets today's reply, not the handover acknowledgement
+AssertionError: expected [ 'sendText' ] to deeply equal [ 'sendInteractiveButtons' ]
+
+- Expected
++ Received
+
+  [
+-   "sendInteractiveButtons",
++   "sendText",
+  ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:127:32
+    125|       const phone = fakePhone()
+    126|       expect((await post(off.text(phone, keyword))).status).toBe(200)
+    127|       expect(methodsTo(phone)).toEqual(today)
+       |                                ^
+    128|       expect(textsTo(phone).filter((t) => ACKS.includes(t))).toEqual([…
+    129|       expect(inboxRows(R_OFF)).toBe('0|0')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > 客服 gets the CONTACT reply (the redirect CTA), as before W1
+AssertionError: expected [ 'sendText' ] to deeply equal [ 'sendCtaUrlButton' ]
+
+- Expected
++ Received
+
+  [
+-   "sendCtaUrlButton",
++   "sendText",
+  ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:135:32
+    133|       const phone = fakePhone()
+    134|       await post(off.text(phone, '客服'))
+    135|       expect(methodsTo(phone)).toEqual(['sendCtaUrlButton'])
+       |                                ^
+    136|       expect(textsTo(phone)).toEqual([])
+    137|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > contact-us at AI mode off (typed CONTACT and a tap) runs handleContact
+AssertionError: expected [ 'sendText' ] to deeply equal [ 'sendCtaUrlButton', …(1) ]
+
+- Expected
++ Received
+
+  [
+-   "sendCtaUrlButton",
+-   "sendCtaUrlButton",
++   "sendText",
+  ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:143:32
+    141|       await post(off.text(phone, 'CONTACT'))
+    142|       await post(off.tap(phone))
+    143|       expect(methodsTo(phone)).toEqual(['sendCtaUrlButton', 'sendCtaUr…
+       |                                ^
+    144|       expect(textsTo(phone)).toEqual([])
+    145|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > handoff_to_staff in an auto run writes only the agent silence row
+AssertionError: expected '1' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "1"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:161:125
+    159|       expect(await run('handoff_to_staff', {})).toMatchObject({ handed…
+    160|       expect(psql(`SELECT count(*) FROM agent_silences WHERE restauran…
+    161|       expect(psql(`SELECT count(*) FROM inbox_conversations WHERE rest…
+       |                                                                                                                             ^
+    162|       expect(await deps.inboxHandoverActive({ restaurantId: R_OFF, pho…
+    163|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > an inbound and an automated send leave 0 rows in the inbox tables
+AssertionError: expected '8|16' to be '0|0' // Object.is equality
+
+Expected: "0|0"
+Received: "8|16"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:172:32
+    170|       expect(result.ok).toBe(true)
+    171|       await flushInboxMirror()
+    172|       expect(inboxRows(R_OFF)).toBe('0|0')
+       |                                ^
+    173|     })
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > a delivery receipt (Meta and Kapso v2 shapes) leaves 0 parked rows
+AssertionError: expected '2' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "2"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:188:97
+    186|         phone_number_id: PNID_OFF,
+    187|       })
+    188|       expect(psql(`SELECT count(*) FROM inbox_status_parked WHERE rest…
+       |                                                                                                 ^
+    189|       expect(inboxRows(R_OFF)).toBe('0|0')
+    190|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > the prune run leaves its whatsapp_messages text intact (rolled back)
+AssertionError: expected '1\nwa=null/null/null' to contain 'wa=old text/{"a": 1}/{"b": 2}'
+
+- Expected
++ Received
+
+- wa=old text/{"a": 1}/{"b": 2}
++ 1
++ wa=null/null/null
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:200:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-ON contrast: a switched-on restaurant gets the inbox behaviour > ON: 人工 hands over with the one acknowledgement and stores the inbound
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('3605881e-1904-44f4-9774-610988d05005') ON CONFLICT DO NOTHING
+ERROR:  relation "inbox_enabled_restaurants" does not exist
+LINE 1: INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES...
+                    ^
+
+ ❯ psql src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:43:3
+     41| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     42| const psql = (sql: string) =>
+     43|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     44| const switchTableExists = () => psql(`SELECT to_regclass('public.inbox…
+     45|
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:206:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-ON contrast: a switched-on restaurant gets the inbox behaviour > ON: the prune run purges its old whatsapp_messages text (rolled back)
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc BEGIN;
+        INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('3605881e-1904-44f4-9774-610988d05005') ON CONFLICT DO NOTHING;
+        INSERT INTO whatsapp_messages (id, restaurant_id, phone_e164, direction, category, message_type, content_preview, status, queued_at)
+          VALUES ('80f1a4da-e695-4a92-92f8-5961f0f54a82', '3605881e-1904-44f4-9774-610988d05005', '+99902674372', 'outbound', 'utility', 'text', 'old text', 'delivered', now() - interval '120 days');
+        SELECT count(*) FROM run_inbox_prune(90, 12);
+        SELECT 'wa=' || coalesce(content_preview, 'null') FROM whatsapp_messages WHERE id = '80f1a4da-e695-4a92-92f8-5961f0f54a82';
+        ROLLBACK;
+ERROR:  relation "inbox_enabled_restaurants" does not exist
+LINE 2:         INSERT INTO inbox_enabled_restaurants (restaurant_id...
+                            ^
+
+ ❯ psql src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:43:3
+     41| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     42| const psql = (sql: string) =>
+     43|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     44| const switchTableExists = () => psql(`SELECT to_regclass('public.inbox…
+     45|
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:215:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-READFAIL the switch read errors > treated off: no throw, today's reply, one ids-only log line, nothing stored
+Error: Command failed: psql -X -h 127.0.0.1 -p 55622 -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAc INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES ('3605881e-1904-44f4-9774-610988d05005') ON CONFLICT DO NOTHING
+ERROR:  relation "inbox_enabled_restaurants" does not exist
+LINE 1: INSERT INTO inbox_enabled_restaurants (restaurant_id) VALUES...
+                    ^
+
+ ❯ psql src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:43:3
+     41| const PG = ['-X', '-h', process.env.PGHOST ?? '127.0.0.1', '-p', proce…
+     42| const psql = (sql: string) =>
+     43|   execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],…
+       |   ^
+     44| const switchTableExists = () => psql(`SELECT to_regclass('public.inbox…
+     45|
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts:228:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed (11)
+   Start at  11:33:32
+   Duration  4.74s (transform 1.48s, setup 0ms, import 2.42s, tests 2.07s, environment 0ms)
+
+exit=1
