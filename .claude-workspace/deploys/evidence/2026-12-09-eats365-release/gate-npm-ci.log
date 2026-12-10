@@ -1,0 +1,16 @@
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 838 packages, and audited 839 packages in 7m
+
+253 packages are looking for funding
+  run `npm fund` for details
+
+37 vulnerabilities (2 low, 18 moderate, 14 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.

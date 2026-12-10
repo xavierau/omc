@@ -1,0 +1,11 @@
+{
+  "region": "ap-southeast-2",
+  "walg_enabled": true,
+  "pitr_enabled": false,
+  "latest": {
+    "id": 2503243025,
+    "status": "COMPLETED",
+    "inserted_at": "2026-12-08T19:31:16.309Z",
+    "is_physical_backup": true
+  }
+}

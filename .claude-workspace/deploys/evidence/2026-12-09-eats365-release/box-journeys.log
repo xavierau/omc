@@ -1,0 +1,150 @@
+### 2026-12-09T04:52:13.764Z  J1-query-phone  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"phone_number","identifier":"__PHONE__"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":0,"accumulated_points":0,"coupon_list":[],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"0/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:52:15.144Z  J2-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":0,"accumulated_points":0,"coupon_list":[],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"0/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:52:28.193Z  J3-close-A  POST /api/integrations/eats365/transaction/close
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-A","final_price":120}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:52:34.488Z  J4-close-A-repeat  POST /api/integrations/eats365/transaction/close
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-A","final_price":120}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:52:39.742Z  J4b-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":12,"accumulated_points":12,"coupon_list":[],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"1/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:52:48.134Z  J5-void-A  POST /api/integrations/eats365/transaction/void
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","reference_id":"TEST-REL1209-A"}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:52:53.308Z  J5b-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":0,"accumulated_points":0,"coupon_list":[],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"0/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:53:02.807Z  J6-close-B  POST /api/integrations/eats365/transaction/close
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-B","final_price":80}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:53:04.313Z  J6-close-C  POST /api/integrations/eats365/transaction/close
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-C","final_price":60}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:53:06.036Z  J6x-close-D-cap  POST /api/integrations/eats365/transaction/close
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-D","final_price":50}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:53:12.597Z  J6b-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":19,"accumulated_points":19,"coupon_list":[],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"2/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:53:23.933Z  J7-query-coupon  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":19,"accumulated_points":19,"coupon_list":[{"coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","name":{"default":"10% off"},"offer_list":[{"offer_type":5,"product_code_list":["000001"]}],"condition_list":[],"is_dine_in_supported":true,"is_pick_up_supported":true,"is_delivery_supported":true,"is_verification_code_supported":false,"is_referring_store_defined_discount":false,"has_end_time":true,"end_time":1799384003223}],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"2/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:53:49.873Z  J8-redeem  POST /api/integrations/eats365/coupon/redeem
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","request_token":"TEST-REL1209-T1"}
+http 200
+response: {"reference_id":"6d491f61-d983-46d9-b3e4-f58e3a9bb8a4","message_code":0}
+
+### 2026-12-09T04:53:50.685Z  J8-redeem-repeat  POST /api/integrations/eats365/coupon/redeem
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","request_token":"TEST-REL1209-T1"}
+http 200
+response: {"reference_id":"6d491f61-d983-46d9-b3e4-f58e3a9bb8a4","message_code":0}
+
+### 2026-12-09T04:53:51.156Z  J8-redeem-other-token  POST /api/integrations/eats365/coupon/redeem
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","request_token":"TEST-REL1209-T2"}
+http 200
+response: {"message_code":2001,"message":"Coupon is redeemed"}
+
+### 2026-12-09T04:53:54.598Z  J8b-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":19,"accumulated_points":19,"coupon_list":[],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"2/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:54:02.350Z  J9-rollback  POST /api/integrations/eats365/coupon/rollback
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","reference_id":"6d491f61-d983-46d9-b3e4-f58e3a9bb8a4"}
+http 200
+response: {"message_code":0,"message":"Normal"}
+
+### 2026-12-09T04:54:03.099Z  J9-rollback-repeat  POST /api/integrations/eats365/coupon/rollback
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","reference_id":"6d491f61-d983-46d9-b3e4-f58e3a9bb8a4"}
+http 200
+response: {"message_code":2002,"message":"Coupon rollbacked"}
+
+### 2026-12-09T04:54:03.551Z  J9-redeem-replay-after-rollback  POST /api/integrations/eats365/coupon/redeem
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","request_token":"TEST-REL1209-T1"}
+http 200
+response: {"message_code":2001,"message":"Coupon is redeemed"}
+
+### 2026-12-09T04:54:07.133Z  J9b-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":19,"accumulated_points":19,"coupon_list":[{"coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","name":{"default":"10% off"},"offer_list":[{"offer_type":5,"product_code_list":["000001"]}],"condition_list":[],"is_dine_in_supported":true,"is_pick_up_supported":true,"is_delivery_supported":true,"is_verification_code_supported":false,"is_referring_store_defined_discount":false,"has_end_time":true,"end_time":1799384003223}],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"2/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:54:20.072Z  J10-refund-B  POST /api/integrations/eats365/transaction/refund
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-RB1","target_reference_id":"TEST-REL1209-B","final_price":40}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:54:20.709Z  J10-refund-B-repeat  POST /api/integrations/eats365/transaction/refund
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-RB1","target_reference_id":"TEST-REL1209-B","final_price":40}}
+http 200
+response: {"message_code":0}
+
+### 2026-12-09T04:54:25.431Z  J10b-query-id  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 200
+response: {"member":{"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","phone_number":"+852XXXXXXXX","first_name":"TEST Eats365","last_name":"","point_balance":15,"accumulated_points":15,"coupon_list":[{"coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","name":{"default":"10% off"},"offer_list":[{"offer_type":5,"product_code_list":["000001"]}],"condition_list":[],"is_dine_in_supported":true,"is_pick_up_supported":true,"is_delivery_supported":true,"is_verification_code_supported":false,"is_referring_store_defined_discount":false,"has_end_time":true,"end_time":1799384003223}],"member_plan":{"name":{"default":"Member","tc":"會員","sc":"会员","en":"Member"},"discount_off":0,"non_discountable_product_code_list":[],"code":"standard"},"extra_information":[{"title":{"default":"Stamps","en":"Stamps","tc":"印花","sc":"印花"},"value":"2/10 — Lover Card"}]},"metadata":{},"message_code":0}
+
+### 2026-12-09T04:54:40.719Z  J11-after-revoke  POST /api/integrations/eats365/member/query
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"identifier_type":"member_id","identifier":"a4feb399-3585-488b-9005-0a1d29b540cc"}
+http 401
+response: {"message":"Unauthorized"}
+
+### 2026-12-09T04:54:41.041Z  J11-after-revoke-close  POST /api/integrations/eats365/transaction/close
+headers: Sid=374711d4-6dfb-4e46-9eb2-00a0133c334c Authorization=[redacted] Content-Type=application/json
+request: {"member_id":"a4feb399-3585-488b-9005-0a1d29b540cc","order":{"reference_id":"TEST-REL1209-E","final_price":30}}
+http 401
+response: {"message":"Unauthorized"}
+

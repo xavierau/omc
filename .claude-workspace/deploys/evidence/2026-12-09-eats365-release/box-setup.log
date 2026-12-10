@@ -1,0 +1,8 @@
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+member created a4feb399-3585-488b-9005-0a1d29b540cc
+reward created (inactive) {"id":"ab56933e-75f1-481c-8af3-6d714ab93ba7","is_active":false,"pos_offer_list":[{"offer_type":5,"product_code_list":["000001"]}]}
+integration created sid 374711d4-6dfb-4e46-9eb2-00a0133c334c (key in 600 file, not printed)
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+minted {"id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","type":"reward","status":"active","title":null,"description":"TEST Eats365 reward","discount_type":"percentage","discount_value":10,"max_uses":1,"pos_offer_list":[{"offer_type":5,"product_code_list":["000001"]}],"pos_condition_list":null,"pos_discount_code":null,"stamp_card_id":null,"expires_at":"2027-01-08T04:53:23.223+00:00"}
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+revoke cas true {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"inactive","updated_at":"2026-12-09T04:54:40.294+00:00"}
