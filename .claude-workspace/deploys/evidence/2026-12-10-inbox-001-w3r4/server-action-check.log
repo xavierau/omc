@@ -1,0 +1,65 @@
+== app lines 27343..27362
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[Kapso] Error listing templates: WhatsApp configuration not found
+[Kapso] Error listing templates: WhatsApp configuration not found
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+[Kapso] Error listing templates: WhatsApp configuration not found
+[Kapso] Error listing templates: WhatsApp configuration not found
+[StampRewards] reconcile {"scanned":0,"stampRewardsIssued":0,"stampRewardsAlreadyIssued":0,"stampRewardsFailed":0,"stampRewardsErrored":0}
+Error: The Server Reference ID did not match the expected format. Received "x".
+Read more: https://nextjs.org/docs/messages/failed-to-find-server-action
+    at ignore-listed frames
+Error: The Server Reference ID did not match the expected format. Received "x".
+Read more: https://nextjs.org/docs/messages/failed-to-find-server-action
+    at ignore-listed frames
+Error: The Server Reference ID did not match the expected format. Received "x".
+Read more: https://nextjs.org/docs/messages/failed-to-find-server-action
+    at ignore-listed frames
+== whole-log occurrences (line numbers) of failed-to-find-server-action and Ready
+23943:Error: The Server Reference ID did not match the expected format. Received "x".
+24195:✓ Ready in 530ms
+24230:Error: The Server Reference ID did not match the expected format. Received "x".
+24328:Error: The Server Reference ID did not match the expected format. Received "x".
+24333:Error: The Server Reference ID did not match the expected format. Received "x".
+24412:Error: The Server Reference ID did not match the expected format. Received "x".
+24415:Error: The Server Reference ID did not match the expected format. Received "x".
+24418:Error: The Server Reference ID did not match the expected format. Received "x".
+24429:Error: The Server Reference ID did not match the expected format. Received "x".
+24795:Error: The Server Reference ID did not match the expected format. Received "x".
+24798:Error: The Server Reference ID did not match the expected format. Received "x".
+24801:Error: The Server Reference ID did not match the expected format. Received "x".
+24814:Error: The Server Reference ID did not match the expected format. Received "x".
+24817:Error: The Server Reference ID did not match the expected format. Received "x".
+24820:Error: The Server Reference ID did not match the expected format. Received "x".
+24958:✓ Ready in 463ms
+25222:Error: The Server Reference ID did not match the expected format. Received "y".
+25325:✓ Ready in 464ms
+25365:Error: The Server Reference ID did not match the expected format. Received "x".
+25368:Error: The Server Reference ID did not match the expected format. Received "x".
+25539:✓ Ready in 422ms
+25572:Error: The Server Reference ID did not match the expected format. Received "x".
+25575:Error: The Server Reference ID did not match the expected format. Received "x".
+25578:Error: The Server Reference ID did not match the expected format. Received "x".
+25761:Error: The Server Reference ID did not match the expected format. Received "x".
+25764:Error: The Server Reference ID did not match the expected format. Received "0".
+25767:Error: The Server Reference ID did not match the expected format. Received "x".
+25784:Error: The Server Reference ID did not match the expected format. Received "x".
+25787:Error: The Server Reference ID did not match the expected format. Received "x".
+25972:Error: The Server Reference ID did not match the expected format. Received "x".
+25975:Error: The Server Reference ID did not match the expected format. Received "x".
+25978:Error: The Server Reference ID did not match the expected format. Received "x".
+26541:✓ Ready in 515ms
+27034:Error: The Server Reference ID did not match the expected format. Received "x".
+27046:Error: The Server Reference ID did not match the expected format. Received "x".
+27202:✓ Ready in 566ms
+27341:✓ Ready in 486ms
+27354:Error: The Server Reference ID did not match the expected format. Received "x".
+27357:Error: The Server Reference ID did not match the expected format. Received "x".
+27360:Error: The Server Reference ID did not match the expected format. Received "x".
+release diff 347b14e1..fbeb64fe, added lines with 'use server':
+0
+files in src with 'use server' at fbeb64fe:
+       0

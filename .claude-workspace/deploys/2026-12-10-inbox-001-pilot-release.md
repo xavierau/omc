@@ -6,10 +6,36 @@ created: 2026-12-10
 status: active
 supersedes: null
 superseded_by: null
-related: [kanban:INBOX-001, github:269, specs/2026-12-09-inbox-001-operator-inbox, threats/2026-12-09-inbox-001-operator-inbox, plans/2026-12-09-inbox-001-operator-inbox, reviews/2026-12-10-inbox-001-code-review, reviews/2026-12-10-inbox-001-code-review-r2, artifacts/2026-12-10-dev-inbox-001-w2e-handoff, artifacts/2026-12-10-dev-inbox-001-w2d-handoff, deploys/2026-11-19-agent-001-book-release-runbook, artifacts/2026-12-10-dev-inbox-001-w3-handoff, artifacts/2026-12-10-dev-inbox-001-w3r2-handoff, reviews/2026-12-10-prod-release-review, github:276, artifacts/2026-12-10-dev-inbox-001-w3r3-handoff, kanban:WAQ-015]
+related: [kanban:INBOX-001, github:269, specs/2026-12-09-inbox-001-operator-inbox, threats/2026-12-09-inbox-001-operator-inbox, plans/2026-12-09-inbox-001-operator-inbox, reviews/2026-12-10-inbox-001-code-review, reviews/2026-12-10-inbox-001-code-review-r2, artifacts/2026-12-10-dev-inbox-001-w2e-handoff, artifacts/2026-12-10-dev-inbox-001-w2d-handoff, deploys/2026-11-19-agent-001-book-release-runbook, artifacts/2026-12-10-dev-inbox-001-w3-handoff, artifacts/2026-12-10-dev-inbox-001-w3r2-handoff, reviews/2026-12-10-prod-release-review, github:276, artifacts/2026-12-10-dev-inbox-001-w3r3-handoff, kanban:WAQ-015, github:278, artifacts/2026-12-10-dev-inbox-001-w3r4-handoff]
 ---
 
 # Deploy: INBOX-001 operator inbox to production, switched on for OhMyClient only
+
+## W3 r4 outcome (15:10–16:10Z): RELEASED; inbox ON for OhMyClient only
+Prod serves **main `fbeb64fe`** (release PR **#278**), which carries INBOX-001 (#269) and WAQ-015 (#276). The release
+branch is **`8481b9b3`**, BUILD_ID **`0268N-S_pisYEJvlLQbG3`**, Forge deployment **85401959**. Migrations 109–114 are
+applied. `inbox_enabled_restaurants` holds only OhMyClient `2e578557-e903-4b1d-877e-598b43956c39`. Forge job
+**2248954** `inbox-prune` runs daily at 20:15Z. The staff steps and every phone step are **NOT RUN** (no staff login; the
+owner accepted this), so they stay in the Owner checklist below. Evidence: `deploys/evidence/2026-12-10-inbox-001-w3r4/`.
+
+| step (UTC) | result | evidence |
+|---|---|---|
+| lock | `heavy` free at 15:10Z (gym-pa's holder had exited); no wait | — |
+| refs 15:10:54 | main `347b14e1`, develop `979c9fca`, release `a1237a08`, feature `465488da`: same as r3 | `refs.log` |
+| scope 15:11 and 15:22 (right before the release PR) | `origin/main..origin/develop` = #274 (docs), #275 (kanban), #276 WAQ-015, then #269. Outside the workspace: 142 files, every one in INBOX-001 (`979c9fca..465488da`), WAQ-015 (`347b14e1..979c9fca`) or kanban; nothing else. **Passes** | `scope-check.log`, `scope-check-pre-release-pr.log` |
+| 1 gate 15:11:15–15:12:06 (heavy lock) | merged tree `574319d3` (= `465488da` tree = develop `348ad71b` tree = main `fbeb64fe` tree): **tsc 0, vitest 0**. 865 files passed, 43 skipped; 10,268 tests passed, 504 skipped, 2 todo. The day-view wall-clock test did not fail, so no re-run was needed | `gate-*.log`, `gate-*.exit` |
+| 2 backup + exports 15:11–15:14 | managed **2513241770 COMPLETED 2026-12-09T19:31:18Z**. The release push was at 15:37Z, before 19:00Z, so it qualifies. Read-only baseline: ledger max 108, no inbox tables; `content_preview` Kushiro **8,977**, 長盈行 599, Bicho 507; members `unsubscribed` 0; marketing `opted_out` 0. Counts: 7 restaurants, `agent_silences` 0, `whatsapp_messages` 10,083, members 4,244, `consent_records` 4,243 | `pre-baseline.log`, `exports-r4.log` |
+| prod before 15:14 | box HEAD `a1237a08`; RELEASE `347b14e1` / `TF7bbu0R0s8KUgliKZUQh`; app pid 1458022, worker 1458074; disk 25,332 MB free; MemAvailable 1.88 GB; load 0.16 | `prod-before.log` |
+| 3 env 15:14:37 | `env_step.py apply`: GET 200 (28 keys) → GET copy on the box `forge-env-before.env` (600, 3,856 B) → PUT **202** → GET 29 keys (+1), key count 1, other lines unchanged. Box `.env` at 15:15:00: `grep -qE '^INBOX_ENCRYPTION_KEY=.+'` present, 1 line, value decodes to **32 bytes** (printed as a length only) | `env-apply.log`, `env-box-verify.log` |
+| 4 PRs 15:22–15:33 | #269 ready → merged `--match-head-commit 465488da` → develop **`348ad71b`**. Release PR **#278** develop → main (CodeRabbit SUCCESS) merged `--match-head-commit 348ad71b` → main **`fbeb64fe`** | `pr-269-merge.log`, `release-pr.log` |
+| 5 release 15:35–15:37 | rollback handle `release-backup-a1237a08` = `a1237a08`; `rel-inbox001` pushed at `fbeb64fe` (ls-remote equal). Uplink probe 7.5 MB/s. `release.sh` under the heavy lock, HTTP/1.1 + postBuffer: build `0268N-S_pisYEJvlLQbG3`, scan clean, `a1237a08...8481b9b3 (forced update)`, exit 0, **first attempt** (no 408) | `release-prep.log`, `uplink.log`, `release-sh.log`, `release-ls-remote.log` |
+| 6 Forge deploy 15:37:17–15:37:52 | 85401959 `finished` on `8481b9b3`. `supabase db push` applied **109, 110, 111, 112, 113, 114**; route cache cleared; app and worker restarted RUNNING | `forge-deploy-watch.log`, `forge-deploy-85401959.log` |
+| 7 verify 15:38:19 | box HEAD `8481b9b3`; RELEASE `source_commit fbeb64fe…`, `source_ref rel-inbox001`, `build_id` = `.next/BUILD_ID` = `0268N-S_pisYEJvlLQbG3`; route cache **absent**; app pid **1595245**, worker **1595314** (were 1458022 / 1458074); `/login` 200 embeds the new id once and the old one 0 times; chunk `/_next/static/chunks/37iqnemg7s-h5.js` 200; `/api/health` 200 (public and :3100); `/api/dashboard/inbox` and `/unread` **401** unauthenticated; `/api/cron/inbox-prune` 401 with no bearer (GET, POST) and with a wrong one. Ledger 108–114; RLS **on** for `inbox_conversations`, `inbox_messages`, `inbox_enabled_restaurants`, `inbox_status_parked`; `enabled` empty, no inbox rows. Logs since the restart: `Ready in 486ms` + the known standalone warning; worker drained cleanly and all 7 queues started | `post-deploy.log`, `logs-after-restart.log` |
+| key at runtime | the app daemon runs `npm start` (`next start`), which loads `.env` itself, so the key is in `.env` and not in `/proc/<pid>/environ` (0 lines, as expected) | `key-runtime.log` |
+| 8 switch 15:38:50 | `INSERT … ON CONFLICT DO NOTHING RETURNING` → `2e578557…`, `enabled_at 15:38:50.702Z`. Read back: `enabled` = **exactly** `["2e578557-e903-4b1d-877e-598b43956c39"]` | `switch.log` |
+| 9 job 15:38:59 | server-level job **2248954** `inbox-prune`, user forge, cron `15 20 * * *`, command `bash /home/forge/app.ohmyclient.io/scripts/cron/run-cron-endpoint.sh inbox-prune /api/cron/inbox-prune 280`; `installed` 15:39:13Z; next run 2026-12-10T20:15Z. Jobs before: the 6 site jobs + 2 system jobs | `forge-job-create.log`, `forge-job-status.log`, `forge-jobs-before.json` |
+| manual run 15:39:23–15:39:24 | same command on the box: exit 0, `{"bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0}`. `content_preview` non-null before = after: Kushiro **8,977 = 8,977**, 長盈行 599 = 599, Bicho 507 = 507 | `job-manual-run.log` |
+| AC-OFF window | Read-only, 16:08:51Z. **No restaurant has inbox rows** (`inbox_conversations` and `inbox_messages` empty, `inbox_status_parked` 0); `enabled` = the pilot only. Members `unsubscribed` **0 → 0**; marketing `opted_out` **0 → 0** (no `opted_out` row in any category). `content_preview` unchanged (8,977 / 599 / 507). Daemons the same pids at 31 min uptime; health 200. Logs: there are no timestamps, so a minute line-marker on the box (`marks.sh`, from 15:11:50Z) cuts the windows: before 15:11:50–15:36:50 (25 min, all it has), after 15:37:50–16:07:51 (30 min). Error/warn by event, before → after. App: `[Kapso] Error listing templates` 4 → 4; `[StampRewards] reconcile` 5 → 6 (it matches only because of its `stampRewardsFailed` counter name); **new in the window: `Error: The Server Reference ID did not match the expected format. Received "x"` ×3** (+ its `failed-to-find-server-action` line). That is **not from this release**: the app has **no** server actions (`'use server'` in 0 files before and after; the release adds none). Every such line in the log, about 40 since the log began, under earlier builds (e.g. lines 27034/27046 under the 12-09 build), received the literal ID `"x"`. So these are outside requests with a junk `Next-Action` header. The previous build saw none in its 6 h. The site has no access log (Forge `access_log off`), so the sender is unknown. Worker: `[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed` 5 → 6 (pre-existing, per 5 min). Verdict: no rise attributable to the release; **no rollback** | `ac-off.log`, `ac_off.py`, `server-action-check.log` |
 
 ## W3 r3 outcome (11:02–14:32Z): BLOCKED at the release gate, the machine's heavy lock is held; no prod write
 Owner go and ruling 1a (WAQ-015 rides along) were in hand, and the scope check passed. The gate step queued on the
@@ -214,13 +240,26 @@ not appear in the thread. That is expected in slice 1.
    ```
    Every restaurant is then back to today's behaviour: no inbox rows, no handover gate, the staff inbox 404s, and the
    prune leaves `whatsapp_messages` alone. Open handovers stop gating the bot at once.
-2. **Job off:** `DELETE /servers/1149990/sites/3123752/scheduled-jobs/<id>`.
-3. **Code** to the release before this one (handle fetched in step 5):
-   `rtk proxy git push --force origin release-backup-<sha>:refs/heads/release`, then check that `ls-remote` reads the old SHA.
+2. **Job off:** `DELETE /servers/1149990/scheduled-jobs/2248954` (a server-level job, like the other six).
+3. **Code** to the release before this one (r4 handle `release-backup-a1237a08`, BUILD_ID `TF7bbu0R0s8KUgliKZUQh`):
+   `rtk proxy git push --force-with-lease=refs/heads/release:8481b9b3c147e0d3fc06c764dfeedc20d80f833f origin release-backup-a1237a08:refs/heads/release`,
+   then check that `ls-remote` reads `a1237a08afaa9f9265892c2b45fa8f1b0404c8aa`. Forge redeploys the EATS-007 build. Restore takes about 3 min.
+   This also takes WAQ-015 off prod. Do step 1 first, so no handover is left open on old code.
 4. Migrations 109–114 are additive and stay; old code ignores them. A DB revert is a separate owner decision.
    `INBOX_ENCRYPTION_KEY` can stay in the env (old code ignores it). Rows it sealed can't be read without it, so keep the local copy.
 
-## State left behind (this run)
+## State left behind (r4)
+| item | state |
+|---|---|
+| develop / main | `348ad71b` (#269 merged) / **`fbeb64fe`** (#278), == prod source |
+| `origin/release` | **`8481b9b3`** (BUILD_ID `0268N-S_pisYEJvlLQbG3`) |
+| local refs | `release-backup-a1237a08` (rollback handle); `rel-inbox001` (also on the remote at `fbeb64fe`; delete when convenient: `rtk proxy git push origin --delete rel-inbox001`) |
+| prod DB | ledger 109–114; `inbox_enabled_restaurants` = the pilot only |
+| Forge | env +`INBOX_ENCRYPTION_KEY` (GET copy `forge-env-before.env` on the box); job 2248954 |
+| box `/home/forge/backups/2026-12-10-inbox-001/` | helpers, SQL, JSON results, `forge-env-before.env` (holds the site secrets, 600), `marks.sh` + `marks-r4.log` (a minute log-line marker; it stops by itself after 240 samples, ~19:11Z). No key file. Delete the dir once the pilot is settled |
+| `~/.config/omc-inbox/inbox-encryption-key` | keep: rows sealed with it cannot be read without it |
+
+## State left behind (r1–r3)
 | item | state |
 |---|---|
 | branch `feature/inbox-001-operator-inbox` | merge commit `4823fa7f` (develop into the branch) + this record; pushed |

@@ -1842,7 +1842,8 @@
           "related": [
             "kanban:AGENT-002",
             "github:269",
-            "kanban:WAQ-015"
+            "kanban:WAQ-015",
+            "github:278"
           ],
           "workspace_artifacts": [
             "specs/2026-12-09-inbox-001-operator-inbox",
@@ -1853,9 +1854,10 @@
             "deploys/2026-12-10-inbox-001-pilot-release",
             "artifacts/2026-12-10-dev-inbox-001-w3-handoff",
             "artifacts/2026-12-10-dev-inbox-001-w2f-handoff",
-            "artifacts/2026-12-10-dev-inbox-001-w3r3-handoff"
+            "artifacts/2026-12-10-dev-inbox-001-w3r3-handoff",
+            "artifacts/2026-12-10-dev-inbox-001-w3r4-handoff"
           ],
-          "status_note": "2026-12-10 W3 r3: BLOCKED at the release gate. The machine heavy lock was held 3.5 h by a hung gym-pa gradle build (PID 71745). Scope check passed (WAQ-015 rides along, ruling 1a). No prod write. deploys/2026-12-10-inbox-001-pilot-release § W3 r3. 2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod. W2f: develop (WAQ-015 #276) merged into the branch; START/訂閱/重新訂閱 during a handover resubscribes silently, handover kept."
+          "status_note": "2026-12-10 W3 r4: RELEASED to prod, inbox ON for OhMyClient only. Release PR #278 (main fbeb64fe), release 8481b9b3 (BUILD_ID 0268N-S_pisYEJvlLQbG3), Forge deploy 85401959 applied 109-114; pilot row 15:38:50Z; Forge job 2248954 inbox-prune 20:15Z daily, manual run purged 0. Staff steps S1-S6 and phone steps NOT RUN (Owner checklist). Rollback: delete the pilot row; code to a1237a08. deploys/2026-12-10-inbox-001-pilot-release § W3 r4. 2026-12-10 W3 r3: BLOCKED at the release gate. The machine heavy lock was held 3.5 h by a hung gym-pa gradle build (PID 71745). Scope check passed (WAQ-015 rides along, ruling 1a). No prod write. deploys/2026-12-10-inbox-001-pilot-release § W3 r3. 2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod. W2f: develop (WAQ-015 #276) merged into the branch; START/訂閱/重新訂閱 during a handover resubscribes silently, handover kept."
         },
         {
           "id": "WAQ-015",
@@ -1870,14 +1872,16 @@
           ],
           "related": [
             "kanban:WAQ-005",
-            "kanban:WAQ-004"
+            "kanban:WAQ-004",
+            "github:278"
           ],
           "workspace_artifacts": [
             "artifacts/2026-12-10-waq-015-stop-marketing-only-impl",
             "tests/evidence/2026-12-10-waq-015",
-            "deploys/2026-12-10-inbox-001-pilot-release"
+            "deploys/2026-12-10-inbox-001-pilot-release",
+            "artifacts/2026-12-10-dev-inbox-001-w3r4-handoff"
           ],
-          "status_note": "2026-12-10: merged to develop (#276). Ships with the INBOX-001 pilot release (owner ruling 1a); W3 r3 blocked before release (heavy lock), not on prod yet. 2026-12-10: fix on branch fix/waq-015-stop-marketing-only, PR into develop open; journal debugging_journals/2026-12-10-stop-revokes-all-consent.md."
+          "status_note": "2026-12-10: RELEASED to prod with INBOX-001 (release 8481b9b3, main fbeb64fe, PR #278). Phone steps W1-W4 NOT RUN (Owner checklist in deploys/2026-12-10-inbox-001-pilot-release). Prod counts after: members unsubscribed 0, marketing opted_out 0. 2026-12-10: merged to develop (#276). Ships with the INBOX-001 pilot release (owner ruling 1a); W3 r3 blocked before release (heavy lock), not on prod yet. 2026-12-10: fix on branch fix/waq-015-stop-marketing-only, PR into develop open; journal debugging_journals/2026-12-10-stop-revokes-all-consent.md."
         },
         {
           "id": "EATS-007",

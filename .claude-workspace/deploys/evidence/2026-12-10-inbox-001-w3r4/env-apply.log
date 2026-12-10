@@ -1,0 +1,5 @@
+2026-12-10T15:14:37Z
+GET 200: 3854 bytes, 28 keys, INBOX_ENCRYPTION_KEY present=False
+GET copy saved: /home/forge/backups/2026-12-10-inbox-001/forge-env-before.env (3856 bytes)
+PUT 202
+GET after 200: 29 keys (+1), INBOX_ENCRYPTION_KEY count=1, others unchanged=True

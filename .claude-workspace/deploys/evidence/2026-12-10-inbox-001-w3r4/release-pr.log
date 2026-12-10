@@ -1,0 +1,6 @@
+2026-12-10T15:22:40Z
+https://github.com/xavierau/omc/pull/278
+{"headRefOid":"348ad71bed6db77b9f7e14323dc70c5e6ba2040e","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","statusCheckRollup":[{"__typename":"StatusContext","context":"CodeRabbit","startedAt":"2026-12-10T15:24:12Z","state":"SUCCESS","targetUrl":""}]}
+main now: fbeb64fe0b8998b91c0ed4e76160ef66be2fc1ac
+{"mergeCommit":{"oid":"fbeb64fe0b8998b91c0ed4e76160ef66be2fc1ac"},"state":"MERGED"}
+main tree == develop tree: yes
