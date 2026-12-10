@@ -1,0 +1,19 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3150
+- Environments: .env.local
+✓ Ready in 481ms
+✓ Running next.config.ts took 185ms
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ POST /api/webhooks/whatsapp 200 in 843ms (next.js: 304ms, application-code: 540ms)
+[unsubscribe] marketing consent revoked { memberId: '22222222-2222-4222-8222-222222222016', count: 1 }
+ POST /api/webhooks/whatsapp 200 in 82ms (next.js: 1.6ms, application-code: 80ms)
+ POST /api/webhooks/whatsapp 200 in 113ms (next.js: 1.4ms, application-code: 111ms)
+ POST /api/webhooks/whatsapp 200 in 89ms (next.js: 0.9ms, application-code: 88ms)
+ POST /api/webhooks/whatsapp 200 in 81ms (next.js: 1.4ms, application-code: 79ms)
+ POST /api/webhooks/whatsapp 200 in 74ms (next.js: 1.0ms, application-code: 73ms)
+[unsubscribe] marketing consent revoked { memberId: '22222222-2222-4222-8222-222222222016', count: 1 }
+ POST /api/webhooks/whatsapp 200 in 129ms (next.js: 4ms, application-code: 125ms)
+ POST /api/webhooks/whatsapp 200 in 88ms (next.js: 0.7ms, application-code: 87ms)
+ POST /api/webhooks/whatsapp 200 in 92ms (next.js: 3ms, application-code: 89ms)
+ POST /api/webhooks/whatsapp 200 in 90ms (next.js: 0.7ms, application-code: 89ms)

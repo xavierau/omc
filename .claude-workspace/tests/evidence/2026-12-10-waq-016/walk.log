@@ -1,0 +1,155 @@
+WAQ-016 AC-3 walk  2026-12-10T10:46:57Z  tree 979c9fca+working-tree
+Local Supabase (project whatsapp-crm-waq016, 127.0.0.1:56121/56122, migrations 001-108), next dev :3150, Kapso sends trapped by a fetch preload (nothing left the machine).
+Fake tenant 'WAQ-016 Walk Kitchen'. Subject +85200000016 (seeded marketing opted_in strong). Control +85200000116 (no consent record).
+================ SEED
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | active        |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status  |        source         | consent_grade |   captured   | revoked 
+--------------+-----------+----------+-----------------------+---------------+--------------+---------
+ +85200000016 | marketing | opted_in | whatsapp_join_keyword | strong        | 10:46:29.046 | 
+(1 row)
+
+ pending_marketing_rows 
+------------------------
+                      0
+(1 row)
+
+================ STEP C1: +85200000116 sends "你好" (wamid wamid.walk016.c1)
+POST "你好" wamid.walk016.c1 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000116 TEMPLATE optin_confirmation_local
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000116 {"messaging_product":"whatsapp","recipient_type":"individual","to":"+85200000116","type":"interactive","interactive":{"type":"button","body":{"text":"抱歉，我不明白您的訊息。請輸入 POINTS / 積分 查詢餘額，或 HELP / 幫助 查看選項。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | active        |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status  |             source             | consent_grade |   captured   | revoked 
+--------------+-----------+----------+--------------------------------+---------------+--------------+---------
+ +85200000016 | marketing | opted_in | whatsapp_join_keyword          | strong        | 10:46:29.046 | 
+ +85200000116 | marketing | pending  | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+(2 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+
+================ STEP 1: +85200000016 sends "STOP" (wamid wamid.walk016.1)
+POST "STOP" wamid.walk016.1 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 text: 已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | unsubscribed  |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+(2 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+
+================ STEP 2: +85200000016 sends "你好" (wamid wamid.walk016.2)
+POST "你好" wamid.walk016.2 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 {"messaging_product":"whatsapp","recipient_type":"individual","to":"+85200000016","type":"interactive","interactive":{"type":"button","body":{"text":"抱歉，我不明白您的訊息。請輸入 POINTS / 積分 查詢餘額，或 HELP / 幫助 查看選項。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | unsubscribed  |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+(2 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+
+================ STEP 3: +85200000016 sends "Hi there" (wamid wamid.walk016.3)
+POST "Hi there" wamid.walk016.3 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 {"messaging_product":"whatsapp","recipient_type":"individual","to":"+85200000016","type":"interactive","interactive":{"type":"button","body":{"text":"抱歉，我不明白您的訊息。請輸入 POINTS / 積分 查詢餘額，或 HELP / 幫助 查看選項。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | unsubscribed  |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+(2 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+
+================ STEP 4: +85200000016 sends "START" (wamid wamid.walk016.4)
+POST "START" wamid.walk016.4 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 text: 已重新接收推廣訊息。回覆 STOP 可隨時停止。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | active        |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+ +85200000016 | marketing | opted_in  | whatsapp_start_keyword         | strong        | 10:47:08.293 | 
+(3 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+
+================ STEP 5: +85200000016 sends "你好" (wamid wamid.walk016.5)
+POST "你好" wamid.walk016.5 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 {"messaging_product":"whatsapp","recipient_type":"individual","to":"+85200000016","type":"interactive","interactive":{"type":"button","body":{"text":"抱歉，我不明白您的訊息。請輸入 POINTS / 積分 查詢餘額，或 HELP / 幫助 查看選項。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | active        |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+ +85200000016 | marketing | opted_in  | whatsapp_start_keyword         | strong        | 10:47:08.293 | 
+(3 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+

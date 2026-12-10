@@ -4,7 +4,7 @@ vi.mock('@/infrastructure/supabase/repositories/member-repository', () => ({
   findMemberByPhone: vi.fn(),
 }))
 vi.mock('@/infrastructure/supabase/repositories/consent-record-repository', () => ({
-  findActiveConsent: vi.fn(),
+  findLatestConsentByCategory: vi.fn(),
   insertConsentRecord: vi.fn(),
 }))
 vi.mock(
@@ -30,7 +30,7 @@ vi.mock('@/application/send-template-message', () => ({
 import { promptMarketingOptin } from '../prompt-marketing-optin'
 import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member-repository'
 import {
-  findActiveConsent,
+  findLatestConsentByCategory,
   insertConsentRecord,
 } from '@/infrastructure/supabase/repositories/consent-record-repository'
 import {
@@ -69,7 +69,7 @@ describe('promptMarketingOptin', () => {
     vi.clearAllMocks()
     process.env[ENV_KEY] = 't-default'
     vi.mocked(findMemberByPhone).mockResolvedValue(MEMBER)
-    vi.mocked(findActiveConsent).mockResolvedValue(null)
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(null)
     vi.mocked(findRecentPendingMarketingConsent).mockResolvedValue(null)
     vi.mocked(findOptinTemplateOverride).mockResolvedValue(null)
     vi.mocked(findTemplateById).mockResolvedValue(TEMPLATE)
@@ -166,7 +166,7 @@ describe('promptMarketingOptin', () => {
       source: 'website_form',
       grade: 'strong',
     })
-    vi.mocked(findActiveConsent).mockResolvedValue(opted)
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(opted)
 
     const r = await promptMarketingOptin({
       restaurantId: 'r-1',
@@ -278,5 +278,81 @@ describe('promptMarketingOptin', () => {
     expect(r).toEqual({ promptSent: false, reason: 'template_not_utility' })
     expect(insertConsentRecord).not.toHaveBeenCalled()
     expect(sendWhatsAppTemplateMessage).not.toHaveBeenCalled()
+  })
+
+  // WAQ-016: STOP revokes every active marketing row to opted_out, so the
+  // gate must read the LATEST marketing record (all statuses), not only the
+  // active ones, or a diner who said STOP is re-asked on their next message.
+  describe('after STOP (WAQ-016)', () => {
+    function grantedStrong(): ConsentRecord {
+      return ConsentRecord.grant({
+        id: 'c-1',
+        restaurantId: 'r-1',
+        memberId: 'm-1',
+        phoneE164: '85291111111',
+        category: 'marketing',
+        source: 'whatsapp_join_keyword',
+        grade: 'strong',
+      })
+    }
+
+    it('skips with opted_out and sends nothing when the latest marketing record is opted_out', async () => {
+      vi.mocked(findLatestConsentByCategory).mockResolvedValue(
+        grantedStrong().revoke(new Date())
+      )
+
+      const r = await promptMarketingOptin({
+        restaurantId: 'r-1',
+        phoneE164: '85291111111',
+        source: 'inbound_first_wamid.A1',
+      })
+
+      expect(r).toEqual({ promptSent: false, reason: 'opted_out' })
+      expect(insertConsentRecord).not.toHaveBeenCalled()
+      expect(sendWhatsAppTemplateMessage).not.toHaveBeenCalled()
+      expect(findLatestConsentByCategory).toHaveBeenCalledWith({
+        restaurantId: 'r-1',
+        phoneE164: '85291111111',
+        category: 'marketing',
+      })
+    })
+
+    it('skips with has_strong_consent once the diner replied START (latest opted_in strong)', async () => {
+      vi.mocked(findLatestConsentByCategory).mockResolvedValue(grantedStrong())
+
+      const r = await promptMarketingOptin({
+        restaurantId: 'r-1',
+        phoneE164: '85291111111',
+        source: 'inbound_first_wamid.A1',
+      })
+
+      expect(r).toEqual({ promptSent: false, reason: 'has_strong_consent' })
+      expect(insertConsentRecord).not.toHaveBeenCalled()
+      expect(sendWhatsAppTemplateMessage).not.toHaveBeenCalled()
+    })
+
+    it('still prompts a member whose only marketing record is a pending row older than the cooldown', async () => {
+      const stale = ConsentRecord.fromProps({
+        ...ConsentRecord.markPending({
+          id: 'c-old',
+          restaurantId: 'r-1',
+          memberId: 'm-1',
+          phoneE164: '85291111111',
+          category: 'marketing',
+          source: 'inbound_first_wamid.OLD',
+        }).snapshot,
+        capturedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+      })
+      vi.mocked(findLatestConsentByCategory).mockResolvedValue(stale)
+
+      const r = await promptMarketingOptin({
+        restaurantId: 'r-1',
+        phoneE164: '85291111111',
+        source: 'inbound_first_wamid.A1',
+      })
+
+      expect(r).toEqual({ promptSent: true })
+      expect(sendWhatsAppTemplateMessage).toHaveBeenCalledTimes(1)
+    })
   })
 })
