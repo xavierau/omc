@@ -1,0 +1,7 @@
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+rotated {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"inactive","updated_at":"2026-12-10T02:38:52.416+00:00","key_rotated_at":"2026-12-10T02:38:52.404Z"} (key in 600 file, not printed)
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+activate {"ok":true,"status":"active"} {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"active","updated_at":"2026-12-10T02:38:54.31+00:00","key_rotated_at":"2026-12-10T02:38:52.404Z"}
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+revoke cas true {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"inactive","updated_at":"2026-12-10T02:40:07.131+00:00","key_rotated_at":"2026-12-10T02:38:52.404Z"}
+key shredded 2026-12-10T02:40:08Z

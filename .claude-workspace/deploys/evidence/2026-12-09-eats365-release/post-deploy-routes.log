@@ -1,0 +1,17 @@
+2026-12-09T04:51:19Z
+GET    /api/health                                                    200 {"status":"ok","timestamp":"2026-12-09T04:51:20.433Z"}
+POST   /api/integrations/eats365/member/query                         401 {"message":"Unauthorized"}
+POST   /api/integrations/eats365/member/query (sid, wrong key)        401 {"message":"Unauthorized"}
+POST   /api/integrations/eats365/transaction/close                    401 {"message":"Unauthorized"}
+POST   /api/integrations/eats365/transaction/void                     401 {"message":"Unauthorized"}
+POST   /api/integrations/eats365/transaction/refund                   401 {"message":"Unauthorized"}
+POST   /api/integrations/eats365/coupon/redeem                        401 {"message":"Unauthorized"}
+POST   /api/integrations/eats365/coupon/rollback                      401 {"message":"Unauthorized"}
+POST   /member/query (bare path)                                      404 <!DOCTYPE html><html lang="zh-HK" class="J60SBq_variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="vi
+GET    /api/cron/stamp-rewards                                        401 {"error":"Unauthorized"}
+GET    /api/cron/stamp-rewards (wrong bearer)                         401 {"error":"Unauthorized"}
+GET    /api/dashboard/pos-integrations/eats365                        405 
+POST   /api/dashboard/pos-integrations/eats365                        401 {"error":"Unauthorized"}
+POST   /api/dashboard/pos-integrations/00000000-0000-4000-8000-000000000000/eats365/rotate-key 401 {"error":"Unauthorized"}
+POST   /api/dashboard/pos-integrations/00000000-0000-4000-8000-000000000000/eats365/status 401 {"error":"Unauthorized"}
+GET    /login                                                         200 <!DOCTYPE html><html lang="zh-HK" class="J60SBq_variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="vi
