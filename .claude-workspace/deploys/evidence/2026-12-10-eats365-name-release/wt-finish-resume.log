@@ -1,0 +1,6 @@
+2026-12-10 ~04:12Z, from /Users/xavierau/Code/js/whatsapp-crm
+rtk proxy git fetch origin main      -> FETCH_HEAD; origin/main = 347b14e1d0c660e5f97a1fe7a09e76ff291865da
+local main                           -> 45a10231a3efc686ea40d5a36e0c47a6bd6b8d31 (stale; owner's checkout, not reset)
+git log origin/main..<eats365-name HEAD> | wc -l -> 0
+python3 ~/.claude/bin/wt-finish /Users/xavierau/Code/js/whatsapp-crm--eats365-name
+  REFUSED ...: fix/eats365-reward-coupon-name has 185 commit(s) not in main   (exit 1; nothing removed, no --force)
