@@ -1,23 +1,27 @@
 import { getRestaurantPhoneNumberId } from '@/infrastructure/supabase/repositories/restaurant-repository'
+import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member-repository'
+import { findPendingReceipt } from '@/infrastructure/supabase/repositories/receipt-repository'
 import { withBotSendsSuppressed } from '@/infrastructure/whatsapp/send-suppression'
 import { PhoneNumber } from '@/domain/value-objects/phone-number'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { handleContactFormSubmission } from './contact-form-handler'
 import { maybeHandleBookingConfirmCode } from './booking-confirm-code-handler'
-import { handleReceiptImage } from './join-and-image-handlers'
+import { handleOptinConfirmation, handleOptinRejection } from './optin-confirmation'
 import { resolveRoute } from './route-resolver'
 
 type LogFn = (level: 'info' | 'warn' | 'error', event: string, data: unknown) => void
-type StateHandler = 'flow_submission' | 'booking_confirm_code' | 'receipt_image'
+type StateHandler = 'flow_submission' | 'booking_confirm_code' | 'optin_reply'
 
 /**
- * INBOX-001 W2c F3 (owner rule O1): a message on a conversation handed over to
- * staff gets no bot reply, but what it CHANGES must not be lost. The three
- * handlers that change state run as in dispatchRoute, in the same order: a
- * WhatsApp Flow submission, a booking confirm code, a receipt image. Every
- * outbound bot message they make is refused at the automated port
- * (send-suppression.ts), so no reply, template or ack reaches the diner. Any
- * other message only produces a reply and stays blocked. Logs carry ids only.
+ * INBOX-001 W2c F3, W2e (owner rule O1, code review r2 #2 ruling): a message on
+ * a conversation handed over to staff gets no bot reply, but a one-shot state
+ * change that needs no reply must not be lost. These run as in dispatchRoute,
+ * in the same order: a WhatsApp Flow submission, a booking confirm code, and a
+ * YES/NO to an outstanding opt-in prompt. Every bot message they make is
+ * refused at the automated port (send-suppression.ts). Anything whose value is
+ * a dialogue with the bot stays blocked and is left to staff: a receipt image
+ * (no receipt row, it is only the inbound inbox message), a receipt YES/NO or
+ * amount, JOIN, CLAIM. Logs carry ids only.
  */
 export async function runStateHandlersSilently(message: KapsoMessage, restaurantId: string, log: LogFn): Promise<void> {
   const { result: handler, suppressed } = await withBotSendsSuppressed(() => runStateHandler(message, restaurantId, log))
@@ -32,8 +36,24 @@ async function runStateHandler(message: KapsoMessage, restaurantId: string, log:
     return 'flow_submission'
   }
   if (await maybeHandleBookingConfirmCode(message, restaurantId, phone, log)) return 'booking_confirm_code'
-  if (resolveRoute(message.text ?? '', message.type).route !== 'receipt-image') return null
-  const phoneNumberId = await getRestaurantPhoneNumberId(restaurantId)
-  await handleReceiptImage(phoneNumberId, phone, restaurantId, message.imageUrl, message.imageId)
-  return 'receipt_image'
+  return (await recordOptinReply(message, restaurantId, phone)) ? 'optin_reply' : null
+}
+
+/**
+ * WONB-007 opt-in YES/NO with the bot's thank-you suppressed. Receipt
+ * confirmation wins YES/NO in dispatchConfirmation (Q-G), so while a receipt
+ * waits for confirmation the reply is the receipt's: it stays blocked and the
+ * consent is not touched.
+ */
+async function recordOptinReply(message: KapsoMessage, restaurantId: string, phone: string): Promise<boolean> {
+  const route = resolveRoute(message.text ?? '', message.type).route
+  if (route !== 'YES' && route !== 'NO') return false
+  if (await receiptAwaitsConfirmation(restaurantId, phone)) return false
+  const ctx = { phoneNumberId: await getRestaurantPhoneNumberId(restaurantId), phone, restaurantId }
+  return route === 'YES' ? handleOptinConfirmation(ctx) : handleOptinRejection(ctx)
+}
+
+async function receiptAwaitsConfirmation(restaurantId: string, phone: string): Promise<boolean> {
+  const member = await findMemberByPhone(restaurantId, phone)
+  return member !== null && (await findPendingReceipt(member.id)) !== null
 }

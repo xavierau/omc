@@ -42,8 +42,9 @@ function createTemplates(provider: string): WhatsAppTemplatePort {
   throw new Error(`No template adapter for provider: ${provider}`)
 }
 
+/** INBOX-001 W2e (review r2 #5): the dev fake replaces sends only; inbound webhooks are Kapso's either way. */
 function createWebhooks(provider: string): WhatsAppWebhookPort {
-  if (provider === 'kapso') return kapsoWebhookAdapter
+  if (provider === 'kapso' || provider === 'fake') return kapsoWebhookAdapter
   throw new Error(`No webhook adapter for provider: ${provider}`)
 }
 

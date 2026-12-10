@@ -12,6 +12,9 @@ import type { InboxView } from '@/domain/inbox/inbox-views'
 import type { InboxConversationSummaryDto, InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
 import { createReadTracker, type ReadTracker } from './inbox-timing'
+import { listAfterMore, listAfterPoll, threadAfterOlder, threadAfterPoll, threadMessages, walkListPages, type ListWindow } from './inbox-paging'
+
+export { mergeConversations, mergeMessages } from './inbox-paging'
 
 export const INBOX_POLL_MS = 10_000
 export const INBOX_BADGE_POLL_MS = 30_000
@@ -47,19 +50,6 @@ export function inboxErrorCode(result: JsonResult): string {
   return typeof code === 'string' ? code : 'internal_error'
 }
 
-/** Keeps every row already loaded, refreshing those the newest page carries, newest first. */
-export function mergeConversations(fresh: InboxConversationSummaryDto[], loaded: InboxConversationSummaryDto[], hasOlder: boolean) {
-  if (!hasOlder) return fresh
-  const ids = new Set(fresh.map((c) => c.id))
-  return [...fresh, ...loaded.filter((c) => !ids.has(c.id))]
-}
-
-/** Older pages stay when the latest page is polled; the latest page wins for its own ids. Oldest first. */
-export function mergeMessages(older: InboxMessageDto[], latest: InboxMessageDto[]) {
-  const ids = new Set(latest.map((m) => m.id))
-  return [...older.filter((m) => !ids.has(m.id)), ...latest]
-}
-
 /** Polls `tick` every `ms` while the tab is visible, and once when it becomes visible again. */
 function usePoll(tick: () => void, ms: number, enabled: boolean) {
   const latest = useRef(tick)
@@ -80,36 +70,31 @@ function usePoll(tick: () => void, ms: number, enabled: boolean) {
   }, [ms, enabled])
 }
 
-interface ListState {
+interface ListState extends ListWindow {
   key: string
   status: InboxLoadStatus
-  conversations: InboxConversationSummaryDto[]
-  nextCursor: string | null
-  olderLoaded: boolean
 }
+
+const listUrl = (view: InboxView, before: string | null) =>
+  `/api/dashboard/inbox?view=${view}${before ? `&before=${encodeURIComponent(before)}` : ''}`
 
 export function useInboxList(view: InboxView) {
   const { restaurantId } = useTenant()
   const key = `${restaurantId ?? ''}|${view}`
   const [state, setState] = useState<ListState | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
+  // W2e (review r2 #3): a poll reads again every page loaded so far for this key.
+  const loadedPages = useRef({ key, pages: 1 })
 
   const refresh = useCallback(async () => {
-    const res = await requestJson(`/api/dashboard/inbox?view=${view}`)
-    const status = inboxLoadStatus(res.status)
-    const body = res.body as { conversations?: InboxConversationSummaryDto[]; nextCursor?: string | null } | null
+    const requested = loadedPages.current.key === key ? loadedPages.current.pages : 1
+    const walk = await walkListPages((before) => requestJson(listUrl(view, before)), requested)
+    const status = inboxLoadStatus(walk.status)
     setState((prev) => {
       const same = prev?.key === key ? prev : null
-      if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { key, status, conversations: [], nextCursor: null, olderLoaded: false }
-      const fresh = body?.conversations ?? []
-      const olderLoaded = same?.olderLoaded ?? false
-      return {
-        key,
-        status,
-        conversations: mergeConversations(fresh, same?.conversations ?? [], olderLoaded),
-        nextCursor: olderLoaded ? (same?.nextCursor ?? null) : (body?.nextCursor ?? null),
-        olderLoaded,
-      }
+      if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { key, status, conversations: [], nextCursor: null, pages: 1 }
+      const next = listAfterPoll(same, walk)
+      return next ? { key, status, ...next } : same
     })
   }, [key, view])
 
@@ -127,16 +112,17 @@ export function useInboxList(view: InboxView) {
   const loadMore = useCallback(async () => {
     if (!state?.nextCursor || loadingMore) return
     setLoadingMore(true)
-    const res = await requestJson(`/api/dashboard/inbox?view=${view}&before=${encodeURIComponent(state.nextCursor)}`)
+    const res = await requestJson(listUrl(view, state.nextCursor))
     setLoadingMore(false)
     if (res.status !== 200) return
     const body = res.body as { conversations: InboxConversationSummaryDto[]; nextCursor: string | null }
-    setState((prev) => prev && prev.key === key
-      ? { ...prev, conversations: mergeConversations(prev.conversations, body.conversations, true), nextCursor: body.nextCursor, olderLoaded: true }
-      : prev)
+    setState((prev) => prev && prev.key === key ? { ...prev, ...listAfterMore(prev, body) } : prev)
   }, [state, loadingMore, view, key])
 
   const current = state?.key === key ? state : null
+  useEffect(() => {
+    loadedPages.current = { key, pages: current?.pages ?? 1 }
+  }, [key, current?.pages])
   return {
     status: current?.status ?? 'loading',
     conversations: current?.conversations ?? [],
@@ -186,8 +172,10 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
       const same = prev?.id === conversationId ? prev : null
       if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { id: conversationId, status, thread: null, older: [], olderCursor: null }
       const thread = res.body as InboxThreadDto
-      const hasOlder = (same?.older.length ?? 0) > 0
-      return { id: conversationId, status, thread, older: same?.older ?? [], olderCursor: hasOlder ? (same?.olderCursor ?? null) : thread.olderCursor }
+      // W2e (review r2 #1): the previous newest page joins the older pages, so no message drops out between them.
+      const loaded = same?.thread ? { older: same.older, latest: same.thread.messages, olderCursor: same.olderCursor } : null
+      const { older, olderCursor } = threadAfterPoll(loaded, thread)
+      return { id: conversationId, status, thread, older, olderCursor }
     })
   }, [conversationId])
 
@@ -204,7 +192,7 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
   usePoll(() => void refresh(), INBOX_POLL_MS, state?.id === conversationId && state?.status === 'ready')
 
   const current = state?.id === conversationId ? state : null
-  const messages = current?.thread ? mergeMessages(current.older, current.thread.messages) : []
+  const messages = current?.thread ? threadMessages({ older: current.older, latest: current.thread.messages, olderCursor: current.olderCursor }) : []
 
   // AC-9: read up to the newest diner message shown, once per newest message.
   // W2c F9: a failed POST is forgotten, so the next poll (a new thread object) sends it again.
@@ -226,9 +214,11 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
     setLoadingOlder(false)
     if (res.status !== 200) return
     const page = res.body as InboxThreadDto
-    setState((prev) => prev && prev.id === conversationId
-      ? { ...prev, older: mergeMessages(page.messages, prev.older), olderCursor: page.olderCursor }
-      : prev)
+    setState((prev) => {
+      if (!prev || prev.id !== conversationId) return prev
+      const { older, olderCursor } = threadAfterOlder({ older: prev.older, latest: prev.thread?.messages ?? [], olderCursor: prev.olderCursor }, page)
+      return { ...prev, older, olderCursor }
+    })
   }, [current, loadingOlder, conversationId])
 
   const act = useCallback(async (path: string, body: unknown): Promise<ActionResult> => {

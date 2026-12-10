@@ -178,6 +178,21 @@ d('INBOX-001 W2 staff inbox on a real Supabase', { timeout: 120_000 }, () => {
     expect(psql(`SELECT string_agg(action, ',' ORDER BY created_at) FROM admin_audit_logs WHERE user_id = '${USER_A}' AND resource_id = '${conv.id}'`)).toBe('inbox.resolve,inbox.reopen')
   })
 
+  // W2e (code review r2 #4, migration 114): the sidebar total counts only conversations that are not resolved.
+  it('AC-R2-4 resolving a conversation with 2 unread drops the unread total by 2; reopening brings them back', async () => {
+    const conv = conversationWithInbound(A, 'first')
+    const sealed = keyring.seal('second')
+    psql(`SELECT 1 FROM record_inbox_inbound('${A}', '${conv.phone}', 'Diner', 'wamid.${randomUUID()}', now(), 'text', '${sealed.ciphertext}', '${sealed.keyId}')`)
+    expect(psql(`SELECT unread_count FROM inbox_conversations WHERE id = '${conv.id}'`)).toBe('2')
+    as(A, USER_A)
+    const total = async () => ((await (await unreadRoute()).json()) as { total: number }).total
+    const before = await total()
+    expect((await resolveRoute(post(`/${conv.id}/resolve`, {}), p({ conversationId: conv.id }))).status).toBe(200)
+    expect(await total()).toBe(before - 2)
+    expect((await reopenRoute(post(`/${conv.id}/reopen`, {}), p({ conversationId: conv.id }))).status).toBe(200)
+    expect(await total()).toBe(before)
+  })
+
   it('AC-R13 list p95 ≤300 ms for 1,000 conversations × 20 messages; thread returns 50 then pages older', async () => {
     const sealed = keyring.seal('哈囉，想問下聽日有冇位？')
     psql(`

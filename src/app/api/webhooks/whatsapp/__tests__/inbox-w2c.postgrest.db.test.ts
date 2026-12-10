@@ -200,12 +200,14 @@ d('INBOX-001 W2c on a real Supabase', { timeout: 60_000 }, () => {
       expect(handover(phone)).toBe('staff_reply')
     })
 
-    it('AC-F3 a receipt image creates the points claim; 0 sends', async () => {
+    // W2e (code review r2 #2, main ruling): a receipt needs a dialogue the bot may not hold during a
+    // handover, so it is no longer processed; it stays an inbound inbox message (inbox-w2e DB test).
+    it('AC-F3 (changed by the W2e ruling) a receipt image creates no points claim; 0 sends', async () => {
       const phone = fakePhone()
       const memberId = insertMember(phone)
       await setInboxHandover(RID, phone, 'staff_reply')
       expect((await post(image(phone))).status).toBe(200)
-      expect(psql(`SELECT string_agg(status || '|' || coalesce(flowforge_job_id, '-'), ',') FROM receipts WHERE restaurant_id = '${RID}' AND member_id = '${memberId}'`)).toBe('processing|ff-job-w2c')
+      expect(psql(`SELECT count(*) FROM receipts WHERE restaurant_id = '${RID}' AND member_id = '${memberId}'`)).toBe('0')
       expect(sendsTo(phone)).toEqual([])
     })
 
