@@ -14,6 +14,7 @@ base: 13e471a7
 head: 09b30a97  # code commit; the records commit on top is verified in the returned handoff block
 branch: feature/inbox-001-operator-inbox
 pr: https://github.com/xavierau/omc/pull/269 (draft, base develop)
+pushed: true
 stage: poc
 suite_changed: "new: contact-us-handover.test.ts (16), contact-us-handler.test.ts (7), 8 DB tests in inbox-webhook.postgrest.db.test.ts; changed: W1 DB keyword test now expects the one ack (O4), handoff_to_staff/staff-send test asserts no ack, inbox-application.test.ts gate deps object, handlers.test.ts CONTACT tests pin AI on"
 gate: {result: "tsc 0, vitest 858 files / 10179 passed, build 0, eslint on 100 files changed vs 7fc8a240: 0 errors, 1 pre-existing warning", log: artifacts/evidence/2026-12-09-inbox-001-w2b/}
@@ -27,7 +28,7 @@ ac:
   AC-10b-ONCE: {result: pass, evidence: "ac-10b-db-green.log: two concurrent taps → 1 ack, then tap + CONTACT while handed over → 0 more sends; SQL race (first start held open 1 s, second call) → ['t','f']; tap + keyword at once → 1 ack; keyword at AI-on restaurant → 1 ack (reason keyword), 人工 + tap after → 0; handoff_to_staff → 0 sends; staff send → 0 sends"}
   AC-10b-FAIL: {result: pass, evidence: "ac-10b-db-green.log: EXECUTE on start_inbox_handover revoked for the call → [sendCtaUrlButton] (handleContact), no ack, handover none, one log {level error, event inbox.handover_set_failed, data {restaurantId, reason contact_us, error 'inbox.handover_start failed: 42501'}}, no phone digits in any log"}
   AC-GATE: {result: pass, evidence: "gate-tsc.log exit 0 (empty); gate-vitest.log 858 passed / 40 skipped files, 10179 tests; gate-build.log exit 0; gate-lint.log 0 errors, 1 pre-existing warning (sidebar.tsx window.location, also in W2)"}
-  AC-PR: {result: pending, evidence: "verified after push in the returned handoff block"}
+  AC-PR: {result: pass, evidence: "ls-remote SHA == HEAD after the records push (ade6beed, then this file's fix commit); PR #269 isDraft true, body has the W2b summary and test plan"}
 decisions:
   - "AI off = agent_config.mode 'off', the check admitInboundForAgent uses before queueing the agent; shadow counts as AI on (the webhook queues the agent in shadow) [brief fixed: same check]"
   - "Unreadable agent setting → today's handleContact, not a handover (getAgentConfig would read an error as off) [fixed: fall back to today]"
