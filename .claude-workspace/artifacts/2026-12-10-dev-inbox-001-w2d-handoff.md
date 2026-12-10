@@ -46,3 +46,20 @@ known_gaps:
   - "No tenant session → /dashboard/inbox renders the client screen (API 401/403) instead of 404"
   - "The AC-UI walk script is a scratch file (scripts/ is outside files_allowed); the W2 seed + dev-app scripts were reused unchanged"
   - "handoffs.md / active/*.md index rows not written (outside files_allowed)"
+invariants:
+  - "No row in inbox_enabled_restaurants = OFF; a failed or missing switch read = OFF (never throws)"
+  - "OFF: no writes to inbox_conversations, inbox_messages or inbox_status_parked; no handover gate; CONTACT = handleContact; whatsapp_messages left out of run_inbox_prune"
+  - "routeMessage without options runs OFF; only route.ts passes { inboxOn } from its one read per POST"
+  - "The switch is never added to RESTAURANT_COLUMNS or any shared restaurant select"
+unverified:
+  - "Migration 113 on DEV or prod (local w4 stack only)"
+  - "Real Kapso/Meta traffic against an OFF or ON restaurant (fake provider only)"
+review_focus:
+  - "handlers.ts: routeMessage options and the CONTACT branch"
+  - "inbox-http.ts: the switch check after the role check (404 for OFF, 403 for a role-less user)"
+  - "dashboard/inbox/page.tsx: now a server component; without a tenant session it renders the screen instead of a 404"
+  - "113_inbox_restaurant_switch.sql: the run_inbox_prune EXISTS filter covers only the whatsapp_messages update"
+  - "use-inbox.ts useInboxNav: the item stays hidden until the first answer; a 404 stops polling"
+scope_drift:
+  - "handoffs.md and active/*.md index rows not written (outside files_allowed)"
+next_step: "Review commit d6fded3c on draft PR #269, then have W3 run the switch-on SQL for the pilot restaurant after migration 113 is applied."
