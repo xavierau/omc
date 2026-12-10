@@ -53,6 +53,36 @@ describe('toEats365Coupon (spec AC-3, coupon rows I-IV + IX)', () => {
   })
 })
 
+describe('EATS-007: a reward coupon shows the reward name at the till', () => {
+  const reward = (over: Partial<Coupon> = {}) =>
+    coupon({ type: 'reward', discountType: 'percentage', discountValue: 10, ...over })
+
+  it('reward coupon, no title -> the reward name stored in description', () => {
+    expect(toEats365Coupon(reward({ description: 'Free coffee' })).name).toEqual({ default: 'Free coffee' })
+  })
+
+  it('reward coupon with a title -> the title wins', () => {
+    expect(toEats365Coupon(reward({ title: 'Birthday treat', description: 'Free coffee' })).name.default)
+      .toBe('Birthday treat')
+  })
+
+  it('reward coupon with a blank description -> the discount fallback', () => {
+    expect(toEats365Coupon(reward({ description: '   ' })).name.default).toBe('10% off')
+  })
+
+  it('reward coupon with a POS discount code and a name -> the reward name', () => {
+    expect(toEats365Coupon(reward({ description: 'Free coffee', posDiscountCode: 'ref_id' })).name.default)
+      .toBe('Free coffee')
+  })
+
+  it('non-reward coupon ignores description: percentage -> "10% off", store code -> "Store discount"', () => {
+    expect(toEats365Coupon(coupon({ discountType: 'percentage', discountValue: 10, description: 'Lunch deal' })).name.default)
+      .toBe('10% off')
+    expect(toEats365Coupon(coupon({ posDiscountCode: 'ref_id', description: 'Lunch deal' })).name.default)
+      .toBe('Store discount ref_id')
+  })
+})
+
 describe('r10 (owner 1a): a stored POS offer / condition list is returned as stored', () => {
   const offers = [{ offer_type: 3 as const, discount_percentage: 25, product_code_list: ['000001'] }]
   const conditions = [{ condition_type: 3 as const, quantity: 5 }]

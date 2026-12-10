@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-10",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1816,6 +1816,25 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "EATS-007",
+          "title": "Eats365 till shows a reward coupon under the reward's name, not its discount",
+          "description": "Owner go 2026-12-10 ('go defaults', decision 3). Reward coupons are minted with title null and the reward's name in description, so /member/query sent the till the derived discount name ('10% off') for a free-item reward. couponName in src/domain/eats365/coupon-offer.ts now reads, in order: title, then for a coupon of type 'reward' its non-blank description, then the existing store-code / discount / code fallbacks. Read-time, so coupons already minted are covered; no migration. Non-reward coupons unchanged.",
+          "priority": "medium",
+          "labels": [
+            "eats365",
+            "pos",
+            "loyalty",
+            "bug"
+          ],
+          "related": [
+            "kanban:EATS-001"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-10-eats365-reward-coupon-name-handoff"
+          ],
+          "status_note": "2026-12-10: fix on branch fix/eats365-reward-coupon-name, PR into develop open; journal debugging_journals/2026-12-10-eats365-reward-coupon-till-name.md."
+        },
         {
           "id": "SEC-006",
           "title": "Scope reward and coupon dashboard routes by restaurant",
