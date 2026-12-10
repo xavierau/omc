@@ -1,0 +1,1 @@
+{"id":"2246944","attributes":{"name":"stamp-rewards","command":"bash /home/forge/app.ohmyclient.io/scripts/cron/stamp-rewards.sh","status":"installing","user":"forge","frequency":"Custom","cron":"*/5 * * * *","next_run_time":"2026-12-09T04:55:00+00:00","created_at":"2026-12-09T04:51:38.000000Z","updated_at":"2026-12-09T04:51:38.000000Z"}}

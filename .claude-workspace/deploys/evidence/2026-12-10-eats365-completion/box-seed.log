@@ -1,0 +1,10 @@
+### seed 2026-12-10T02:38:44Z
+update member_stamp_cards set stamps_count = 9
+ where id = 'db4b086b-d809-4838-aa9d-ba5cf4609f74'
+   and member_id = 'a4feb399-3585-488b-9005-0a1d29b540cc'
+   and campaign_id = '61196f36-6e2a-4529-85d7-f42d103e4741'
+   and restaurant_id = (select id from restaurants where id = '2e578557-e903-4b1d-877e-598b43956c39' and name = 'OhMyClient')
+   and status = 'in_progress' and stamps_count = 2 and stamps_required = 10
+returning id, stamps_count, stamps_required, status, completed_at, reward_issued_at, updated_at;
+result:
+[{"id":"db4b086b-d809-4838-aa9d-ba5cf4609f74","stamps_count":9,"stamps_required":10,"status":"in_progress","completed_at":null,"reward_issued_at":null,"updated_at":"2026-12-10 02:38:44.682196+00"}]
