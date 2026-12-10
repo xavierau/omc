@@ -1,0 +1,453 @@
+{
+  "locale": "en",
+  "checks": [
+    {
+      "name": "sidebar badge shows restaurant A unread total",
+      "ok": true,
+      "detail": "badge=3 db=3"
+    },
+    {
+      "name": "restaurant B conversation never listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "empty contact name shows the number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "long name kept in full in the title, truncated on screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Chinese name shown as typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "foreign conversation id in the URL is not shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Awaiting staff view lists the handed-over conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Resolved view lists only the resolved conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Window closed and Failed views list their conversations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "emoji-heavy message renders exactly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "purged message shows the placeholder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "opening the thread marks it read (unread 0 in DB)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "closed window shows the template panel, no text composer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pending template listed but not sendable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resolved is read-only (no composer, no template panel)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "double click on Send makes one message",
+      "ok": true,
+      "detail": "before=0 after=1"
+    },
+    {
+      "name": "the typed reply appears exactly as typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer cleared after a successful send",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "preview stored as [staff message], never the text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed send keeps the draft exactly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed send shows the provider error inline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reload mid-send makes one message",
+      "ok": true,
+      "detail": "before=2 after=3"
+    },
+    {
+      "name": "after reload the message shows once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "retry in two tabs makes one resend (one inbox.retry audit, message sent)",
+      "ok": true,
+      "detail": "row=sent|true audits=1"
+    },
+    {
+      "name": "approved template sends on a closed window; preview is the template name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resolve ends handover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reopen brings the composer back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audit rows per action",
+      "ok": true,
+      "detail": "inbox.reopen=1,inbox.resolve=1,inbox.retry=1,inbox.send_failed=1,inbox.send_template=1,inbox.send_text=2"
+    }
+  ],
+  "audits": [
+    {
+      "name": "list",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900"
+      ]
+    },
+    {
+      "name": "list",
+      "width": 1024,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 10px / bottom 52px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1024x900"
+      ]
+    },
+    {
+      "name": "list",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "name": "thread-awaiting-staff",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 11px / bottom 27px) div.flex.items-start \"陳大文 +999550000101 Member: 陳大文 Resolve\" @656,116 736x48",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,655 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-awaiting-staff",
+      "width": 1024,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 10px / bottom 52px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1024x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 11px / bottom 27px) div.flex.items-start \"陳大文 +999550000101 Member: 陳大文 Resolve\" @656,136 320x48",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,675 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,675 256x26"
+      ]
+    },
+    {
+      "name": "thread-awaiting-staff",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 22px / bottom 49px) div.flex.items-start \"陳大文 +999550000101 Member: 陳大文 Resolve\" @80,36 270x70",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 19px / bottom 46px) div.flex.min-w-0 \"陳大文 +999550000101 Member: 陳大文\" @80,36 192x70",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @76,647 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @340,647 256x26"
+      ]
+    },
+    {
+      "name": "thread-window-closing",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Mary Wong +999550000102 Not a member Res\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,655 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-window-closing",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"Mary Wong +999550000102 Not a member Res\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"Mary Wong +999550000102 Not a member\" @80,36 192x66",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @76,647 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @340,647 256x26"
+      ]
+    },
+    {
+      "name": "thread-window-closed-template",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"+999550000103 Not a member Resolve\" @656,116 736x44"
+      ]
+    },
+    {
+      "name": "thread-window-closed-template",
+      "width": 1024,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 10px / bottom 52px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1024x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"+999550000103 Not a member Resolve\" @656,136 320x44"
+      ]
+    },
+    {
+      "name": "thread-window-closed-template",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"+999550000103 Not a member Resolve\" @80,36 270x44",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 6px / bottom 20px) div.flex.min-w-0 \"+999550000103 Not a member\" @80,36 163x44"
+      ]
+    },
+    {
+      "name": "thread-send-failed",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Bartholomew-Alexander Montgomery-Feather\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,655 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-send-failed",
+      "width": 1024,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 3
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 10px / bottom 52px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1024x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Bartholomew-Alexander Montgomery-Feather\" @656,136 320x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,675 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,675 256x26"
+      ]
+    },
+    {
+      "name": "thread-send-failed",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 3
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"Bartholomew-Alexander Montgomery-Feather\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"Bartholomew-Alexander Montgomery-Feather\" @80,36 192x66",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @76,647 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @340,647 256x26"
+      ]
+    },
+    {
+      "name": "thread-resolved",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 11px / bottom 27px) div.flex.items-start \"Amy Lee +999550000105 Member: Amy Lee Re\" @656,116 736x48"
+      ]
+    },
+    {
+      "name": "thread-resolved",
+      "width": 1024,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 10px / bottom 52px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1024x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 11px / bottom 27px) div.flex.items-start \"Amy Lee +999550000105 Member: Amy Lee Re\" @656,136 320x48"
+      ]
+    },
+    {
+      "name": "thread-resolved",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 22px / bottom 49px) div.flex.items-start \"Amy Lee +999550000105 Member: Amy Lee Re\" @80,36 270x70",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 19px / bottom 46px) div.flex.min-w-0 \"Amy Lee +999550000105 Member: Amy Lee\" @80,36 194x70"
+      ]
+    },
+    {
+      "name": "composer-send-failed",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 54px / center 63px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 11px / bottom 27px) div.flex.items-start \"陳大文 +999550000101 Member: 陳大文 Resolve\" @656,116 736x48",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,609 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,609 256x26"
+      ]
+    },
+    {
+      "name": "composer-send-failed",
+      "width": 1024,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 14px / center 33px / bottom 52px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 Demo 茶\" @0,0 1024x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 11px / bottom 27px) div.flex.items-start \"陳大文 +999550000101 Member: 陳大文 Resolve\" @656,136 320x48",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @652,609 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @916,609 256x26"
+      ]
+    },
+    {
+      "name": "composer-send-failed",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 22px / bottom 49px) div.flex.items-start \"陳大文 +999550000101 Member: 陳大文 Resolve\" @80,36 270x70",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 19px / bottom 46px) div.flex.min-w-0 \"陳大文 +999550000101 Member: 陳大文\" @80,36 192x70",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How can\" @76,581 256x26",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and will r\" @340,581 256x26"
+      ]
+    }
+  ],
+  "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "failedRequests": [
+    "502 /api/dashboard/inbox/320aae10-66bf-4f07-addf-b3970a55350b/messages"
+  ],
+  "blockingTotal": 0
+}

@@ -80,11 +80,11 @@ const HELP_FEATURE_LINES_ZH: Record<HelpCommandKey, string> = {
 }
 
 const HELP_ALWAYS_EN = [
-  '• STOP / 退訂 — Unsubscribe',
+  '• STOP / 退訂 — Stop promotions',
   '• LANG EN / 語言 中文 — Change language',
 ]
 const HELP_ALWAYS_ZH = [
-  '• STOP / 退訂 — 停止接收訊息',
+  '• STOP / 退訂 — 停止接收推廣訊息',
   '• LANG EN / 語言 中文 — 切換語言',
 ]
 

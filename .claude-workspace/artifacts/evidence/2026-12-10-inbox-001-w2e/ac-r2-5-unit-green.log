@@ -1,0 +1,18 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > returns kapso messaging provider by default 2ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > returns kapso template provider by default 0ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > returns kapso webhook provider by default 0ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > caches provider instances (singleton) 0ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > re-evaluates provider after reset 1ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > throws for unknown provider 0ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > WHATSAPP_PROVIDER=fake > webhooks verify and parse with the Kapso adapter in development and test 0ms
+ ✓ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > WHATSAPP_PROVIDER=fake > is still refused in production, for webhooks and sends alike 0ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  12:33:20
+   Duration  479ms (transform 128ms, setup 0ms, import 285ms, tests 5ms, environment 0ms)
+
+exit=0

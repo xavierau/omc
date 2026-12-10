@@ -22,6 +22,9 @@ import { bookingRoomStore } from '@/infrastructure/supabase/repositories/booking
 import { bookingDepositStore } from '@/infrastructure/supabase/repositories/booking-deposit-repository'
 import { depositChannelPorts, startDepositDeps } from '@/application/payments/payment-deps'
 import { depositsEnabledFor } from '@/infrastructure/config/deposits-switch'
+import { inboxHandoverStore } from '@/infrastructure/supabase/repositories/inbox-conversation-repository'
+import { agentInboxHandover } from '@/application/inbox/agent-handover'
+import { isInboxEnabled } from '@/application/inbox/inbox-deps'
 import type { AdmitAgentDeps, AgentLogFn } from './admit-inbound-for-agent'
 import type { AgentBookingWorkerDeps, AgentWorkerDeps } from './process-agent-reply'
 import type { PurgeAgentDeps } from './purge-agent-messages'
@@ -82,6 +85,12 @@ export function agentWorkerDeps(
     toolData: agentToolData,
     model: createGeminiAgentClient(),
     isWindowOpen: (key) => isWindowOpen({ restaurantId: key.restaurantId, phoneE164: key.phone }),
+    // INBOX-001 AC-RACE: re-read before every send, so a reply queued before a staff handover never goes out.
+    // W2d (spec O7): never handed over while the restaurant's inbox is switched off.
+    inboxHandoverActive: async (key) =>
+      (await isInboxEnabled(key.restaurantId, log)) && inboxHandoverStore.isHandoverActive(key.restaurantId, key.phone),
+    // INBOX-001 F1: handoff_to_staff in an auto run also hands the conversation to staff in the inbox (inbox on only, W2d).
+    handOverToInbox: agentInboxHandover(inboxHandoverStore, log, isInboxEnabled),
     getPhoneNumberId: async (restaurantId) => (await getRestaurantPhoneNumberId(restaurantId)) || null,
     sendText: sendTextMessage,
     sendFallback,

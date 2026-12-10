@@ -1,0 +1,19 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ERROR:  permission denied for table inbox_messages
+HINT:  Grant the required privileges to the current role with: GRANT SELECT ON public.inbox_messages TO authenticated;
+ERROR:  permission denied for table inbox_conversations
+HINT:  Grant the required privileges to the current role with: GRANT SELECT ON public.inbox_conversations TO authenticated;
+ERROR:  permission denied for function mark_inbox_read
+ERROR:  insert or update on table "inbox_messages" violates foreign key constraint "inbox_messages_conversation_fk"
+DETAIL:  Key (conversation_id, restaurant_id)=(44b2a273-8264-4628-8e44-f6cc24a3906d, d6057a61-590e-4d74-b3a2-a419c3e43df0) is not present in table "inbox_conversations".
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ERROR:  run_inbox_prune: retention periods must be positive
+CONTEXT:  PL/pgSQL function run_inbox_prune(integer,integer) line 11 at RAISE
+
+ Test Files  2 passed (2)
+      Tests  27 passed (27)
+   Start at  12:57:05
+   Duration  5.63s (transform 1.24s, setup 0ms, import 1.93s, tests 6.23s, environment 0ms)
+

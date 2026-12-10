@@ -1,0 +1,12 @@
+2026-12-10T14:31:21Z
+== heavy lock holder
+  PID  PPID  ELAPSED  %CPU STAT COMMAND
+32931     1 10:15:45 626.8 Rs   /Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add
+71745 71735 03:28:34   0.0 S    /Users/xavierau/.pyenv/versions/3.12.1/bin/python3 /Users/xavierau/.claude/bin/resource-lock.py heavy -- ./gradlew testDebugUnitTest assembleDebug assembleRelease
+71780 71745 03:28:33   0.0 S    /Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home/bin/java -Xmx64m -Xms64m -Dorg.gradle.appname=gradlew -jar /Users/xavierau/Code/kolin/gym-pa/gradle/wrapper/g
+== gradle daemon 32931 log: last write (HKT, +0800) and tail
+Dec 10 19:02:51 2026
+2026-12-10T19:02:48.865+0800 [INFO] [org.gradle.launcher.daemon.server.exec.LogAndCheckHealth] Starting 20th build in daemon [uptime: 3 hrs 39 mins 14.962 secs,
+2026-12-10T19:02:48.866+0800 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has started executing the build.
+2026-12-10T19:02:48.867+0800 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] Executing build with daemon context: DefaultDaemonContext[uid=b8d1b5a
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to lea

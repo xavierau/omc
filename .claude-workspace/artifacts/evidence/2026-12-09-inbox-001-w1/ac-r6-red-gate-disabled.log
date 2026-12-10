@@ -1,0 +1,280 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > JOIN → 0 port calls, stored, counted unread
+[QR] Failed to send coupon QR: QR upload failed: name resolution failed
+
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing
+[unsubscribe] consent revoked { memberId: '4986f7da-5607-4546-b9d3-b1805df434d8', count: 1 }
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts (18 tests | 10 failed | 7 skipped) 1125ms
+       × free text → 0 port calls, stored, counted unread 150ms
+       × JOIN → 0 port calls, stored, counted unread 134ms
+       × CLAIM → 0 port calls, stored, counted unread 42ms
+       × a button tap → 0 port calls, stored, counted unread 50ms
+       × a Flow reply → 0 port calls, stored, counted unread 43ms
+       × a booking confirm code → 0 port calls, stored, counted unread 93ms
+       × an image → 0 port calls, stored, counted unread 46ms
+       × a handover keyword → 0 port calls, stored, counted unread 55ms
+       × STOP writes opted_out and sends nothing 94ms
+       × a keyword with no handover starts one and gets no reply; after resolve, free text gets the normal reply 49ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > free text → 0 port calls, stored, counted unread
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendInteractiveButtons",
++     "phoneNumberId": "97922234118385",
++     "to": "+99922880627",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > JOIN → 0 port calls, stored, counted unread
+AssertionError: expected [ { method: 'sendText', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendText",
++     "phoneNumberId": "97922234118385",
++     "to": "+99934477145",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > CLAIM → 0 port calls, stored, counted unread
+AssertionError: expected [ { method: 'sendText', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendText",
++     "phoneNumberId": "97922234118385",
++     "to": "+99905134865",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a button tap → 0 port calls, stored, counted unread
+AssertionError: expected [ { method: 'sendText', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendText",
++     "phoneNumberId": "97922234118385",
++     "to": "+99962166123",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a Flow reply → 0 port calls, stored, counted unread
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendInteractiveButtons",
++     "phoneNumberId": "97922234118385",
++     "to": "+99994869274",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a booking confirm code → 0 port calls, stored, counted unread
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendInteractiveButtons",
++     "phoneNumberId": "97922234118385",
++     "to": "+99980188115",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > an image → 0 port calls, stored, counted unread
+AssertionError: expected [ { method: 'sendText', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendText",
++     "phoneNumberId": "97922234118385",
++     "to": "+99992464701",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a handover keyword → 0 port calls, stored, counted unread
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendInteractiveButtons",
++     "phoneNumberId": "97922234118385",
++     "to": "+99927367348",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:168:30
+    166|       await setInboxHandover(RID, phone, 'staff_reply')
+    167|       expect((await post(build(phone))).status).toBe(200)
+    168|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    169|       const [, unread, handover] = conversation(phone).split('|')
+    170|       expect(unread).toBe('1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing
+AssertionError: expected [ { method: 'sendText', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendText",
++     "phoneNumberId": "97922234118385",
++     "to": "+99988974746",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:181:30
+    179|       await setInboxHandover(RID, phone, 'staff_reply')
+    180|       expect((await post(text(phone, 'STOP'))).status).toBe(200)
+    181|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    182|       expect(psql(`SELECT status FROM consent_records WHERE restaurant…
+    183|       expect(psql(`SELECT status FROM members WHERE restaurant_id = '$…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a keyword with no handover starts one and gets no reply; after resolve, free text gets the normal reply
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "method": "sendInteractiveButtons",
++     "phoneNumberId": "97922234118385",
++     "to": "+99966224125",
++   },
++ ]
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:189:30
+    187|       const phone = fakePhone()
+    188|       await post(text(phone, 'Human'))
+    189|       expect(sendsTo(phone)).toEqual([])
+       |                              ^
+    190|       expect(await isInboxHandoverActive(RID, phone)).toBe(true)
+    191|       expect(psql(`SELECT handoff_reason FROM inbox_conversations WHER…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 1 passed | 7 skipped (18)
+   Start at  12:57:01
+   Duration  3.43s (transform 1.28s, setup 0ms, import 2.08s, tests 1.13s, environment 0ms)
+

@@ -1,0 +1,104 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > one POST with 2 inbound and 1 status makes 2 rows and applies the status; the same POST twice adds nothing 1170ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > two parallel first messages make one conversation; a future timestamp is clamped 323ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > button and list replies are stored by title (encrypted); other types as [<type> message] 193ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > free text → 0 port calls, stored, counted unread 227ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > JOIN → 0 port calls, stored, counted unread 124ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > CLAIM → 0 port calls, stored, counted unread 167ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a button tap → 0 port calls, stored, counted unread 250ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a Flow reply → 0 port calls, stored, counted unread 247ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a booking confirm code → 0 port calls, stored, counted unread 231ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > an image → 0 port calls, stored, counted unread 142ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a handover keyword → 0 port calls, stored, counted unread 241ms
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing
+[unsubscribe] marketing consent revoked { memberId: 'af17b5bb-4a22-4a2b-857b-e284b337cc6f', count: 1 }
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing 219ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > START after STOP re-opts in marketing and reactivates, sends nothing, handover stays 289ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > 訂閱 after STOP re-opts in marketing and reactivates, sends nothing, handover stays 259ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > 重新訂閱 after STOP re-opts in marketing and reactivates, sends nothing, handover stays 328ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a keyword with no handover starts one and gets only the one acknowledgement (O4); after resolve, free text gets the normal reply 216ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > handoff_to_staff (worker wiring) and a staff send each set handover 273ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: typed CONTACT → handover contact_us, one zh-HK ack, no Flow/form/redirect; the ack is an automated thread message 156ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: tapped contact-us row from a member who prefers English → the English ack only 329ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ON: AI on → typed CONTACT and a tap run handleContact (redirect CTA) and set no handover 296ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: two concurrent taps → one transition, one ack; a later tap → zero sends 210ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE (SQL): a second start while the first is still uncommitted waits, then reports no transition 1136ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a tap and a keyword at once → one ack 85ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a keyword at an AI-on restaurant → one ack (reason keyword); again while handed over → zero sends 145ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-FAIL: the handover write fails → today's handleContact runs; the error log has ids only 202ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R3 no key > key unset → 200, the row has a null body, the bot reply still goes out 226ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R9 automated sends are mirrored > a command reply and the fallback menu appear as automated out messages 216ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R9 automated sends are mirrored > a campaign template send appears as an automated out message by template name 65ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R10 logs carry ids only > ingest, an automated send and a status log no sentinel body and no phone 486ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 shadow run → agent silence row written, inbox handover NOT set, the next JOIN gets the normal bot reply
+[QR] Failed to send coupon QR: QR upload failed: name resolution failed
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 shadow run → agent silence row written, inbox handover NOT set, the next JOIN gets the normal bot reply 1429ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 auto run → agent silence row and inbox handover (reason agent), unchanged 200ms
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a booking confirm code promotes the booking; 0 sends
+[Booking] message not delivered: {
+  kind: 'received',
+  to: '***4575',
+  reason: 'suppressed_inbox_handover'
+}
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a booking confirm code promotes the booking; 0 sends 246ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 (changed by the W2e ruling) a receipt image creates no points claim; 0 sends 159ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a Flow contact-form submission is stored (notification queued); 0 sends 42ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 plain text and a menu request still get nothing and change nothing 171ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 with no handover the same confirm code gets its normal replies (suppression is scoped to the handed-over message) 206ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 logs carry no phone digits 0ms
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error
+{"ts":"2026-12-10T10:56:18.947Z","level":"info","event":"inbox.staff_send","restaurantId":"852a6b19-fb55-4ac5-bf35-6140f2272998","conversationId":"961b4479-12c5-411f-89d0-b9680fc719ad","messageId":"f3659732-1d56-4304-ba70-b544c10db803","ok":true}
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error 2384ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 automated mirror: delivered then failed processed before the mirror row → the row ends failed with the error 650ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 automated mirror: delivered then read before the row → read (forward-only) 683ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 a receipt for an id that never appears changes no inbox row 2573ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F6 only a staff send that went out sets handover > AC-F6 a failed staff send leaves handoff_at NULL; a successful retry of it sets handover (staff_reply) 2313ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F6 only a staff send that went out sets handover > AC-F6 a retry that fails again still sets no handover 2213ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > typed staff gets today's reply, not the handover acknowledgement 312ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > typed 人工 gets today's reply, not the handover acknowledgement 208ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > 客服 gets the CONTACT reply (the redirect CTA), as before W1 66ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > START after STOP gets the WAQ-015 resubscribed reply and re-opts in 466ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > 訂閱 after STOP gets the WAQ-015 resubscribed reply and re-opts in 377ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > contact-us at AI mode off (typed CONTACT and a tap) runs handleContact 85ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > handoff_to_staff in an auto run writes only the agent silence row 134ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > an inbound and an automated send leave 0 rows in the inbox tables 120ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > a delivery receipt (Meta and Kapso v2 shapes) leaves 0 parked rows 656ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-OFF a switched-off restaurant behaves as develop > the prune run leaves its whatsapp_messages text intact (rolled back) 49ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-ON contrast: a switched-on restaurant gets the inbox behaviour > ON: 人工 hands over with the one acknowledgement and stores the inbound 147ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-ON contrast: a switched-on restaurant gets the inbox behaviour > ON: the prune run purges its old whatsapp_messages text (rolled back) 64ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts > INBOX-001 W2d per-restaurant inbox switch on a real Supabase > AC-READFAIL the switch read errors > treated off: no throw, today's reply, one ids-only log line, nothing stored 410ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a receipt image is not processed: 0 receipt rows, 0 sends, no extraction, stored as an inbound inbox message 441ms
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 the same receipt image without a handover is processed as today (control)
+[Queue] No REDIS_URL — processing synchronously
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 the same receipt image without a handover is processed as today (control) 194ms
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a Flow submission and a booking confirm code still change state with 0 sends
+[Booking] message not delivered: {
+  kind: 'received',
+  to: '***9576',
+  reason: 'suppressed_inbox_handover'
+}
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a Flow submission and a booking confirm code still change state with 0 sends 269ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 YES to an outstanding opt-in prompt is recorded silently (opted_in + consent_granted, 0 sends) 385ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 NO to an outstanding opt-in prompt is recorded silently (opted_out, 0 sends) 228ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 YES while a receipt waits for confirmation is the receipt's: neither the receipt nor the consent changes, 0 sends 291ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 JOIN, CLAIM and a YES with no opt-in outstanding stay blocked: nothing changes, 0 sends 237ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 logs carry no phone digits 1ms
+
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+   Start at  18:55:58
+   Duration  36.58s (transform 2.64s, setup 0ms, import 6.53s, tests 28.96s, environment 0ms)
+
+exit=0

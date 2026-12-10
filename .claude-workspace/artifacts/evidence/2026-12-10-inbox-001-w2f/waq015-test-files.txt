@@ -1,0 +1,8 @@
+src/app/api/webhooks/whatsapp/__tests__/fallback-menu.test.ts
+src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts
+src/app/api/webhooks/whatsapp/__tests__/my-card-handler.test.ts
+src/app/api/webhooks/whatsapp/__tests__/route-resolver.test.ts
+src/app/api/webhooks/whatsapp/__tests__/system-replies.test.ts
+src/application/__tests__/resubscribe-marketing.test.ts
+src/domain/services/__tests__/command-keywords.test.ts
+src/infrastructure/supabase/repositories/__tests__/member-repository-status.test.ts

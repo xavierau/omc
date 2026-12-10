@@ -1,0 +1,39 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ↓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R1 restaurant B with A's conversation and message ids → 404 on every route, A's rows byte-identical, no send, no audit
+ ↓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R10 after a staff text send the sentinel is absent from whatsapp_messages, inbox rows, audit metadata and logs; AC-R11 one audit row
+ ↓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R14 two concurrent retries on the real SQL claim → one provider call; the message ends sent
+ ↓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R11 resolve and reopen each write one audit row; resolve ends handover
+ × src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R2-4 resolving a conversation with 2 unread drops the unread total by 2; reopening brings them back 784ms
+   → expected 2 to be +0 // Object.is equality
+ ↓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R13 list p95 ≤300 ms for 1,000 conversations × 20 messages; thread returns 50 then pages older
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R2-4 resolving a conversation with 2 unread drops the unread total by 2; reopening brings them back
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts:191:27
+    189|     const before = await total()
+    190|     expect((await resolveRoute(post(`/${conv.id}/resolve`, {}), p({ co…
+    191|     expect(await total()).toBe(before - 2)
+       |                           ^
+    192|     expect((await reopenRoute(post(`/${conv.id}/reopen`, {}), p({ conv…
+    193|     expect(await total()).toBe(before)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  12:28:59
+   Duration  3.09s (transform 571ms, setup 0ms, import 938ms, tests 2.00s, environment 0ms)
+
+exit=1

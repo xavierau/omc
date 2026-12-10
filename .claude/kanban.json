@@ -1592,6 +1592,20 @@
             "booking",
             "frontend"
           ]
+        },
+        {
+          "id": "SEC-007",
+          "title": "Bump transitive cross-spawn (>=7.1.0) and proxy-addr (>=2.0.8) in the lockfile",
+          "description": "Owner go 2026-12-10: track for the next release, not now. Dependabot critical alerts #139 (GHSA-ghv9-86vm-4v8m, cross-spawn 7.0.6, Windows-only command injection; prod is Linux) and #78 (GHSA-jqcg-44mw-7w3h, proxy-addr 2.0.7, only via express <- @modelcontextprotocol/sdk, a transitive dep; app code imports neither express nor the MCP SDK nor sets trust proxy). Not reachable on prod as of main 347b14e1 (main-thread triage 2026-12-10). Do with the next release: npm update of those transitive packages in package-lock.json, full gate, check npm ls cross-spawn proxy-addr. Acceptance: both alerts closed, gate green.",
+          "priority": "low",
+          "labels": [
+            "security",
+            "dependencies"
+          ],
+          "related": [],
+          "workspace_artifacts": [],
+          "status": "backlog",
+          "updated": "2026-12-10"
         }
       ]
     },
@@ -1816,6 +1830,55 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "INBOX-001",
+          "title": "Restaurant WhatsApp inbox, slice 1: text + template + handover (port of ebclub EB-020)",
+          "description": "Owner 2026-12-09: port ebclub's operator inbox to OMC per restaurant. Slice 1 = store every in/out message per restaurant, /dashboard/inbox list+thread, reply in 24h window, template after, retry/read/resolve, handover where the bot sends nothing in reply (only human messages), bodies encrypted + 90d purge. Staff reply only from the web inbox (no Business App echoes). Slice 2 assignment+SSE, slice 3 media.",
+          "priority": "high",
+          "labels": [
+            "inbox",
+            "whatsapp"
+          ],
+          "related": [
+            "kanban:AGENT-002",
+            "github:269",
+            "kanban:WAQ-015"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-09-inbox-001-operator-inbox",
+            "threats/2026-12-09-inbox-001-operator-inbox",
+            "plans/2026-12-09-inbox-001-operator-inbox",
+            "reviews/2026-12-10-inbox-001-code-review",
+            "reviews/2026-12-10-inbox-001-code-review-r2",
+            "deploys/2026-12-10-inbox-001-pilot-release",
+            "artifacts/2026-12-10-dev-inbox-001-w3-handoff",
+            "artifacts/2026-12-10-dev-inbox-001-w2f-handoff",
+            "artifacts/2026-12-10-dev-inbox-001-w3r3-handoff"
+          ],
+          "status_note": "2026-12-10 W3 r3: BLOCKED at the release gate. The machine heavy lock was held 3.5 h by a hung gym-pa gradle build (PID 71745). Scope check passed (WAQ-015 rides along, ruling 1a). No prod write. deploys/2026-12-10-inbox-001-pilot-release § W3 r3. 2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod. W2f: develop (WAQ-015 #276) merged into the branch; START/訂閱/重新訂閱 during a handover resubscribes silently, handover kept."
+        },
+        {
+          "id": "WAQ-015",
+          "title": "STOP opts out of marketing only; the diner stays a member (START / 訂閱 / 重新訂閱 turns it back on)",
+          "description": "Owner rule 2026-12-10: unsubscribe applies to marketing messages only. STOP/退訂/停止 now revokes only the marketing consent category (utility/authentication untouched), keeps members.status='unsubscribed' as 'opted out of marketing', and replies that points and rewards are unaffected. New exact-match START/訂閱/重新訂閱 (not feature-gated) runs resubscribeMarketing: marketing consent opted_in (strong, wamid-sourced, source whatsapp_start_keyword) and status back to active; idempotent. JOIN from an unsubscribed member calls the same use case; member-create-repository unchanged (OD-2(b)). CARD from an opted-out diner sends the card without the opt-in prompt. HELP STOP line reads 'Stop promotions'. Code-only: prod had 0 unsubscribed members and 0 opted_out rows (2026-12-10).",
+          "priority": "high",
+          "labels": [
+            "whatsapp",
+            "consent",
+            "loyalty",
+            "bug"
+          ],
+          "related": [
+            "kanban:WAQ-005",
+            "kanban:WAQ-004"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-10-waq-015-stop-marketing-only-impl",
+            "tests/evidence/2026-12-10-waq-015",
+            "deploys/2026-12-10-inbox-001-pilot-release"
+          ],
+          "status_note": "2026-12-10: merged to develop (#276). Ships with the INBOX-001 pilot release (owner ruling 1a); W3 r3 blocked before release (heavy lock), not on prod yet. 2026-12-10: fix on branch fix/waq-015-stop-marketing-only, PR into develop open; journal debugging_journals/2026-12-10-stop-revokes-all-consent.md."
+        },
         {
           "id": "EATS-007",
           "title": "Eats365 till shows a reward coupon under the reward's name, not its discount",

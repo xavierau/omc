@@ -1,0 +1,18 @@
+advances|t|f|t|f|t
+park1|parked
+park2|parked
+park3-backward-ignored|parked
+parked|failed|131026 Message undeliverable
+auto|t
+auto-row|failed|131026 Message undeliverable
+parked-left|0
+exists|exists
+pending-no-handover|t
+park-staff|parked
+finish|t
+finish-again|f
+staff-row|delivered
+handover|staff_reply
+grants|service_role|finish_inbox_staff_send
+grants|service_role|park_inbox_status
+after-rollback|t

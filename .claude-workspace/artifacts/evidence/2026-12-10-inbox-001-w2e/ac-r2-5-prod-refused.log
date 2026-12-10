@@ -1,0 +1,8 @@
+scratch restaurant b9832fb4-26bb-4bf0-93ec-d058036fc68f (inbox ON), diner +999****42
+PASS NODE_ENV production + WHATSAPP_PROVIDER=fake → refused (500, nothing processed) {"status":500,"body":{"error":"Internal error"}}
+PASS nothing landed in the inbox "0"
+cleanup: restaurant rows left = 0
+2/2 passed
+exit=0
+--- server log (next start, NODE_ENV=production) ---
+{"timestamp":"2026-12-10T04:32:56.836Z","level":"error","event":"webhook.error","data":{"error":"Error: WHATSAPP_PROVIDER=fake is refused outside development and test"},"requestId":"6f5f57c8-125c-43a0-99db-fd37f504ca48"}

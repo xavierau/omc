@@ -30,6 +30,8 @@ export interface ReplyVarsMap {
   nonMember: NoVars
   balance: PointsVars
   unsubscribed: NoVars
+  resubscribed: NoVars
+  alreadySubscribed: NoVars
   rewardsEmpty: NoVars
   rewardsHeader: PointsVars
   cantAfford: CantAffordVars
@@ -41,6 +43,7 @@ export interface ReplyVarsMap {
   rewardButton: RewardButtonVars
   campaignUnavailable: NoVars
   claimReady: ClaimReadyVars
+  handoverAck: NoVars
 }
 
 export type ReplyKey = keyof ReplyVarsMap
@@ -60,9 +63,18 @@ const REPLIES: Replies = {
     zhHk: ({ points }) =>
       `您目前有 ${points} 積分。傳送收據相片就可以賺取更多！`,
   },
+  // WAQ-015: STOP is a marketing opt-out only; the diner stays a member.
   unsubscribed: {
-    en: "You've been unsubscribed. Reply JOIN anytime to re-join.",
-    zhHk: '您已取消訂閱。隨時回覆 JOIN 重新加入。',
+    en: "You won't get promotional messages any more. Your points and rewards aren't affected. Reply START to receive them again.",
+    zhHk: '已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。',
+  },
+  resubscribed: {
+    en: "You'll get our promotions again. Reply STOP anytime to stop.",
+    zhHk: '已重新接收推廣訊息。回覆 STOP 可隨時停止。',
+  },
+  alreadySubscribed: {
+    en: "You're already receiving our promotions.",
+    zhHk: '你已經會收到推廣訊息。',
   },
   rewardsEmpty: {
     en: 'No rewards available yet. Stay tuned!',
@@ -101,6 +113,11 @@ const REPLIES: Replies = {
     en: ({ code }) =>
       `Here's your coupon! Show this QR code to redeem. Code: ${code}`,
     zhHk: ({ code }) => `這是您的優惠券！出示此 QR 碼即可兌換。代碼：${code}`,
+  },
+  // INBOX-001 O4: the one acknowledgement when the diner starts a handover (owner-approved copy, 2026-12-09).
+  handoverAck: {
+    en: "We've passed you to our team; they'll reply here.",
+    zhHk: '已轉交我們的同事，他們會盡快在此回覆你。',
   },
 }
 

@@ -1,0 +1,12 @@
+# post-deploy routes 2026-12-10T09:31:45Z, unauthenticated
+/login http 200; new TF7bbu0R0s8KUgliKZUQh x1; old -7jVaN5sTDiNNF1iBbGuU x0
+/api/health 200
+POST /api/integrations/eats365/member/query no key: {"message":"Unauthorized"} 401
+POST /api/integrations/eats365/transaction/close no key: {"message":"Unauthorized"} 401
+POST /api/integrations/eats365/transaction/void no key: {"message":"Unauthorized"} 401
+POST /api/integrations/eats365/transaction/refund no key: {"message":"Unauthorized"} 401
+POST /api/integrations/eats365/coupon/redeem no key: {"message":"Unauthorized"} 401
+POST /api/integrations/eats365/coupon/rollback no key: {"message":"Unauthorized"} 401
+GET /api/cron/stamp-rewards no bearer: {"error":"Unauthorized"} 401
+POST /api/cron/stamp-rewards no bearer: {"error":"Unauthorized"} 401
+GET /api/cron/stamp-rewards wrong bearer: {"error":"Unauthorized"} 401

@@ -1,0 +1,13 @@
+select json_build_object('at', now(), 'max', (select max(version) from supabase_migrations.schema_migrations), 'rows_ge_104', (select json_agg(json_build_object('v',version,'n',name) order by version) from supabase_migrations.schema_migrations where version >= '104'), 'above_108', (select count(*) from supabase_migrations.schema_migrations where version > '108')) as l;
+
+http 201
+[{"l":{"at":"2026-12-10T09:31:58.73688+00:00","max":"108","rows_ge_104":[{"v":"104","n":"eats365_crm"},{"v":"105","n":"eats365_coupon_pos_terms"},{"v":"106","n":"reward_pos_terms"},{"v":"107","n":"eats365_pos_stamps"},{"v":"108","n":"stamp_card_reward_issue"}],"above_108":0}}]
+-rw-r--r--  1 root  root  2200924 Dec 10 09:31 daemon-746791.log
+-rw-r--r--  1 root  root   425870 Dec 10 09:31 daemon-801730.log
+-rw-r--r--  1 root  root  5242911 Nov 29 23:06 daemon-801730.log.1
+stdout_logfile=/home/forge/.forge/daemon-746791.log
+stdout_logfile_maxbytes=5MB
+stdout_logfile_backups=3
+stdout_logfile=/home/forge/.forge/daemon-801730.log
+stdout_logfile_maxbytes=5MB
+stdout_logfile_backups=3

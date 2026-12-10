@@ -1,0 +1,69 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a receipt image is not processed: 0 receipt rows, 0 sends, no extraction, stored as an inbound inbox message
+[Queue] No REDIS_URL — processing synchronously
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts (8 tests | 3 failed) 5374ms
+     × AC-R2-2 a receipt image is not processed: 0 receipt rows, 0 sends, no extraction, stored as an inbound inbox message 939ms
+     × AC-R2-2 YES to an outstanding opt-in prompt is recorded silently (opted_in + consent_granted, 0 sends) 457ms
+     × AC-R2-2 NO to an outstanding opt-in prompt is recorded silently (opted_out, 0 sends) 464ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a receipt image is not processed: 0 receipt rows, 0 sends, no extraction, stored as an inbound inbox message
+AssertionError: expected 'processing' to be 'none' // Object.is equality
+
+Expected: "none"
+Received: "processing"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts:140:35
+    138|     await setInboxHandover(RID, phone, 'staff_reply')
+    139|     expect((await post(image(phone))).status).toBe(200)
+    140|     expect(receiptRows(memberId)).toBe('none')
+       |                                   ^
+    141|     expect(extractions).toEqual([])
+    142|     expect(sendsTo(phone)).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 YES to an outstanding opt-in prompt is recorded silently (opted_in + consent_granted, 0 sends)
+AssertionError: expected 'pending' to be 'opted_in' // Object.is equality
+
+Expected: "opted_in"
+Received: "pending"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts:175:32
+    173|     await setInboxHandover(RID, phone, 'staff_reply')
+    174|     expect((await post(text(phone, 'YES'))).status).toBe(200)
+    175|     expect(consent(consentId)).toBe('opted_in')
+       |                                ^
+    176|     expect(consentEvents(memberId)).toBe('consent_granted')
+    177|     expect(sendsTo(phone)).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 NO to an outstanding opt-in prompt is recorded silently (opted_out, 0 sends)
+AssertionError: expected 'pending' to be 'opted_out' // Object.is equality
+
+Expected: "opted_out"
+Received: "pending"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts:187:32
+    185|     await setInboxHandover(RID, phone, 'staff_reply')
+    186|     expect((await post(text(phone, 'NO'))).status).toBe(200)
+    187|     expect(consent(consentId)).toBe('opted_out')
+       |                                ^
+    188|     expect(sendsTo(phone)).toEqual([])
+    189|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  12:27:13
+   Duration  18.47s (transform 8.09s, setup 0ms, import 12.15s, tests 5.37s, environment 4ms)
+
+exit=1

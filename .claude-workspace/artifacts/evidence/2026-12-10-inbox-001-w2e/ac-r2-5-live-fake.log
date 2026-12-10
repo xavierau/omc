@@ -1,0 +1,8 @@
+scratch restaurant 9359093e-f893-4cd1-8be3-a587d28dd4af (inbox ON), diner +999****74
+PASS signed inbound → 200 {"status":200,"body":{"status":"ok"}}
+PASS lands in the ON restaurant inbox (1 inbound text row) "1|in:text"
+PASS conversation open with 1 unread "1|true"
+PASS wrong signature → 401 (verification is live under the fake) {"status":401,"body":{"error":"Invalid signature"}}
+cleanup: restaurant rows left = 0
+4/4 passed
+exit=0

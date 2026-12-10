@@ -1,0 +1,22 @@
+2026-12-10 uplink probes from the release Mac (NordVPN connected), PUT/POST to speed.cloudflare.com/__up
+~03:55Z  8,000,000 B  88,883 B/s  (timed out at 90 s)
+~03:58Z  4,000,000 B  119,898 B/s in 33.4 s
+~03:59Z  4,000,000 B   96,842 B/s in 41.3 s
+04:06Z   4,000,000 B   97,187 B/s in 41.2 s
+Concurrent download on the same link: another session's Android sdkmanager (java pid 54281, ~0.9 MB/s in), Homebrew curl.
+Delta pack for the built release commit a1237a08 against the live release 91bb0a00:
+  git pack-objects --revs --stdout --thin (a1237a08 ^91bb0a00) | wc -c  ->  115,586,962 B (~110 MiB)
+At ~97 KB/s that is ~20 min per push; both release.sh pushes ended in "RPC failed; HTTP 408".
+
+Resume dispatch (EATS-007 resume brief, after the owner's "push"), probes from the same Mac:
+04:10:37Z  4,000,000 B  99,222 B/s in 40.3 s   (POST speed.cloudflare.com/__up)
+04:11:56Z  2,000,000 B  36,230 B/s in 55.2 s
+Link state at 04:11Z: NordVPN still connected (utun4 10.5.0.2; NordVPN helper pid 29673 carrying the traffic);
+Android sdkmanager java pid 54281 still running (elapsed 38 min, 1.07 GB -> 1.20 GB in, ~1.35 MB/s in over a 5 s sample).
+Uplink not freed: at 36-99 KB/s the 115,586,962 B pack needs ~20-53 min, the conditions of both 408s.
+Push NOT attempted (third attempt on the same premise refused); origin/release still 91bb0a00b48e10fbdefb5b1cb0fb1048907d39e2 (ls-remote 04:10:37Z).
+
+Second resume dispatch (owner "push" again 2026-12-10, sdkmanager download ended), probes from the same Mac,
+POST speed.cloudflare.com/__up, 4,000,000 B each (size_upload speed_upload time_total http):
+09:26:46Z  4000000  137,701 B/s in 29.0 s  200   (below 400 KB/s; sdkmanager not running; NordVPN tunnel utun 10.5.0.2 still up)
+09:28:19Z  4000000  1,687,226 B/s in 2.4 s  200  (>= 400 KB/s -> push)

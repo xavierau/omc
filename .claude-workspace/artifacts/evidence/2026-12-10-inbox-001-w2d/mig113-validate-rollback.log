@@ -1,0 +1,12 @@
+default-off|0
+switch-on-idempotent|1|INBOX-001 pilot
+prune|t
+wa|11300000-0000-4000-8000-0000000000a1|off old|{"a": 1}
+wa|11300000-0000-4000-8000-0000000000a2|null|null
+wa|11300000-0000-4000-8000-0000000000a3|on new|null
+grants|service_role|SELECT
+fn-grants|service_role
+rls|t
+switch-off|0
+after-rollback|t
+exit=0

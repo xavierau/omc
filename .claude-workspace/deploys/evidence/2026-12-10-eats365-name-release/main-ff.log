@@ -1,0 +1,74 @@
+# 2026-12-10T09:34:06Z main checkout ff
+before HEAD 45a10231a3efc686ea40d5a36e0c47a6bd6b8d31
+From https://github.com/xavierau/omc
+ * branch              main       -> FETCH_HEAD
+fetch exit 0
+error: Your local changes to the following files would be overwritten by merge:
+	.claude-workspace/active/deploys.md
+	.claude/kanban.json
+Please commit your changes or stash them before you merge.
+error: The following untracked working tree files would be overwritten by merge:
+	.claude-workspace/active/reviews.md
+	.claude-workspace/artifacts/2026-11-19-settings-campaign-quality-ux.md
+	.claude-workspace/artifacts/2026-11-20-book-009-booking.pen
+	.claude-workspace/artifacts/2026-11-20-book-009-mockups/FsKfw.png
+	.claude-workspace/artifacts/2026-11-20-book-009-mockups/MNJpu.png
+	.claude-workspace/artifacts/2026-11-20-book-009-mockups/N3EpO2.png
+	.claude-workspace/artifacts/2026-11-20-book-009-mockups/N4KsS1.png
+	.claude-workspace/artifacts/2026-11-20-book-009-mockups/USbtI.png
+	.claude-workspace/artifacts/2026-11-20-book-009-mockups/pOQiX.png
+	.claude-workspace/artifacts/2026-11-20-book-010-mockups/HYXhJ.png
+	.claude-workspace/artifacts/2026-11-20-book-010-mockups/pxLVb.png
+	.claude-workspace/artifacts/2026-11-20-book-010-mockups/v6mREq.png
+	.claude-workspace/artifacts/2026-12-09-eats365-release-handoff.md
+	.claude-workspace/artifacts/designs/2026-11-19-settings-campaign-quality-png/H1JfS.png
+	.claude-workspace/artifacts/designs/2026-11-19-settings-campaign-quality-png/P1VcQf.png
+	.claude-workspace/artifacts/designs/2026-11-19-settings-campaign-quality-png/Zu7Bp.png
+	.claude-workspace/artifacts/designs/2026-11-19-settings-campaign-quality-png/d0Xqe.png
+	.claude-workspace/artifacts/designs/2026-11-19-settings-campaign-quality.pen
+	.claude-workspace/design/2026-11-26-book-013-staff-bookings/mockup.html
+	.claude-workspace/handoffs.md
+	.claude-workspace/plans/2026-11-19-agent-003-agent-booking.md
+	.claude-workspace/plans/2026-11-20-agent-005-agent-skills.md
+	.claude-workspace/plans/2026-11-20-book-007-008-member-bookings.md
+	.claude-workspace/plans/2026-11-26-book-013-staff-booking-crud.md
+	.claude-workspace/plans/2026-11-27-book-014-booking-deposits.md
+	.claude-workspace/plans/2026-11-29-book-017-refunded-another-way.md
+	.claude-workspace/plans/2026-12-02-book-019-seated-slot-limit.md
+	.claude-workspace/plans/2026-12-02-book-022-calendar-day-view-table.md
+	.claude-workspace/plans/2026-12-03-eats365-crm-p1.md
+	.claude-workspace/plans/2026-12-03-eats365-roadmap.md
+	.claude-workspace/plans/2026-12-04-eats365-dashboard-connect.md
+	.claude-workspace/plans/2026-12-07-stamp-reward-retry.md
+	.claude-workspace/reviews/2026-11-19-agent-003-code-review.md
+	.claude-workspace/specs/2026-11-20-book-009-booking-hours-and-form.md
+	.claude-workspace/specs/2026-11-20-book-010-guest-limits-and-stop.md
+	.claude-workspace/specs/2026-11-26-book-013-staff-booking-crud.md
+	.claude-workspace/specs/2026-11-27-book-014-booking-deposits.md
+	.claude-workspace/specs/2026-12-02-book-016-link-existing-stripe.md
+	.claude-workspace/specs/2026-12-02-book-018-lapsed-deposit-refund-failed.md
+	.claude-workspace/specs/2026-12-02-book-019-seated-slot-limit.md
+	.claude-workspace/specs/2026-12-02-book-020-special-date-overrides.md
+	.claude-workspace/specs/2026-12-02-book-022-calendar-day-view-table.md
+	.claude-workspace/specs/2026-12-03-eats365-crm-p1.md
+	.claude-workspace/specs/2026-12-04-eats365-dashboard-connect.md
+	.claude-workspace/specs/2026-12-07-stamp-reward-retry.md
+	.claude-workspace/threats/2026-11-19-agent-003-agent-booking.md
+	.claude-workspace/threats/2026-11-20-book-007-008-member-bookings.md
+	.claude-workspace/threats/2026-11-26-book-013-staff-booking-crud.md
+	.claude-workspace/threats/2026-11-27-book-014-booking-deposits.md
+	.claude-workspace/threats/2026-11-29-book-017-refunded-another-way.md
+	.claude-workspace/threats/2026-12-02-book-016-link-existing-stripe.md
+	.claude-workspace/threats/2026-12-03-eats365-crm-p1.md
+	.claude-workspace/threats/2026-12-04-eats365-dashboard-connect.md
+	.claude-workspace/threats/2026-12-07-stamp-reward-retry.md
+Please move or remove them before you merge.
+Aborting
+Updating 45a10231..347b14e1
+merge exit 1
+after HEAD 45a10231a3efc686ea40d5a36e0c47a6bd6b8d31
+status:
+ M .claude-workspace/active/deploys.md
+ M .claude/kanban.json
+ M .claude/settings.local.json
+ M supabase/.temp/cli-latest
