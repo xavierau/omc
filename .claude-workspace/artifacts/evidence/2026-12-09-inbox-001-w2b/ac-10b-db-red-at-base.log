@@ -1,0 +1,193 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > one POST with 2 inbound and 1 status makes 2 rows and applies the status; the same POST twice adds nothing 1053ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > two parallel first messages make one conversation; a future timestamp is clamped 162ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > button and list replies are stored by title (encrypted); other types as [<type> message] 132ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > free text → 0 port calls, stored, counted unread 130ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > JOIN → 0 port calls, stored, counted unread 122ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > CLAIM → 0 port calls, stored, counted unread 121ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a button tap → 0 port calls, stored, counted unread 116ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a Flow reply → 0 port calls, stored, counted unread 124ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a booking confirm code → 0 port calls, stored, counted unread 125ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > an image → 0 port calls, stored, counted unread 130ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a handover keyword → 0 port calls, stored, counted unread 124ms
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing
+[unsubscribe] consent revoked { memberId: '586c3d80-4afe-4bae-9487-ffd4820eae42', count: 1 }
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing 200ms
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a keyword with no handover starts one and gets only the one acknowledgement (O4); after resolve, free text gets the normal reply 30ms
+   → expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > handoff_to_staff (worker wiring) and a staff send each set handover 222ms
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: typed CONTACT → handover contact_us, one zh-HK ack, no Flow/form/redirect; the ack is an automated thread message 101ms
+   → expected 'none' to be 'contact_us' // Object.is equality
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: tapped contact-us row from a member who prefers English → the English ack only 134ms
+   → expected 'none' to be 'contact_us' // Object.is equality
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ON: AI on → typed CONTACT and a tap run handleContact (redirect CTA) and set no handover 128ms
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: two concurrent taps → one transition, one ack; a later tap → zero sends 49ms
+   → expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a tap and a keyword at once → one ack 38ms
+   → expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a keyword at an AI-on restaurant → one ack (reason keyword); again while handed over → zero sends 72ms
+   → expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+ × src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-FAIL: the handover write fails → today's handleContact runs; the error log has ids only 200ms
+   → expected [] to deeply equal [ { level: 'error', …(2) } ]
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R3 no key > key unset → 200, the row has a null body, the bot reply still goes out 175ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R9 automated sends are mirrored > a command reply and the fallback menu appear as automated out messages 136ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R9 automated sends are mirrored > a campaign template send appears as an automated out message by template name 57ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R10 logs carry ids only > ingest, an automated send and a status log no sentinel body and no phone 439ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a keyword with no handover starts one and gets only the one acknowledgement (O4); after resolve, free text gets the normal reply
+AssertionError: expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+
+- Expected
++ Received
+
+- [
+-   "已轉交我們的同事，他們會盡快在此回覆你。",
+- ]
++ []
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:223:30
+    221|       const phone = fakePhone()
+    222|       await post(text(phone, 'Human'))
+    223|       expect(textsTo(phone)).toEqual([ZH_ACK])
+       |                              ^
+    224|       expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendText'])
+    225|       expect(await isInboxHandoverActive(RID, phone)).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: typed CONTACT → handover contact_us, one zh-HK ack, no Flow/form/redirect; the ack is an automated thread message
+AssertionError: expected 'none' to be 'contact_us' // Object.is equality
+
+Expected: "contact_us"
+Received: "none"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:265:40
+    263|       const phone = fakePhone()
+    264|       expect((await post(off.text(phone, 'CONTACT'))).status).toBe(200)
+    265|       expect(handover(RID_OFF, phone)).toBe('contact_us')
+       |                                        ^
+    266|       expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendText'])
+    267|       expect(textsTo(phone)).toEqual([ZH_ACK])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: tapped contact-us row from a member who prefers English → the English ack only
+AssertionError: expected 'none' to be 'contact_us' // Object.is equality
+
+Expected: "contact_us"
+Received: "none"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:275:40
+    273|       psql(`INSERT INTO members (restaurant_id, phone, name, status, p…
+    274|       expect((await post(off.tap(phone))).status).toBe(200)
+    275|       expect(handover(RID_OFF, phone)).toBe('contact_us')
+       |                                        ^
+    276|       expect(sendsTo(phone).map((x) => x.method)).toEqual(['sendText'])
+    277|       expect(textsTo(phone)).toEqual([EN_ACK])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: two concurrent taps → one transition, one ack; a later tap → zero sends
+AssertionError: expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+
+- Expected
++ Received
+
+- [
+-   "已轉交我們的同事，他們會盡快在此回覆你。",
+- ]
++ []
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:293:30
+    291|       const phone = fakePhone()
+    292|       await Promise.all([post(off.tap(phone)), post(off.tap(phone))])
+    293|       expect(textsTo(phone)).toEqual([ZH_ACK])
+       |                              ^
+    294|       expect(sendsTo(phone).length).toBe(1)
+    295|       expect(handover(RID_OFF, phone)).toBe('contact_us')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a tap and a keyword at once → one ack
+AssertionError: expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+
+- Expected
++ Received
+
+- [
+-   "已轉交我們的同事，他們會盡快在此回覆你。",
+- ]
++ []
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:304:30
+    302|       const phone = fakePhone()
+    303|       await Promise.all([post(off.tap(phone)), post(off.text(phone, '真…
+    304|       expect(textsTo(phone)).toEqual([ZH_ACK])
+       |                              ^
+    305|       expect(sendsTo(phone).length).toBe(1)
+    306|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a keyword at an AI-on restaurant → one ack (reason keyword); again while handed over → zero sends
+AssertionError: expected [] to deeply equal [ '已轉交我們的同事，他們會盡快在此回覆你。' ]
+
+- Expected
++ Received
+
+- [
+-   "已轉交我們的同事，他們會盡快在此回覆你。",
+- ]
++ []
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:312:30
+    310|       await post(on.text(phone, 'staff'))
+    311|       expect(handover(RID_ON, phone)).toBe('keyword')
+    312|       expect(textsTo(phone)).toEqual([ZH_ACK])
+       |                              ^
+    313|       await post(on.text(phone, '人工'))
+    314|       await post(on.tap(phone))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-FAIL: the handover write fails → today's handleContact runs; the error log has ids only
+AssertionError: expected [] to deeply equal [ { level: 'error', …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "data": {
+-       "error": "inbox.handover_start failed: 42501",
+-       "reason": "contact_us",
+-       "restaurantId": "8b5ec344-b3f1-41d8-9fab-0fb02f047be6",
+-     },
+-     "event": "inbox.handover_set_failed",
+-     "level": "error",
+-   },
+- ]
++ []
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:330:23
+    328|       expect(handover(RID_OFF, phone)).toBe('none')
+    329|       const failure = logged.filter((l) => (l as { event: string }).ev…
+    330|       expect(failure).toEqual([{ level: 'error', event: 'inbox.handove…
+       |                       ^
+    331|       expect(JSON.stringify(logged)).not.toContain(phone.slice(1))
+    332|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 18 passed (25)
+   Start at  21:23:13
+   Duration  6.76s (transform 1.12s, setup 0ms, import 1.84s, tests 4.67s, environment 0ms)
+

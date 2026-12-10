@@ -1,0 +1,33 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts (29 tests | 3 failed | 26 skipped) 1237ms
+       × START after STOP re-opts in marketing and reactivates, sends nothing, handover stays 375ms
+       × 訂閱 after STOP re-opts in marketing and reactivates, sends nothing, handover stays 193ms
+       × 重新訂閱 after STOP re-opts in marketing and reactivates, sends nothing, handover stays 154ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > START after STOP re-opts in marketing and reactivates, sends nothing, handover stays
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > 訂閱 after STOP re-opts in marketing and reactivates, sends nothing, handover stays
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > 重新訂閱 after STOP re-opts in marketing and reactivates, sends nothing, handover stays
+AssertionError: expected '' to be 'opted_in' // Object.is equality
+
+- Expected
++ Received
+
+- opted_in
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts:231:187
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 2 passed | 37 skipped (42)
+   Start at  18:52:16
+   Duration  5.14s (transform 3.82s, setup 0ms, import 6.59s, tests 2.61s, environment 0ms)
+

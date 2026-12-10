@@ -1,0 +1,49 @@
+diff --git a/src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts b/src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts
+index 2638c26c..30497e2b 100644
+--- a/src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts
++++ b/src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts
+@@ -43,6 +43,12 @@ vi.mock('@/application/redeem-reward')
+ vi.mock('@/application/process-receipt')
+ vi.mock('@/application/emit-event')
+ vi.mock('@/infrastructure/gcp/queue-client')
++// INBOX-001 O4: CONTACT keeps today's handleContact only while the AI agent is on; pin it on here.
++vi.mock('@/infrastructure/supabase/repositories/agent-config-repository', async (importOriginal) => {
++  const actual = await importOriginal<typeof import('@/infrastructure/supabase/repositories/agent-config-repository')>()
++  const { resolveAgentConfig } = await import('@/domain/value-objects/agent-config')
++  return { ...actual, readAgentConfig: vi.fn(async () => ({ ok: true, config: resolveAgentConfig({ mode: 'auto' }) })) }
++})
+ // WAQ-015: one shared spy so a test can see what STOP wrote to members.status.
+ const { membersUpdate } = vi.hoisted(() => ({
+   membersUpdate: vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) })),
+@@ -221,14 +227,29 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
+     })
+   })
+ 
+-  describe('CONTACT dispatch wiring (REPLY-001)', () => {
++  describe('CONTACT dispatch wiring (REPLY-001; AI on, INBOX-001 O4)', () => {
+     it('routes text "CONTACT" to handleContact with (phoneNumberId, phone, restaurantId)', async () => {
+       await routeMessage(makeMessage({ text: 'CONTACT' }), RESTAURANT_A)
+ 
+       expect(handleContact).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, RESTAURANT_A)
+     })
+ 
+-    it('routes a Chinese synonym 客服 to handleContact', async () => {
++    it('routes a Chinese synonym 聯絡我們 to handleContact', async () => {
++      await routeMessage(makeMessage({ text: '聯絡我們' }), RESTAURANT_A)
++
++      expect(handleContact).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, RESTAURANT_A)
++    })
++
++    // INBOX-001 F1 (owner 2026-12-09): 客服 is a handover keyword now — it hands
++    // the diner to staff (one acknowledgement, O4), so it no longer reaches CONTACT.
++    // W2d: only where the restaurant's inbox is switched on (route.ts passes inboxOn).
++    it('客服 starts the handover instead of the contact reply (inbox on)', async () => {
++      await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A, undefined, { inboxOn: true })
++
++      expect(handleContact).not.toHaveBeenCalled()
++    })
++
++    it('W2d AC-OFF 客服 routes to handleContact while the inbox is off (the default)', async () => {
+       await routeMessage(makeMessage({ text: '客服' }), RESTAURANT_A)
+ 
+       expect(handleContact).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, RESTAURANT_A)

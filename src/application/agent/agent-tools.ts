@@ -117,6 +117,7 @@ async function runTool(name: AgentToolName, ctx: AgentToolContext, args: Record<
     case 'list_rewards':
       return { rewards: await ctx.data.listRewards(ctx.key.restaurantId) }
     case 'handoff_to_staff': {
+      // INBOX-001 F1: in an auto run the worker also sets inbox handover after this write (process-agent-reply.ts callModel).
       const until = new Date(ctx.now().getTime() + ctx.handoffSilenceHours * 3_600_000)
       await ctx.silences.silenceUntil(ctx.key, until.toISOString())
       const contact = await ctx.data.getContactAction(ctx.key.restaurantId)

@@ -1,0 +1,10 @@
+before-114-all-open|5
+before-114-one-resolved|5
+after-114-one-resolved|3
+after-114-reopened|5
+after-114-other-restaurant|0
+idempotent-rerun|5
+fn-grants|service_role|EXECUTE
+secdef-stable|t|s
+after-rollback-old-body|t
+exit=0

@@ -1,0 +1,25 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/application/inbox/__tests__/contact-us-handover.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/inbox/__tests__/contact-us-handover.test.ts [ src/application/inbox/__tests__/contact-us-handover.test.ts ]
+Error: Cannot find module '../contact-us-handover' imported from /Users/xavierau/Code/js/whatsapp-crm--inbox-001/src/application/inbox/__tests__/contact-us-handover.test.ts
+ ❯ src/application/inbox/__tests__/contact-us-handover.test.ts:8:1
+      6| import { contactUsAction } from '@/domain/inbox/handover'
+      7| import type { InboxHandoverStore } from '@/domain/ports/inbox'
+      8| import { handOverOnContactUs } from '../contact-us-handover'
+       | ^
+      9| import { startDinerHandover } from '../start-diner-handover'
+     10| import { gateInboundReply } from '../handover-gate'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:19:25
+   Duration  164ms (transform 28ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

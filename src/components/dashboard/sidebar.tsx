@@ -4,17 +4,21 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { LayoutDashboard, Users, Tag, Radio, Megaphone, MessageSquare, Ticket, QrCode, Gift, Stamp, Settings, LogOut, Plug, CalendarCheck, Bot } from 'lucide-react'
+import { LayoutDashboard, Users, Tag, Radio, Megaphone, MessageSquare, Ticket, QrCode, Gift, Stamp, Settings, LogOut, Plug, CalendarCheck, Bot, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TenantSwitcher } from '@/components/dashboard/tenant-switcher'
 import { useBookingAvailability } from '@/hooks/use-booking-availability'
+import { useInboxNav, type InboxNav } from '@/hooks/use-inbox'
 
-function NavLink({ href, label, icon: Icon, isActive, onClick }: {
+type NavBadge = { count: number; label: string; testId: string }
+
+function NavLink({ href, label, icon: Icon, isActive, onClick, badge }: {
   href: string
   label: string
   icon: React.ComponentType<{ className?: string }>
   isActive: boolean
   onClick: () => void
+  badge?: NavBadge
 }) {
   return (
     <Link
@@ -29,6 +33,12 @@ function NavLink({ href, label, icon: Icon, isActive, onClick }: {
     >
       <Icon className="h-4 w-4 shrink-0" />
       {label}
+      {badge ? (
+        <span data-testid={badge.testId} aria-label={badge.label}
+          className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sidebar-primary px-1.5 text-[11px] font-semibold text-sidebar-primary-foreground">
+          {badge.count > 99 ? '99+' : badge.count}
+        </span>
+      ) : null}
     </Link>
   )
 }
@@ -63,6 +73,24 @@ export function agentNavItem(t: (key: string) => string) {
   return { label: t('agent'), href: '/dashboard/agent', icon: Bot }
 }
 
+/**
+ * INBOX-001 W2 AC-5: the Inbox entry and its unread badge (this restaurant's
+ * total; no badge at zero or when the inbox is unavailable to this user).
+ * W2d (spec O7): no entry at all while the restaurant's inbox is switched off.
+ */
+export function inboxNavItems(t: (key: string, vars?: Record<string, number>) => string, nav: InboxNav) {
+  return nav.visible ? [inboxNavItem(t, nav.unread)] : []
+}
+
+export function inboxNavItem(t: (key: string, vars?: Record<string, number>) => string, unread: number | null) {
+  return {
+    label: t('inbox'),
+    href: '/dashboard/inbox',
+    icon: Inbox,
+    badge: unread && unread > 0 ? { count: unread, label: t('inboxUnread', { count: unread }), testId: 'nav-inbox-unread' } : undefined,
+  }
+}
+
 export function secondaryNavItems(t: (key: string) => string) {
   return [
     { label: t('qrSetup'), href: '/dashboard/setup', icon: Settings },
@@ -91,11 +119,13 @@ export function Sidebar() {
   const t = useTranslations('nav')
   const tt = useTranslations('tags')
   const bookingMode = useBookingAvailability()?.mode ?? null
+  const inboxNav = useInboxNav()
 
-  const navItems = [
+  const navItems: Array<{ label: string; href: string; icon: React.ComponentType<{ className?: string }>; badge?: NavBadge }> = [
     { label: t('overview'), href: '/dashboard', icon: LayoutDashboard },
     { label: t('members'), href: '/dashboard/members', icon: Users },
     { label: tt('title'), href: '/dashboard/tags', icon: Tag },
+    ...inboxNavItems(t, inboxNav),
     { label: t('liveFeed'), href: '/dashboard/feed', icon: Radio },
     { label: t('campaigns'), href: '/dashboard/campaigns', icon: Megaphone },
     ...bookingsNavFor(t, bookingMode),
@@ -141,6 +171,7 @@ export function Sidebar() {
               icon={item.icon}
               isActive={isNavItemActive(pathname, item.href)}
               onClick={closeMobile}
+              badge={item.badge}
             />
           ))}
           <div className="my-4 border-t border-sidebar-border" />

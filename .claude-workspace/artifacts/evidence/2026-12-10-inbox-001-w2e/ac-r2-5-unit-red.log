@@ -1,0 +1,28 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts (8 tests | 1 failed) 8ms
+       × webhooks verify and parse with the Kapso adapter in development and test 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/whatsapp/__tests__/provider-factory.test.ts > provider-factory > WHATSAPP_PROVIDER=fake > webhooks verify and parse with the Kapso adapter in development and test
+Error: No webhook adapter for provider: fake
+ ❯ createWebhooks src/infrastructure/whatsapp/provider-factory.ts:47:9
+     45| function createWebhooks(provider: string): WhatsAppWebhookPort {
+     46|   if (provider === 'kapso') return kapsoWebhookAdapter
+     47|   throw new Error(`No webhook adapter for provider: ${provider}`)
+       |         ^
+     48| }
+     49|
+ ❯ getWebhookProvider src/infrastructure/whatsapp/provider-factory.ts:77:43
+ ❯ src/infrastructure/whatsapp/__tests__/provider-factory.test.ts:77:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  12:25:41
+   Duration  1.04s (transform 364ms, setup 0ms, import 714ms, tests 8ms, environment 0ms)
+

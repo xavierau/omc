@@ -173,6 +173,13 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-10-dev-inbox-001-w2f-handoff](artifacts/2026-12-10-dev-inbox-001-w2f-handoff.md) — INBOX-001 W2f: develop (WAQ-015) merged, silent START in handover (dev)
+- [2026-12-09-dev-inbox-001-w1-handoff](artifacts/2026-12-09-dev-inbox-001-w1-handoff.md) — INBOX-001 W1 dev handoff: inbox backend slice, draft PR #269 (dev)
+- [2026-12-09-inbox-001-w1-impl](artifacts/2026-12-09-inbox-001-w1-impl.md) — INBOX-001 W1 impl note: mig 109, ingest, handover gate, send mirror, prune cron (dev)
+- [2026-12-09-dev-inbox-001-w2-handoff](artifacts/2026-12-09-dev-inbox-001-w2-handoff.md) — INBOX-001 W2 dev handoff: inbox API + /dashboard/inbox, draft PR #269 (dev)
+- [2026-12-09-inbox-001-w2-impl](artifacts/2026-12-09-inbox-001-w2-impl.md) — INBOX-001 W2 impl note: mig 110, staff inbox routes, UI, handover race fix, walk evidence (dev)
+- [2026-12-09-dev-inbox-001-w2b-handoff](artifacts/2026-12-09-dev-inbox-001-w2b-handoff.md) — INBOX-001 W2b dev handoff: contact-us handover when AI off, one ack (dev)
+- [2026-12-09-inbox-001-w2b-impl](artifacts/2026-12-09-inbox-001-w2b-impl.md) — INBOX-001 W2b impl note: mig 111 atomic start, contact-us decision, handover ack (dev)
 - [2026-12-10-waq-015-stop-marketing-only-impl](artifacts/2026-12-10-waq-015-stop-marketing-only-impl.md) — WAQ-015 impl: STOP marketing-only, START/JOIN resubscribe (dev)
 - [2026-12-08-eats365-stack-merge-develop-handoff](artifacts/2026-12-08-eats365-stack-merge-develop-handoff.md) — EATS-001 stack: develop 24cd6516 (#263) merged into all 5 branches (dev)
 - [2026-12-07-stamp-reward-retry-r2-dev-handoff](artifacts/2026-12-07-stamp-reward-retry-r2-dev-handoff.md) — EATS-005 r2 dev handoff: review C1, I1, M1, M3 fixed (dev)

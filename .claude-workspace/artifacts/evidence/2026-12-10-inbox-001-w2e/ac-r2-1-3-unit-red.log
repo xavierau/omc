@@ -1,0 +1,261 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/hooks/__tests__/inbox-paging.test.ts (11 tests | 7 failed) 43ms
+     × 120 messages, load older to the start, then 5 new inbound on poll → all 125 in order, no gap, no duplicate 21ms
+     × one load older, 5 new on poll → 21..125 with no gap, and the next load older still reaches m001 3ms
+     × several polls in a row, 5 new each time → still contiguous 2ms
+     × more than a page arrives between two polls → no gap is ever shown: the thread restarts from the newest page 1ms
+     × a first-page row resolved under "open" is gone after the next poll; loaded older rows that still match stay 2ms
+     × a row on a loaded older page that was resolved (staff opened and resolved it) is gone too 2ms
+     × "load more" still reaches every row after a poll, in order and without duplicates 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > 120 messages, load older to the start, then 5 new inbound on poll → all 125 in order, no gap, no duplicate
+AssertionError: expected [ 'm001', 'm002', 'm003', …(117) ] to deeply equal [ 'm001', 'm002', 'm003', …(122) ]
+
+- Expected
++ Received
+
+@@ -67,15 +67,10 @@
+    "m066",
+    "m067",
+    "m068",
+    "m069",
+    "m070",
+-   "m071",
+-   "m072",
+-   "m073",
+-   "m074",
+-   "m075",
+    "m076",
+    "m077",
+    "m078",
+    "m079",
+    "m080",
+
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:57:20
+     55|     server.add(5)
+     56|     w = threadAfterPoll(w, server.page(null))
+     57|     expect(ids(w)).toEqual(range(1, 125))
+       |                    ^
+     58|     expect(new Set(ids(w)).size).toBe(125)
+     59|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > one load older, 5 new on poll → 21..125 with no gap, and the next load older still reaches m001
+AssertionError: expected [ 'm021', 'm022', 'm023', …(97) ] to deeply equal [ 'm021', 'm022', 'm023', …(102) ]
+
+- Expected
++ Received
+
+@@ -47,15 +47,10 @@
+    "m066",
+    "m067",
+    "m068",
+    "m069",
+    "m070",
+-   "m071",
+-   "m072",
+-   "m073",
+-   "m074",
+-   "m075",
+    "m076",
+    "m077",
+    "m078",
+    "m079",
+    "m080",
+
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:67:20
+     65|     server.add(5)
+     66|     w = threadAfterPoll(w, server.page(null))
+     67|     expect(ids(w)).toEqual(range(21, 125))
+       |                    ^
+     68|     w = threadAfterOlder(w, server.page(w.olderCursor))
+     69|     expect(ids(w)).toEqual(range(1, 125))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > several polls in a row, 5 new each time → still contiguous
+AssertionError: expected [ 'm021', 'm022', 'm023', …(97) ] to deeply equal [ 'm021', 'm022', 'm023', …(117) ]
+
+- Expected
++ Received
+
+@@ -47,30 +47,10 @@
+    "m066",
+    "m067",
+    "m068",
+    "m069",
+    "m070",
+-   "m071",
+-   "m072",
+-   "m073",
+-   "m074",
+-   "m075",
+-   "m076",
+-   "m077",
+-   "m078",
+-   "m079",
+-   "m080",
+-   "m081",
+-   "m082",
+-   "m083",
+-   "m084",
+-   "m085",
+-   "m086",
+-   "m087",
+-   "m088",
+-   "m089",
+-   "m090",
+    "m091",
+    "m092",
+    "m093",
+    "m094",
+    "m095",
+
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:81:20
+     79|       w = threadAfterPoll(w, server.page(null))
+     80|     }
+     81|     expect(ids(w)).toEqual(range(21, 140))
+       |                    ^
+     82|   })
+     83|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > more than a page arrives between two polls → no gap is ever shown: the thread restarts from the newest page
+AssertionError: expected [ 'm021', 'm022', 'm023', …(97) ] to deeply equal [ 'm131', 'm132', 'm133', …(47) ]
+
+- Expected
++ Received
+
+@@ -1,6 +1,56 @@
+  [
++   "m021",
++   "m022",
++   "m023",
++   "m024",
++   "m025",
++   "m026",
++   "m027",
++   "m028",
++   "m029",
++   "m030",
++   "m031",
++   "m032",
++   "m033",
++   "m034",
++   "m035",
++   "m036",
++   "m037",
++   "m038",
++   "m039",
++   "m040",
++   "m041",
++   "m042",
++   "m043",
++   "m044",
++   "m045",
++   "m046",
++   "m047",
++   "m048",
++   "m049",
++   "m050",
++   "m051",
++   "m052",
++   "m053",
++   "m054",
++   "m055",
++   "m056",
++   "m057",
++   "m058",
++   "m059",
++   "m060",
++   "m061",
++   "m062",
++   "m063",
++   "m064",
++   "m065",
++   "m066",
++   "m067",
++   "m068",
++   "m069",
++   "m070",
+    "m131",
+    "m132",
+    "m133",
+    "m134",
+    "m135",
+
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:90:20
+     88|     server.add(60)
+     89|     w = threadAfterPoll(w, server.page(null))
+     90|     expect(ids(w)).toEqual(range(131, 180))
+       |                    ^
+     91|     w = threadAfterOlder(w, server.page(w.olderCursor))
+     92|     expect(ids(w)).toEqual(range(81, 180))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > a first-page row resolved under "open" is gone after the next poll; loaded older rows that still match stay
+AssertionError: expected [ 'c120', 'c119', 'c117', …(97) ] to not include 'c118'
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:167:28
+    165|     server.row('c118').resolved = true // on the first page
+    166|     w = await poll(server, w)
+    167|     expect(listIds(w)).not.toContain('c118')
+       |                            ^
+    168|     expect(listIds(w)).toContain('c021') // the last row of the loaded…
+    169|     expect(w.conversations).toHaveLength(100) // c020 moves up into th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > a row on a loaded older page that was resolved (staff opened and resolved it) is gone too
+AssertionError: expected [ 'c120', 'c119', 'c118', …(97) ] to not include 'c040'
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:180:28
+    178|     server.row('c040').resolved = true // on the second page
+    179|     w = await poll(server, w)
+    180|     expect(listIds(w)).not.toContain('c040')
+       |                            ^
+    181|     expect(listIds(w)).toContain('c021')
+    182|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > "load more" still reaches every row after a poll, in order and without duplicates
+AssertionError: expected [ 'c120', 'c119', 'c117', …(117) ] to deeply equal [ 'c120', 'c119', 'c117', …(116) ]
+
+- Expected
++ Received
+
+@@ -47,10 +47,11 @@
+    "c074",
+    "c073",
+    "c072",
+    "c071",
+    "c070",
++   "c118",
+    "c069",
+    "c068",
+    "c067",
+    "c066",
+    "c065",
+
+ ❯ src/hooks/__tests__/inbox-paging.test.ts:202:24
+    200|     w = await more(server, w)
+    201|     expect(w.nextCursor).toBeNull()
+    202|     expect(listIds(w)).toEqual(Array.from({ length: 120 }, (_, i) => `…
+       |                        ^
+    203|   })
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 4 passed (11)
+   Start at  12:24:31
+   Duration  474ms (transform 46ms, setup 0ms, import 65ms, tests 43ms, environment 0ms)
+

@@ -1,0 +1,37 @@
+ls-remote 11:02Z: main 347b14e1 develop 979c9fca release a1237a08 feature 6ec01cc2
+== origin/main..origin/develop
+979c9fca Merge pull request #276 from xavierau/fix/waq-015-stop-marketing-only
+75352c66 fix: STOP opts out of marketing only; the diner stays a member (WAQ-015)
+2b129721 Merge pull request #275 from xavierau/chore/sec-006-kanban-dep-bump
+f8fa6ef0 chore: track SEC-007 transitive dependency bump
+26d4862e Merge pull request #274 from xavierau/docs/eats365-name-release-2026-12-10
+9f7b28f7 docs(deploys): EATS-007 record box helper-dir deletion after the record push
+e10166f0 docs(deploys): EATS-007 release a1237a08 to prod, till names verified
+== outside .claude-workspace
+.claude/kanban.json
+debugging_journals/2026-12-10-stop-revokes-all-consent.md
+src/app/api/webhooks/whatsapp/__tests__/fallback-menu.test.ts
+src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts
+src/app/api/webhooks/whatsapp/__tests__/my-card-handler.test.ts
+src/app/api/webhooks/whatsapp/__tests__/route-resolver.test.ts
+src/app/api/webhooks/whatsapp/__tests__/system-replies.test.ts
+src/app/api/webhooks/whatsapp/fallback-menu.ts
+src/app/api/webhooks/whatsapp/handlers.ts
+src/app/api/webhooks/whatsapp/join-and-image-handlers.ts
+src/app/api/webhooks/whatsapp/join-consent.ts
+src/app/api/webhooks/whatsapp/member-handlers.ts
+src/app/api/webhooks/whatsapp/my-card-handler.ts
+src/app/api/webhooks/whatsapp/system-replies.ts
+src/application/__tests__/resubscribe-marketing.test.ts
+src/application/resubscribe-marketing.ts
+src/domain/services/__tests__/command-keywords.test.ts
+src/domain/services/command-keywords.ts
+src/infrastructure/supabase/repositories/__tests__/member-repository-status.test.ts
+src/infrastructure/supabase/repositories/member-repository.ts
+== origin/develop..origin/main (merge commits only, empty tree diff)
+347b14e1 Merge pull request #273 from xavierau/develop
+31f68524 Merge pull request #268 from xavierau/develop
+dfdf38b6 Merge pull request #258 from xavierau/develop
+== merge-tree origin/main + 6ec01cc2
+c0b760593a6ce8eddb8e9243739fdb6d8527ecf3
+diff vs 6ec01cc2 tree:        0 lines

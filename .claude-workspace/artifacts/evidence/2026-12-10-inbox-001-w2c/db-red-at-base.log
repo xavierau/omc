@@ -1,0 +1,184 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error
+{"ts":"2026-12-10T02:59:19.015Z","level":"info","event":"inbox.staff_send","restaurantId":"621680b2-33eb-43d4-874f-b12ab3a5277b","conversationId":"e57a8952-3246-47f7-b081-24e09950aa13","messageId":"92355fbe-252a-49fd-a8ce-aae3646b9fa0","ok":true}
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts (14 tests | 9 failed) 5496ms
+       × AC-F1 shadow run → agent silence row written, inbox handover NOT set, the next JOIN gets the normal bot reply 275ms
+       × AC-F3 a booking confirm code promotes the booking; 0 sends 148ms
+       × AC-F3 a receipt image creates the points claim; 0 sends 191ms
+       × AC-F3 a Flow contact-form submission is stored (notification queued); 0 sends 40ms
+       × AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error 829ms
+       × AC-F4 automated mirror: delivered then failed processed before the mirror row → the row ends failed with the error 673ms
+       × AC-F4 automated mirror: delivered then read before the row → read (forward-only) 662ms
+       × AC-F6 a failed staff send leaves handoff_at NULL; a successful retry of it sets handover (staff_reply) 508ms
+       × AC-F6 a retry that fails again still sets no handover 467ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 shadow run → agent silence row written, inbox handover NOT set, the next JOIN gets the normal bot reply
+AssertionError: expected 'agent' to be 'no-conversation' // Object.is equality
+
+Expected: "no-conversation"
+Received: "agent"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:173:31
+    171|       expect(sent).toEqual([])
+    172|       expect(psql(`SELECT count(*) FROM agent_silences WHERE restauran…
+    173|       expect(handover(phone)).toBe('no-conversation')
+       |                               ^
+    174|       expect((await post(text(phone, 'JOIN'))).status).toBe(200)
+    175|       expect(sendsTo(phone).length).toBeGreaterThan(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a booking confirm code promotes the booking; 0 sends
+AssertionError: expected 'unverified|false' to be 'pending|t' // Object.is equality
+
+Expected: "pending|t"
+Received: "unverified|false"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:197:111
+    195|       await setInboxHandover(RID, phone, 'staff_reply')
+    196|       expect((await post(text(phone, CODE))).status).toBe(200)
+    197|       expect(psql(`SELECT status || '|' || (confirm_code IS NULL) FROM…
+       |                                                                                                               ^
+    198|       expect(sendsTo(phone)).toEqual([])
+    199|       expect(handover(phone)).toBe('staff_reply')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a receipt image creates the points claim; 0 sends
+AssertionError: expected '' to be 'processing|ff-job-w2c' // Object.is equality
+
+- Expected
++ Received
+
+- processing|ff-job-w2c
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:207:171
+    205|       await setInboxHandover(RID, phone, 'staff_reply')
+    206|       expect((await post(image(phone))).status).toBe(200)
+    207|       expect(psql(`SELECT string_agg(status || '|' || coalesce(flowfor…
+       |                                                                                                                                                                           ^
+    208|       expect(sendsTo(phone)).toEqual([])
+    209|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a Flow contact-form submission is stored (notification queued); 0 sends
+AssertionError: expected [] to deeply equal [ [ …(2) ] ]
+
+- Expected
++ Received
+
+- [
+-   [
+-     "621680b2-33eb-43d4-874f-b12ab3a5277b",
+-     {
+-       "clientName": "Diner Test",
+-       "clientWhatsapp": "+99964172811",
+-       "topic": "Private dining",
+-     },
+-   ],
+- ]
++ []
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:215:68
+    213|       await setInboxHandover(RID, phone, 'staff_reply')
+    214|       expect((await post(flowSubmission(phone))).status).toBe(200)
+    215|       expect(emailJobs.map((j) => [j.restaurantId, j.submission])).toE…
+       |                                                                    ^
+    216|       expect(sendsTo(phone)).toEqual([])
+    217|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error
+AssertionError: expected 'sent|-|false' to be 'failed|131026 Message undeliverable|f…' // Object.is equality
+
+Expected: "failed|131026 Message undeliverable|false"
+Received: "sent|-|false"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:267:29
+    265|       const outcome = await sendStaffText(deps, { userId: randomUUID()…
+    266|       expect(outcome.ok).toBe(true)
+    267|       expect(outRow(wamid)).toBe('failed|131026 Message undeliverable|…
+       |                             ^
+    268|     })
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 automated mirror: delivered then failed processed before the mirror row → the row ends failed with the error
+AssertionError: expected 'sent|-|true' to be 'failed|131026 Message undeliverable|t…' // Object.is equality
+
+Expected: "failed|131026 Message undeliverable|true"
+Received: "sent|-|true"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:287:29
+    285|       expect((await sendTextMessage(PNID, phone.slice(1), 'Your table …
+    286|       await flushInboxMirror()
+    287|       expect(outRow(wamid)).toBe('failed|131026 Message undeliverable|…
+       |                             ^
+    288|     })
+    289|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 automated mirror: delivered then read before the row → read (forward-only)
+AssertionError: expected 'sent|-|true' to be 'read|-|true' // Object.is equality
+
+Expected: "read|-|true"
+Received: "sent|-|true"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:307:29
+    305|       await sendTextMessage(PNID, phone.slice(1), 'See you tonight.')
+    306|       await flushInboxMirror()
+    307|       expect(outRow(wamid)).toBe('read|-|true')
+       |                             ^
+    308|     })
+    309|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F6 only a staff send that went out sets handover > AC-F6 a failed staff send leaves handoff_at NULL; a successful retry of it sets handover (staff_reply)
+AssertionError: expected 'false|staff_reply' to be 'true|-' // Object.is equality
+
+Expected: "true|-"
+Received: "false|staff_reply"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:331:136
+    329|       })
+    330|       expect(messageId).not.toBeNull()
+    331|       expect(psql(`SELECT (handoff_at IS NULL) || '|' || coalesce(hand…
+       |                                                                                                                                        ^
+    332|       const claim = await staffInboxStore.claimRetry(RID, cid, message…
+    333|       expect(claim).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F6 only a staff send that went out sets handover > AC-F6 a retry that fails again still sets no handover
+AssertionError: expected 'staff_reply' to be 'none' // Object.is equality
+
+Expected: "none"
+Received: "staff_reply"
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts:348:31
+    346|       const claim = await staffInboxStore.claimRetry(RID, cid, message…
+    347|       await staffInboxStore.finishRetry(RID, messageId, claim!.claimed…
+    348|       expect(handover(phone)).toBe('none')
+       |                               ^
+    349|     })
+    350|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 5 passed (14)
+   Start at  10:59:14
+   Duration  7.51s (transform 1.17s, setup 0ms, import 1.89s, tests 5.50s, environment 0ms)
+

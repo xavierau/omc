@@ -1,0 +1,119 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/application/inbox/__tests__/staff-send-after-accept.test.ts (9 tests | 6 failed) 22ms
+     × AC-F5 the finishing write throws → ok, the message is in the thread, one provider call, one audit row 7ms
+     × AC-F5 the finishing write matches nothing → ok, the message is in the thread, one provider call, one audit row 1ms
+     × AC-F5 the row is written before the provider call (pending), then finished as sent with the provider id 5ms
+     × AC-F5 a message left pending by a failed finishing write cannot be retried from another tab (no second provider call) 1ms
+     × AC-F5 the pre-send write fails → the request fails BEFORE any provider call (a resend is safe) 2ms
+     × AC-F5 retry: the provider accepted, then the retry result write throws → ok, not a 500 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/inbox/__tests__/staff-send-after-accept.test.ts > AC-F5 a staff message the provider accepted is never reported as failed > AC-F5 the finishing write throws → ok, the message is in the thread, one provider call, one audit row
+Error: inbox.finish_staff_send failed: 08006
+ ❯ postSendFault src/test-utils/fake-staff-inbox.ts:81:46
+     79| function postSendFault(world: FakeStaffInbox): boolean {
+     80|   if (world.calls.length === 0 || world.postSendWrite === 'ok') return…
+     81|   if (world.postSendWrite === 'throw') throw new Error('inbox.finish_s…
+       |                                              ^
+     82|   return true
+     83| }
+ ❯ Object.recordStaffSend src/test-utils/fake-staff-inbox.ts:131:17
+ ❯ recordSend src/application/inbox/send-staff-message.ts:56:38
+ ❯ sendStaffText src/application/inbox/send-staff-message.ts:104:10
+ ❯ src/application/inbox/__tests__/staff-send-after-accept.test.ts:28:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/application/inbox/__tests__/staff-send-after-accept.test.ts > AC-F5 a staff message the provider accepted is never reported as failed > AC-F5 the finishing write matches nothing → ok, the message is in the thread, one provider call, one audit row
+InboxRequestError: not_found
+ ❯ notFound src/application/inbox/staff-inbox-types.ts:50:50
+     48| }
+     49|
+     50| export const notFound = (): InboxRequestError => new InboxRequestError…
+       |                                                  ^
+     51|
+     52| export function requireKeyring(deps: Pick<StaffInboxDeps, 'keyring'>):…
+ ❯ recordSend src/application/inbox/send-staff-message.ts:68:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/application/inbox/__tests__/staff-send-after-accept.test.ts > AC-F5 a staff message the provider accepted is never reported as failed > AC-F5 the row is written before the provider call (pending), then finished as sent with the provider id
+AssertionError: expected [] to deeply equal [ 'pending' ]
+
+- Expected
++ Received
+
+- [
+-   "pending",
+- ]
++ []
+
+ ❯ src/application/inbox/__tests__/staff-send-after-accept.test.ts:48:46
+     46|     const sending = sendStaffText(world.deps, actor, conv.id, 'hi')
+     47|     await new Promise((r) => setTimeout(r, 0))
+     48|     expect(staffRows().map((m) => m.status)).toEqual(['pending'])
+       |                                              ^
+     49|     release()
+     50|     const outcome = await sending
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/application/inbox/__tests__/staff-send-after-accept.test.ts > AC-F5 a staff message the provider accepted is never reported as failed > AC-F5 a message left pending by a failed finishing write cannot be retried from another tab (no second provider call)
+Error: inbox.finish_staff_send failed: 08006
+ ❯ postSendFault src/test-utils/fake-staff-inbox.ts:81:46
+     79| function postSendFault(world: FakeStaffInbox): boolean {
+     80|   if (world.calls.length === 0 || world.postSendWrite === 'ok') return…
+     81|   if (world.postSendWrite === 'throw') throw new Error('inbox.finish_s…
+       |                                              ^
+     82|   return true
+     83| }
+ ❯ Object.recordStaffSend src/test-utils/fake-staff-inbox.ts:131:17
+ ❯ recordSend src/application/inbox/send-staff-message.ts:56:38
+ ❯ sendStaffText src/application/inbox/send-staff-message.ts:104:10
+ ❯ src/application/inbox/__tests__/staff-send-after-accept.test.ts:57:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/application/inbox/__tests__/staff-send-after-accept.test.ts > AC-F5 a staff message the provider accepted is never reported as failed > AC-F5 the pre-send write fails → the request fails BEFORE any provider call (a resend is safe)
+AssertionError: expected [ { method: 'sendText', …(2) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/application/inbox/__tests__/staff-send-after-accept.test.ts:69:25
+     67|     }
+     68|     await expect(sendStaffText(world.deps, actor, conv.id, 'hi')).reje…
+     69|     expect(world.calls).toHaveLength(0)
+       |                         ^
+     70|   })
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/application/inbox/__tests__/staff-send-after-accept.test.ts > AC-F5 a staff message the provider accepted is never reported as failed > AC-F5 retry: the provider accepted, then the retry result write throws → ok, not a 500
+Error: inbox.finish_staff_send failed: 08006
+ ❯ postSendFault src/test-utils/fake-staff-inbox.ts:81:46
+     79| function postSendFault(world: FakeStaffInbox): boolean {
+     80|   if (world.calls.length === 0 || world.postSendWrite === 'ok') return…
+     81|   if (world.postSendWrite === 'throw') throw new Error('inbox.finish_s…
+       |                                              ^
+     82|   return true
+     83| }
+ ❯ Object.finishRetry src/test-utils/fake-staff-inbox.ts:168:11
+ ❯ retryStaffMessage src/application/inbox/staff-inbox-actions.ts:42:20
+ ❯ src/application/inbox/__tests__/staff-send-after-accept.test.ts:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 3 passed (9)
+   Start at  11:09:14
+   Duration  255ms (transform 78ms, setup 0ms, import 102ms, tests 22ms, environment 0ms)
+

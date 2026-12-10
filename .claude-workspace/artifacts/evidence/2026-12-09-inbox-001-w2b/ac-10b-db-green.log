@@ -1,0 +1,39 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > one POST with 2 inbound and 1 status makes 2 rows and applies the status; the same POST twice adds nothing 980ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > two parallel first messages make one conversation; a future timestamp is clamped 178ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R4 ingest > button and list replies are stored by title (encrypted); other types as [<type> message] 124ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > free text → 0 port calls, stored, counted unread 124ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > JOIN → 0 port calls, stored, counted unread 120ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > CLAIM → 0 port calls, stored, counted unread 121ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a button tap → 0 port calls, stored, counted unread 124ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a Flow reply → 0 port calls, stored, counted unread 127ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a booking confirm code → 0 port calls, stored, counted unread 119ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > an image → 0 port calls, stored, counted unread 127ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a handover keyword → 0 port calls, stored, counted unread 121ms
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing
+[unsubscribe] consent revoked { memberId: 'a939b245-f4cf-42d7-9a7f-cfcc3985e7cc', count: 1 }
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > STOP writes opted_out and sends nothing 191ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > a keyword with no handover starts one and gets only the one acknowledgement (O4); after resolve, free text gets the normal reply 196ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R6 handover silences every bot reply > handoff_to_staff (worker wiring) and a staff send each set handover 229ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: typed CONTACT → handover contact_us, one zh-HK ack, no Flow/form/redirect; the ack is an automated thread message 142ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-OFF: tapped contact-us row from a member who prefers English → the English ack only 185ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ON: AI on → typed CONTACT and a tap run handleContact (redirect CTA) and set no handover 124ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: two concurrent taps → one transition, one ack; a later tap → zero sends 121ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE (SQL): a second start while the first is still uncommitted waits, then reports no transition 1106ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a tap and a keyword at once → one ack 34ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-ONCE: a keyword at an AI-on restaurant → one ack (reason keyword); again while handed over → zero sends 117ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > W2b AC-10b contact-us hands over when the AI is off (O4) > AC-10b-FAIL: the handover write fails → today's handleContact runs; the error log has ids only 203ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R3 no key > key unset → 200, the row has a null body, the bot reply still goes out 148ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R9 automated sends are mirrored > a command reply and the fallback menu appear as automated out messages 134ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R9 automated sends are mirrored > a campaign template send appears as an automated out message by template name 68ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts > INBOX-001 through the webhook on a real Supabase > AC-R10 logs carry ids only > ingest, an automated send and a status log no sentinel body and no phone 444ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  21:23:49
+   Duration  8.13s (transform 1.12s, setup 0ms, import 1.83s, tests 6.07s, environment 0ms)
+

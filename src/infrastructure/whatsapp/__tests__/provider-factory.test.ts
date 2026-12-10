@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   getMessagingProvider,
   getTemplateProvider,
   getWebhookProvider,
   _resetProviders,
 } from '../provider-factory'
+import { kapsoWebhookAdapter } from '../kapso/webhook-adapter'
 
 describe('provider-factory', () => {
   beforeEach(() => {
@@ -59,5 +60,29 @@ describe('provider-factory', () => {
       if (original === undefined) delete process.env.WHATSAPP_PROVIDER
       else process.env.WHATSAPP_PROVIDER = original
     }
+  })
+
+  // INBOX-001 W2e (review r2 #5): the fake replaces sends only; inbound webhooks still verify and parse as Kapso.
+  describe('WHATSAPP_PROVIDER=fake', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs()
+      _resetProviders()
+    })
+
+    it('webhooks verify and parse with the Kapso adapter in development and test', () => {
+      vi.stubEnv('WHATSAPP_PROVIDER', 'fake')
+      for (const env of ['development', 'test']) {
+        vi.stubEnv('NODE_ENV', env)
+        _resetProviders()
+        expect(getWebhookProvider()).toBe(kapsoWebhookAdapter)
+      }
+    })
+
+    it('is still refused in production, for webhooks and sends alike', () => {
+      vi.stubEnv('WHATSAPP_PROVIDER', 'fake')
+      vi.stubEnv('NODE_ENV', 'production')
+      expect(() => getWebhookProvider()).toThrow('WHATSAPP_PROVIDER=fake is refused')
+      expect(() => getMessagingProvider()).toThrow('WHATSAPP_PROVIDER=fake is refused')
+    })
   })
 })
