@@ -93,3 +93,28 @@ ls: cannot access '/home/forge/backups/2026-12-10-eats365-complete': No such fil
 2026-11-22-book-009-010
 2026-12-10-eats365-name
 2026-12-10-inbox-001
+# before 2026-12-10T09:43:36Z
+total 92
+drwx------  2 forge forge 4096 Dec 10 09:33 .
+drwx------ 15 forge forge 4096 Dec 10 09:34 ..
+-rwx------  1 forge forge  635 Dec 10 03:14 backups.sh
+-rw-------  1 forge forge 3611 Dec 10 03:14 eats365-name.ts
+-rwx------  1 forge forge 4197 Dec 10 03:14 gl.sh
+-rw-------  1 forge forge 2618 Dec 10 09:33 global-db.log
+-rwx------  1 forge forge 1373 Dec 10 03:14 j.sh
+-rw-------  1 forge forge 5960 Dec 10 09:33 journeys-db.log
+-rw-------  1 forge forge 1919 Dec 10 09:33 journeys.log
+-rw-------  1 forge forge  848 Dec 10 03:15 managed-backups.json
+-rw-------  1 forge forge  278 Dec 10 03:15 pf-ledger.json
+-rw-------  1 forge forge  372 Dec 10 03:15 pf-ledger.sql
+-rw-------  1 forge forge  277 Dec 10 09:31 post-ledger.json
+-rwx------  1 forge forge  717 Dec 10 03:14 q.sh
+-rw-rw-r--  1 forge forge  351 Dec 10 03:15 setup.log
+-rwx------  1 forge forge 3445 Dec 10 03:14 st.sh
+-rw-------  1 forge forge   21 Dec 10 03:14 start
+-rw-------  1 forge forge  133 Dec 10 03:14 test-state.json
+-rw-------  1 forge forge   21 Dec 10 09:33 till-start
+-rw-rw-r--  1 forge forge 1788 Dec 10 09:33 till.log
+-rwx------  1 forge forge 1453 Dec 10 09:32 till.sh
+# after 2026-12-10T09:43:36Z
+ls: cannot access '/home/forge/backups/2026-12-10-eats365-name': No such file or directory

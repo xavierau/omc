@@ -192,5 +192,8 @@ small, since GitHub already has the objects, plus a ~1 min deploy).
 | local refs (owner checkout's repo) | `release-backup-91bb0a00` (rollback handle), `release-candidate-347b14e` (`a1237a08`, now also on `release`) |
 | TEST integration `374711d4…` | `inactive`, key shredded, `key_rotated_at` 09:33:09.753Z |
 | box `2026-12-09-eats365/`, `2026-12-10-eats365-complete/` | deleted 09:34:02Z |
+| box `2026-12-10-eats365-name/` (this release's helpers, till script and raw logs; no key) | listed, then deleted 09:43:36Z, after this record was pushed (PR #274); `ls` fails after (`box-cleanup.log`) |
+| remote `rel-eats365-name` | `347b14e1` (== `origin/main`); not deleted (the brief does not list it); delete when convenient: `rtk proxy git push origin --delete rel-eats365-name` |
+| worktree `--release-eats365-name` | removed after the docs PR push (`git worktree remove`); local branches `rel-eats365-name` and `docs/eats365-name-release-2026-12-10` stay |
 | owner checkout `main` | still `45a10231`. The ff was refused (owner's dirty and untracked files); the owner can ff it after committing or moving them |
 | worktree `--eats365-name` | `wt-finish` refused (stale local `main`), left in place |
