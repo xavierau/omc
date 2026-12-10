@@ -1817,6 +1817,30 @@
       "label": "Review",
       "tasks": [
         {
+          "id": "INBOX-001",
+          "title": "Restaurant WhatsApp inbox, slice 1: text + template + handover (port of ebclub EB-020)",
+          "description": "Owner 2026-12-09: port ebclub's operator inbox to OMC per restaurant. Slice 1 = store every in/out message per restaurant, /dashboard/inbox list+thread, reply in 24h window, template after, retry/read/resolve, handover where the bot sends nothing in reply (only human messages), bodies encrypted + 90d purge. Staff reply only from the web inbox (no Business App echoes). Slice 2 assignment+SSE, slice 3 media.",
+          "priority": "high",
+          "labels": [
+            "inbox",
+            "whatsapp"
+          ],
+          "related": [
+            "kanban:AGENT-002",
+            "github:269"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-09-inbox-001-operator-inbox",
+            "threats/2026-12-09-inbox-001-operator-inbox",
+            "plans/2026-12-09-inbox-001-operator-inbox",
+            "reviews/2026-12-10-inbox-001-code-review",
+            "reviews/2026-12-10-inbox-001-code-review-r2",
+            "deploys/2026-12-10-inbox-001-pilot-release",
+            "artifacts/2026-12-10-dev-inbox-001-w3-handoff"
+          ],
+          "status_note": "2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod."
+        },
+        {
           "id": "EATS-007",
           "title": "Eats365 till shows a reward coupon under the reward's name, not its discount",
           "description": "Owner go 2026-12-10 ('go defaults', decision 3). Reward coupons are minted with title null and the reward's name in description, so /member/query sent the till the derived discount name ('10% off') for a free-item reward. couponName in src/domain/eats365/coupon-offer.ts now reads, in order: title, then for a coupon of type 'reward' its non-blank description, then the existing store-code / discount / code fallbacks. Read-time, so coupons already minted are covered; no migration. Non-reward coupons unchanged.",
