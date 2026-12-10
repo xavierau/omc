@@ -1592,6 +1592,20 @@
             "booking",
             "frontend"
           ]
+        },
+        {
+          "id": "SEC-007",
+          "title": "Bump transitive cross-spawn (>=7.1.0) and proxy-addr (>=2.0.8) in the lockfile",
+          "description": "Owner go 2026-12-10: track for the next release, not now. Dependabot critical alerts #139 (GHSA-ghv9-86vm-4v8m, cross-spawn 7.0.6, Windows-only command injection; prod is Linux) and #78 (GHSA-jqcg-44mw-7w3h, proxy-addr 2.0.7, only via express <- @modelcontextprotocol/sdk, a transitive dep; app code imports neither express nor the MCP SDK nor sets trust proxy). Not reachable on prod as of main 347b14e1 (main-thread triage 2026-12-10). Do with the next release: npm update of those transitive packages in package-lock.json, full gate, check npm ls cross-spawn proxy-addr. Acceptance: both alerts closed, gate green.",
+          "priority": "low",
+          "labels": [
+            "security",
+            "dependencies"
+          ],
+          "related": [],
+          "workspace_artifacts": [],
+          "status": "backlog",
+          "updated": "2026-12-10"
         }
       ]
     },
