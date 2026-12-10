@@ -1,0 +1,120 @@
+# before 2026-12-10T09:33:55Z
+total 68
+drwx------ 17 forge forge 4096 Dec 10 04:39 .
+drwxr-xr-x 35 forge forge 4096 Dec  4 05:04 ..
+drwx------  2 forge forge 4096 Sep 10 07:19 2026-09-10-camp-012-013
+drwx------  2 forge forge 4096 Oct  7 08:41 2026-10-07-mem-001-004
+drwx------  2 forge forge 4096 Nov 12 14:49 2026-11-12-book-001
+drwx------  2 forge forge 4096 Nov 19 08:24 2026-11-19-agent-001
+drwx------  2 forge forge 4096 Nov 19 13:19 2026-11-19-agent-003
+drwx------  2 forge forge 4096 Nov 19 08:21 2026-11-19-book-003
+drwx------  2 forge forge 4096 Nov 20 05:32 2026-11-20-agent-timeout
+drwx------  2 forge forge 4096 Nov 20 04:29 2026-11-20-book-007
+drwx------  2 forge forge 4096 Nov 20 08:22 2026-11-20-book-008
+drwx------  2 forge forge 4096 Nov 20 13:28 2026-11-20-wonb-020
+drwx------  2 forge forge 4096 Nov 22 13:59 2026-11-22-book-009-010
+drwx------  2 forge forge 4096 Dec  9 04:56 2026-12-09-eats365
+drwx------  2 forge forge 4096 Dec 10 02:40 2026-12-10-eats365-complete
+drwx------  2 forge forge 4096 Dec 10 09:33 2026-12-10-eats365-name
+drwx------  2 forge forge 4096 Dec 10 04:39 2026-12-10-inbox-001
+## 2026-12-09-eats365
+total 5368
+drwx------  2 forge forge    4096 Dec  9 04:56 .
+drwx------ 17 forge forge    4096 Dec 10 04:39 ..
+-rw-------  1 forge forge    1013 Dec  9 04:18 SHA256SUMS
+-rw-------  1 forge forge     630 Dec  9 04:17 backups.sh
+-rw-------  1 forge forge     726 Dec  9 04:18 baseline-catalog.json
+-rw-------  1 forge forge    1343 Dec  9 04:18 baseline.sql
+-rw-------  1 forge forge   13440 Dec  9 04:18 coupon_redemptions.json
+-rw-------  1 forge forge  420161 Dec  9 04:18 coupons.json
+-rw-------  1 forge forge    6492 Dec  9 04:49 eats365-test.ts
+-rw-------  1 forge forge 4888116 Dec  9 04:18 events.json
+-rw-------  1 forge forge    2106 Dec  9 04:18 exports.sh
+-rw-------  1 forge forge     555 Dec  9 04:56 fin.json
+-rw-------  1 forge forge    1342 Dec  9 04:56 fin.sql
+-rwx------  1 forge forge    1425 Dec  9 04:49 j.sh
+-rw-------  1 forge forge    9673 Dec  9 04:54 journeys-db.log
+-rw-------  1 forge forge   14611 Dec  9 04:54 journeys.log
+-rw-------  1 forge forge     848 Dec  9 04:17 managed-backups.json
+-rw-------  1 forge forge       2 Dec  9 04:18 member_stamp_cards.json
+-rw-------  1 forge forge    1327 Dec  9 04:17 pf-acl.json
+-rw-------  1 forge forge     535 Dec  9 04:17 pf-acl.sql
+-rw-------  1 forge forge     425 Dec  9 04:17 pf-counts.json
+-rw-------  1 forge forge     783 Dec  9 04:17 pf-counts.sql
+-rw-------  1 forge forge     471 Dec  9 04:17 pf-ledger.json
+-rw-------  1 forge forge     105 Dec  9 04:17 pf-ledger.sql
+-rw-------  1 forge forge     213 Dec  9 04:17 pf-omc.json
+-rw-------  1 forge forge     151 Dec  9 04:17 pf-omc.sql
+-rw-------  1 forge forge     465 Dec  9 04:18 pf-omc2.json
+-rw-------  1 forge forge     857 Dec  9 04:18 pf-omc2.sql
+-rw-------  1 forge forge       2 Dec  9 04:18 pos_integrations.json
+-rw-------  1 forge forge       2 Dec  9 04:18 pos_transactions.json
+-rw-------  1 forge forge    1721 Dec  9 04:51 post-db.json
+-rw-------  1 forge forge    3483 Dec  9 04:51 post-db.sql
+-rwx------  1 forge forge     717 Dec  9 04:17 q.sh
+-rw-------  1 forge forge     333 Dec  9 04:18 rewards.json
+-rw-rw-r--  1 forge forge    1234 Dec  9 04:54 setup.log
+-rwx------  1 forge forge    2347 Dec  9 04:49 st.sh
+-rw-------  1 forge forge     426 Dec  9 04:18 stamp_campaigns.json
+-rw-------  1 forge forge     284 Dec  9 04:54 test-state.json
+5.3M	2026-12-09-eats365
+## 2026-12-10-eats365-complete
+total 84
+drwx------  2 forge forge  4096 Dec 10 02:40 .
+drwx------ 17 forge forge  4096 Dec 10 04:39 ..
+-rw-------  1 forge forge  3583 Dec 10 02:37 eats365-complete.ts
+-rwx------  1 forge forge  4196 Dec 10 02:38 gl.sh
+-rw-------  1 forge forge  2787 Dec 10 02:40 global-db.log
+-rwx------  1 forge forge  1377 Dec 10 02:37 j.sh
+-rw-------  1 forge forge 14042 Dec 10 02:40 journeys-db.log
+-rw-------  1 forge forge  4564 Dec 10 02:40 journeys.log
+-rw-------  1 forge forge   197 Dec 10 02:38 seed.json
+-rw-------  1 forge forge   751 Dec 10 02:38 seed.log
+-rw-------  1 forge forge   515 Dec 10 02:38 seed.sql
+-rw-------  1 forge forge  1142 Dec 10 02:40 setup.log
+-rwx------  1 forge forge  3444 Dec 10 02:37 st.sh
+-rw-rw-r--  1 forge forge   262 Dec 10 02:39 stamp-rewards-manual.log
+-rw-rw-r--  1 forge forge    21 Dec 10 02:37 start
+-rw-------  1 forge forge   133 Dec 10 02:37 test-state.json
+80K	2026-12-10-eats365-complete
+# after 2026-12-10T09:34:02Z
+ls: cannot access '/home/forge/backups/2026-12-09-eats365': No such file or directory
+ls: cannot access '/home/forge/backups/2026-12-10-eats365-complete': No such file or directory
+2026-09-10-camp-012-013
+2026-10-07-mem-001-004
+2026-11-12-book-001
+2026-11-19-agent-001
+2026-11-19-agent-003
+2026-11-19-book-003
+2026-11-20-agent-timeout
+2026-11-20-book-007
+2026-11-20-book-008
+2026-11-20-wonb-020
+2026-11-22-book-009-010
+2026-12-10-eats365-name
+2026-12-10-inbox-001
+# before 2026-12-10T09:43:36Z
+total 92
+drwx------  2 forge forge 4096 Dec 10 09:33 .
+drwx------ 15 forge forge 4096 Dec 10 09:34 ..
+-rwx------  1 forge forge  635 Dec 10 03:14 backups.sh
+-rw-------  1 forge forge 3611 Dec 10 03:14 eats365-name.ts
+-rwx------  1 forge forge 4197 Dec 10 03:14 gl.sh
+-rw-------  1 forge forge 2618 Dec 10 09:33 global-db.log
+-rwx------  1 forge forge 1373 Dec 10 03:14 j.sh
+-rw-------  1 forge forge 5960 Dec 10 09:33 journeys-db.log
+-rw-------  1 forge forge 1919 Dec 10 09:33 journeys.log
+-rw-------  1 forge forge  848 Dec 10 03:15 managed-backups.json
+-rw-------  1 forge forge  278 Dec 10 03:15 pf-ledger.json
+-rw-------  1 forge forge  372 Dec 10 03:15 pf-ledger.sql
+-rw-------  1 forge forge  277 Dec 10 09:31 post-ledger.json
+-rwx------  1 forge forge  717 Dec 10 03:14 q.sh
+-rw-rw-r--  1 forge forge  351 Dec 10 03:15 setup.log
+-rwx------  1 forge forge 3445 Dec 10 03:14 st.sh
+-rw-------  1 forge forge   21 Dec 10 03:14 start
+-rw-------  1 forge forge  133 Dec 10 03:14 test-state.json
+-rw-------  1 forge forge   21 Dec 10 09:33 till-start
+-rw-rw-r--  1 forge forge 1788 Dec 10 09:33 till.log
+-rwx------  1 forge forge 1453 Dec 10 09:32 till.sh
+# after 2026-12-10T09:43:36Z
+ls: cannot access '/home/forge/backups/2026-12-10-eats365-name': No such file or directory

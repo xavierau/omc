@@ -1,0 +1,22 @@
+== start 2026-12-10T09:33:04Z
+== G0
+ok
+== S0
+ok
+== check
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+integration {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"inactive","updated_at":"2026-12-10T02:40:07.131+00:00","key_rotated_at":"2026-12-10T02:38:52.404Z"}
+== rotate 09:33:08
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+rotated {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"inactive","updated_at":"2026-12-10T09:33:09.754+00:00","key_rotated_at":"2026-12-10T09:33:09.753Z"} (key in 600 file, not printed)
+== activate 09:33:10
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+activate {"ok":true,"status":"active"} {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"active","updated_at":"2026-12-10T09:33:11.928+00:00","key_rotated_at":"2026-12-10T09:33:09.753Z"}
+== T1 member/query 09:33:12
+http 200
+== cleanup (rc=0) 09:33:19
+restaurant ok {"id":"2e578557-e903-4b1d-877e-598b43956c39","name":"OhMyClient","slug":"oh-my-client","status":"active"}
+revoke cas true {"id":"374711d4-6dfb-4e46-9eb2-00a0133c334c","name":"TEST Eats365 (release 2026-12-09)","provider":"eats365","status":"inactive","updated_at":"2026-12-10T09:33:20.575+00:00","key_rotated_at":"2026-12-10T09:33:09.753Z"}
+http 401 {"message":"Unauthorized"}
+key shredded 09:33:21
+keyfile: ls: cannot access '/home/forge/backups/2026-12-10-eats365-name/test-key': No such file or directory
