@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-10 | dev | INBOX-001 W2f merge develop (WAQ-015) + silent START during handover | done | artifacts/2026-12-10-dev-inbox-001-w2f-handoff | main: review, then W3 r3 | none |
 | 2026-12-10 | dev | INBOX-001 W3 r2 pilot release | blocked | artifacts/2026-12-10-dev-inbox-001-w3r2-handoff | main: rule on WAQ-015 (#276) riding with INBOX-001 | develop holds WAQ-015 code |
 | 2026-12-10 | dev | INBOX-001 W3 pilot release (PR #269, mig 109–114, key, inbox-prune job) | blocked | artifacts/2026-12-10-dev-inbox-001-w3-handoff | main: rule on release order vs the in-flight EATS-007 release | main holds unreleased EATS-007 (#273) |
 | 2026-12-09 | dev | INBOX-001 W2b contact-us hands over when AI off; one handover ack (mig 111) | done | artifacts/2026-12-09-dev-inbox-001-w2b-handoff | main: review W2b commit on PR #269; decide contact_us banner label | none |

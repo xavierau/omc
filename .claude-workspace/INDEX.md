@@ -173,6 +173,7 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-10-dev-inbox-001-w2f-handoff](artifacts/2026-12-10-dev-inbox-001-w2f-handoff.md) — INBOX-001 W2f: develop (WAQ-015) merged, silent START in handover (dev)
 - [2026-12-09-dev-inbox-001-w1-handoff](artifacts/2026-12-09-dev-inbox-001-w1-handoff.md) — INBOX-001 W1 dev handoff: inbox backend slice, draft PR #269 (dev)
 - [2026-12-09-inbox-001-w1-impl](artifacts/2026-12-09-inbox-001-w1-impl.md) — INBOX-001 W1 impl note: mig 109, ingest, handover gate, send mirror, prune cron (dev)
 - [2026-12-09-dev-inbox-001-w2-handoff](artifacts/2026-12-09-dev-inbox-001-w2-handoff.md) — INBOX-001 W2 dev handoff: inbox API + /dashboard/inbox, draft PR #269 (dev)

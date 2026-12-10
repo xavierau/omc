@@ -1841,7 +1841,8 @@
           ],
           "related": [
             "kanban:AGENT-002",
-            "github:269"
+            "github:269",
+            "kanban:WAQ-015"
           ],
           "workspace_artifacts": [
             "specs/2026-12-09-inbox-001-operator-inbox",
@@ -1850,9 +1851,10 @@
             "reviews/2026-12-10-inbox-001-code-review",
             "reviews/2026-12-10-inbox-001-code-review-r2",
             "deploys/2026-12-10-inbox-001-pilot-release",
-            "artifacts/2026-12-10-dev-inbox-001-w3-handoff"
+            "artifacts/2026-12-10-dev-inbox-001-w3-handoff",
+            "artifacts/2026-12-10-dev-inbox-001-w2f-handoff"
           ],
-          "status_note": "2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod."
+          "status_note": "2026-12-10: W1-W2e on PR #269 (migrations 109-114, per-restaurant switch inbox_enabled_restaurants). W3 pilot release BLOCKED before any release step: main already holds unreleased EATS-007 (#273) whose own release is in flight (uplink 408s). Pre-flight read-only: pilot = OhMyClient 2e578557 (only match, AI mode auto). Not on prod. W2f: develop (WAQ-015 #276) merged into the branch; START/訂閱/重新訂閱 during a handover resubscribes silently, handover kept."
         },
         {
           "id": "WAQ-015",
