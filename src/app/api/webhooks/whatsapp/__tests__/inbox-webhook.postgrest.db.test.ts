@@ -220,6 +220,20 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
       expect(psql(`SELECT status FROM members WHERE restaurant_id = '${RID}' AND phone = '${phone}'`)).toBe('unsubscribed')
     })
 
+    // W2f (WAQ-015 START mirrored from STOP, spec Q1): resubscribed silently, handover kept.
+    it.each(['START', '訂閱', '重新訂閱'])('%s after STOP re-opts in marketing and reactivates, sends nothing, handover stays', async (keyword) => {
+      const phone = fakePhone()
+      psql(`INSERT INTO members (restaurant_id, phone, name, status) VALUES ('${RID}', '${phone}', 'Diner', 'unsubscribed');
+            INSERT INTO consent_records (restaurant_id, phone_e164, category, status, source, revoked_at) VALUES ('${RID}', '${phone}', 'marketing', 'opted_out', 'whatsapp', now())`)
+      await setInboxHandover(RID, phone, 'staff_reply')
+      expect((await post(text(phone, keyword))).status).toBe(200)
+      expect(sendsTo(phone)).toEqual([])
+      expect(psql(`SELECT string_agg(status, ',') FROM consent_records WHERE restaurant_id = '${RID}' AND phone_e164 = '${phone}' AND category = 'marketing' AND status <> 'opted_out'`)).toBe('opted_in')
+      expect(psql(`SELECT status FROM members WHERE restaurant_id = '${RID}' AND phone = '${phone}'`)).toBe('active')
+      expect(await isInboxHandoverActive(RID, phone)).toBe(true)
+      expect(messages(phone)).toMatch(/^in:text:false/)
+    })
+
     it('a keyword with no handover starts one and gets only the one acknowledgement (O4); after resolve, free text gets the normal reply', async () => {
       const phone = fakePhone()
       await post(text(phone, 'Human'))

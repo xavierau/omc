@@ -42,8 +42,8 @@ export async function handleUnsubscribe(
 }
 
 /**
- * STOP's writes without its confirmation reply: the member unsubscribed, every
- * consent revoked, the event emitted. INBOX-001 F4: during handover the webhook
+ * STOP's writes without its confirmation reply: the member unsubscribed, the
+ * marketing consent revoked (WAQ-015), the event emitted. INBOX-001 F4: during handover the webhook
  * calls this alone, so the opt-out is recorded while the bot stays silent.
  */
 export async function recordUnsubscribe(phone: string, restaurantId: string) {

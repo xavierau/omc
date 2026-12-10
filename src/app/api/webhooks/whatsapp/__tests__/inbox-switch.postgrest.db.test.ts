@@ -49,6 +49,7 @@ const PNID_OFF = `5${String(Date.now()).slice(-9)}${Math.floor(Math.random() * 1
 const PNID_ON = `4${PNID_OFF.slice(1)}`
 const R_OFF = randomUUID()
 const R_ON = randomUUID()
+const RESUBSCRIBED = ["You'll get our promotions again. Reply STOP anytime to stop.", '已重新接收推廣訊息。回覆 STOP 可隨時停止。']
 const ACKS = ['已轉交我們的同事，他們會盡快在此回覆你。', "We've passed you to our team; they'll reply here."]
 // +999 is an unassigned country code: these numbers can never belong to anyone (the repo is public).
 const fakePhone = () => `+999${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`
@@ -134,6 +135,19 @@ d('INBOX-001 W2d per-restaurant inbox switch on a real Supabase', { timeout: 60_
       await post(off.text(phone, '客服'))
       expect(methodsTo(phone)).toEqual(['sendCtaUrlButton'])
       expect(textsTo(phone)).toEqual([])
+    })
+
+    // W2f: a switched-off restaurant answers START exactly as develop with WAQ-015.
+    it.each(['START', '訂閱'])('%s after STOP gets the WAQ-015 resubscribed reply and re-opts in', async (keyword) => {
+      const phone = fakePhone()
+      psql(`INSERT INTO members (restaurant_id, phone, name, status) VALUES ('${R_OFF}', '${phone}', 'Diner', 'unsubscribed');
+            INSERT INTO consent_records (restaurant_id, phone_e164, category, status, source, revoked_at) VALUES ('${R_OFF}', '${phone}', 'marketing', 'opted_out', 'whatsapp', now())`)
+      expect((await post(off.text(phone, keyword))).status).toBe(200)
+      expect(methodsTo(phone)).toEqual(['sendText'])
+      expect(RESUBSCRIBED).toContain(textsTo(phone)[0])
+      expect(psql(`SELECT string_agg(status, ',') FROM consent_records WHERE restaurant_id = '${R_OFF}' AND phone_e164 = '${phone}' AND category = 'marketing' AND status <> 'opted_out'`)).toBe('opted_in')
+      expect(psql(`SELECT status FROM members WHERE restaurant_id = '${R_OFF}' AND phone = '${phone}'`)).toBe('active')
+      expect(inboxRows(R_OFF)).toBe('0|0')
     })
 
     it('contact-us at AI mode off (typed CONTACT and a tap) runs handleContact', async () => {

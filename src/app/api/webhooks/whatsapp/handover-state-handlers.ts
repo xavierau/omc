@@ -7,17 +7,19 @@ import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { handleContactFormSubmission } from './contact-form-handler'
 import { maybeHandleBookingConfirmCode } from './booking-confirm-code-handler'
 import { handleOptinConfirmation, handleOptinRejection } from './optin-confirmation'
+import { handleResubscribe } from './member-handlers'
 import { resolveRoute } from './route-resolver'
 
 type LogFn = (level: 'info' | 'warn' | 'error', event: string, data: unknown) => void
-type StateHandler = 'flow_submission' | 'booking_confirm_code' | 'optin_reply'
+type StateHandler = 'flow_submission' | 'booking_confirm_code' | 'optin_reply' | 'resubscribe'
 
 /**
  * INBOX-001 W2c F3, W2e (owner rule O1, code review r2 #2 ruling): a message on
  * a conversation handed over to staff gets no bot reply, but a one-shot state
  * change that needs no reply must not be lost. These run as in dispatchRoute,
- * in the same order: a WhatsApp Flow submission, a booking confirm code, and a
- * YES/NO to an outstanding opt-in prompt. Every bot message they make is
+ * in the same order: a WhatsApp Flow submission, a booking confirm code, a
+ * YES/NO to an outstanding opt-in prompt, and (W2f, spec Q1 mirrored from
+ * STOP) WAQ-015's START / 訂閱 / 重新訂閱 resubscribe. Every bot message they make is
  * refused at the automated port (send-suppression.ts). Anything whose value is
  * a dialogue with the bot stays blocked and is left to staff: a receipt image
  * (no receipt row, it is only the inbound inbox message), a receipt YES/NO or
@@ -36,7 +38,15 @@ async function runStateHandler(message: KapsoMessage, restaurantId: string, log:
     return 'flow_submission'
   }
   if (await maybeHandleBookingConfirmCode(message, restaurantId, phone, log)) return 'booking_confirm_code'
-  return (await recordOptinReply(message, restaurantId, phone)) ? 'optin_reply' : null
+  if (await recordOptinReply(message, restaurantId, phone)) return 'optin_reply'
+  return (await recordResubscribe(message, restaurantId, phone)) ? 'resubscribe' : null
+}
+
+/** W2f: WAQ-015's resubscribe as in dispatchByRoute; its reply is refused by the suppression scope. */
+async function recordResubscribe(message: KapsoMessage, restaurantId: string, phone: string): Promise<boolean> {
+  if (resolveRoute(message.text ?? '', message.type).route !== 'START') return false
+  await handleResubscribe(await getRestaurantPhoneNumberId(restaurantId), phone, restaurantId, message.messageId)
+  return true
 }
 
 /**

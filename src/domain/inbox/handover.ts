@@ -9,8 +9,8 @@
  *
  * While a conversation is handed over, no reply of any kind is sent to the
  * diner's inbound messages (O1); the state-changing handlers still run with
- * their replies suppressed (W2c F3). STOP is still recorded, without its
- * confirmation (F4). A handover the diner starts (keyword or contact-us) gets
+ * their replies suppressed (W2c F3), WAQ-015's START resubscribe among them
+ * (W2f). STOP is still recorded, without its confirmation (F4). A handover the diner starts (keyword or contact-us) gets
  * exactly one acknowledgement, sent only by the call that started it (O4). A
  * failed handover lookup (null) lets the bot reply (threat O4).
  */

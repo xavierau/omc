@@ -63,7 +63,8 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   // INBOX-001 R6 (O1): while the conversation is handed over to staff, nothing
   // below runs — no opt-in prompt, language reply, route or agent. STOP is
   // still recorded. A handover keyword starts the handover and gets no reply.
-  // W2c F3: the state-changing handlers still run, every bot message suppressed.
+  // W2c F3: the state-changing handlers still run, every bot message suppressed
+  // (W2f: START / 訂閱 / 重新訂閱 resubscribes there, silently).
   // W2d: inbox switched off → no gate at all (handover keywords are plain text).
   const gate = inboxOn ? await inboundGate(message, restaurantId, log) : 'reply'
   if (gate === 'state_only') return runStateHandlersSilently(message, restaurantId, log)
