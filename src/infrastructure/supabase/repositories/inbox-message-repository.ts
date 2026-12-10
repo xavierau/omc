@@ -1,5 +1,5 @@
 /**
- * INBOX-001: inbox_messages writers and the retention sweep (migration 109).
+ * INBOX-001: inbox_messages writers and the retention sweep (migrations 109, 112).
  * Atomic writers are the service-role-only SQL functions; every call carries
  * the restaurant id (threat R1/R2). Errors name the operation and the Postgres
  * code only: a PostgREST error's details can echo the failing row (R10).
@@ -15,6 +15,8 @@ import type {
   InboxStatusTarget,
   StaffSendRecordInput,
 } from '@/domain/ports/inbox'
+import type { RetryResult } from '@/domain/ports/staff-inbox'
+import type { InboxStatusEvent } from '@/domain/inbox/extract-inbox-events'
 
 interface PgError { code?: string }
 
@@ -53,7 +55,7 @@ export async function recordInboxAutomated(input: AutomatedRecordInput): Promise
   return (data as string | null) ?? null
 }
 
-/** W2: a staff send; sets handover. Null when the conversation is not this restaurant's. */
+/** W2: a staff send (W2c: 'pending' before the provider call); sets handover only when 'sent' (112). Null when the conversation is not this restaurant's. */
 export async function recordInboxStaffSend(input: StaffSendRecordInput): Promise<string | null> {
   const { data, error } = await createServerSupabaseClient().rpc('record_inbox_staff_send', {
     p_restaurant_id: input.restaurantId,
@@ -70,6 +72,31 @@ export async function recordInboxStaffSend(input: StaffSendRecordInput): Promise
   })
   if (error) throw inboxError('record_staff_send', error)
   return (data as string | null) ?? null
+}
+
+/** W2c F5: the provider's answer for a pending staff message (112 finish_inbox_staff_send); 'sent' sets handover. */
+export async function finishInboxStaffSend(restaurantId: string, messageId: string, result: RetryResult): Promise<boolean> {
+  const { data, error } = await createServerSupabaseClient().rpc('finish_inbox_staff_send', {
+    p_restaurant_id: restaurantId,
+    p_message_id: messageId,
+    p_status: result.status,
+    p_provider_message_id: result.providerMessageId,
+    p_status_error: result.statusError,
+  })
+  if (error) throw inboxError('finish_staff_send', error)
+  return data === true
+}
+
+/** W2c F4: a receipt with no outbound row yet is parked (112); 'exists' when the row appeared meanwhile. */
+export async function parkInboxStatus(restaurantId: string, event: InboxStatusEvent): Promise<'parked' | 'exists'> {
+  const { data, error } = await createServerSupabaseClient().rpc('park_inbox_status', {
+    p_restaurant_id: restaurantId,
+    p_provider_message_id: event.providerMessageId,
+    p_status: event.status,
+    p_status_error: event.error,
+  })
+  if (error) throw inboxError('park_status', error)
+  return data === 'exists' ? 'exists' : 'parked'
 }
 
 export async function findInboxOutboundStatus(restaurantId: string, providerMessageId: string): Promise<InboxStatusTarget | null> {

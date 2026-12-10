@@ -17,7 +17,7 @@ import type {
   RetryResult,
   StaffInboxStore,
 } from '@/domain/ports/staff-inbox'
-import { inboxError, recordInboxStaffSend } from './inbox-message-repository'
+import { finishInboxStaffSend, inboxError, recordInboxStaffSend } from './inbox-message-repository'
 import { markInboxRead, reopenInboxConversation, resolveInboxConversation } from './inbox-conversation-repository'
 
 /** The columns a thread reads (no plaintext column exists, R3). */
@@ -197,6 +197,7 @@ export const staffInboxStore: StaffInboxStore = {
   resolve: resolveInboxConversation,
   reopen: reopenInboxConversation,
   recordStaffSend: recordInboxStaffSend,
+  finishStaffSend: finishInboxStaffSend,
   claimRetry,
   finishRetry,
 }

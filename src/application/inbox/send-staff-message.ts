@@ -2,8 +2,9 @@
  * INBOX-001 W2 AC-7 / AC-8: a staff member replies from the inbox, with free
  * text inside the 24 h window (R14) or an approved template after it (R7,
  * R15). The send goes through the undecorated provider port (never mirrored as
- * automated) and is then recorded with W1's record_inbox_staff_send, which
- * sets handover (F1). The body is sealed before it is stored; the
+ * automated). W2c F5: the message is recorded BEFORE the provider call
+ * (pending) and finished after it; a send that went out sets handover (F1, W2c
+ * F6), a failed one does not. The body is sealed before it is stored; the
  * whatsapp_messages row says "[staff message]" or the template name, never the
  * text (R10). One audit row per send: send_text, send_template or send_failed
  * (R11). A failed send is still recorded (status failed, error code + title),
@@ -12,9 +13,10 @@
 import { fillTemplate } from '@/domain/inbox/template-variables'
 import { providerErrorText, sendFailureCode, staffTextError, templateRefusal } from '@/domain/inbox/staff-send-rules'
 import type { SealedText } from '@/domain/inbox/inbox-keyring'
-import type { InboxConversationRef, StaffSendTarget } from '@/domain/ports/staff-inbox'
+import type { InboxConversationRef, RetryResult, StaffSendTarget } from '@/domain/ports/staff-inbox'
 import type { SendResult } from '@/domain/value-objects/send-result'
 import type { InboxMessageDto } from './inbox-dto'
+import { safeErrorText } from './inbox-cipher'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
 
 export interface StaffSendOutcome {
@@ -40,32 +42,59 @@ export function targetOf(actor: InboxActor, conv: InboxConversationRef): StaffSe
   return { restaurantId: actor.restaurantId, phoneE164: conv.phoneE164, memberId: conv.memberId }
 }
 
-interface Sent {
+interface Pending {
   conv: InboxConversationRef
-  result: SendResult
   text: string
   body: SealedText
   messageType: 'text' | 'template'
   templateName: string | null
 }
 
-async function recordSend(deps: StaffInboxDeps, actor: InboxActor, sent: Sent): Promise<StaffSendOutcome> {
-  const ok = sent.result.ok && sent.result.kapsoMessageId !== null
-  const statusError = ok ? null : providerErrorText(sent.result.error)
+interface Started extends Pending {
+  messageId: string
+  sentAt: string
+}
+
+/** W2c F5: the row exists BEFORE the provider call (pending), so an accepted message is always in the thread. */
+async function startSend(deps: StaffInboxDeps, actor: InboxActor, pending: Pending): Promise<Started> {
   const sentAt = deps.now().toISOString()
   const messageId = await deps.store.recordStaffSend({
     restaurantId: actor.restaurantId,
-    conversationId: sent.conv.id,
+    conversationId: pending.conv.id,
     authorUserId: actor.userId,
     sentAtIso: sentAt,
-    providerMessageId: ok ? sent.result.kapsoMessageId : null,
-    messageType: sent.messageType,
-    body: sent.body,
-    templateName: sent.templateName,
-    status: ok ? 'sent' : 'failed',
-    statusError,
+    providerMessageId: null,
+    messageType: pending.messageType,
+    body: pending.body,
+    templateName: pending.templateName,
+    status: 'pending',
+    statusError: null,
   })
   if (!messageId) throw notFound()
+  return { ...pending, messageId, sentAt }
+}
+
+/**
+ * W2c F5: stores the provider's answer. Once the provider answered, nothing
+ * here may fail the request (an error would invite staff to send again): a
+ * finishing write that throws or matches nothing is logged (ids, pg code) and
+ * the message stays in the thread as pending.
+ */
+async function finishSend(deps: StaffInboxDeps, actor: InboxActor, sent: Started, result: RetryResult): Promise<void> {
+  const ids = { restaurantId: actor.restaurantId, conversationId: sent.conv.id, messageId: sent.messageId }
+  try {
+    if (await deps.store.finishStaffSend(actor.restaurantId, sent.messageId, result)) return
+    deps.log('error', 'inbox.staff_send_finish_failed', { ...ids, error: 'no_pending_row' })
+  } catch (err) {
+    deps.log('error', 'inbox.staff_send_finish_failed', { ...ids, error: safeErrorText(err) })
+  }
+}
+
+async function completeSend(deps: StaffInboxDeps, actor: InboxActor, sent: Started, providerResult: SendResult): Promise<StaffSendOutcome> {
+  const ok = providerResult.ok && providerResult.kapsoMessageId !== null
+  const statusError = ok ? null : providerErrorText(providerResult.error)
+  await finishSend(deps, actor, sent, { status: ok ? 'sent' : 'failed', providerMessageId: ok ? providerResult.kapsoMessageId : null, statusError })
+  const { messageId } = sent
   const action = !ok ? 'inbox.send_failed' : sent.messageType === 'text' ? 'inbox.send_text' : 'inbox.send_template'
   await audit(deps, actor, action, sent.conv.id, messageId)
   deps.log(ok ? 'info' : 'warn', 'inbox.staff_send', { restaurantId: actor.restaurantId, conversationId: sent.conv.id, messageId, ok })
@@ -82,7 +111,7 @@ async function recordSend(deps: StaffInboxDeps, actor: InboxActor, sent: Sent): 
       text: sent.text,
       purged: false,
       templateName: sent.templateName,
-      sentAt,
+      sentAt: sent.sentAt,
       status: ok ? 'sent' : 'failed',
       statusError,
       retryable: !ok && sent.messageType === 'text',
@@ -99,9 +128,9 @@ export async function sendStaffText(deps: StaffInboxDeps, actor: InboxActor, con
   if ((await deps.windows.openUntil(actor.restaurantId, conv.phoneE164)) === null) {
     throw new InboxRequestError(422, 'window_closed')
   }
-  const body = keyring.seal(text)
+  const started = await startSend(deps, actor, { conv, text, body: keyring.seal(text), messageType: 'text', templateName: null })
   const result = await deps.sender.sendText(targetOf(actor, conv), text)
-  return recordSend(deps, actor, { conv, result, text, body, messageType: 'text', templateName: null })
+  return completeSend(deps, actor, started, result)
 }
 
 export async function sendStaffTemplate(
@@ -119,6 +148,7 @@ export async function sendStaffTemplate(
   const refusal = templateRefusal(template, input.variables, consent)
   if (refusal) throw new InboxRequestError(422, refusal)
   const text = fillTemplate(template.bodyText ?? '', input.variables)
+  const started = await startSend(deps, actor, { conv, text, body: keyring.seal(text), messageType: 'template', templateName: template.name })
   const result = await deps.sender.sendTemplate(targetOf(actor, conv), template, input.variables)
-  return recordSend(deps, actor, { conv, result, text, body: keyring.seal(text), messageType: 'template', templateName: template.name })
+  return completeSend(deps, actor, started, result)
 }

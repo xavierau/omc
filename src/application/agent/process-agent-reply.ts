@@ -96,6 +96,8 @@ export interface AgentWorkerDeps {
   isWindowOpen(key: AgentConversationKey): Promise<boolean>
   /** INBOX-001 AC-RACE (O1): the conversation is handed over to staff in the inbox (W1's handover read). */
   inboxHandoverActive(key: AgentConversationKey): Promise<boolean>
+  /** INBOX-001 F1 (W2c): hands the conversation to staff in the inbox; called by handoff_to_staff in auto runs only. Never throws. */
+  handOverToInbox(key: AgentConversationKey): Promise<void>
   getPhoneNumberId(restaurantId: string): Promise<string | null>
   sendText(phoneNumberId: string, phone: string, text: string): Promise<SendResult>
   /** Today's fallback menu (handleUnknown); true when it was sent. */
@@ -353,6 +355,8 @@ async function callModel(
       silenceUntil: async (silenceKey, untilIso) => {
         await deps.silences.silenceUntil(silenceKey, untilIso)
         run.silencedByThisRun = true
+        // INBOX-001 F1 (W2c): only a run that answers the diner hands over to staff; shadow keeps the silence row only.
+        if (mode === 'auto') await deps.handOverToInbox(silenceKey)
       },
     },
     booking,

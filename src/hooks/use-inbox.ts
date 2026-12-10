@@ -11,6 +11,7 @@ import { useTenant } from '@/hooks/use-tenant'
 import type { InboxView } from '@/domain/inbox/inbox-views'
 import type { InboxConversationSummaryDto, InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
+import { createReadTracker, type ReadTracker } from './inbox-timing'
 
 export const INBOX_POLL_MS = 10_000
 export const INBOX_BADGE_POLL_MS = 30_000
@@ -175,7 +176,7 @@ export function newestInbound(messages: InboxMessageDto[]): string | null {
 export function useInboxThread(conversationId: string | null, onChanged: () => void) {
   const [state, setState] = useState<ThreadState | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
-  const readUpTo = useRef<string | null>(null)
+  const reads = useRef<ReadTracker>(createReadTracker())
 
   const refresh = useCallback(async () => {
     if (!conversationId) return
@@ -191,7 +192,7 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
   }, [conversationId])
 
   useEffect(() => {
-    readUpTo.current = null
+    reads.current.reset()
     let active = true
     void (async () => {
       if (active) await refresh()
@@ -206,15 +207,17 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
   const messages = current?.thread ? mergeMessages(current.older, current.thread.messages) : []
 
   // AC-9: read up to the newest diner message shown, once per newest message.
+  // W2c F9: a failed POST is forgotten, so the next poll (a new thread object) sends it again.
   const unread = current?.thread?.conversation.unread ?? 0
   const newest = newestInbound(messages)
+  const polled = current?.thread
   useEffect(() => {
-    if (!conversationId || unread === 0 || !newest || readUpTo.current === newest) return
-    readUpTo.current = newest
+    if (!conversationId || !newest || !reads.current.shouldRead(newest, unread)) return
     void requestJson(`/api/dashboard/inbox/${conversationId}/read`, { body: { upToMessageId: newest } }).then((res) => {
       if (res.status === 200) onChanged()
+      else reads.current.failed(newest)
     })
-  }, [conversationId, unread, newest, onChanged])
+  }, [conversationId, unread, newest, onChanged, polled])
 
   const loadOlder = useCallback(async () => {
     if (!current?.olderCursor || loadingOlder || !conversationId) return

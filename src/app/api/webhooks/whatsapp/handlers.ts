@@ -26,7 +26,8 @@ import { handleReceiptConfirmation } from './receipt-confirmation'
 import { bumpServiceWindow } from './service-window'
 import { restoreMemberReachability } from '@/application/restore-member-reachability'
 import { maybePromptOptin } from './optin-prompt'
-import { botMayReply } from './handover-gate'
+import { inboundGate } from './handover-gate'
+import { runStateHandlersSilently } from './handover-state-handlers'
 import {
   handleOptinConfirmation,
   handleOptinRejection,
@@ -55,7 +56,10 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   // INBOX-001 R6 (O1): while the conversation is handed over to staff, nothing
   // below runs — no opt-in prompt, language reply, route or agent. STOP is
   // still recorded. A handover keyword starts the handover and gets no reply.
-  if (!(await botMayReply(message, restaurantId, log))) return
+  // W2c F3: the state-changing handlers still run, every bot message suppressed.
+  const gate = await inboundGate(message, restaurantId, log)
+  if (gate === 'state_only') return runStateHandlersSilently(message, restaurantId, log)
+  if (gate === 'none') return
 
   // WONB-007: side-effect alongside dispatchRoute. Sends an opt-in
   // confirmation template for the first qualifying inbound from a member

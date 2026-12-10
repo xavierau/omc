@@ -2,6 +2,7 @@ import { kapsoMessagingAdapter } from './kapso/messaging-adapter'
 import { kapsoTemplateAdapter } from './kapso/template-adapter'
 import { kapsoWebhookAdapter } from './kapso/webhook-adapter'
 import { mirrorMessaging, mirrorTemplates } from './inbox-mirror'
+import { suppressibleMessaging, suppressibleTemplates } from './send-suppression'
 import { devFakeAllowed, devFakeMessaging, devFakeTemplates } from './dev-fake-provider'
 import { automatedSendRecorder } from '@/application/inbox/inbox-deps'
 import type { WhatsAppMessagingPort } from '@/domain/ports/whatsapp-messaging'
@@ -48,15 +49,16 @@ function createWebhooks(provider: string): WhatsAppWebhookPort {
 
 /**
  * INBOX-001 R9: every automated send goes through these, decorated so it is
- * mirrored into the diner's inbox thread (inbox-mirror.ts).
+ * mirrored into the diner's inbox thread (inbox-mirror.ts). W2c F3: the outer
+ * layer refuses sends made inside a handover suppression scope (send-suppression.ts).
  */
 export function getMessagingProvider(): WhatsAppMessagingPort {
-  if (!messagingInstance) messagingInstance = mirrorMessaging(getBaseMessagingProvider(), automatedSendRecorder())
+  if (!messagingInstance) messagingInstance = suppressibleMessaging(mirrorMessaging(getBaseMessagingProvider(), automatedSendRecorder()))
   return messagingInstance
 }
 
 export function getTemplateProvider(): WhatsAppTemplatePort {
-  if (!templateInstance) templateInstance = mirrorTemplates(getBaseTemplateProvider(), automatedSendRecorder())
+  if (!templateInstance) templateInstance = suppressibleTemplates(mirrorTemplates(getBaseTemplateProvider(), automatedSendRecorder()))
   return templateInstance
 }
 

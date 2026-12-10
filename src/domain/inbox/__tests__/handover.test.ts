@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { botMaySendReply, decideInboundReply, HANDOVER_KEYWORDS, isHandoverKeyword } from '../handover'
+import { decideInboundReply, inboundGateFor, HANDOVER_KEYWORDS, isHandoverKeyword } from '../handover'
 
 // INBOX-001 R6 (unit): the one function that decides silence.
 describe('isHandoverKeyword', () => {
@@ -43,8 +43,9 @@ describe('decideInboundReply (O1, F4, O4)', () => {
     }
   })
 
-  it('only "reply" lets the bot send', () => {
-    expect(botMaySendReply('reply')).toBe(true)
-    for (const d of ['silent', 'start_handover', 'record_stop_only'] as const) expect(botMaySendReply(d)).toBe(false)
+  it('only "reply" runs the routes; handed over ("silent") runs the state handlers only (W2c F3); keyword and STOP-only run nothing', () => {
+    expect(inboundGateFor('reply')).toBe('reply')
+    expect(inboundGateFor('silent')).toBe('state_only')
+    for (const d of ['start_handover', 'record_stop_only'] as const) expect(inboundGateFor(d)).toBe('none')
   })
 })

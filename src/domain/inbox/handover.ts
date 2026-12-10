@@ -8,7 +8,8 @@
  * conversation ends it (F2).
  *
  * While a conversation is handed over, no reply of any kind is sent to the
- * diner's inbound messages (O1). STOP is still recorded, without its
+ * diner's inbound messages (O1); the state-changing handlers still run with
+ * their replies suppressed (W2c F3). STOP is still recorded, without its
  * confirmation (F4). A handover the diner starts (keyword or contact-us) gets
  * exactly one acknowledgement, sent only by the call that started it (O4). A
  * failed handover lookup (null) lets the bot reply (threat O4).
@@ -44,8 +45,17 @@ export function decideInboundReply(input: InboundReplyInput): InboundReplyDecisi
   return input.isStop ? 'record_stop_only' : 'silent'
 }
 
-export function botMaySendReply(decision: InboundReplyDecision): boolean {
-  return decision === 'reply'
+/**
+ * What the webhook runs for a decision. W2c F3: `state_only` while handed over
+ * (`silent`): the handlers that change state (booking confirm code, receipt
+ * claim, Flow submission) still run with every bot message suppressed; routes
+ * that only produce a reply stay blocked. Keyword and STOP-only run nothing more.
+ */
+export type InboundGate = 'reply' | 'state_only' | 'none'
+
+export function inboundGateFor(decision: InboundReplyDecision): InboundGate {
+  if (decision === 'reply') return 'reply'
+  return decision === 'silent' ? 'state_only' : 'none'
 }
 
 /**

@@ -234,9 +234,14 @@ d('INBOX-001 through the webhook on a real Supabase', { timeout: 60_000 }, () =>
     it('handoff_to_staff (worker wiring) and a staff send each set handover', async () => {
       const agentPhone = fakePhone()
       const deps = agentWorkerDeps(vi.fn(), () => {})
+      // As the worker wires the tool in an auto run (process-agent-reply.ts callModel; shadow: W2c F1 test).
+      const silences = { silenceUntil: async (key: { restaurantId: string; phone: string }, until: string) => {
+        await deps.silences.silenceUntil(key, until)
+        await deps.handOverToInbox(key)
+      } }
       const run = createAgentToolExecutor({
         key: { restaurantId: RID, phone: agentPhone }, enabledTools: ['handoff_to_staff'], agentMode: 'auto', handoffSilenceHours: 12,
-        now: () => new Date(), data: deps.toolData, silences: deps.silences, booking: null,
+        now: () => new Date(), data: deps.toolData, silences, booking: null,
       })
       expect(await run('handoff_to_staff', {})).toMatchObject({ handedOff: true })
       await flushInboxMirror()

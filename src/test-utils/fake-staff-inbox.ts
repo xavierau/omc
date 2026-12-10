@@ -55,6 +55,8 @@ export interface FakeStaffInbox {
   results: SendResult[]
   /** Resolves each provider call only when released (concurrency tests); null = immediate. */
   gate: Promise<void> | null
+  /** W2c F5: a store write made after a provider call throws ('throw') or matches nothing ('null'). */
+  postSendWrite: 'ok' | 'throw' | 'null'
   addConversation(restaurantId: string, patch?: Partial<FakeConversation>): FakeConversation
   addMessage(conv: FakeConversation, patch?: Partial<FakeMessage>): FakeMessage
 }
@@ -71,6 +73,13 @@ function conversationRow(world: FakeStaffInbox, c: FakeConversation): InboxConve
     lastMessageAt: c.lastMessageAt,
     last: last && { kind: last.kind, automated: last.automated, messageType: last.messageType, status: last.status, templateName: last.templateName, body: last.body, bodyPurgedAt: last.bodyPurgedAt },
   }
+}
+
+/** W2c F5 fault injection: true when this write must match nothing; throws for 'throw'. */
+function postSendFault(world: FakeStaffInbox): boolean {
+  if (world.calls.length === 0 || world.postSendWrite === 'ok') return false
+  if (world.postSendWrite === 'throw') throw new Error('inbox.finish_staff_send failed: 08006')
+  return true
 }
 
 function store(world: FakeStaffInbox): StaffInboxStore {
@@ -119,7 +128,7 @@ function store(world: FakeStaffInbox): StaffInboxStore {
     },
     async recordStaffSend(input: StaffSendRecordInput) {
       const c = conv(input.restaurantId, input.conversationId)
-      if (!c) return null
+      if (!c || postSendFault(world)) return null
       world.writes.push(`staff_send:${input.conversationId}`)
       const m = world.addMessage(c, {
         kind: 'out',
@@ -133,8 +142,19 @@ function store(world: FakeStaffInbox): StaffInboxStore {
         templateName: input.templateName,
         providerMessageId: input.providerMessageId,
       })
-      c.handoffAt ??= input.sentAtIso
+      if (input.status === 'sent') c.handoffAt ??= input.sentAtIso
       return m.id
+    },
+    async finishStaffSend(rid, id, result) {
+      const m = world.messages.find((x) => x.restaurantId === rid && x.id === id)
+      if (postSendFault(world) || !m || m.kind !== 'out' || m.automated || m.status !== 'pending') return false
+      world.writes.push(`finish_send:${id}:${result.status}`)
+      m.status = result.status
+      m.providerMessageId = result.providerMessageId
+      m.statusError = result.status === 'failed' ? result.statusError : null
+      const c = world.conversations.find((x) => x.id === m.conversationId) as FakeConversation
+      if (result.status === 'sent') c.handoffAt ??= new Date().toISOString()
+      return true
     },
     async claimRetry(rid, cid, id) {
       const m = msg(rid, cid, id)
@@ -145,12 +165,14 @@ function store(world: FakeStaffInbox): StaffInboxStore {
     },
     async finishRetry(rid, id, claimedAt, result) {
       const m = world.messages.find((x) => x.restaurantId === rid && x.id === id)
-      if (!m || m.retryClaimedAt !== claimedAt) return false
+      if (postSendFault(world) || !m || m.retryClaimedAt !== claimedAt) return false
       world.writes.push(`retry:${id}:${result.status}`)
       m.status = result.status
       m.providerMessageId = result.providerMessageId ?? m.providerMessageId
       m.statusError = result.status === 'failed' ? (result.statusError ?? m.statusError) : null
       m.retryClaimedAt = null
+      const c = world.conversations.find((x) => x.id === m.conversationId) as FakeConversation
+      if (result.status === 'sent') c.handoffAt ??= new Date().toISOString()
       return true
     },
   }
@@ -177,6 +199,7 @@ export function fakeStaffInbox(options: { keyring?: InboxKeyring | null; allowSe
     writes: [],
     results: [],
     gate: null,
+    postSendWrite: 'ok',
   } as unknown as FakeStaffInbox
   world.addConversation = (restaurantId, patch = {}) => {
     const c: FakeConversation = {

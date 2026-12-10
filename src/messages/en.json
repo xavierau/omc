@@ -2582,6 +2582,7 @@
       "keyword": "the diner asked for staff",
       "agent": "the AI agent handed over",
       "staff_reply": "a staff member replied",
+      "contact_us": "the diner tapped Contact us",
       "other": "handed over"
     },
     "bannerClosing": "The reply window closes in {hours} h {minutes} min. After that you can only send an approved template.",

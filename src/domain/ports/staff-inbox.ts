@@ -70,6 +70,7 @@ export interface RetryClaim {
   phoneE164: string
 }
 
+/** The provider's answer to a staff send or retry, as stored on the message. */
 export interface RetryResult {
   status: 'sent' | 'failed'
   providerMessageId: string | null
@@ -86,7 +87,10 @@ export interface StaffInboxStore {
   markRead(restaurantId: string, conversationId: string, upToMessageId: string): Promise<number | null>
   resolve(restaurantId: string, conversationId: string, userId: string): Promise<boolean>
   reopen(restaurantId: string, conversationId: string): Promise<boolean>
+  /** W2c F5: called BEFORE the provider call with status 'pending'; null when the conversation is not this restaurant's. */
   recordStaffSend(input: StaffSendRecordInput): Promise<string | null>
+  /** W2c F5/F6: the provider's answer for a pending staff message; 'sent' sets handover. False when nothing pending matched. */
+  finishStaffSend(restaurantId: string, messageId: string, result: RetryResult): Promise<boolean>
   claimRetry(restaurantId: string, conversationId: string, messageId: string): Promise<RetryClaim | null>
   finishRetry(restaurantId: string, messageId: string, claimedAt: string, result: RetryResult): Promise<boolean>
 }

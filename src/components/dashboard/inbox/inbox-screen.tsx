@@ -23,6 +23,7 @@ import {
   useInboxThread,
   type InboxLoadStatus,
 } from '@/hooks/use-inbox'
+import { useInboxNow } from '@/hooks/inbox-timing'
 import { InboxConversationList, InboxViewTabs } from './inbox-list'
 import { InboxThreadPanel, ThreadState } from './inbox-thread'
 
@@ -77,7 +78,7 @@ export function InboxScreen() {
   const rawId = params.get('c')
   const selectedId = rawId && UUID.test(rawId) ? rawId : null
   const list = useInboxList(view)
-  const [now] = useState(() => new Date())
+  const now = useInboxNow()
 
   const navigate = useCallback((next: { view?: InboxView; c?: string | null }) => {
     const query = new URLSearchParams()

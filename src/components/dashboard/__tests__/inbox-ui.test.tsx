@@ -179,6 +179,14 @@ describe('AC-6 / AC-7 / AC-9 thread states', () => {
     expect(renderToStaticMarkup(<TemplatePanel templates={[]} status="error" onSend={noop} />)).toContain('data-testid="inbox-template-load-error"')
   })
 
+  it('W2c F7: a contact_us handover shows its own reason label, not the generic one', () => {
+    const html = renderToStaticMarkup(<ThreadBanners conversation={thread({ awaitingStaff: true, handoffReason: 'contact_us' }).conversation} busy={false} onReopen={() => {}} />)
+    expect(html).toContain('inbox.handoffReason.contact_us')
+    expect(html).not.toContain('inbox.handoffReason.other')
+    expect(lookup(en, 'inbox.handoffReason.contact_us')).toBe('the diner tapped Contact us')
+    expect(lookup(zhHK, 'inbox.handoffReason.contact_us')).toBe('食客按了「聯絡我們」')
+  })
+
   it('awaiting staff: banner with the reason; resolved: read-only with Reopen, no composer, no Retry', () => {
     expect(renderToStaticMarkup(<ThreadBanners conversation={thread({ awaitingStaff: true, handoffReason: 'keyword' }).conversation} busy={false} onReopen={() => {}} />))
       .toContain('data-testid="inbox-banner-awaiting"')
@@ -280,7 +288,7 @@ describe('AC-5 list, views, page states and wiring', () => {
     panel(thread({ window: { state: 'closed', closesAt: null, remainingMinutes: 0 } }), { templates: [{ id: 't', name: 'n', language: 'en', category: 'MARKETING', status: 'pending', bodyText: 'x', variables: [], sendable: false }] })
     renderToStaticMarkup(<InboxConversationList conversations={[summary({ chips: { unread: 1, awaitingStaff: true, window: 'closed', failed: true, notMember: true, resolved: true } })]} selectedId={null} onSelect={() => {}} hasMore onLoadMore={() => {}} loadingMore={false} now={new Date()} />)
     const keys = [...usedKeys, ...INBOX_ERROR_CODES.map((c) => `inbox.errors.${c}`), 'inbox.errors.generic', ...INBOX_VIEWS.map((v) => `inbox.views.${v}`),
-      ...['keyword', 'agent', 'staff_reply', 'other'].map((r) => `inbox.handoffReason.${r}`), ...['pending', 'sent', 'delivered', 'read', 'failed'].map((s) => `inbox.status.${s}`),
+      ...['keyword', 'agent', 'staff_reply', 'contact_us', 'other'].map((r) => `inbox.handoffReason.${r}`), ...['pending', 'sent', 'delivered', 'read', 'failed'].map((s) => `inbox.status.${s}`),
       'nav.inbox', 'nav.inboxUnread']
     for (const key of keys) {
       expect({ key, en: typeof lookup(en, key) }).toEqual({ key, en: 'string' })

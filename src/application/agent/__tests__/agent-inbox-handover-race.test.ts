@@ -81,10 +81,8 @@ describe('AC-RACE agent worker re-checks inbox handover before it sends', () => 
         },
       ]),
     })
-    const silenceUntil = h.deps.silences.silenceUntil.bind(h.deps.silences)
-    h.deps.silences.silenceUntil = async (key, until) => {
-      await silenceUntil(key, until)
-      handover.value = true // handoverAwareSilences also sets inbox handover 'agent'
+    h.deps.handOverToInbox = async () => {
+      handover.value = true // the worker's agentInboxHandover sets inbox handover 'agent' (auto runs)
     }
     const job = await enqueuedJob(h)
     expect(await processAgentReply(h.deps, job)).toBe('sent')
@@ -98,6 +96,60 @@ describe('AC-RACE agent worker re-checks inbox handover before it sends', () => 
     }
     const job = await enqueuedJob(h)
     expect(await processAgentReply(h.deps, job)).toBe('sent')
+    expect(h.sends).toHaveLength(1)
+  })
+})
+
+// INBOX-001 W2c F1 (review 1): handoff_to_staff hands the conversation to staff in the inbox only when
+// the run's effective mode is auto. A shadow run sends nothing to the diner, so it keeps writing only
+// the agent's own silence row, as before the PR; the real bot keeps answering.
+describe('F1 handoff_to_staff sets inbox handover only in auto', () => {
+  function handoffHarness(mode: 'shadow' | 'auto', admittedMode: AgentReplyJob['admittedMode']) {
+    const h = workerHarness({
+      config: { mode, enabledTools: ['handoff_to_staff'] },
+      model: new FakeAgentModel([
+        async (req) => {
+          await req.executeTool('handoff_to_staff', {})
+          return okModel('Staff will follow up.', ['handoff_to_staff'])
+        },
+      ]),
+    })
+    const silences: string[] = []
+    const silenceUntil = h.deps.silences.silenceUntil.bind(h.deps.silences)
+    h.deps.silences.silenceUntil = async (key, until) => {
+      silences.push(`${key.restaurantId}|${key.phone}`)
+      await silenceUntil(key, until)
+    }
+    const handovers: string[] = []
+    h.deps.handOverToInbox = async (key) => {
+      handovers.push(`${key.restaurantId}|${key.phone}`)
+    }
+    return { h, silences, handovers, admittedMode }
+  }
+
+  it('F1 shadow run → the agent silence row is written, inbox handover is NOT set, nothing is sent', async () => {
+    const { h, silences, handovers } = handoffHarness('shadow', 'shadow')
+    const job = await enqueuedJob(h, 'shadow')
+    expect(await processAgentReply(h.deps, job)).toBe('shadow_draft')
+    expect(silences).toEqual([`${R}|${PHONE}`])
+    expect(handovers).toEqual([])
+    expect(h.sends).toEqual([])
+  })
+
+  it('F1 admitted under auto but the tenant is in shadow now → effective shadow, no inbox handover', async () => {
+    const { h, silences, handovers } = handoffHarness('shadow', 'auto')
+    const job = await enqueuedJob(h, 'auto')
+    await processAgentReply(h.deps, job)
+    expect(silences).toEqual([`${R}|${PHONE}`])
+    expect(handovers).toEqual([])
+  })
+
+  it('F1 auto run → agent silence row and inbox handover (unchanged); the reply announcing it is sent', async () => {
+    const { h, silences, handovers } = handoffHarness('auto', 'auto')
+    const job = await enqueuedJob(h, 'auto')
+    expect(await processAgentReply(h.deps, job)).toBe('sent')
+    expect(silences).toEqual([`${R}|${PHONE}`])
+    expect(handovers).toEqual([`${R}|${PHONE}`])
     expect(h.sends).toHaveLength(1)
   })
 })

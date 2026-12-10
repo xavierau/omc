@@ -1,0 +1,35 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts (9 tests | 1 failed) 16ms
+     × F1 auto run → agent silence row and inbox handover (unchanged); the reply announcing it is sent 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/agent/__tests__/agent-inbox-handover-race.test.ts > F1 handoff_to_staff sets inbox handover only in auto > F1 auto run → agent silence row and inbox handover (unchanged); the reply announcing it is sent
+AssertionError: expected [] to deeply equal [ 'rest-a|+85291234567' ]
+
+- Expected
++ Received
+
+- [
+-   "rest-a|+85291234567",
+- ]
++ []
+
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts:154:23
+    152|     expect(await processAgentReply(h.deps, job)).toBe('sent')
+    153|     expect(silences).toEqual([`${R}|${PHONE}`])
+    154|     expect(handovers).toEqual([`${R}|${PHONE}`])
+       |                       ^
+    155|     expect(h.sends).toHaveLength(1)
+    156|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  10:56:10
+   Duration  575ms (transform 256ms, setup 0ms, import 331ms, tests 16ms, environment 0ms)
+

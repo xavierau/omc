@@ -4,6 +4,7 @@
  */
 import {
   findInboxOutboundStatus,
+  parkInboxStatus,
   recordInboxAutomated,
   recordInboxInbound,
   updateInboxOutboundStatus,
@@ -20,7 +21,7 @@ export function ingestInboxDeps(): IngestInboxDeps {
     cipher: defaultInboxCipher,
     recordInbound: recordInboxInbound,
     applyStatuses: (restaurantId, events) =>
-      applyInboxStatuses(restaurantId, events, { find: findInboxOutboundStatus, update: updateInboxOutboundStatus }),
+      applyInboxStatuses(restaurantId, events, { find: findInboxOutboundStatus, update: updateInboxOutboundStatus, park: parkInboxStatus }),
     now: () => new Date(),
   }
 }

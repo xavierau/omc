@@ -3,13 +3,12 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { InboxKeyring } from '@/domain/inbox/inbox-keyring'
 import type { InboxStatusEvent } from '@/domain/inbox/extract-inbox-events'
 import type { InboundRecordInput, InboxHandoverStore, InboxStatusTarget } from '@/domain/ports/inbox'
-import type { AgentSilenceStore } from '@/domain/ports/agent-reply'
 import { ingestInboxWebhook, type IngestInboxDeps } from '../ingest-inbox-webhook'
 import { inboxCipherFrom, resetInboxCipherWarning } from '../inbox-cipher'
 import { applyInboxStatuses } from '../apply-inbox-statuses'
 import { gateInboundReply } from '../handover-gate'
 import { recordAutomatedSend } from '../record-automated-send'
-import { handoverAwareSilences } from '../agent-handover'
+import { agentInboxHandover } from '../agent-handover'
 import { pruneInbox } from '../prune-inbox'
 import { loadInboxKeyring } from '@/infrastructure/config/inbox-encryption-config'
 
@@ -89,18 +88,35 @@ describe('applyInboxStatuses (R5)', () => {
   it('applies a forward move, keeps the error for failed only, and ignores a backward one', async () => {
     let current: InboxStatusTarget = { id: 'm1', status: 'sent' }
     const update = vi.fn(async (_r: string, _t: InboxStatusTarget, next: { status: InboxStatusTarget['status'] }) => { current = { id: 'm1', status: next.status }; return true })
-    const d = { find: vi.fn(async () => current), update }
+    const d = { find: vi.fn(async () => current), update, park: vi.fn(async () => 'parked' as const) }
     expect(await applyInboxStatuses(R, [event('read', 'ignored'), event('delivered')], d)).toBe(1)
     expect(update).toHaveBeenCalledWith(R, { id: 'm1', status: 'sent' }, { status: 'read', error: null })
     expect(await applyInboxStatuses(R, [event('failed', '131047 Re-engagement message')], d)).toBe(1)
     expect(update).toHaveBeenLastCalledWith(R, { id: 'm1', status: 'read' }, { status: 'failed', error: '131047 Re-engagement message' })
   })
 
-  it('retries a lost compare-and-set at most three times; an unknown message is ignored', async () => {
+  it('retries a lost compare-and-set at most three times', async () => {
     const update = vi.fn(async () => false)
-    expect(await applyInboxStatuses(R, [event('read')], { find: vi.fn(async () => ({ id: 'm', status: 'sent' as const })), update })).toBe(0)
+    const park = vi.fn(async () => 'parked' as const)
+    expect(await applyInboxStatuses(R, [event('read')], { find: vi.fn(async () => ({ id: 'm', status: 'sent' as const })), update, park })).toBe(0)
     expect(update).toHaveBeenCalledTimes(3)
-    expect(await applyInboxStatuses(R, [event('read')], { find: vi.fn(async () => null), update })).toBe(0)
+    expect(park).not.toHaveBeenCalled()
+  })
+
+  it('W2c F4: a receipt with no outbound row yet is parked (applied by the writer later), not dropped', async () => {
+    const update = vi.fn(async () => true)
+    const park = vi.fn(async () => 'parked' as const)
+    expect(await applyInboxStatuses(R, [event('failed', '131026 Message undeliverable')], { find: vi.fn(async () => null), update, park })).toBe(0)
+    expect(park).toHaveBeenCalledWith(R, { providerMessageId: 'wamid.o', status: 'failed', error: '131026 Message undeliverable' })
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('W2c F4: the row appeared while parking ("exists") → read again and applied as usual', async () => {
+    const find = vi.fn().mockResolvedValueOnce(null).mockResolvedValue({ id: 'm', status: 'sent' as const })
+    const update = vi.fn(async () => true)
+    const park = vi.fn(async () => 'exists' as const)
+    expect(await applyInboxStatuses(R, [event('delivered')], { find, update, park })).toBe(1)
+    expect(update).toHaveBeenCalledWith(R, { id: 'm', status: 'sent' }, { status: 'delivered', error: null })
   })
 })
 
@@ -155,27 +171,21 @@ describe('recordAutomatedSend (R9)', () => {
   })
 })
 
-describe('handoverAwareSilences (F1)', () => {
+describe('agentInboxHandover (F1)', () => {
   const key = { restaurantId: R, phone: '+85291234567' }
-  const base = (): AgentSilenceStore => ({ isSilenced: vi.fn(async () => true), silenceUntil: vi.fn(async () => undefined), purgeExpired: vi.fn(async () => 2) })
 
-  it('silenceUntil keeps the agent silence and sets inbox handover (reason agent)', async () => {
-    const b = base()
+  it('sets inbox handover (reason agent)', async () => {
     const store = handoverStore(false)
-    await handoverAwareSilences(b, store, vi.fn()).silenceUntil(key, '2026-12-09T20:00:00.000Z')
-    expect(b.silenceUntil).toHaveBeenCalledWith(key, '2026-12-09T20:00:00.000Z')
+    await agentInboxHandover(store, vi.fn())(key)
     expect(store.set).toHaveBeenCalledWith(R, '+85291234567', 'agent')
   })
 
-  it('an inbox failure is logged and never fails the tool; reads pass through', async () => {
+  it('an inbox failure is logged (ids only) and never fails the tool', async () => {
     const store = handoverStore(false)
     store.setHandover = vi.fn(async () => { throw new Error('inbox.handover_set failed: 08006') })
     const log = vi.fn()
-    const wrapped = handoverAwareSilences(base(), store, log)
-    await expect(wrapped.silenceUntil(key, 'x')).resolves.toBeUndefined()
+    await expect(agentInboxHandover(store, log)(key)).resolves.toBeUndefined()
     expect(log).toHaveBeenCalledWith('error', 'inbox.handover_set_failed', { restaurantId: R, error: 'inbox.handover_set failed: 08006' })
-    expect(await wrapped.isSilenced(key, 'now')).toBe(true)
-    expect(await wrapped.purgeExpired('now')).toBe(2)
   })
 })
 

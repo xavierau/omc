@@ -9,6 +9,7 @@ import { providerErrorText, sendFailureCode } from '@/domain/inbox/staff-send-ru
 import { openBody } from './inbox-dto'
 import { assertSendAllowed, targetOf, writableConversation, type StaffSendOutcome } from './send-staff-message'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
+import { safeErrorText } from './inbox-cipher'
 
 async function retryablePreflight(deps: StaffInboxDeps, actor: InboxActor, conversationId: string, messageId: string) {
   const conv = await writableConversation(deps, actor, conversationId)
@@ -39,14 +40,14 @@ export async function retryStaffMessage(
   const result = await deps.sender.sendText(targetOf(actor, conv), text)
   const ok = result.ok && result.kapsoMessageId !== null
   const statusError = ok ? null : providerErrorText(result.error)
-  await deps.store.finishRetry(actor.restaurantId, messageId, claim.claimedAt, {
-    status: ok ? 'sent' : 'failed',
-    providerMessageId: ok ? result.kapsoMessageId : null,
-    statusError,
-  })
+  // W2c F5: the provider has answered; a failed write is logged, never a 500 that invites another resend.
+  await deps.store
+    .finishRetry(actor.restaurantId, messageId, claim.claimedAt, { status: ok ? 'sent' : 'failed', providerMessageId: ok ? result.kapsoMessageId : null, statusError })
+    .then((done) => (done ? undefined : Promise.reject(new Error('inbox.finish_retry matched no claim'))))
+    .catch((err) => deps.log('error', 'inbox.staff_retry_finish_failed', { restaurantId: actor.restaurantId, conversationId, messageId, error: safeErrorText(err) }))
   await audit(deps, actor, 'inbox.retry', conversationId, messageId)
   deps.log(ok ? 'info' : 'warn', 'inbox.staff_retry', { restaurantId: actor.restaurantId, conversationId, messageId, ok })
-  const message = await deps.store.findMessage(actor.restaurantId, conversationId, messageId)
+  const message = await deps.store.findMessage(actor.restaurantId, conversationId, messageId).catch(() => null)
   const names = await deps.names.namesFor([actor.userId]).catch(() => new Map<string, string>())
   return {
     ok,

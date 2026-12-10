@@ -37,7 +37,7 @@ export interface AutomatedRecordInput {
   templateName: string | null
 }
 
-/** W2: a staff send, recorded after the provider call. */
+/** W2: a staff send; W2c F5: recorded BEFORE the provider call as 'pending', then finished. */
 export interface StaffSendRecordInput {
   restaurantId: string
   conversationId: string

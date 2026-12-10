@@ -2582,6 +2582,7 @@
       "keyword": "食客要求真人",
       "agent": "AI 助手轉交",
       "staff_reply": "員工已回覆",
+      "contact_us": "食客按了「聯絡我們」",
       "other": "已轉交"
     },
     "bannerClosing": "回覆時限將於 {hours} 小時 {minutes} 分鐘後結束。之後只可發送已批核的範本。",

@@ -62,7 +62,7 @@ export function ThreadBanners({ conversation, onReopen, busy }: { conversation: 
   )
 }
 
-const HANDOFF_REASONS = ['keyword', 'agent', 'staff_reply'] as const
+const HANDOFF_REASONS = ['keyword', 'agent', 'staff_reply', 'contact_us'] as const
 export function handoffReasonKey(reason: string): string {
   return (HANDOFF_REASONS as readonly string[]).includes(reason) ? reason : 'other'
 }
