@@ -1831,6 +1831,27 @@
       "label": "Review",
       "tasks": [
         {
+          "id": "WAQ-015",
+          "title": "STOP opts out of marketing only; the diner stays a member (START / 訂閱 / 重新訂閱 turns it back on)",
+          "description": "Owner rule 2026-12-10: unsubscribe applies to marketing messages only. STOP/退訂/停止 now revokes only the marketing consent category (utility/authentication untouched), keeps members.status='unsubscribed' as 'opted out of marketing', and replies that points and rewards are unaffected. New exact-match START/訂閱/重新訂閱 (not feature-gated) runs resubscribeMarketing: marketing consent opted_in (strong, wamid-sourced, source whatsapp_start_keyword) and status back to active; idempotent. JOIN from an unsubscribed member calls the same use case; member-create-repository unchanged (OD-2(b)). CARD from an opted-out diner sends the card without the opt-in prompt. HELP STOP line reads 'Stop promotions'. Code-only: prod had 0 unsubscribed members and 0 opted_out rows (2026-12-10).",
+          "priority": "high",
+          "labels": [
+            "whatsapp",
+            "consent",
+            "loyalty",
+            "bug"
+          ],
+          "related": [
+            "kanban:WAQ-005",
+            "kanban:WAQ-004"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-10-waq-015-stop-marketing-only-impl",
+            "tests/evidence/2026-12-10-waq-015"
+          ],
+          "status_note": "2026-12-10: fix on branch fix/waq-015-stop-marketing-only, PR into develop open; journal debugging_journals/2026-12-10-stop-revokes-all-consent.md."
+        },
+        {
           "id": "EATS-007",
           "title": "Eats365 till shows a reward coupon under the reward's name, not its discount",
           "description": "Owner go 2026-12-10 ('go defaults', decision 3). Reward coupons are minted with title null and the reward's name in description, so /member/query sent the till the derived discount name ('10% off') for a free-item reward. couponName in src/domain/eats365/coupon-offer.ts now reads, in order: title, then for a coupon of type 'reward' its non-blank description, then the existing store-code / discount / code fallbacks. Read-time, so coupons already minted are covered; no migration. Non-reward coupons unchanged.",

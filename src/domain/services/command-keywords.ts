@@ -12,6 +12,7 @@ export type CommandRoute =
   | 'POINTS'
   | 'HELP'
   | 'STOP'
+  | 'START'
   | 'YES'
   | 'NO'
   | 'REWARDS'
@@ -24,6 +25,8 @@ const KEYWORDS: Record<CommandRoute, readonly string[]> = {
   POINTS: ['POINTS', '積分', '查積分', '查詢積分'],
   HELP: ['HELP', '幫助', '說明'],
   STOP: ['STOP', '退訂', '停止'],
+  // WAQ-015: STOP opts out of marketing only; START turns it back on.
+  START: ['START', '訂閱', '重新訂閱'],
   YES: ['YES', 'Y', '是', '確認', '確定'],
   NO: ['NO', 'N', '否', '取消'],
   REWARDS: ['REWARDS', 'REWARD', '獎賞', '兌換項目'],

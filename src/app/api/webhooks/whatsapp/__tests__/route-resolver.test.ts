@@ -116,6 +116,18 @@ describe('resolveRoute', () => {
     it('退訂 → STOP', () => {
       expect(resolveRoute('退訂', 'text').route).toBe('STOP')
     })
+    it('START → START (WAQ-015)', () => {
+      expect(resolveRoute('start', 'text').route).toBe('START')
+      expect(resolveRoute(' START ', 'text').route).toBe('START')
+    })
+    it('訂閱 / 重新訂閱 → START (WAQ-015)', () => {
+      expect(resolveRoute('訂閱', 'text').route).toBe('START')
+      expect(resolveRoute('重新訂閱', 'text').route).toBe('START')
+    })
+    it('START NOW / 訂閱我 → unknown (exact match only)', () => {
+      expect(resolveRoute('START NOW', 'text').route).toBe('unknown')
+      expect(resolveRoute('訂閱我', 'text').route).toBe('unknown')
+    })
     it('YES → YES', () => {
       expect(resolveRoute('YES', 'text').route).toBe('YES')
     })

@@ -5,6 +5,10 @@ import { listActiveRewards } from '@/infrastructure/supabase/repositories/reward
 import { redeemRewardUseCase } from '@/application/redeem-reward'
 import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member-repository'
 import { revokeConsent } from '@/infrastructure/supabase/repositories/consent-record-repository'
+import {
+  resubscribeMarketing,
+  START_KEYWORD_CONSENT_SOURCE,
+} from '@/application/resubscribe-marketing'
 import { resolveLanguageForMember } from './resolve-language'
 import { getSystemReply } from './system-replies'
 
@@ -38,7 +42,7 @@ export async function handleUnsubscribe(
   const supabase = createServerSupabaseClient()
   await supabase.from('members').update({ status: 'unsubscribed' }).eq('id', member.id)
 
-  await revokeAllConsentsForUnsubscribe(restaurantId, phone, member.id)
+  await revokeMarketingConsentForUnsubscribe(restaurantId, phone, member.id)
 
   await emitEvent({
     restaurantId,
@@ -50,15 +54,41 @@ export async function handleUnsubscribe(
   return sendTextMessage(phoneNumberId, phone, getSystemReply('unsubscribed', language))
 }
 
-// WAQ-005: STOP revokes every active consent (no category arg = all).
-// Transient errors propagate so Kapso retries (matches WAQ-004 JOIN).
-async function revokeAllConsentsForUnsubscribe(
+// WAQ-015 (owner rule 2026-12-10): STOP opts out of MARKETING only; the diner
+// stays a member. Utility/authentication consent is left as it is (partner
+// integrations read it). Transient errors propagate so Kapso retries.
+async function revokeMarketingConsentForUnsubscribe(
   restaurantId: string,
   phone: string,
   memberId: string
 ): Promise<void> {
-  const revoked = await revokeConsent({ restaurantId, phoneE164: phone })
-  console.info('[unsubscribe] consent revoked', { memberId, count: revoked })
+  const revoked = await revokeConsent({ restaurantId, phoneE164: phone, category: 'marketing' })
+  console.info('[unsubscribe] marketing consent revoked', { memberId, count: revoked })
+}
+
+// WAQ-015: START / 訂閱 / 重新訂閱 turns marketing back on after STOP.
+export async function handleResubscribe(
+  phoneNumberId: string,
+  phone: string,
+  restaurantId: string,
+  wamid: string
+) {
+  const member = await findMemberByPhone(restaurantId, phone)
+  if (!member) {
+    const lang = await resolveLanguageForMember(null, restaurantId)
+    return sendTextMessage(phoneNumberId, phone, getSystemReply('nonMember', lang))
+  }
+
+  const language = await resolveLanguageForMember(member, restaurantId)
+  const outcome = await resubscribeMarketing({
+    restaurantId,
+    memberId: member.id,
+    phoneE164: phone,
+    source: START_KEYWORD_CONSENT_SOURCE,
+    sourceReference: wamid,
+  })
+  const reply = outcome === 'already_active' ? 'alreadySubscribed' : 'resubscribed'
+  return sendTextMessage(phoneNumberId, phone, getSystemReply(reply, language))
 }
 
 export async function handleRewards(

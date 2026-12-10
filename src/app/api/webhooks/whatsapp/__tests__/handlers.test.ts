@@ -43,16 +43,25 @@ vi.mock('@/application/redeem-reward')
 vi.mock('@/application/process-receipt')
 vi.mock('@/application/emit-event')
 vi.mock('@/infrastructure/gcp/queue-client')
+// WAQ-015: one shared spy so a test can see what STOP wrote to members.status.
+const { membersUpdate } = vi.hoisted(() => ({
+  membersUpdate: vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) })),
+}))
 vi.mock('@/infrastructure/supabase/client', () => ({
   createServerSupabaseClient: vi.fn(() => ({
     from: vi.fn(() => ({
-      update: vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) })),
+      update: membersUpdate,
     })),
   })),
 }))
 
 import { sendTextMessage, sendInteractiveButtons } from '@/infrastructure/whatsapp/messaging'
-import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member-repository'
+import {
+  findMemberByPhone,
+  findMemberStatus,
+  reactivateMember,
+} from '@/infrastructure/supabase/repositories/member-repository'
+import { emitEvent } from '@/application/emit-event'
 import { getRestaurantPhoneNumberId, getRestaurantName, getRestaurantRedirect, getReplyConfig } from '@/infrastructure/supabase/repositories/restaurant-repository'
 import { resolveReplyConfig } from '@/domain/services/reply-config'
 import { getRestaurantDefaultLanguage } from '@/infrastructure/supabase/repositories/restaurant-onboarding-repository'
@@ -61,7 +70,9 @@ import { listActiveRewards, hasActiveRewards } from '@/infrastructure/supabase/r
 import {
   insertConsentRecord,
   revokeConsent,
+  findActiveConsent,
 } from '@/infrastructure/supabase/repositories/consent-record-repository'
+import { ConsentRecord } from '@/domain/entities/consent-record'
 import { upsertOpenWindow } from '@/infrastructure/supabase/repositories/conversation-window-repository'
 import { ConsentImportError } from '@/domain/repositories/consent-record-repository'
 import { ConversationWindow } from '@/domain/entities/conversation-window'
@@ -607,7 +618,16 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
     })
   })
 
-  describe('STOP keyword revokes consent_records (WAQ-005)', () => {
+  describe('STOP keyword opts out of MARKETING only (WAQ-005 → WAQ-015)', () => {
+    const MARKETING_ONLY = {
+      restaurantId: RESTAURANT_B,
+      phoneE164: PHONE,
+      category: 'marketing',
+    }
+    const STOP_EN =
+      "You won't get promotional messages any more. Your points and rewards aren't affected. Reply START to receive them again."
+    const STOP_ZH = '已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。'
+
     beforeEach(() => {
       vi.mocked(findMemberByPhone).mockResolvedValue({
         id: 'm-b',
@@ -616,20 +636,22 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
       })
     })
 
-    it('EN "STOP": flips member to unsubscribed AND revokes all active consents (no category arg)', async () => {
-      vi.mocked(revokeConsent).mockResolvedValue(2)
+    it('EN "STOP": revokes ONLY the marketing category, sets status unsubscribed, emits unsubscribe, EN reply', async () => {
+      vi.mocked(revokeConsent).mockResolvedValue(1)
 
       await routeMessage(makeMessage({ text: 'STOP' }), RESTAURANT_B)
 
       expect(revokeConsent).toHaveBeenCalledTimes(1)
-      // No category passed → repo revokes EVERY active category for this contact.
-      expect(revokeConsent).toHaveBeenCalledWith({
-        restaurantId: RESTAURANT_B,
-        phoneE164: PHONE,
-      })
+      // category 'marketing' → utility/authentication rows are left as they are.
+      expect(revokeConsent).toHaveBeenCalledWith(MARKETING_ONLY)
+      expect(membersUpdate).toHaveBeenCalledWith({ status: 'unsubscribed' })
+      expect(emitEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ restaurantId: RESTAURANT_B, memberId: 'm-b', type: 'unsubscribe' })
+      )
+      expect(sendTextMessage).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, STOP_EN)
     })
 
-    it('ZH "退訂": same revoke-all behaviour as STOP', async () => {
+    it('ZH "退訂": same marketing-only revoke, ZH reply', async () => {
       vi.mocked(findMemberByPhone).mockResolvedValue({
         id: 'm-b',
         name: null, pointsBalance: 0,
@@ -639,13 +661,11 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
 
       await routeMessage(makeMessage({ text: '退訂' }), RESTAURANT_B)
 
-      expect(revokeConsent).toHaveBeenCalledWith({
-        restaurantId: RESTAURANT_B,
-        phoneE164: PHONE,
-      })
+      expect(revokeConsent).toHaveBeenCalledWith(MARKETING_ONLY)
+      expect(sendTextMessage).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, STOP_ZH)
     })
 
-    it('ZH "停止": same revoke-all behaviour as STOP', async () => {
+    it('ZH "停止": same marketing-only revoke', async () => {
       vi.mocked(findMemberByPhone).mockResolvedValue({
         id: 'm-b',
         name: null, pointsBalance: 0,
@@ -655,28 +675,20 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
 
       await routeMessage(makeMessage({ text: '停止' }), RESTAURANT_B)
 
-      expect(revokeConsent).toHaveBeenCalledWith({
-        restaurantId: RESTAURANT_B,
-        phoneE164: PHONE,
-      })
+      expect(revokeConsent).toHaveBeenCalledWith(MARKETING_ONLY)
     })
 
-    it('STOP for a member with no active consents: revokeConsent returns 0, handler still acks the unsubscribe', async () => {
+    it('STOP for a member with no active marketing consent: revokeConsent returns 0, handler still acks', async () => {
       vi.mocked(revokeConsent).mockResolvedValue(0)
 
       await routeMessage(makeMessage({ text: 'STOP' }), RESTAURANT_B)
 
       expect(revokeConsent).toHaveBeenCalledTimes(1)
-      // Goodbye reply still goes out.
-      expect(sendTextMessage).toHaveBeenCalledWith(
-        PHONE_NUMBER_ID,
-        PHONE,
-        expect.stringContaining('unsubscribed')
-      )
+      expect(sendTextMessage).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, STOP_EN)
     })
 
     it('repeat STOP is idempotent: second call still calls revokeConsent (returns 0) and does not throw', async () => {
-      vi.mocked(revokeConsent).mockResolvedValueOnce(2).mockResolvedValueOnce(0)
+      vi.mocked(revokeConsent).mockResolvedValueOnce(1).mockResolvedValueOnce(0)
 
       await routeMessage(makeMessage({ text: 'STOP' }), RESTAURANT_B)
       await expect(
@@ -702,6 +714,171 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
       await routeMessage(makeMessage({ text: 'STOP' }), RESTAURANT_B)
 
       expect(revokeConsent).not.toHaveBeenCalled()
+    })
+
+    it('after STOP, POINTS still replies with the balance (loyalty never gated on marketing opt-out)', async () => {
+      vi.mocked(findMemberByPhone).mockResolvedValue({
+        id: 'm-b',
+        name: null, pointsBalance: 120,
+        preferredLanguage: 'en',
+      })
+
+      await routeMessage(makeMessage({ text: 'STOP' }), RESTAURANT_B)
+      vi.mocked(sendTextMessage).mockClear()
+      await routeMessage(makeMessage({ text: 'POINTS' }), RESTAURANT_B)
+
+      expect(sendTextMessage).toHaveBeenCalledTimes(1)
+      expect(sendTextMessage).toHaveBeenCalledWith(
+        PHONE_NUMBER_ID,
+        PHONE,
+        expect.stringContaining('120 points')
+      )
+    })
+  })
+
+  describe('START keyword turns marketing back on (WAQ-015)', () => {
+    const START_EN = "You'll get our promotions again. Reply STOP anytime to stop."
+    const START_ZH = '已重新接收推廣訊息。回覆 STOP 可隨時停止。'
+    const ALREADY_EN = "You're already receiving our promotions."
+
+    function optedInMarketing(): ConsentRecord {
+      return ConsentRecord.grant({
+        id: 'c-1', restaurantId: RESTAURANT_B, memberId: 'm-b', phoneE164: PHONE,
+        category: 'marketing', source: 'whatsapp_join_keyword',
+      })
+    }
+
+    beforeEach(() => {
+      vi.mocked(findMemberByPhone).mockResolvedValue({
+        id: 'm-b',
+        name: null, pointsBalance: 0,
+        preferredLanguage: 'en',
+      })
+      vi.mocked(findActiveConsent).mockResolvedValue(null)
+      vi.mocked(findMemberStatus).mockResolvedValue('unsubscribed')
+      vi.mocked(reactivateMember).mockResolvedValue(true)
+    })
+
+    it('opted-out member "START": one strong marketing consent sourced to the wamid, status active, EN reply', async () => {
+      await routeMessage(makeMessage({ text: 'START', messageId: 'wamid.start.1' }), RESTAURANT_B)
+
+      expect(insertConsentRecord).toHaveBeenCalledTimes(1)
+      expect(vi.mocked(insertConsentRecord).mock.calls[0][0].snapshot).toMatchObject({
+        restaurantId: RESTAURANT_B,
+        memberId: 'm-b',
+        phoneE164: PHONE,
+        category: 'marketing',
+        status: 'opted_in',
+        consentGrade: 'strong',
+        source: 'whatsapp_start_keyword',
+        sourceReference: 'wamid.start.1',
+      })
+      expect(reactivateMember).toHaveBeenCalledWith(RESTAURANT_B, 'm-b')
+      expect(sendTextMessage).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, START_EN)
+    })
+
+    it('ZH "訂閱" / "重新訂閱" from a zh member → ZH success reply', async () => {
+      vi.mocked(findMemberByPhone).mockResolvedValue({
+        id: 'm-b', name: null, pointsBalance: 0, preferredLanguage: 'zh_hk',
+      })
+
+      await routeMessage(makeMessage({ text: '訂閱' }), RESTAURANT_B)
+      await routeMessage(makeMessage({ text: '重新訂閱' }), RESTAURANT_B)
+
+      expect(sendTextMessage).toHaveBeenNthCalledWith(1, PHONE_NUMBER_ID, PHONE, START_ZH)
+      expect(sendTextMessage).toHaveBeenNthCalledWith(2, PHONE_NUMBER_ID, PHONE, START_ZH)
+    })
+
+    it('active member already opted in → "already receiving" reply and no writes', async () => {
+      vi.mocked(findMemberStatus).mockResolvedValue('active')
+      vi.mocked(findActiveConsent).mockResolvedValue(optedInMarketing())
+
+      await routeMessage(makeMessage({ text: 'START' }), RESTAURANT_B)
+
+      expect(insertConsentRecord).not.toHaveBeenCalled()
+      expect(reactivateMember).not.toHaveBeenCalled()
+      expect(sendTextMessage).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, ALREADY_EN)
+    })
+
+    it('Meta retry of the same START after it succeeded → no second consent row, no throw', async () => {
+      await routeMessage(makeMessage({ text: 'START' }), RESTAURANT_B)
+      vi.mocked(findMemberStatus).mockResolvedValue('active')
+      vi.mocked(findActiveConsent).mockResolvedValue(optedInMarketing())
+
+      await expect(
+        routeMessage(makeMessage({ text: 'START' }), RESTAURANT_B)
+      ).resolves.not.toThrow()
+
+      expect(insertConsentRecord).toHaveBeenCalledTimes(1)
+      expect(sendTextMessage).toHaveBeenLastCalledWith(PHONE_NUMBER_ID, PHONE, ALREADY_EN)
+    })
+
+    it('non-member "START" → non-member reply, no member created, no consent written', async () => {
+      vi.mocked(findMemberByPhone).mockResolvedValue(null)
+
+      await routeMessage(makeMessage({ text: 'START' }), RESTAURANT_B)
+
+      expect(registerMember).not.toHaveBeenCalled()
+      expect(insertConsentRecord).not.toHaveBeenCalled()
+      expect(sendTextMessage).toHaveBeenCalledWith(
+        PHONE_NUMBER_ID,
+        PHONE,
+        expect.stringContaining('not a member yet')
+      )
+    })
+
+    it('START is not feature-gated (like STOP): the reply config is never consulted', async () => {
+      await routeMessage(makeMessage({ text: 'START' }), RESTAURANT_B)
+
+      expect(getReplyConfig).not.toHaveBeenCalled()
+      expect(sendTextMessage).toHaveBeenCalledWith(PHONE_NUMBER_ID, PHONE, START_EN)
+    })
+  })
+
+  describe('JOIN from an existing member re-enables marketing only when unsubscribed (WAQ-015)', () => {
+    beforeEach(() => {
+      vi.mocked(registerMember).mockResolvedValue({
+        isNew: false,
+        memberId: 'm-existing',
+        pointsBalance: 100,
+      })
+    })
+
+    it('unsubscribed member JOIN → status active via the resubscribe use case, marketing consent active', async () => {
+      vi.mocked(findMemberStatus).mockResolvedValue('unsubscribed')
+      // recordJoinConsent just inserted the opted_in marketing row.
+      vi.mocked(findActiveConsent).mockResolvedValue(
+        ConsentRecord.grant({
+          id: 'c-j', restaurantId: RESTAURANT_B, memberId: 'm-existing', phoneE164: PHONE,
+          category: 'marketing', source: 'whatsapp_join_keyword',
+        })
+      )
+      vi.mocked(reactivateMember).mockResolvedValue(true)
+
+      await routeMessage(makeMessage({ text: 'JOIN' }), RESTAURANT_B)
+
+      expect(findMemberStatus).toHaveBeenCalledWith(RESTAURANT_B, 'm-existing')
+      expect(reactivateMember).toHaveBeenCalledWith(RESTAURANT_B, 'm-existing')
+      expect(insertConsentRecord).toHaveBeenCalledTimes(1)
+    })
+
+    it('active member JOIN behaves as before: no reactivation, no extra consent work', async () => {
+      vi.mocked(findMemberStatus).mockResolvedValue('active')
+
+      await routeMessage(makeMessage({ text: 'JOIN' }), RESTAURANT_B)
+
+      expect(reactivateMember).not.toHaveBeenCalled()
+      expect(findActiveConsent).not.toHaveBeenCalled()
+      expect(insertConsentRecord).toHaveBeenCalledTimes(1)
+    })
+
+    it('new member JOIN never reads status', async () => {
+      vi.mocked(registerMember).mockResolvedValue({ isNew: true, memberId: 'm-new', pointsBalance: 0 })
+
+      await routeMessage(makeMessage({ text: 'JOIN' }), RESTAURANT_B)
+
+      expect(findMemberStatus).not.toHaveBeenCalled()
+      expect(reactivateMember).not.toHaveBeenCalled()
     })
   })
 
@@ -1058,7 +1235,7 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
       expect(sendTextMessage).toHaveBeenCalledWith(
         PHONE_NUMBER_ID,
         PHONE,
-        expect.stringContaining('取消訂閱')
+        expect.stringContaining('已停止接收推廣訊息')
       )
     })
 
@@ -1074,7 +1251,7 @@ describe('webhook handlers — tenant-scoped member lookups', () => {
       expect(sendTextMessage).toHaveBeenCalledWith(
         PHONE_NUMBER_ID,
         PHONE,
-        expect.stringContaining('unsubscribed')
+        expect.stringContaining("won't get promotional messages")
       )
     })
   })

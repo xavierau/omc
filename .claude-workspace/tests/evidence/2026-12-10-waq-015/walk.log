@@ -1,0 +1,191 @@
+WAQ-015 AC-6 walk  2026-12-10T10:32:28Z  tree f403aa3f+working-tree
+Local Supabase (project whatsapp-crm-wt15, 127.0.0.1:56151/56152, migrations 001-108), next dev :3150, Kapso sends trapped by a fetch preload (nothing left the machine). Fake tenant 'WAQ-015 Walk Kitchen', member 陳大文 +85291500015 (zh_hk, 120 pts).
+================ SEED
+ member_status | points_balance 
+---------------+----------------
+ active        |            120
+(1 row)
+
+ category  |  status  |        source         | source_reference | consent_grade |   captured   | revoked 
+-----------+----------+-----------------------+------------------+---------------+--------------+---------
+ marketing | opted_in | whatsapp_join_keyword | wamid.seed.join  | strong        | 10:30:50.005 | 
+ utility   | opted_in | partner_api_seed      | seed.utility     | strong        | 10:30:50.005 | 
+(2 rows)
+
+================ STEP 1: diner sends "STOP" (wamid wamid.walk.1)
+POST "STOP" wamid.walk.1 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ unsubscribed  |            120
+(1 row)
+
+ category  |  status   |        source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+-----------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed      | seed.utility     | strong        | 10:30:50.005 | 
+(2 rows)
+
+================ STEP 2: diner sends "POINTS" (wamid wamid.walk.2)
+POST "POINTS" wamid.walk.2 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 您目前有 120 積分。傳送收據相片就可以賺取更多！
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ unsubscribed  |            120
+(1 row)
+
+ category  |  status   |        source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+-----------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed      | seed.utility     | strong        | 10:30:50.005 | 
+(2 rows)
+
+================ STEP 3: diner sends "CARD" (wamid wamid.walk.3)
+POST "CARD" wamid.walk.3 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 image: http://127.0.0.1:56151/storage/v1/object/public/coupon-qr/loyalty-waq015walktoken.png caption="出示此碼儲印花\nShow this to collect stamps"
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ unsubscribed  |            120
+(1 row)
+
+ category  |  status   |        source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+-----------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed      | seed.utility     | strong        | 10:30:50.005 | 
+(2 rows)
+
+================ STEP 4: diner sends "START" (wamid wamid.walk.4)
+POST "START" wamid.walk.4 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 已重新接收推廣訊息。回覆 STOP 可隨時停止。
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ active        |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_in  | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 
+(3 rows)
+
+================ STEP 5: diner sends "START" (wamid wamid.walk.5)
+POST "START" wamid.walk.5 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 你已經會收到推廣訊息。
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ active        |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_in  | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 
+(3 rows)
+
+================ STEP 6: diner sends "START" (wamid wamid.walk.5)
+POST "START" wamid.walk.5 -> 200 {"status":"duplicate"}
+-- replies sent (trapped Kapso calls):
+   (none)
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ active        |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_in  | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 
+(3 rows)
+
+================ STEP 7: diner sends "STOP" (wamid wamid.walk.7)
+POST "STOP" wamid.walk.7 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ unsubscribed  |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_out | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 10:32:37.940
+(3 rows)
+
+================ STEP 8: diner sends "重新訂閱" (wamid wamid.walk.8)
+POST "重新訂閱" wamid.walk.8 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 已重新接收推廣訊息。回覆 STOP 可隨時停止。
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ active        |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_out | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 10:32:37.940
+ marketing | opted_in  | whatsapp_start_keyword | wamid.walk.8     | strong        | 10:32:39.182 | 
+(4 rows)
+
+================ STEP 9: diner sends "退訂" (wamid wamid.walk.9)
+POST "退訂" wamid.walk.9 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 已停止接收推廣訊息。你嘅會員積分同獎賞不受影響。回覆 START 可重新接收。
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ unsubscribed  |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_out | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 10:32:37.940
+ marketing | opted_out | whatsapp_start_keyword | wamid.walk.8     | strong        | 10:32:39.182 | 10:32:40.495
+(4 rows)
+
+================ STEP 10: diner sends "JOIN" (wamid wamid.walk.10)
+POST "JOIN" wamid.walk.10 -> 200 {"status":"ok"}
+-- replies sent (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 text: 歡迎加入我們的會員計劃，Chan Tai Man 陳大文！
+
+您已獲得歡迎禮物！
+請使用代碼：RZ3H72
+
+回覆 POINTS 查詢積分，或傳送收據相片賺取積分。
+   [POST /meta/whatsapp/v23.0/pn-waq015-local/messages] to=+85291500015 image: http://127.0.0.1:56151/storage/v1/object/public/coupon-qr/RZ3H72.png caption="歡迎加入我們的會員計劃，Chan Tai Man 陳大文！\n\n您已獲得歡迎禮物！\n請使用代碼：RZ3H72\n\n回覆 POINTS 查詢積分，或傳送收據相片賺取積分。\n\n您的代碼：RZ3H72\n向我們的職員出示此 QR Code 以兌換優惠。"
+-- DB after:
+ member_status | points_balance 
+---------------+----------------
+ active        |            120
+(1 row)
+
+ category  |  status   |         source         | source_reference | consent_grade |   captured   |   revoked    
+-----------+-----------+------------------------+------------------+---------------+--------------+--------------
+ marketing | opted_out | whatsapp_join_keyword  | wamid.seed.join  | strong        | 10:30:50.005 | 10:32:30.157
+ utility   | opted_in  | partner_api_seed       | seed.utility     | strong        | 10:30:50.005 | 
+ marketing | opted_out | whatsapp_start_keyword | wamid.walk.4     | strong        | 10:32:34.188 | 10:32:37.940
+ marketing | opted_out | whatsapp_start_keyword | wamid.walk.8     | strong        | 10:32:39.182 | 10:32:40.495
+ marketing | opted_in  | whatsapp_join_keyword  | wamid.walk.10    | strong        | 10:32:41.974 | 
+(5 rows)
+

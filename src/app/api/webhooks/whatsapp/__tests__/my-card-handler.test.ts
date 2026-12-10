@@ -10,6 +10,9 @@ vi.mock('@/application/check-marketing-consent', () => ({
 vi.mock('@/application/prompt-marketing-optin', () => ({
   promptMarketingOptin: vi.fn(),
 }))
+vi.mock('@/infrastructure/supabase/repositories/consent-record-repository', () => ({
+  findLatestConsentByCategory: vi.fn(),
+}))
 vi.mock('@/infrastructure/supabase/storage', () => ({
   uploadLoyaltyQr: vi.fn(),
 }))
@@ -24,6 +27,8 @@ import { checkMarketingConsent } from '@/application/check-marketing-consent'
 import { promptMarketingOptin } from '@/application/prompt-marketing-optin'
 import { uploadLoyaltyQr } from '@/infrastructure/supabase/storage'
 import { sendImageMessage, sendTextMessage } from '@/infrastructure/whatsapp/messaging'
+import { findLatestConsentByCategory } from '@/infrastructure/supabase/repositories/consent-record-repository'
+import { ConsentRecord } from '@/domain/entities/consent-record'
 
 const PHONE_NUMBER_ID = 'pn-1'
 const PHONE = '85291234567'
@@ -123,6 +128,33 @@ describe('handleMyCard', () => {
     warn.mockRestore()
   })
 
+  // WAQ-015: STOP opts the diner out of MARKETING only. The member card is a
+  // loyalty feature, so a diner who said STOP gets the card and is never
+  // nagged with the marketing opt-in prompt.
+  it('sends the card and NO opt-in prompt when the marketing consent is opted_out (diner said STOP)', async () => {
+    vi.mocked(findMemberLoyaltyTokenByPhone).mockResolvedValue({
+      memberId: 'm-1',
+      loyaltyToken: 'abc123',
+    })
+    // findActiveConsent never returns opted_out rows, so the gate says no_consent.
+    vi.mocked(checkMarketingConsent).mockResolvedValue({
+      allowed: false,
+      reason: 'no_consent',
+    })
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(optedOutMarketing())
+
+    await handleMyCard(PHONE_NUMBER_ID, PHONE, RESTAURANT_ID)
+
+    expect(findLatestConsentByCategory).toHaveBeenCalledWith({
+      restaurantId: RESTAURANT_ID,
+      phoneE164: PHONE,
+      category: 'marketing',
+    })
+    expect(promptMarketingOptin).not.toHaveBeenCalled()
+    expect(uploadLoyaltyQr).toHaveBeenCalledWith('abc123')
+    expect(sendImageMessage).toHaveBeenCalledTimes(1)
+  })
+
   it('does nothing destructive for an unknown phone (no member) — no QR, no opt-in', async () => {
     vi.mocked(findMemberLoyaltyTokenByPhone).mockResolvedValue(null)
 
@@ -146,3 +178,15 @@ describe('handleMyCard', () => {
     expect(sendImageMessage).not.toHaveBeenCalled()
   })
 })
+
+function optedOutMarketing(): ConsentRecord {
+  const granted = ConsentRecord.grant({
+    id: 'c-1',
+    restaurantId: RESTAURANT_ID,
+    memberId: 'm-1',
+    phoneE164: PHONE,
+    category: 'marketing',
+    source: 'whatsapp_join_keyword',
+  })
+  return granted.revoke(new Date())
+}
