@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-09 | dev | INBOX-001 W2b contact-us hands over when AI off; one handover ack (mig 111) | done | artifacts/2026-12-09-dev-inbox-001-w2b-handoff | main: review W2b commit on PR #269; decide contact_us banner label | none |
 | 2026-12-09 | dev | INBOX-001 W2 inbox API + /dashboard/inbox (mig 110, routes, UI, handover race fix) | done | artifacts/2026-12-09-dev-inbox-001-w2-handoff | main: review PR #269 W2 commit (security + code review on auth/send paths), then owner walk | none |
 | 2026-12-09 | dev | INBOX-001 W1 inbox backend (mig 109, ingest, handover gate, send mirror, prune cron) | done | artifacts/2026-12-09-dev-inbox-001-w1-handoff | main: review PR #269 (7fc8a240..head), then W2 on the same branch | none |
 | 2026-12-09 | dev | EATS-001 stack: merge develop (#263) into #259-#267 | done | artifacts/2026-12-08-eats365-stack-merge-develop-handoff | main: review e452acbf, then merge the stack bottom-up | none |
