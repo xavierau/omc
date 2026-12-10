@@ -1,11 +1,15 @@
 import { sendTextMessage } from '@/infrastructure/whatsapp/messaging'
-import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member-repository'
+import {
+  findMemberByPhone,
+  findMemberStatus,
+} from '@/infrastructure/supabase/repositories/member-repository'
+import { resubscribeMarketing } from '@/application/resubscribe-marketing'
 import { registerMember } from '@/application/register-member'
 import { enqueueReceiptProcessing } from '@/infrastructure/gcp/queue-client'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { resolveLanguageForMember } from './resolve-language'
 import { getSystemReply } from './system-replies'
-import { recordJoinConsent } from './join-consent'
+import { recordJoinConsent, JOIN_KEYWORD_CONSENT_SOURCE } from './join-consent'
 
 type LogFn = (level: 'info' | 'warn' | 'error', event: string, data: unknown) => void
 
@@ -45,7 +49,23 @@ export async function handleJoin(params: JoinParams) {
     sourceReference: message.messageId,
     log,
   })
+  if (!result.isNew) await reactivateIfUnsubscribed(params, result.memberId)
   return result
+}
+
+// WAQ-015: JOIN from a member who said STOP re-grants marketing (above) but
+// never flipped status back, leaving them out of campaigns. Only the diner's
+// own keyword reactivates — never member-create-repository (OD-2(b)).
+async function reactivateIfUnsubscribed(params: JoinParams, memberId: string) {
+  const { restaurantId, phone, message } = params
+  if ((await findMemberStatus(restaurantId, memberId)) !== 'unsubscribed') return
+  await resubscribeMarketing({
+    restaurantId,
+    memberId,
+    phoneE164: phone,
+    source: JOIN_KEYWORD_CONSENT_SOURCE,
+    sourceReference: message.messageId,
+  })
 }
 
 async function runRegister(

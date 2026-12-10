@@ -50,6 +50,31 @@ describe('matchCommand', () => {
     })
   })
 
+  // WAQ-015: START turns marketing back on after STOP.
+  describe('START synonyms (WAQ-015)', () => {
+    it('matches START', () => {
+      expect(matchCommand('START')).toBe('START')
+    })
+    it('matches start (lower)', () => {
+      expect(matchCommand('start')).toBe('START')
+    })
+    it('matches " START " (trimmed)', () => {
+      expect(matchCommand(' START ')).toBe('START')
+    })
+    it('matches 訂閱', () => {
+      expect(matchCommand('訂閱')).toBe('START')
+    })
+    it('matches 重新訂閱', () => {
+      expect(matchCommand('重新訂閱')).toBe('START')
+    })
+    it('does not match "START NOW" (exact match only)', () => {
+      expect(matchCommand('START NOW')).toBeNull()
+    })
+    it('does not match 訂閱我 (exact match only)', () => {
+      expect(matchCommand('訂閱我')).toBeNull()
+    })
+  })
+
   describe('YES synonyms', () => {
     it('matches YES', () => {
       expect(matchCommand('YES')).toBe('YES')

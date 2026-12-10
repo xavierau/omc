@@ -6,7 +6,7 @@ import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member
 import type { ReplyFeatureKey } from '@/domain/services/reply-config'
 import { maskPhone } from '@/infrastructure/logging/logger'
 import { PhoneNumber } from '@/domain/value-objects/phone-number'
-import { handleRedeem, handleUnsubscribe, handleRewards, handleRewardRedeem } from './member-handlers'
+import { handleRedeem, handleUnsubscribe, handleResubscribe, handleRewards, handleRewardRedeem } from './member-handlers'
 import { handleClaim } from './claim-handler'
 import {
   maybeHandleLanguageCommand,
@@ -155,6 +155,8 @@ async function dispatchByRoute(ctx: DispatchContext) {
       return handleMyCard(phoneNumberId, phone, restaurantId)
     case 'STOP':
       return handleUnsubscribe(phoneNumberId, phone, restaurantId)
+    case 'START':
+      return handleResubscribe(phoneNumberId, phone, restaurantId, message.messageId)
     case 'REWARDS':
     case 'REDEEM':
       return handleRewards(phoneNumberId, phone, restaurantId)

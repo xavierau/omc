@@ -4,6 +4,9 @@ import { insertConsentRecord } from '@/infrastructure/supabase/repositories/cons
 import { ConsentRecord } from '@/domain/entities/consent-record'
 import { ConsentImportError } from '@/domain/repositories/consent-record-repository'
 
+/** consent_records.source for a JOIN keyword grant. */
+export const JOIN_KEYWORD_CONSENT_SOURCE = 'whatsapp_join_keyword'
+
 type LogFn = (
   level: 'info' | 'warn' | 'error',
   event: string,
@@ -43,7 +46,7 @@ export async function recordJoinConsent(args: JoinConsentArgs): Promise<void> {
       memberId: args.memberId,
       phoneE164: args.phoneE164,
       category: 'marketing',
-      source: 'whatsapp_join_keyword',
+      source: JOIN_KEYWORD_CONSENT_SOURCE,
       sourceReference: args.sourceReference ?? null,
       businessNameShown: businessName,
       grade: 'strong',

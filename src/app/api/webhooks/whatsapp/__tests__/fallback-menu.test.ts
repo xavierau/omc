@@ -74,7 +74,7 @@ describe('buildHelpText (REPLY-003)', () => {
         '• REWARDS / 獎賞 — View rewards\n' +
         '• REDEEM <code> / 兌換 <代碼> — Use a coupon\n' +
         '• CARD / 我的會員碼 — Get your stamp-card QR\n' +
-        '• STOP / 退訂 — Unsubscribe\n' +
+        '• STOP / 退訂 — Stop promotions\n' +
         '• LANG EN / 語言 中文 — Change language'
     )
   })
@@ -87,7 +87,7 @@ describe('buildHelpText (REPLY-003)', () => {
         '• REWARDS / 獎賞 — 查看獎賞\n' +
         '• REDEEM <代碼> / 兌換 <代碼> — 使用優惠券\n' +
         '• CARD / 我的會員碼 — 取得您的儲印花會員碼\n' +
-        '• STOP / 退訂 — 停止接收訊息\n' +
+        '• STOP / 退訂 — 停止接收推廣訊息\n' +
         '• LANG EN / 語言 中文 — 切換語言'
     )
   })
@@ -98,7 +98,7 @@ describe('buildHelpText (REPLY-003)', () => {
     expect(text).not.toContain('Check your balance')
     expect(text).not.toContain('Use a coupon')
     expect(text).not.toContain('stamp-card QR')
-    expect(text).toContain('Unsubscribe')
+    expect(text).toContain('Stop promotions')
     expect(text).toContain('Change language')
   })
 
@@ -106,7 +106,7 @@ describe('buildHelpText (REPLY-003)', () => {
     const text = buildHelpText(true, only())
     expect(text).toBe(
       'Available commands:\n' +
-        '• STOP / 退訂 — Unsubscribe\n' +
+        '• STOP / 退訂 — Stop promotions\n' +
         '• LANG EN / 語言 中文 — Change language'
     )
   })
