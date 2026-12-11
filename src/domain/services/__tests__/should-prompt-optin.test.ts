@@ -41,7 +41,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: null,
+        latestMarketingConsent: null,
         recentPendingConsent: null,
         isSystemKeyword: true,
         now: NOW,
@@ -53,7 +53,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: null,
-        activeMarketingConsent: null,
+        latestMarketingConsent: null,
         recentPendingConsent: null,
         isSystemKeyword: false,
         now: NOW,
@@ -65,7 +65,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: optedIn('strong'),
+        latestMarketingConsent: optedIn('strong'),
         recentPendingConsent: null,
         isSystemKeyword: false,
         now: NOW,
@@ -77,7 +77,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: optedIn('weak'),
+        latestMarketingConsent: optedIn('weak'),
         recentPendingConsent: null,
         isSystemKeyword: false,
         now: NOW,
@@ -89,7 +89,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: optedOut(),
+        latestMarketingConsent: optedOut(),
         recentPendingConsent: null,
         isSystemKeyword: false,
         now: NOW,
@@ -104,7 +104,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: null,
+        latestMarketingConsent: null,
         recentPendingConsent: pending,
         isSystemKeyword: false,
         now: NOW,
@@ -121,7 +121,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: null,
+        latestMarketingConsent: null,
         recentPendingConsent: pending,
         isSystemKeyword: false,
         now: NOW,
@@ -133,7 +133,7 @@ describe('shouldPromptOptin', () => {
     expect(
       shouldPromptOptin({
         existingMember: MEMBER,
-        activeMarketingConsent: null,
+        latestMarketingConsent: null,
         recentPendingConsent: null,
         isSystemKeyword: false,
         now: NOW,

@@ -1,0 +1,59 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--waq-015
+
+ ❯ src/application/__tests__/prompt-marketing-optin.test.ts (14 tests | 2 failed) 15ms
+       × skips with opted_out and sends nothing when the latest marketing record is opted_out 5ms
+       × skips with has_strong_consent once the diner replied START (latest opted_in strong) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/__tests__/prompt-marketing-optin.test.ts > promptMarketingOptin > after STOP (WAQ-016) > skips with opted_out and sends nothing when the latest marketing record is opted_out
+AssertionError: expected { promptSent: true } to deeply equal { promptSent: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "promptSent": false,
+-   "reason": "opted_out",
++   "promptSent": true,
+  }
+
+ ❯ src/application/__tests__/prompt-marketing-optin.test.ts:313:17
+    311|       })
+    312|
+    313|       expect(r).toEqual({ promptSent: false, reason: 'opted_out' })
+       |                 ^
+    314|       expect(insertConsentRecord).not.toHaveBeenCalled()
+    315|       expect(sendWhatsAppTemplateMessage).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/application/__tests__/prompt-marketing-optin.test.ts > promptMarketingOptin > after STOP (WAQ-016) > skips with has_strong_consent once the diner replied START (latest opted_in strong)
+AssertionError: expected { promptSent: true } to deeply equal { promptSent: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "promptSent": false,
+-   "reason": "has_strong_consent",
++   "promptSent": true,
+  }
+
+ ❯ src/application/__tests__/prompt-marketing-optin.test.ts:332:17
+    330|       })
+    331|
+    332|       expect(r).toEqual({ promptSent: false, reason: 'has_strong_conse…
+       |                 ^
+    333|       expect(insertConsentRecord).not.toHaveBeenCalled()
+    334|       expect(sendWhatsAppTemplateMessage).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  18:43:37
+   Duration  303ms (transform 67ms, setup 0ms, import 89ms, tests 15ms, environment 0ms)
+

@@ -48,6 +48,7 @@ vi.mock('@/infrastructure/supabase/repositories/consent-record-repository', () =
   revokeConsent: vi.fn(),
   upgradeToOptedIn: vi.fn(),
   findActiveConsent: vi.fn(),
+  findLatestConsentByCategory: vi.fn(),
 }))
 vi.mock(
   '@/infrastructure/supabase/repositories/optin-template-repository',
@@ -114,6 +115,7 @@ import {
   insertConsentRecord,
   upgradeToOptedIn,
   findActiveConsent,
+  findLatestConsentByCategory,
   revokeConsent,
 } from '@/infrastructure/supabase/repositories/consent-record-repository'
 import {
@@ -179,6 +181,7 @@ describe('routeMessage — WONB-007 inbound-first opt-in', () => {
       preferredLanguage: null,
     })
     vi.mocked(findActiveConsent).mockResolvedValue(null)
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(null)
     vi.mocked(findRecentPendingMarketingConsent).mockResolvedValue(null)
     vi.mocked(findOptinTemplateOverride).mockResolvedValue(null)
     vi.mocked(findTemplateById).mockResolvedValue(TEMPLATE)
@@ -233,6 +236,7 @@ describe('routeMessage — WONB-007 inbound-first opt-in', () => {
       source: 'website_form',
     })
     vi.mocked(findActiveConsent).mockResolvedValue(opted)
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(opted)
 
     await routeMessage(makeMessage({ text: 'YES' }), RESTAURANT)
 
@@ -293,6 +297,7 @@ describe('routeMessage — WONB-007 inbound-first opt-in', () => {
       source: 'website_form',
     })
     vi.mocked(findActiveConsent).mockResolvedValue(opted)
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(opted)
 
     await routeMessage(makeMessage({ text: 'YES' }), RESTAURANT)
 
@@ -383,7 +388,9 @@ describe('routeMessage — WONB-007 inbound-first opt-in', () => {
       category: 'marketing',
       source: 'inbound_first_optin_rejected',
     }).revoke(new Date())
-    vi.mocked(findActiveConsent).mockResolvedValue(optedOut)
+    // WAQ-016: an opted_out row is never active (findActiveConsent → null);
+    // only the latest-record lookup returns it, as the real queries do.
+    vi.mocked(findLatestConsentByCategory).mockResolvedValue(optedOut)
     const logged: Array<[string, string, unknown]> = []
     const log = (lvl: 'info' | 'warn' | 'error', evt: string, d: unknown) => {
       logged.push([lvl, evt, d])

@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto'
 import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member-repository'
 import {
-  findActiveConsent,
+  findLatestConsentByCategory,
   insertConsentRecord,
 } from '@/infrastructure/supabase/repositories/consent-record-repository'
 import {
@@ -98,14 +98,16 @@ async function evaluateGate(input: PromptInput): Promise<
     restaurantId: input.restaurantId,
     phoneE164: input.phoneE164,
   }
-  const [member, active, pending] = await Promise.all([
+  // WAQ-016: the LATEST marketing record across all statuses — STOP revokes
+  // the active rows to opted_out, which an active-only lookup never sees.
+  const [member, latest, pending] = await Promise.all([
     findMemberByPhone(input.restaurantId, input.phoneE164),
-    findActiveConsent({ ...scope, category: 'marketing' }),
+    findLatestConsentByCategory({ ...scope, category: 'marketing' }),
     findRecentPendingMarketingConsent(scope),
   ])
   const decision = shouldPromptOptin({
     existingMember: member ? { id: member.id } : null,
-    activeMarketingConsent: active,
+    latestMarketingConsent: latest,
     recentPendingConsent: pending,
     isSystemKeyword: false,
   })
