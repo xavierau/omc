@@ -33,3 +33,12 @@ export function headerOffersAssignMe(c: Conversation): boolean {
 
 /** Composer refusals that a later state change (assigned to me, reopened) makes stale. */
 export const STALE_AFTER_CHANGE = ['assigned_to_other', 'conversation_resolved'] as const
+
+export function isStaleAfterChange(error: string | null): boolean {
+  return (STALE_AFTER_CHANGE as readonly string[]).includes(error ?? '')
+}
+
+/** W2 r2 F5: what such a refusal was shown against: who holds it, and whether it is resolved. */
+export function refusalKey(c: Pick<Conversation, 'assigneeUserId' | 'resolved'>): string {
+  return `${c.assigneeUserId ?? ''}|${c.resolved}`
+}

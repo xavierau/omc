@@ -26,7 +26,8 @@ import { threadAfterPoll, threadMessages } from '@/hooks/inbox-paging'
 import { InboxThreadPanel } from '../inbox/inbox-thread'
 import { InboxConversationList, InboxViewTabs, INBOX_TABS } from '../inbox/inbox-list'
 import { AssignmentBar } from '../inbox/inbox-assignment'
-import { composerMode } from '../inbox/inbox-assignee'
+import { composerMode, isStaleAfterChange, refusalKey } from '../inbox/inbox-assignee'
+import { staleStep } from '@/hooks/use-clear-on-change'
 import { LiveStatus } from '../inbox/inbox-screen'
 
 const CID = '11111111-1111-4111-8111-111111111111'
@@ -271,6 +272,85 @@ describe('AC-UI-SEND the send paths (spec G3, AC-3, UI Feedback States)', () => 
     expect(html).toContain('data-testid="inbox-reopen"')
     expect(html).not.toContain('data-testid="inbox-composer"')
     expect(html).not.toContain('data-testid="inbox-composer-locked"')
+  })
+})
+
+/** ThreadColumn's F5 effect, step by step: records the conversation the refusal showed against, clears once it changed. */
+function refusalEffect() {
+  let seen: string | null = null
+  return (state: ComposerState, conversation: InboxThreadDto['conversation']): ComposerState => {
+    const step = staleStep(seen, isStaleAfterChange(state.error), refusalKey(conversation))
+    seen = step.seen
+    return step.stale ? composerReducer(state, { type: 'clear_error' }) : state
+  }
+}
+
+describe('AC-F5 a stale-looking refusal clears only when the conversation changed since it showed (W2 r2 F5)', () => {
+  const typed = 'María-José, 今晚 7 點 🙏'
+  const refusedOn = (error: string) =>
+    composerReducer(composerReducer(composerReducer(EMPTY_COMPOSER, { type: 'edit', draft: typed }), { type: 'send' }), { type: 'failed', error, providerError: null })
+
+  it('409 assigned_to_other with a failed refresh: the screen still shows it unassigned, and the error stays', () => {
+    const effect = refusalEffect()
+    const stale = unassigned() // the refresh after the 409 failed, so this is still what the screen shows
+    let state = effect(refusedOn('assigned_to_other'), stale.conversation)
+    state = effect(state, stale.conversation) // a re-render
+    state = effect(state, unassigned().conversation) // another failed refresh: same holder, same resolved
+    expect(state.error).toBe('assigned_to_other')
+    expect(composerMode(stale.conversation)).toBe('text') // the W2 rule (text mode → clear) would have dropped it here
+    expect(panel(stale, state)).toContain('data-testid="inbox-composer-error"')
+  })
+
+  it('then a refresh shows the assignee changed to me: the error clears and the draft is kept', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('assigned_to_other'), unassigned().conversation)
+    state = effect(state, mine().conversation)
+    expect(state).toEqual({ draft: typed, sending: false, error: null, providerError: null })
+    const html = panel(mine(), state)
+    expect(html).toContain(`>${typed}</textarea>`)
+    expect(html).not.toContain('data-testid="inbox-composer-error"')
+  })
+
+  it('the usual path: refresh shows the holder (locked, raced line); taking it over clears; a reopen clears conversation_resolved', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('assigned_to_other'), amys().conversation)
+    expect(panel(amys(), state)).toContain('data-testid="inbox-composer-locked-raced"')
+    state = effect(state, mine().conversation)
+    expect(state.error).toBeNull()
+    const reopen = refusalEffect()
+    let resolved = reopen(refusedOn('conversation_resolved'), mine({ resolved: true }).conversation)
+    resolved = reopen(resolved, mine({ resolved: true }).conversation)
+    expect(resolved.error).toBe('conversation_resolved')
+    expect(reopen(resolved, mine().conversation)).toMatchObject({ draft: typed, error: null })
+  })
+
+  it('other errors are never cleared by a conversation change (the user clears them by editing)', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('send_failed'), unassigned().conversation)
+    state = effect(state, mine().conversation)
+    expect(state.error).toBe('send_failed')
+  })
+})
+
+describe('AC-NITS F6 the assign notice clears when the holder changes (W2 r2 F6)', () => {
+  it('race-lost notice shown against Amy stays through re-renders, and clears once the holder is someone else', () => {
+    const notice: AssignNotice = { kind: 'race_lost', name: LONG }
+    let step = staleStep(null, true, AMY)
+    step = staleStep(step.seen, true, AMY)
+    expect(step.stale).toBe(false)
+    const shown = renderToStaticMarkup(<AssignmentBar conversation={amys().conversation} users={USERS} busy={false} notice={notice} onAssign={() => {}} />)
+    expect(shown).toContain('data-testid="inbox-assign-notice"')
+    step = staleStep(step.seen, true, ME)
+    expect(step).toEqual({ seen: null, stale: true })
+    const after = renderToStaticMarkup(<AssignmentBar conversation={mine().conversation} users={USERS} busy={false} notice={null} onAssign={() => {}} />)
+    expect(after).not.toContain('data-testid="inbox-assign-notice"')
+  })
+
+  it('the failed notice (Retry) clears too when the conversation is unassigned meanwhile; no notice → nothing to clear', () => {
+    let step = staleStep(null, true, ME)
+    step = staleStep(step.seen, true, '')
+    expect(step.stale).toBe(true)
+    expect(staleStep(null, false, ME)).toEqual({ seen: null, stale: false })
   })
 })
 

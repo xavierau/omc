@@ -24,14 +24,16 @@ import {
   useInboxList,
   useInboxTemplates,
   useInboxThread,
+  type InboxAssigneeOption,
   type InboxLoadStatus,
 } from '@/hooks/use-inbox'
 import { useInboxNow } from '@/hooks/inbox-timing'
 import { useInboxLive } from '@/hooks/use-inbox-live'
 import { pollPaused, type LiveState } from '@/hooks/inbox-live'
+import { useClearOnChange } from '@/hooks/use-clear-on-change'
 import { InboxConversationList, InboxViewTabs } from './inbox-list'
 import { InboxThreadPanel, ThreadState } from './inbox-thread'
-import { composerMode, STALE_AFTER_CHANGE } from './inbox-assignee'
+import { composerMode, isStaleAfterChange, refusalKey } from './inbox-assignee'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -67,12 +69,21 @@ export function LiveStatus({ state }: { state: LiveState }) {
   )
 }
 
-function ThreadColumn({ conversationId, onBack, onChanged, live, cue }: { conversationId: string; onBack: () => void; onChanged: () => void; live: boolean; cue: number }) {
+interface ThreadColumnProps {
+  conversationId: string
+  onBack: () => void
+  onChanged: () => void
+  live: boolean
+  cue: number
+  /** W2 r2 F8: read once per restaurant by the screen, null until ready. */
+  assignees: InboxAssigneeOption[] | null
+}
+
+function ThreadColumn({ conversationId, onBack, onChanged, live, cue, assignees }: ThreadColumnProps) {
   const thread = useInboxThread(conversationId, onChanged, { live })
   const composer = useComposer(thread.sendText)
   const mode = thread.thread ? composerMode(thread.thread.conversation) : 'none'
   const templates = useInboxTemplates(mode === 'templates')
-  const assignees = useInboxAssignees(thread.status === 'ready')
   const [memberOpen, setMemberOpen] = useState(false)
   const { reload } = thread
   const { dispatch } = composer
@@ -83,11 +94,10 @@ function ThreadColumn({ conversationId, onBack, onChanged, live, cue }: { conver
     seenCue.current = cue
     void reload()
   }, [cue, reload])
-  // Assigned to me again, or reopened: the earlier refusal no longer applies; the draft stays.
-  const staleError = (STALE_AFTER_CHANGE as readonly string[]).includes(composer.state.error ?? '')
-  useEffect(() => {
-    if (mode === 'text' && staleError) dispatch({ type: 'clear_error' })
-  }, [mode, staleError, dispatch])
+  // W2 r2 F5: a 409 refusal clears only once the conversation changed since it showed (holder or resolved);
+  // a failed refresh changes nothing, so the refusal stays. The draft stays either way.
+  const clearRefusal = useCallback(() => dispatch({ type: 'clear_error' }), [dispatch])
+  useClearOnChange(isStaleAfterChange(composer.state.error), thread.thread ? refusalKey(thread.thread.conversation) : '', clearRefusal)
 
   if (thread.status !== 'ready' || !thread.thread) return <ThreadState status={thread.status} onRetry={() => void thread.reload()} onBack={onBack} />
   return (
@@ -96,7 +106,7 @@ function ThreadColumn({ conversationId, onBack, onChanged, live, cue }: { conver
         onLoadOlder={() => void thread.loadOlder()} composer={{ ...composer, submit: (text) => void composer.submit(text) }}
         templates={templates} onSendTemplate={thread.sendTemplate} onRetry={thread.retry} onResolve={thread.resolve} onReopen={thread.reopen}
         onOpenMember={() => setMemberOpen(true)} onBack={onBack}
-        onAssign={thread.assign} assignees={assignees.status === 'ready' ? assignees.users : null} />
+        onAssign={thread.assign} assignees={assignees} />
       <MemberDetailPanel memberId={thread.thread.conversation.memberId} open={memberOpen} onClose={() => setMemberOpen(false)} />
     </>
   )
@@ -118,6 +128,7 @@ export function InboxScreen() {
   const liveState = useInboxLive({ openConversationId: selectedId, onList: onListCue, onThread: onThreadCue })
   const isLive = pollPaused(liveState)
   const list = useInboxList(view, { live: isLive })
+  const assignees = useInboxAssignees(selectedId !== null)
   useEffect(() => {
     listReload.current = list.reload
   }, [list.reload])
@@ -156,7 +167,7 @@ export function InboxScreen() {
       </div>
       <LiveStatus state={liveState} />
       <div className={cn('grid gap-4 lg:min-h-[32rem] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]', liveState === 'reconnecting' ? 'lg:h-[calc(100dvh-14.5rem)]' : 'lg:h-[calc(100dvh-11rem)]')}>
-        <Card className={cn('flex min-h-0 flex-col gap-0 overflow-hidden py-0', selectedId && 'hidden lg:flex')} data-testid="inbox-list-panel">
+        <Card className={cn('flex min-h-0 flex-col gap-0 overflow-hidden py-0', selectedId && 'hidden lg:flex')} data-testid="inbox-list-panel" data-live={liveState}>
           <div className="border-b border-border p-2"><InboxViewTabs view={view} onChange={(v) => navigate({ view: v })} /></div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {list.status === 'ready' ? (
@@ -169,7 +180,8 @@ export function InboxScreen() {
         </Card>
         <Card className={cn('flex min-h-0 flex-col gap-0 overflow-hidden py-0', selectedId ? (liveState === 'reconnecting' ? 'h-[calc(100dvh-6.5rem)] lg:h-auto' : 'h-[calc(100dvh-3rem)] lg:h-auto') : 'hidden lg:flex')} data-testid="inbox-thread-panel">
           {selectedId ? (
-            <ThreadColumn key={selectedId} conversationId={selectedId} onBack={() => navigate({ c: null })} onChanged={onChanged} live={isLive} cue={threadCue} />
+            <ThreadColumn key={selectedId} conversationId={selectedId} onBack={() => navigate({ c: null })} onChanged={onChanged} live={isLive} cue={threadCue}
+              assignees={assignees.status === 'ready' ? assignees.users : null} />
           ) : (
             <ThreadState status="idle" onRetry={() => undefined} onBack={() => undefined} />
           )}

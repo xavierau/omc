@@ -13,10 +13,12 @@
  *   - Realtime reports such a refusal as a `system` message after the join
  *     already answered ok (SUBSCRIBED). That message counts as not subscribed,
  *     so the page keeps its 10 s poll instead of going silent.
+ *   - W2 r2 F3: so SUBSCRIBED alone is not live. The `system` ok for
+ *     postgres_changes is forwarded as LIVE_READY, and only that goes live.
  */
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createBrowserSupabaseClient } from '@/infrastructure/supabase/client'
-import { signalConversationId, type LiveHandlers, type LiveSubscribe } from '@/hooks/inbox-live'
+import { LIVE_READY, signalConversationId, type LiveHandlers, type LiveSubscribe } from '@/hooks/inbox-live'
 
 export const INBOX_LIVE_TABLE = 'inbox_live_signals'
 export const INBOX_LIVE_EVENTS = ['INSERT', 'UPDATE'] as const
@@ -34,6 +36,14 @@ export function isRefusal(payload: unknown): boolean {
   return p?.extension === 'postgres_changes' && p.status === 'error'
 }
 
+/** The status a postgres_changes `system` message stands for: live, refused, or nothing (other extensions). */
+export function systemStatus(payload: unknown): string | null {
+  const p = payload as { extension?: unknown; status?: unknown } | null
+  if (p?.extension !== 'postgres_changes') return null
+  if (p.status === 'ok') return LIVE_READY
+  return isRefusal(p) ? LIVE_REFUSED : null
+}
+
 export function subscribeInboxLive(restaurantId: string): LiveSubscribe {
   return ({ onSignal, onStatus }: LiveHandlers) => {
     const supabase = createBrowserSupabaseClient()
@@ -47,7 +57,8 @@ export function subscribeInboxLive(restaurantId: string): LiveSubscribe {
         next = next.on('postgres_changes', filter, (payload) => onSignal(signalConversationId(payload.new)))
       }
       next = next.on('system', {}, (payload) => {
-        if (isRefusal(payload)) onStatus(LIVE_REFUSED)
+        const status = systemStatus(payload)
+        if (status) onStatus(status)
       })
       channel = next.subscribe((status) => onStatus(status))
     }

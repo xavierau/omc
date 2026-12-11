@@ -14,6 +14,11 @@
  * locks), and the 10 s poll catching up. Part 3: Realtime back, banner gone.
  * Screenshots at 1440 and 390 with the layout audit on each. DB checks read
  * ids and counts only, never message bodies.
+ * W2 r2: A's Realtime frames are timed against the page's live state
+ * (data-live): the postgres_changes `system` ok must arrive before 'live', the
+ * join reply alone must not make it live (F3). A switches between 3
+ * conversations with exactly one GET /assignees (F8). Part 3 also requires the
+ * ok frame again on re-join before the banner goes.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -36,7 +41,7 @@ const psql = (sql) => execFileSync('psql', [...PG, '-v', 'ON_ERROR_STOP=1', '-qt
 const NAME_A = env.W2_STAFF_A_EMAIL.split('@')[0]
 const NAME_B = env.W2_STAFF_B_EMAIL.split('@')[0]
 
-const results = { started: new Date().toISOString(), checks: [], audits: [], timings: {}, console: [], failedRequests: [] }
+const results = { started: new Date().toISOString(), checks: [], audits: [], timings: {}, console: [], failedRequests: [], realtimeA: [] }
 function check(name, ok, detail = '') {
   results.checks.push({ name, ok: Boolean(ok), detail })
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
@@ -51,6 +56,7 @@ async function staff(label, email) {
   const page = await context.newPage()
   page.on('console', (m) => { if (m.type() === 'error') results.console.push(`${label}: ${m.text().replace(/apikey=[^&\s']+/g, 'apikey=<redacted>').slice(0, 300)}`) })
   page.on('response', (r) => { if (r.status() >= 500) results.failedRequests.push(`${label} ${r.status()} ${new URL(r.url()).pathname}`) })
+  if (label === 'A') watchRealtime(page)
   await page.goto(`${BASE}/login`)
   // Staff A's address is non-ASCII; the browser's type=email check would block it (GoTrue accepts it once stored).
   await page.locator('form').evaluate((f) => f.setAttribute('novalidate', ''))
@@ -84,6 +90,37 @@ async function waitFor(fn, ms) {
   }
   return null
 }
+/** F3: A's inbox-live channel frames (event + status only, never payload rows), and when data-live changes. */
+function watchRealtime(page) {
+  page.on('websocket', (ws) => {
+    if (!ws.url().includes('/realtime/')) return
+    ws.on('framereceived', ({ payload }) => {
+      let m
+      try { m = JSON.parse(typeof payload === 'string' ? payload : payload.toString()) } catch { return }
+      if (Array.isArray(m)) m = { topic: m[2], event: m[3], payload: m[4] } // serializer v2: [join_ref, ref, topic, event, payload]
+      if (!String(m.topic ?? '').includes('inbox-live')) return
+      const status = m.payload?.status ?? m.payload?.response?.status ?? null
+      if (m.event === 'phx_reply' || m.event === 'system' || m.event === 'phx_error' || m.event === 'phx_close') {
+        results.realtimeA.push({ t: Date.now(), event: m.event, extension: m.payload?.extension ?? null, status })
+      }
+    })
+  })
+}
+const liveOf = (page) => page.getByTestId('inbox-list-panel').getAttribute('data-live').catch(() => null)
+/** Watches data-live for `ms`, recording each change with its time. */
+async function liveTimeline(page, ms, until) {
+  const seen = []
+  const start = Date.now()
+  while (Date.now() - start < ms) {
+    const v = await liveOf(page)
+    if (v && seen.at(-1)?.state !== v) seen.push({ t: Date.now(), state: v })
+    if (until && v === until) break
+    await new Promise((r) => setTimeout(r, 50))
+  }
+  return seen
+}
+const okFrames = (since) => results.realtimeA.filter((f) => f.t >= since && f.event === 'system' && f.extension === 'postgres_changes' && f.status === 'ok')
+const joinReplies = (since) => results.realtimeA.filter((f) => f.t >= since && f.event === 'phx_reply' && f.status === 'ok')
 const chip = (page, testId) => page.getByTestId(testId).getAttribute('data-assignee').catch(() => null)
 const composerMode = (page) => page.getByTestId('inbox-thread').getAttribute('data-composer').catch(() => null)
 async function openFromList(page, view, conv) {
@@ -96,8 +133,11 @@ async function openFromList(page, view, conv) {
 execFileSync('docker', ['start', REALTIME])
 const a = await staff('A', env.W2_STAFF_A_EMAIL)
 const b = await staff('B', env.W2_STAFF_B_EMAIL)
+let assigneeGets = 0
+a.page.on('request', (r) => { if (r.method() === 'GET' && new URL(r.url()).pathname === '/api/dashboard/inbox/assignees') assigneeGets++ })
 
 // Reachable: the sidebar entry 收件箱 → the inbox, for both.
+const inboxEnteredA = Date.now()
 for (const s of [a, b]) {
   await s.page.goto(`${BASE}/dashboard`)
   await s.page.getByRole('link', { name: /收件箱/ }).first().click()
@@ -105,6 +145,14 @@ for (const s of [a, b]) {
   await s.page.getByTestId('inbox-list').waitFor({ timeout: 60_000 })
 }
 check('both staff reach the inbox from the sidebar 收件箱 entry', true)
+const liveA1 = await liveTimeline(a.page, 10_000, 'live')
+const wentLive = liveA1.find((x) => x.state === 'live')
+const ok1 = okFrames(inboxEnteredA)[0]
+const join1 = joinReplies(inboxEnteredA)[0]
+results.timings.f3FirstConnect = { joinReplyAt: join1?.t ?? null, systemOkAt: ok1?.t ?? null, liveSeenAt: wentLive?.t ?? null, timeline: liveA1 }
+check('F3: A goes live only after the postgres_changes system ok (join reply first, ok before data-live=live)',
+  Boolean(join1 && ok1 && wentLive) && join1.t <= ok1.t && ok1.t <= wentLive.t,
+  `join→ok ${ok1 && join1 ? ok1.t - join1.t : '?'} ms, ok→live seen ${wentLive && ok1 ? wentLive.t - ok1.t : '?'} ms`)
 const liveA = await waitFor(async () => (await a.page.getByTestId('inbox-live-status').count()) === 0, 4000)
 await a.page.waitForTimeout(2500)
 check('Realtime up: no reconnecting banner after the 2 s grace', (await a.page.getByTestId('inbox-live-status').count()) === 0 && liveA !== null)
@@ -196,6 +244,13 @@ check('A: unassign → header "Unassigned", composer open, DB assignee null, aud
   (await composerMode(a.page)) === 'text' && assignee(ids.open) === 'null' && audits(ids.open, 'inbox.unassign') === 1)
 const chipLiveB = await waitFor(async () => (await chip(b.page, `inbox-assignee-chip-${ids.open}`)) === 'unassigned', 6000)
 check("B's list row for that conversation follows without a reload", chipLiveB !== null)
+
+// F8: A has opened 2 conversations so far; a third and back again. The assignees list is read once.
+await openFromList(a.page, 'open', ids.heldByB)
+await openFromList(a.page, 'open', ids.claim)
+await openFromList(a.page, 'open', ids.open)
+await a.page.waitForTimeout(1000)
+check('F8: switching between 3 conversations makes exactly one GET /assignees', assigneeGets === 1, `assignees GETs=${assigneeGets}`)
 check('restaurant B conversation never listed for A or B', (await a.page.getByTestId(`inbox-row-${ids.other}`).count()) === 0 && (await b.page.getByTestId(`inbox-row-${ids.other}`).count()) === 0)
 
 // ================= Part 2: Realtime down =================
@@ -236,10 +291,17 @@ check("B (no reload, Realtime down): the 10 s poll locks B's composer naming A",
 await shots(b.page, '10-b-locked-by-poll-banner')
 
 // ================= Part 3: Realtime back =================
+const restartedAt = Date.now()
 execFileSync('docker', ['start', REALTIME])
 const backMs = await waitFor(async () => (await a.page.getByTestId('inbox-live-status').count()) === 0, 60_000)
 results.timings.bannerGoneAfterRestartMs = backMs
 check('Realtime back: the banner goes without a reload', backMs !== null, `${backMs} ms`)
+const liveA3 = await liveTimeline(a.page, 10_000, 'live')
+const live3 = liveA3.find((x) => x.state === 'live')
+const ok3 = okFrames(restartedAt)[0]
+results.timings.f3Rejoin = { systemOkAt: ok3?.t ?? null, liveSeenAt: live3?.t ?? null, timeline: liveA3 }
+check('F3: after the restart the re-join reaches live only after a new postgres_changes system ok', Boolean(ok3 && live3) && ok3.t <= live3.t,
+  `ok→live seen ${ok3 && live3 ? live3.t - ok3.t : '?'} ms`)
 
 writeFileSync(join(OUT, 'walk-results.json'), JSON.stringify({ ...results, finished: new Date().toISOString() }, null, 2))
 await browser.close()

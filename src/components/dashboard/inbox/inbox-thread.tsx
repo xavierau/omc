@@ -8,7 +8,7 @@
  * INBOX-002 W2: the assignment bar under the header, and the locked composer
  * when someone else holds the conversation.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowLeft } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -17,6 +17,7 @@ import type { InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
 import type { ActionResult, ComposerAction, ComposerState, InboxAssigneeOption, InboxLoadStatus } from '@/hooks/use-inbox'
 import type { AssignNotice, AssignRequest } from '@/hooks/inbox-assignment'
+import { useClearOnChange } from '@/hooks/use-clear-on-change'
 import { AssignmentBar, LockedComposer } from './inbox-assignment'
 import { composerMode } from './inbox-assignee'
 import { TextComposer } from './inbox-composer'
@@ -222,6 +223,9 @@ export function InboxThreadPanel(props: {
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [notice, setNotice] = useState<AssignNotice | null>(null)
+  // W2 r2 F6: the notice is about the holder it was shown against; a new holder makes it stale.
+  const clearNotice = useCallback(() => setNotice(null), [])
+  useClearOnChange(notice !== null, c.assigneeUserId ?? '', clearNotice)
   const assign = async (request: AssignRequest) => {
     if (busy) return
     setBusy(true)
