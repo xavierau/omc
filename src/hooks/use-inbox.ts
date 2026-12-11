@@ -2,17 +2,19 @@
 
 /**
  * INBOX-001 W2: the staff inbox in the browser. The list and the open thread
- * poll every 10 s (slice 1: no SSE); the sidebar badge polls every 30 s. A 503
+ * poll every 10 s while the live channel is down (INBOX-002 W2: live updates
+ * come from use-inbox-live.ts); the sidebar badge polls every 30 s. A 503
  * is "inbox unavailable" (INBOX_ENCRYPTION_KEY missing, AC-12): no data shown.
  * Sends never clear the draft unless the server says the message went out (AC-8).
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useTenant } from '@/hooks/use-tenant'
 import type { InboxView } from '@/domain/inbox/inbox-views'
 import type { InboxConversationSummaryDto, InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
 import { createReadTracker, type ReadTracker } from './inbox-timing'
 import { listAfterMore, listAfterPoll, threadAfterOlder, threadAfterPoll, threadMessages, walkListPages, type ListWindow } from './inbox-paging'
+import { createAssigner, type Assigner } from './inbox-assignment'
 
 export { mergeConversations, mergeMessages } from './inbox-paging'
 
@@ -75,10 +77,15 @@ interface ListState extends ListWindow {
   status: InboxLoadStatus
 }
 
-const listUrl = (view: InboxView, before: string | null) =>
+/** INBOX-002 W2: `live` = the live channel is SUBSCRIBED, so the 10 s poll pauses (AC-9). */
+export interface InboxPollOptions {
+  live?: boolean
+}
+
+export const listUrl = (view: InboxView, before: string | null) =>
   `/api/dashboard/inbox?view=${view}${before ? `&before=${encodeURIComponent(before)}` : ''}`
 
-export function useInboxList(view: InboxView) {
+export function useInboxList(view: InboxView, { live = false }: InboxPollOptions = {}) {
   const { restaurantId } = useTenant()
   const key = `${restaurantId ?? ''}|${view}`
   const [state, setState] = useState<ListState | null>(null)
@@ -107,7 +114,7 @@ export function useInboxList(view: InboxView) {
       active = false
     }
   }, [refresh])
-  usePoll(() => void refresh(), INBOX_POLL_MS, state?.key === key && state.status === 'ready')
+  usePoll(() => void refresh(), INBOX_POLL_MS, !live && state?.key === key && state.status === 'ready')
 
   const loadMore = useCallback(async () => {
     if (!state?.nextCursor || loadingMore) return
@@ -159,7 +166,7 @@ export function newestInbound(messages: InboxMessageDto[]): string | null {
   return null
 }
 
-export function useInboxThread(conversationId: string | null, onChanged: () => void) {
+export function useInboxThread(conversationId: string | null, onChanged: () => void, { live = false }: InboxPollOptions = {}) {
   const [state, setState] = useState<ThreadState | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const reads = useRef<ReadTracker>(createReadTracker())
@@ -189,7 +196,7 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
       active = false
     }
   }, [refresh])
-  usePoll(() => void refresh(), INBOX_POLL_MS, state?.id === conversationId && state?.status === 'ready')
+  usePoll(() => void refresh(), INBOX_POLL_MS, !live && state?.id === conversationId && state?.status === 'ready')
 
   const current = state?.id === conversationId ? state : null
   const messages = current?.thread ? threadMessages({ older: current.older, latest: current.thread.messages, olderCursor: current.olderCursor }) : []
@@ -230,6 +237,15 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
     return actionResult(res)
   }, [conversationId, refresh, onChanged])
 
+  // INBOX-002 W2: assign to me / reassign / unassign, one request at a time, then refresh.
+  const assign: Assigner = useMemo(() => createAssigner(
+    async (body) => (conversationId ? requestJson(`/api/dashboard/inbox/${conversationId}/assign`, { body }) : { status: 404, body: null }),
+    async () => {
+      await refresh()
+      onChanged()
+    }
+  ), [conversationId, refresh, onChanged])
+
   return {
     status: current?.status ?? 'loading',
     thread: current?.thread ?? null,
@@ -243,7 +259,34 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
     retry: (messageId: string) => act(`messages/${messageId}/retry`, {}),
     resolve: () => act('resolve', {}),
     reopen: () => act('reopen', {}),
+    assign,
   }
+}
+
+/** INBOX-002 W2 (D5, R2): the reassign picker's users, ids and display names of this restaurant only. */
+export interface InboxAssigneeOption {
+  userId: string
+  displayName: string | null
+}
+
+export function useInboxAssignees(enabled: boolean) {
+  const { restaurantId } = useTenant()
+  const [result, setResult] = useState<{ key: string; status: InboxLoadStatus; users: InboxAssigneeOption[] } | null>(null)
+  const key = restaurantId ?? ''
+  useEffect(() => {
+    if (!enabled) return
+    let active = true
+    void requestJson('/api/dashboard/inbox/assignees').then((res) => {
+      if (!active) return
+      const status = inboxLoadStatus(res.status)
+      setResult({ key, status, users: status === 'ready' && Array.isArray(res.body) ? (res.body as InboxAssigneeOption[]) : [] })
+    })
+    return () => {
+      active = false
+    }
+  }, [enabled, key])
+  const current = result?.key === key ? result : null
+  return { status: current?.status ?? 'loading', users: current?.users ?? [] }
 }
 
 export function useInboxTemplates(enabled: boolean) {
@@ -335,6 +378,8 @@ export type ComposerAction =
   | { type: 'sent' }
   | { type: 'failed'; error: string; providerError: string | null }
   | { type: 'reset' }
+  /** INBOX-002 W2: the refusal no longer applies (assigned to me, reopened); the draft stays. */
+  | { type: 'clear_error' }
 
 export const EMPTY_COMPOSER: ComposerState = { draft: '', sending: false, error: null, providerError: null }
 
@@ -350,6 +395,8 @@ export function composerReducer(state: ComposerState, action: ComposerAction): C
       return { ...state, sending: false, error: action.error, providerError: action.providerError }
     case 'reset':
       return EMPTY_COMPOSER
+    case 'clear_error':
+      return state.error === null ? state : { ...state, error: null, providerError: null }
   }
 }
 

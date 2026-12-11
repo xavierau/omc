@@ -5,6 +5,8 @@
  * link, resolve/reopen), banners (awaiting staff, window closing/closed,
  * resolved), day-grouped bubbles with "load older", then the composer: text
  * inside the window, the template panel after it, nothing while resolved.
+ * INBOX-002 W2: the assignment bar under the header, and the locked composer
+ * when someone else holds the conversation.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -13,7 +15,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
-import type { ActionResult, ComposerAction, ComposerState, InboxLoadStatus } from '@/hooks/use-inbox'
+import type { ActionResult, ComposerAction, ComposerState, InboxAssigneeOption, InboxLoadStatus } from '@/hooks/use-inbox'
+import type { AssignNotice, AssignRequest } from '@/hooks/inbox-assignment'
+import { AssignmentBar, LockedComposer } from './inbox-assignment'
+import { composerMode } from './inbox-assignee'
 import { TextComposer } from './inbox-composer'
 import { displayName, errorKey, formatInboxDay, groupByDay } from './inbox-format'
 import { MessageBubble, PendingBubble } from './inbox-message'
@@ -75,6 +80,7 @@ function ThreadHeader(props: {
   onOpenMember: () => void
   busy: boolean
   actionError: string | null
+  assignment: React.ReactNode
 }) {
   const t = useTranslations('inbox')
   const c = props.conversation
@@ -106,6 +112,7 @@ function ThreadHeader(props: {
           <Button type="button" size="sm" variant="outline" data-testid="inbox-resolve" disabled={props.busy} onClick={props.onResolve}>{t('resolve')}</Button>
         )}
       </div>
+      {props.assignment}
       {props.actionError ? <p data-testid="inbox-action-error" role="alert" className="text-xs text-destructive">{t(errorKey(props.actionError))}</p> : null}
     </div>
   )
@@ -207,10 +214,22 @@ export function InboxThreadPanel(props: {
   onReopen: () => Promise<ActionResult>
   onOpenMember: () => void
   onBack: () => void
+  /** INBOX-002 W2 */
+  onAssign: (request: AssignRequest) => Promise<AssignNotice | null>
+  assignees: InboxAssigneeOption[] | null
 }) {
   const c = props.thread.conversation
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<AssignNotice | null>(null)
+  const assign = async (request: AssignRequest) => {
+    if (busy) return
+    setBusy(true)
+    setNotice(null)
+    const result = await props.onAssign(request)
+    setBusy(false)
+    setNotice(result)
+  }
   const run = async (action: () => Promise<ActionResult>) => {
     if (busy) return
     setBusy(true)
@@ -221,17 +240,20 @@ export function InboxThreadPanel(props: {
   }
   const pendingText = props.composer.state.sending ? props.composer.state.draft : null
 
-  let composer: React.ReactNode = null
-  if (!c.resolved) {
-    composer = c.window.state === 'closed'
-      ? <TemplatePanel templates={props.templates.templates} status={props.templates.status} onSend={props.onSendTemplate} />
-      : <TextComposer state={props.composer.state} dispatch={props.composer.dispatch} onSubmit={props.composer.submit} />
-  }
+  const mode = composerMode(c)
+  const composer = {
+    none: null,
+    locked: <LockedComposer holder={c} raced={props.composer.state.error === 'assigned_to_other'} busy={busy}
+      onAssignMe={() => void assign({ kind: 'me', expectedAssigneeUserId: c.assigneeUserId })} />,
+    templates: <TemplatePanel templates={props.templates.templates} status={props.templates.status} onSend={props.onSendTemplate} />,
+    text: <TextComposer state={props.composer.state} dispatch={props.composer.dispatch} onSubmit={props.composer.submit} />,
+  }[mode]
 
   return (
-    <div data-testid="inbox-thread" data-conversation={c.id} className="flex h-full min-h-0 flex-col">
+    <div data-testid="inbox-thread" data-conversation={c.id} data-composer={mode} className="flex h-full min-h-0 flex-col">
       <ThreadHeader conversation={c} busy={busy} actionError={actionError} onBack={props.onBack} onOpenMember={props.onOpenMember}
-        onResolve={() => void run(props.onResolve)} onReopen={() => void run(props.onReopen)} />
+        onResolve={() => void run(props.onResolve)} onReopen={() => void run(props.onReopen)}
+        assignment={<AssignmentBar conversation={c} users={props.assignees} busy={busy} notice={notice} onAssign={(r) => void assign(r)} />} />
       <ThreadBanners conversation={c} busy={busy} onReopen={() => void run(props.onReopen)} />
       <div className="min-h-0 flex-1 overflow-y-auto" data-testid="inbox-thread-messages">
         <Messages messages={props.messages} pendingText={pendingText} hasOlder={props.hasOlder} loadingOlder={props.loadingOlder}

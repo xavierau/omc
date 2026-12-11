@@ -36,7 +36,7 @@ function threadServer(count: number) {
       const below = before === null ? all : all.filter((m) => m.id < before)
       const page = below.slice(-PAGE)
       const olderCursor = below.length > PAGE ? page[0].id : null
-      return { conversation: { id: 'c', phone: '+99900000000', contactName: null, memberId: null, memberName: null, unread: 0, awaitingStaff: false, handoffReason: null, resolved: false, window: { state: 'open', closesAt: null, remainingMinutes: 0 }, assigneeUserId: null, assigneeName: null }, messages: page, olderCursor }
+      return { conversation: { id: 'c', phone: '+99900000000', contactName: null, memberId: null, memberName: null, unread: 0, awaitingStaff: false, handoffReason: null, resolved: false, window: { state: 'open', closesAt: null, remainingMinutes: 0 }, assigneeUserId: null, assigneeName: null, isMine: false }, messages: page, olderCursor }
     },
   }
 }
@@ -121,7 +121,7 @@ interface Row {
 }
 
 function summary(row: Row): InboxConversationSummaryDto {
-  return { id: row.id, phone: '+99900000000', contactName: null, memberId: null, memberName: null, lastMessageAt: at(row.at), preview: null, chips: { unread: 0, awaitingStaff: false, window: 'open', failed: false, notMember: false, resolved: row.resolved }, assigneeUserId: null, assigneeName: null }
+  return { id: row.id, phone: '+99900000000', contactName: null, memberId: null, memberName: null, lastMessageAt: at(row.at), preview: null, chips: { unread: 0, awaitingStaff: false, window: 'open', failed: false, notMember: false, resolved: row.resolved }, assigneeUserId: null, assigneeName: null, isMine: false }
 }
 
 /** GET /api/dashboard/inbox?view=open[&before=]: newest first, keyset (lastMessageAt, id). */

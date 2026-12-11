@@ -38,7 +38,7 @@ function msg(patch: Partial<InboxMessageDto> = {}): InboxMessageDto {
 
 function thread(conversation: Partial<InboxThreadDto['conversation']> = {}, messages: InboxMessageDto[] = [msg()]): InboxThreadDto {
   return {
-    conversation: { id: CID, phone: '+999550000001', contactName: '陳大文', memberId: null, memberName: null, unread: 0, awaitingStaff: false, handoffReason: null, resolved: false, window: { state: 'open', closesAt: '2026-12-10T02:00:00Z', remainingMinutes: 1200 }, assigneeUserId: null, assigneeName: null, ...conversation },
+    conversation: { id: CID, phone: '+999550000001', contactName: '陳大文', memberId: null, memberName: null, unread: 0, awaitingStaff: false, handoffReason: null, resolved: false, window: { state: 'open', closesAt: '2026-12-10T02:00:00Z', remainingMinutes: 1200 }, assigneeUserId: null, assigneeName: null, isMine: false, ...conversation },
     messages,
     olderCursor: null,
   }
@@ -51,6 +51,7 @@ function summary(patch: Partial<InboxConversationSummaryDto> = {}): InboxConvers
     chips: { unread: 2, awaitingStaff: true, window: 'closing', failed: true, notMember: true, resolved: false },
     assigneeUserId: null,
     assigneeName: null,
+    isMine: false,
     ...patch,
   }
 }
@@ -61,7 +62,7 @@ function panel(t: InboxThreadDto, opts: { draft?: string; error?: string | null;
     <InboxThreadPanel thread={t} messages={t.messages} hasOlder={false} loadingOlder={false} onLoadOlder={() => {}}
       composer={{ state: { ...EMPTY_COMPOSER, draft: opts.draft ?? '', error: opts.error ?? null }, dispatch: () => {}, submit: () => {} }}
       templates={{ status: 'ready', templates: opts.templates ?? [] }} onSendTemplate={noop} onRetry={noop} onResolve={noop} onReopen={noop}
-      onOpenMember={() => {}} onBack={() => {}} />
+      onOpenMember={() => {}} onBack={() => {}} onAssign={async () => null} assignees={[]} />
   )
 }
 
@@ -228,7 +229,7 @@ describe('AC-6 / AC-7 / AC-9 thread states', () => {
     const html = renderToStaticMarkup(
       <InboxThreadPanel thread={thread()} messages={thread().messages} hasOlder loadingOlder={false} onLoadOlder={() => {}}
         composer={{ state: { ...EMPTY_COMPOSER, draft: '🍜 typed', sending: true }, dispatch: () => {}, submit: () => {} }}
-        templates={{ status: 'ready', templates: [] }} onSendTemplate={noop} onRetry={noop} onResolve={noop} onReopen={noop} onOpenMember={() => {}} onBack={() => {}} />
+        templates={{ status: 'ready', templates: [] }} onSendTemplate={noop} onRetry={noop} onResolve={noop} onReopen={noop} onOpenMember={() => {}} onBack={() => {}} onAssign={async () => null} assignees={[]} />
     )
     expect(html).toContain('data-testid="inbox-message-pending"')
     expect(html).toContain('🍜 typed')

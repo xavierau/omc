@@ -36,7 +36,14 @@ function preview(row: InboxConversationRow, keyring: InboxKeyring): InboxConvers
   }
 }
 
-function toSummary(row: InboxConversationRow, keyring: InboxKeyring, now: Date, names: Map<string, string>): InboxConversationSummaryDto {
+interface SummaryContext {
+  keyring: InboxKeyring
+  now: Date
+  names: Map<string, string>
+  viewerUserId: string
+}
+
+function toSummary(row: InboxConversationRow, { keyring, now, names, viewerUserId }: SummaryContext): InboxConversationSummaryDto {
   return {
     id: row.id,
     phone: row.phoneE164,
@@ -48,6 +55,7 @@ function toSummary(row: InboxConversationRow, keyring: InboxKeyring, now: Date, 
     chips: conversationChips(row, now),
     assigneeUserId: row.assignedUserId,
     assigneeName: row.assignedUserId ? (names.get(row.assignedUserId) ?? null) : null,
+    isMine: row.assignedUserId !== null && row.assignedUserId === viewerUserId,
   }
 }
 
@@ -65,19 +73,22 @@ export async function listInbox(deps: StaffInboxDeps, actor: InboxActor, view: I
   const last = page[page.length - 1]
   const now = deps.now()
   const names = await namesOf(deps, page.map((row) => row.assignedUserId))
+  const context = { keyring, now, names, viewerUserId: actor.userId }
   return {
-    conversations: page.map((row) => toSummary(row, keyring, now, names)),
+    conversations: page.map((row) => toSummary(row, context)),
     nextCursor: rows.length > INBOX_PAGE_SIZE && last ? encodeCursor({ at: last.lastMessageAt, id: last.id }) : null,
   }
 }
 
+/** The actor's user id decides `isMine` (INBOX-002 W2, threat R3). */
 export async function getInboxThread(
   deps: StaffInboxDeps,
-  restaurantId: string,
+  actor: InboxActor,
   conversationId: string,
   before: InboxCursor | null
 ): Promise<InboxThreadDto> {
   const keyring = requireKeyring(deps)
+  const { restaurantId } = actor
   const conv = await deps.store.findConversation(restaurantId, conversationId)
   if (!conv) throw notFound()
   const [rows, openUntil] = await Promise.all([
@@ -102,6 +113,7 @@ export async function getInboxThread(
       window: replyWindowUntil(openUntil, deps.now()),
       assigneeUserId: conv.assignedUserId,
       assigneeName: conv.assignedUserId ? (names.get(conv.assignedUserId) ?? null) : null,
+      isMine: conv.assignedUserId !== null && conv.assignedUserId === actor.userId,
     },
     messages: page.map((row) => toMessageDto(row, keyring, names)).reverse(),
     olderCursor: rows.length > THREAD_PAGE_SIZE && oldest ? encodeCursor({ at: oldest.sentAt, id: oldest.id }) : null,

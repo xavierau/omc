@@ -34,6 +34,8 @@ export interface InboxConversationSummaryDto {
   /** INBOX-002 AC-1 / D5: null = unassigned; the name comes from staffNameLookup. */
   assigneeUserId: string | null
   assigneeName: string | null
+  /** INBOX-002 W2 (threat R3): the viewer holds it, computed on the server from the tenant context. */
+  isMine: boolean
 }
 
 export interface InboxMessageDto {
@@ -67,6 +69,8 @@ export interface InboxThreadDto {
     /** INBOX-002 AC-1 / AC-3: who may send (null = anyone; the first send claims it). */
     assigneeUserId: string | null
     assigneeName: string | null
+    /** INBOX-002 W2 (threat R3): the viewer holds it, computed on the server from the tenant context. */
+    isMine: boolean
   }
   /** Oldest first. */
   messages: InboxMessageDto[]

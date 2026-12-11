@@ -512,3 +512,25 @@ describe('AC-5 views Mine and Unassigned', () => {
     expect(await ids('unassigned')).toEqual([])
   })
 })
+
+describe('W2 viewer field: isMine is computed on the server from the tenant context (threat R3)', () => {
+  const listed = async () => ((await (await listRoute(new NextRequest(url('?view=open')))).json()).conversations as Array<{ id: string; isMine: boolean }>)
+  it('W2 isMine is true only for the assignee, in the thread and in the list row; unassigned reads false for everyone', async () => {
+    as(X)
+    expect((await thread(conv.id)).conversation.isMine).toBe(false)
+    expect((await listed())[0]).toMatchObject({ id: conv.id, isMine: false })
+    await assign(conv.id, 'me')
+    expect((await thread(conv.id)).conversation).toMatchObject({ assigneeUserId: X, isMine: true })
+    expect((await listed())[0]).toMatchObject({ id: conv.id, isMine: true })
+    as(Y)
+    expect((await thread(conv.id)).conversation).toMatchObject({ assigneeUserId: X, isMine: false })
+    expect((await listed())[0]).toMatchObject({ id: conv.id, isMine: false })
+  })
+
+  it('W2 a client cannot make isMine true: the request carries no viewer input the route reads', async () => {
+    conv.assignedUserId = X
+    as(Y)
+    const res = await threadRoute(new NextRequest(url(`/${conv.id}?viewer=${X}&isMine=true`), { headers: { 'x-user-id': X } }), p({ conversationId: conv.id }))
+    expect((await res.json()).conversation.isMine).toBe(false)
+  })
+})
