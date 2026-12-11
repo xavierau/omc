@@ -145,6 +145,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-11-inbox-002-w1](tests/evidence/2026-12-11-inbox-002-w1/) — INBOX-002 W1: slot-DB SQL tests, route tests, gate, R10 grep (dev)
 - [evidence/2026-12-10-waq-015](tests/evidence/2026-12-10-waq-015/) — WAQ-015 walk: STOP/CARD/START/JOIN on local Supabase, trapped sends (dev)
 - [evidence/2026-12-07-stamp-reward-retry-r2](tests/evidence/2026-12-07-stamp-reward-retry-r2/) — EATS-005 r2: red/green unit+DB, mig 108 local, gate, push (dev)
 - [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
@@ -176,6 +177,8 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
+- [2026-12-11-inbox-002-w1-impl](artifacts/2026-12-11-inbox-002-w1-impl.md) — INBOX-002 W1 impl note: mig 115, claim/assign, Mine/Unassigned, live signals (dev)
 - [2026-12-10-dev-inbox-001-w2f-handoff](artifacts/2026-12-10-dev-inbox-001-w2f-handoff.md) — INBOX-001 W2f: develop (WAQ-015) merged, silent START in handover (dev)
 - [2026-12-09-dev-inbox-001-w1-handoff](artifacts/2026-12-09-dev-inbox-001-w1-handoff.md) — INBOX-001 W1 dev handoff: inbox backend slice, draft PR #269 (dev)
 - [2026-12-09-inbox-001-w1-impl](artifacts/2026-12-09-inbox-001-w1-impl.md) — INBOX-001 W1 impl note: mig 109, ingest, handover gate, send mirror, prune cron (dev)

@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-11 | dev | INBOX-002 W1 assignment + live-signal backend | done | artifacts/2026-12-11-dev-inbox-002-w1-handoff | main: review PR #281, then W2 (UI) | none |
 | 2026-12-10 | dev | INBOX-001 W3 r4 pilot release (+ WAQ-015) | done | artifacts/2026-12-10-dev-inbox-001-w3r4-handoff | owner: Owner checklist (S1-S6, phone 1-10, W1-W4); merge docs PR | none |
 | 2026-12-10 | dev | INBOX-001 W3 r3 pilot release (+ WAQ-015) | blocked | artifacts/2026-12-10-dev-inbox-001-w3r3-handoff | main: free the heavy lock (gym-pa gradle PID 71745), then r4 | heavy lock held 3.5 h |
 | 2026-12-10 | dev | INBOX-001 W2f merge develop (WAQ-015) + silent START during handover | done | artifacts/2026-12-10-dev-inbox-001-w2f-handoff | main: review, then W3 r3 | none |
