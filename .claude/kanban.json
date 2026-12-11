@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-11",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1606,6 +1606,24 @@
           "workspace_artifacts": [],
           "status": "backlog",
           "updated": "2026-12-10"
+        },
+        {
+          "id": "INBOX-003",
+          "title": "Inbound images and voice notes: inbox display, Decisions routing, agent understanding (INBOX slice 3)",
+          "description": "Owner 2026-12-10. Receive only (staff still reply with text). Inbound image/audio: download once via Kapso client.media.download({mediaId, phoneNumberId}) (already used by the receipt path, src/infrastructure/flowforge/client.ts) into a private bucket, encrypted and purged at 90d with the inbox body. Routing: Gemini Decisions API (gemini-decision-1 accepts image/audio input blocks, audio/ogg+opus included, read 2026-12-10) classifies the media plus caption; add a 'receipt' option for images so only receipts go to the receipt handler (today every image is a receipt). Agent: pass the image/audio as a part to its generateContent call, no separate transcription. Inbox: thumbnail + full-size view, audio player, short-lived tenant-scoped links. Owner decisions 2026-12-10: both inbox and agent; diner photos/voice may go to Google (supersedes the text-only R9 for media, privacy-policy copy to update); prod Gemini key is paid; order stays slice 1 -> slice 2 (assignment+SSE) -> this. Defaults: no staff-facing transcript. Needs a threat-model update (PII media to a third party, storage, link scoping). First acceptance item: one real voice note and one real photo end to end on the target.",
+          "priority": "medium",
+          "labels": [
+            "inbox",
+            "whatsapp",
+            "media",
+            "agent"
+          ],
+          "related": [
+            "kanban:INBOX-002",
+            "kanban:INBOX-001",
+            "kanban:AGENT-001",
+            "kanban:BOOK-001"
+          ]
         }
       ]
     },
@@ -1824,6 +1842,25 @@
             "artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff"
           ],
           "status_note": "2026-12-05: implemented on feature/eats365-p2-pos-stamps, PR stacked on feature/eats365-p2-pos-terms-forms. Local curl walk: close +1, retries no change, void -1 once, completion mints the reward coupon (no send), /member/query extra_information '1/2 — <campaign>'. Stamp-history label dropped by main ruling 2026-12-05 (no such list exists; slice 5). Migration 107 applied locally only. Not deployed."
+        },
+        {
+          "id": "INBOX-002",
+          "title": "Restaurant WhatsApp inbox, slice 2: assignment, locked composer, live updates",
+          "description": "Owner go 2026-12-11. Assign to self / reassign / unassign (any inbox user of the restaurant), only the assignee sends (first reply on an unassigned conversation claims it, race-safe), Mine + Unassigned views, audit; live list + thread updates within ~3 s with 10 s polling fallback, events carry no PII and never cross restaurants. Next: owner scope check, then threat model, then plan.",
+          "priority": "high",
+          "labels": [
+            "inbox",
+            "whatsapp",
+            "realtime"
+          ],
+          "related": [
+            "kanban:INBOX-001",
+            "kanban:INBOX-003"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-11-inbox-002-assignment-live-updates"
+          ],
+          "branch": "feature/inbox-002-assignment-live"
         }
       ]
     },
