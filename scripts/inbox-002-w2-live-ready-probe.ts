@@ -16,7 +16,7 @@ import { createClient } from '@supabase/supabase-js'
 import { startInboxLive, LIVE_READY, type LiveState } from '../src/hooks/inbox-live'
 import { inboxLiveFilters, systemStatus } from '../src/lib/inbox-live-channel'
 
-const env = Object.fromEntries(readFileSync(`${homedir()}/.config/inbox-002-w2/staff.env`, 'utf8').trim().split('\n').map((l) => l.split(/=(.*)/s).slice(0, 2)))
+const env = Object.fromEntries(readFileSync(`${homedir()}/.config/inbox-002-w2/staff.env`, 'utf8').trim().split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]))
 const ids = JSON.parse(readFileSync(`${homedir()}/.config/inbox-002-w2/conversations.json`, 'utf8'))
 const psql = (sql: string) => execFileSync('psql', ['-X', '-h', '127.0.0.1', '-p', process.env.PGPORT ?? '56162', '-U', 'postgres', '-d', 'postgres', '-qtAc', sql], { env: { ...process.env, PGPASSWORD: 'postgres' } })
 
