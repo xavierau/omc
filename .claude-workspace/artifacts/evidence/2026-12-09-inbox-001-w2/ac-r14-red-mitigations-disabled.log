@@ -1,0 +1,96 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts (47 tests | 4 failed | 40 skipped) 246ms
+     × AC-R14 text while conversation_windows says closed → 422 window_closed, no provider call, nothing recorded 14ms
+     × AC-R14 provider 131047 → 422 window_closed, the failed message comes back with its error 2ms
+     × AC-R14 the 31st staff send in a minute → 429 (the real 30/min limiter) 10ms
+     × AC-R14 two concurrent retries (double click / two tabs) → one provider call; the other 409 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts > AC-R14 window, 131047, rate limit, atomic retry > AC-R14 text while conversation_windows says closed → 422 window_closed, no provider call, nothing recorded
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts:313:24
+    311|     world.windowsOpen.clear()
+    312|     const res = await sendTextRoute(post(`/${convA.id}/messages`, { te…
+    313|     expect(res.status).toBe(422)
+       |                        ^
+    314|     expect(await res.json()).toEqual({ error: 'window_closed' })
+    315|     expect(world.calls).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts > AC-R14 window, 131047, rate limit, atomic retry > AC-R14 provider 131047 → 422 window_closed, the failed message comes back with its error
+AssertionError: expected 502 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 502
+
+ ❯ src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts:322:24
+    320|     world.results.push({ ok: false, kapsoMessageId: null, raw: null, e…
+    321|     const res = await sendTextRoute(post(`/${convA.id}/messages`, { te…
+    322|     expect(res.status).toBe(422)
+       |                        ^
+    323|     const body = await res.json()
+    324|     expect(body).toMatchObject({ error: 'window_closed', providerError…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts > AC-R14 window, 131047, rate limit, atomic retry > AC-R14 the 31st staff send in a minute → 429 (the real 30/min limiter)
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts:336:26
+    334|     for (let i = 0; i < 31; i++) statuses.push((await sendTextRoute(po…
+    335|     expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true)
+    336|     expect(statuses[30]).toBe(429)
+       |                          ^
+    337|     expect(world.calls).toHaveLength(30)
+    338|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts > AC-R14 window, 131047, rate limit, atomic retry > AC-R14 two concurrent retries (double click / two tabs) → one provider call; the other 409
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   409,
++   200,
+  ]
+
+ ❯ src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts:360:22
+    358|     release()
+    359|     const statuses = (await Promise.all([first, second])).map((r) => r…
+    360|     expect(statuses).toEqual([200, 409])
+       |                      ^
+    361|     expect(world.calls).toEqual([{ method: 'sendText', phone: convA.ph…
+    362|     expect(world.messages.find((m) => m.id === failed.id)?.status).toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed | 40 skipped (47)
+   Start at  14:09:23
+   Duration  741ms (transform 310ms, setup 0ms, import 307ms, tests 246ms, environment 0ms)
+

@@ -1,0 +1,22 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ✓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R1 restaurant B with A's conversation and message ids → 404 on every route, A's rows byte-identical, no send, no audit 593ms
+ ✓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R10 after a staff text send the sentinel is absent from whatsapp_messages, inbox rows, audit metadata and logs; AC-R11 one audit row 411ms
+stdout | src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R14 two concurrent retries on the real SQL claim → one provider call; the message ends sent
+{"ts":"2026-12-10T04:29:29.013Z","level":"info","event":"inbox.staff_retry","restaurantId":"bc4c84be-0941-4662-9bae-d7f14b9a20ca","conversationId":"90ade006-f39e-4220-80fa-9a63027879f1","messageId":"2ad4faab-72bc-41c1-924d-6ac253cfae50","ok":true}
+
+ ✓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R14 two concurrent retries on the real SQL claim → one provider call; the message ends sent 397ms
+ ✓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R11 resolve and reopen each write one audit row; resolve ends handover 395ms
+ ✓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R2-4 resolving a conversation with 2 unread drops the unread total by 2; reopening brings them back 275ms
+stdout | src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R13 list p95 ≤300 ms for 1,000 conversations × 20 messages; thread returns 50 then pages older
+{"event":"ac-r13.list","samples":40,"p50":25,"p95":43,"max":92}
+
+ ✓ src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts > INBOX-001 W2 staff inbox on a real Supabase > AC-R13 list p95 ≤300 ms for 1,000 conversations × 20 messages; thread returns 50 then pages older 6192ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:29:25
+   Duration  10.73s (transform 842ms, setup 0ms, import 1.30s, tests 9.25s, environment 0ms)
+
+exit=0

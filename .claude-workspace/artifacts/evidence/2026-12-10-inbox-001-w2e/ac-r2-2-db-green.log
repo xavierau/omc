@@ -1,0 +1,57 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a receipt image is not processed: 0 receipt rows, 0 sends, no extraction, stored as an inbound inbox message 742ms
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 shadow run → agent silence row written, inbox handover NOT set, the next JOIN gets the normal bot reply
+[QR] Failed to send coupon QR: QR upload failed: name resolution failed
+
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 the same receipt image without a handover is processed as today (control)
+[Queue] No REDIS_URL — processing synchronously
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 shadow run → agent silence row written, inbox handover NOT set, the next JOIN gets the normal bot reply 1209ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 the same receipt image without a handover is processed as today (control) 495ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F1 handoff_to_staff hands over to the inbox only in auto > AC-F1 auto run → agent silence row and inbox handover (reason agent), unchanged 444ms
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a Flow submission and a booking confirm code still change state with 0 sends
+[Booking] message not delivered: {
+  kind: 'received',
+  to: '***8314',
+  reason: 'suppressed_inbox_handover'
+}
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 a Flow submission and a booking confirm code still change state with 0 sends 567ms
+stderr | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a booking confirm code promotes the booking; 0 sends
+[Booking] message not delivered: {
+  kind: 'received',
+  to: '***1630',
+  reason: 'suppressed_inbox_handover'
+}
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a booking confirm code promotes the booking; 0 sends 443ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 YES to an outstanding opt-in prompt is recorded silently (opted_in + consent_granted, 0 sends) 510ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 (changed by the W2e ruling) a receipt image creates no points claim; 0 sends 237ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 a Flow contact-form submission is stored (notification queued); 0 sends 87ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 plain text and a menu request still get nothing and change nothing 431ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 NO to an outstanding opt-in prompt is recorded silently (opted_out, 0 sends) 612ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 with no handover the same confirm code gets its normal replies (suppression is scoped to the handed-over message) 471ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F3 state-changing handlers run during handover, every bot message suppressed > AC-F3 logs carry no phone digits 1ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 YES while a receipt waits for confirmation is the receipt's: neither the receipt nor the consent changes, 0 sends 605ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 JOIN, CLAIM and a YES with no opt-in outstanding stay blocked: nothing changes, 0 sends 522ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts > INBOX-001 W2e: what runs during a handover (review r2 #2 ruling) > AC-R2-2 logs carry no phone digits 1ms
+stdout | src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error
+{"ts":"2026-12-10T04:28:39.937Z","level":"info","event":"inbox.staff_send","restaurantId":"5d92b376-f691-4b4e-a3f2-add29d285066","conversationId":"59d5dab7-2820-469a-b585-cbece4ca9a19","messageId":"e9a7326f-e6b2-4b05-9fff-18b0f8a0257c","ok":true}
+
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 staff send: delivered then failed processed before the row → the row ends failed with the error 1263ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 automated mirror: delivered then failed processed before the mirror row → the row ends failed with the error 676ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 automated mirror: delivered then read before the row → read (forward-only) 650ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F4 a receipt that arrives before its outbound row is applied once the row is recorded > AC-F4 a receipt for an id that never appears changes no inbox row 1247ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F6 only a staff send that went out sets handover > AC-F6 a failed staff send leaves handoff_at NULL; a successful retry of it sets handover (staff_reply) 1027ms
+ ✓ src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts > INBOX-001 W2c on a real Supabase > AC-F6 only a staff send that went out sets handover > AC-F6 a retry that fails again still sets no handover 645ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  12:28:30
+   Duration  14.02s (transform 5.68s, setup 0ms, import 8.50s, tests 14.07s, environment 0ms)
+
+exit=0

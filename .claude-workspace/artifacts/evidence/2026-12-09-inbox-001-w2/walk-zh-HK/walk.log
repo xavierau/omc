@@ -1,0 +1,29 @@
+PASS sidebar badge shows restaurant A unread total — badge=3 db=3
+PASS restaurant B conversation never listed
+PASS empty contact name shows the number
+PASS long name kept in full in the title, truncated on screen
+PASS Chinese name shown as typed
+PASS foreign conversation id in the URL is not shown
+PASS Awaiting staff view lists the handed-over conversation
+PASS Resolved view lists only the resolved conversation
+PASS Window closed and Failed views list their conversations
+PASS emoji-heavy message renders exactly
+PASS purged message shows the placeholder
+PASS opening the thread marks it read (unread 0 in DB)
+PASS closed window shows the template panel, no text composer
+PASS pending template listed but not sendable
+PASS resolved is read-only (no composer, no template panel)
+PASS double click on Send makes one message — before=0 after=1
+PASS the typed reply appears exactly as typed
+PASS composer cleared after a successful send
+PASS preview stored as [staff message], never the text
+PASS failed send keeps the draft exactly
+PASS failed send shows the provider error inline
+PASS reload mid-send makes one message — before=2 after=3
+PASS after reload the message shows once
+PASS retry in two tabs makes one resend (one inbox.retry audit, message sent) — row=sent|true audits=1
+PASS approved template sends on a closed window; preview is the template name
+PASS resolve ends handover
+PASS reopen brings the composer back
+PASS audit rows per action — inbox.reopen=1,inbox.resolve=1,inbox.retry=1,inbox.send_failed=1,inbox.send_template=1,inbox.send_text=2
+checks 28/28; blocking layout findings 0; console errors 4; 5xx 1

@@ -94,6 +94,10 @@ export interface AgentWorkerDeps {
   toolData: AgentToolData
   model: AgentModelPort
   isWindowOpen(key: AgentConversationKey): Promise<boolean>
+  /** INBOX-001 AC-RACE (O1): the conversation is handed over to staff in the inbox (W1's handover read). */
+  inboxHandoverActive(key: AgentConversationKey): Promise<boolean>
+  /** INBOX-001 F1 (W2c): hands the conversation to staff in the inbox; called by handoff_to_staff in auto runs only. Never throws. */
+  handOverToInbox(key: AgentConversationKey): Promise<void>
   getPhoneNumberId(restaurantId: string): Promise<string | null>
   sendText(phoneNumberId: string, phone: string, text: string): Promise<SendResult>
   /** Today's fallback menu (handleUnknown); true when it was sent. */
@@ -121,6 +125,7 @@ interface RunRecord {
     | 'send_failed'
     | 'no_phone_number'
     | 'silenced'
+    | 'inbox_handover'
     | 'superseded'
     | 'mode_off'
     | 'mode_changed'
@@ -163,8 +168,23 @@ class Run {
     return this.job.admittedMode === 'auto'
   }
 
+  /**
+   * INBOX-001 AC-RACE (O1): staff took this conversation over after the job
+   * was enqueued, so nothing may be sent in reply. Read again before every
+   * send. Not this run's own handoff_to_staff (its reply announces the
+   * handover); a failed read lets the bot reply, as the webhook gate (O4).
+   */
+  async handedOver(): Promise<boolean> {
+    if (this.silencedByThisRun) return false
+    return this.deps.inboxHandoverActive(this.key).catch(() => {
+      this.deps.log('error', 'inbox.handover_lookup_failed', { restaurantId: this.key.restaurantId, messageId: this.job.messageRowId })
+      return false
+    })
+  }
+
   async fallback(): Promise<boolean> {
     if (this.fallbackSent || this.handoffSent) return true
+    if (await this.handedOver()) return false
     const phoneNumberId = await this.deps.getPhoneNumberId(this.key.restaurantId)
     if (!phoneNumberId) return false
     this.fallbackSent = true
@@ -185,6 +205,7 @@ class Run {
   /** R19: sends the handoff reply once; false when it did not go out (the caller sends the menu). */
   async sendHandoff(text: string): Promise<boolean> {
     if (this.fallbackSent || this.handoffSent) return this.handoffSent
+    if (await this.handedOver()) return false
     const phoneNumberId = await this.deps.getPhoneNumberId(this.key.restaurantId)
     if (!phoneNumberId) return false
     const disclosure = (this.config ?? DEFAULT_AGENT_CONFIG).disclosureText
@@ -334,6 +355,8 @@ async function callModel(
       silenceUntil: async (silenceKey, untilIso) => {
         await deps.silences.silenceUntil(silenceKey, untilIso)
         run.silencedByThisRun = true
+        // INBOX-001 F1 (W2c): only a run that answers the diner hands over to staff; shadow keeps the silence row only.
+        if (mode === 'auto') await deps.handOverToInbox(silenceKey)
       },
     },
     booking,
@@ -376,13 +399,15 @@ async function callModel(
  * newer diner message (its own job answers both) or a handoff silence set by
  * another job meanwhile stops this one.
  */
-async function interruptedAfterCall(run: Run): Promise<'superseded' | 'silenced' | null> {
+async function interruptedAfterCall(run: Run): Promise<'superseded' | 'silenced' | 'inbox_handover' | null> {
   const { deps, job, key } = run
-  const [latest, silenced] = await Promise.all([
+  const [latest, silenced, handedOver] = await Promise.all([
     deps.messages.latestUserMessageId(key),
     run.silencedByThisRun ? Promise.resolve(false) : deps.silences.isSilenced(key, deps.now().toISOString()),
+    run.handedOver(),
   ])
   if (latest !== job.messageRowId) return 'superseded'
+  if (handedOver) return 'inbox_handover'
   return silenced ? 'silenced' : null
 }
 
@@ -418,6 +443,8 @@ async function deliver(
   const phoneNumberId = await deps.getPhoneNumberId(key.restaurantId)
   // No fallback: the menu needs the same phone number id.
   if (!phoneNumberId) return { ...base, outcome: 'error', text: reply, reason: 'no_phone_number' }
+  // INBOX-001 AC-RACE: the last read before the send; staff may have replied during the model call.
+  if (await run.handedOver()) return { ...base, outcome: 'skipped', text: reply, reason: 'inbox_handover' }
   const sent: RunRecord = { ...base, outcome: 'sent', text: reply }
   if (!(await run.claim(sent))) return null
   const result = await deps.sendText(phoneNumberId, key.phone, withDisclosure(reply, config.disclosureText)).catch(() => null)
@@ -447,6 +474,7 @@ async function answer(run: Run, config: AgentConfig, mode: 'shadow' | 'auto'): P
   const interrupted = await interruptedAfterCall(run)
   if (interrupted) {
     // Superseded: the newer job owns the response. Silenced: the menu, as the webhook's silenced path (R4).
+    // INBOX-001 inbox_handover: staff answer now, so no menu either (O1).
     if (interrupted === 'silenced' && run.owesResponse) await run.fallback()
     return { ...base, outcome: 'skipped', text: null, reason: interrupted }
   }
@@ -500,6 +528,8 @@ async function process(run: Run): Promise<AgentRunResult> {
     if (run.owesResponse) await run.fallback()
     return run.finish(skipped('silenced'))
   }
+  // INBOX-001 AC-RACE (O1): handed over to staff after this job was enqueued → no reply and no menu.
+  if (await run.handedOver()) return run.finish(skipped('inbox_handover'))
 
   if (await isOverReplyLimit(deps.messages, key, config, now)) {
     // recordRateLimited stores the row; finish() would store a second one.

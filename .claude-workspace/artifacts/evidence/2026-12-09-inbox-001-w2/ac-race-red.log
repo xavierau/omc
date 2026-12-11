@@ -1,0 +1,102 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts (6 tests | 4 failed) 17ms
+     × AC-RACE handover set after enqueue, before the job runs → no reply, no menu 11ms
+     × AC-RACE staff take over while the model is answering → the answer is not sent, no menu 2ms
+     × AC-RACE a model failure during handover sends neither the handoff reply nor the menu 1ms
+     × AC-RACE no handover → the reply goes out as before (one read before the send) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/agent/__tests__/agent-inbox-handover-race.test.ts > AC-RACE agent worker re-checks inbox handover before it sends > AC-RACE handover set after enqueue, before the job runs → no reply, no menu
+AssertionError: expected [ { phoneNumberId: 'pn-1', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "phone": "+852•••••567 (harness fixture, masked)",
++     "phoneNumberId": "pn-1",
++     "text": "Hello!
++
++ 🤖 自動回覆 Automated reply",
++   },
++ ]
+
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts:38:21
+     36|     handover.value = true
+     37|     await processAgentReply(h.deps, job)
+     38|     expect(h.sends).toEqual([])
+       |                     ^
+     39|     expect(h.fallbacks).toEqual([])
+     40|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/application/agent/__tests__/agent-inbox-handover-race.test.ts > AC-RACE agent worker re-checks inbox handover before it sends > AC-RACE staff take over while the model is answering → the answer is not sent, no menu
+AssertionError: expected 'sent' to be 'skipped' // Object.is equality
+
+Expected: "skipped"
+Received: "sent"
+
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts:52:50
+     50|     })
+     51|     const job = await enqueuedJob(h)
+     52|     expect(await processAgentReply(h.deps, job)).toBe('skipped')
+       |                                                  ^
+     53|     expect(h.sends).toEqual([])
+     54|     expect(h.fallbacks).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/application/agent/__tests__/agent-inbox-handover-race.test.ts > AC-RACE agent worker re-checks inbox handover before it sends > AC-RACE a model failure during handover sends neither the handoff reply nor the menu
+AssertionError: expected [ { phoneNumberId: 'pn-1', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "phone": "+852•••••567 (harness fixture, masked)",
++     "phoneNumberId": "pn-1",
++     "text": "抱歉，我暫時未能回覆你，職員會盡快跟進。
++ Sorry, I can't answer that right now. A staff member will follow up.
++
++ Chat with us: https://wa.me/85290000000
++
++ 🤖 自動回覆 Automated reply",
++   },
++ ]
+
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts:63:21
+     61|     handover.value = true
+     62|     await processAgentReply(h.deps, job)
+     63|     expect(h.sends).toEqual([])
+       |                     ^
+     64|     expect(h.fallbacks).toEqual([])
+     65|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/application/agent/__tests__/agent-inbox-handover-race.test.ts > AC-RACE agent worker re-checks inbox handover before it sends > AC-RACE no handover → the reply goes out as before (one read before the send)
+AssertionError: expected 0 to be greater than 0
+ ❯ src/application/agent/__tests__/agent-inbox-handover-race.test.ts:72:28
+     70|     expect(await processAgentReply(h.deps, job)).toBe('sent')
+     71|     expect(h.sends).toHaveLength(1)
+     72|     expect(handover.reads).toBeGreaterThan(0)
+       |                            ^
+     73|   })
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  14:00:29
+   Duration  506ms (transform 254ms, setup 0ms, import 364ms, tests 17ms, environment 0ms)
+

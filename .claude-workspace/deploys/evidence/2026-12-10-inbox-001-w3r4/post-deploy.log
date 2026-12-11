@@ -1,0 +1,20 @@
+at 2026-12-10T15:38:19Z
+HEAD 8481b9b3c147e0d3fc06c764dfeedc20d80f833f
+RELEASE source_commit fbeb64fe0b8998b91c0ed4e76160ef66be2fc1ac source_ref rel-inbox001 build_id 0268N-S_pisYEJvlLQbG3
+BUILD_ID 0268N-S_pisYEJvlLQbG3
+ M supabase/.temp/cli-latest
+route-cache: absent
+daemon-746791:daemon-746791_00   RUNNING   pid 1595245, uptime 0:00:33
+daemon-801730:daemon-801730_00   RUNNING   pid 1595314, uptime 0:00:30
+login http 200
+login embeds new id: 1; old TF7bbu0R0s8KUgliKZUQh: 0
+chunk /_next/static/chunks/37iqnemg7s-h5.js http 200
+health public 200 local 200
+inbox unauth GET 401
+inbox unread unauth GET 401
+inbox-prune no bearer GET 401 POST 401 wrong bearer 401
+MemAvailable:    1926444 kB
+/dev/root          58447 33068     25364  57% /
+ 15:38:21 up 76 days, 10:20,  2 users,  load average: 0.77, 0.33, 0.27
+http 201
+[{"p":{"at":"2026-12-10T15:38:22.925476+00:00","ro":"on","ledger_ge_108":["108","109","110","111","112","113","114"],"inbox_rls":{"inbox_conversations":true,"inbox_enabled_restaurants":true,"inbox_messages":true,"inbox_status_parked":true},"enabled":null,"inbox_parked":0,"inbox_conv_by_restaurant":null,"inbox_msg_by_restaurant":null,"content_preview_nonnull":{"96676002-4ba4-46cc-966c-061adc5d26f1":8977,"1398d9a8-9c80-43c7-bc15-a9de2651c20d":599,"55f33c80-62c2-4050-8330-5b6c38ea804f":507},"members_unsubscribed_total":0,"marketing_opted_out_total":0,"consent_opted_out_by_category":null}}]

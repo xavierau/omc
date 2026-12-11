@@ -1,0 +1,127 @@
+{
+  "locale": "zh-HK",
+  "checks": [
+    {
+      "name": "restaurant B has no switch row (OFF)",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "name": "OFF: no Inbox item in the sidebar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFF: no unread badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFF: GET /api/dashboard/inbox → 404",
+      "ok": true,
+      "detail": "status=404 body={\"error\":\"not_found\"}"
+    },
+    {
+      "name": "OFF: GET /api/dashboard/inbox/unread → 404",
+      "ok": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "OFF: /dashboard/inbox → 404",
+      "ok": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "OFF: the inbox screen is not rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restaurant A has a switch row (ON)",
+      "ok": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "ON: the sidebar has the Inbox item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ON: the badge shows restaurant A unread total",
+      "ok": true,
+      "detail": "badge=3 db=3"
+    },
+    {
+      "name": "ON: the inbox list renders via the sidebar link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ON: GET /api/dashboard/inbox → 200",
+      "ok": true,
+      "detail": "status=200"
+    }
+  ],
+  "audits": [
+    {
+      "name": "off-dashboard-sidebar",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "name": "off-inbox-page-404",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "name": "on-dashboard-sidebar",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": []
+    },
+    {
+      "name": "on-inbox-list",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 1
+      },
+      "blocking": []
+    },
+    {
+      "name": "on-inbox-list",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 2
+      },
+      "blocking": []
+    }
+  ],
+  "console": [
+    "inbox-w2-other: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "inbox-w2-other: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "inbox-w2-other: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "summary": {
+    "checks": 12,
+    "failed": 0,
+    "blockingAudits": 0
+  }
+}

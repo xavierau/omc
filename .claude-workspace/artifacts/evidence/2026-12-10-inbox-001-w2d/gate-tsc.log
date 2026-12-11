@@ -1,0 +1,2 @@
+resource-lock: waiting for 'heavy' (held by PID 74961 CWD /Users/xavierau/Code/js/whatsapp-crm--release-eats365-name CMD bash scripts/release.sh)
+tsc_exit=0

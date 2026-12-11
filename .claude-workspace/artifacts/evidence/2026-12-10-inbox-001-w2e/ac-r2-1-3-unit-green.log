@@ -1,0 +1,44 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-001
+
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > 120 messages, load older to the start, then 5 new inbound on poll → all 125 in order, no gap, no duplicate 3ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > one load older, 5 new on poll → 21..125 with no gap, and the next load older still reaches m001 1ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > several polls in a row, 5 new each time → still contiguous 0ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > more than a page arrives between two polls → no gap is ever shown: the thread restarts from the newest page 1ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > the latest page wins for its own ids (a delivery status on a message still on it) 0ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-1 the thread keeps every message between the older pages and the newest page while polling > without "load older" a poll just shows the newest page and its cursor 0ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > a first-page row resolved under "open" is gone after the next poll; loaded older rows that still match stay 2ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > a row on a loaded older page that was resolved (staff opened and resolved it) is gone too 1ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > a new message on a loaded older row moves it to the top, once 1ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > "load more" still reaches every row after a poll, in order and without duplicates 1ms
+ ✓ src/hooks/__tests__/inbox-paging.test.ts > AC-R2-3 after "load more", rows that left the view leave the list on the next poll > without "load more" a poll reads one page only 0ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-R8 message text and names are React text only > AC-R8 a diner message, a staff message and a contact name with HTML render escaped; no link is made 20ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-R8 message text and names are React text only > AC-R8 the source has no dangerouslySetInnerHTML and no auto-linking in the inbox components 3ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-R8 message text and names are React text only > client-ready names: empty name falls back to the number; a long name and a Chinese name show as typed; emoji text is kept 2ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-8 the composer keeps the draft on a failed send > reducer: send → failed keeps the exact draft and shows the error; send → sent clears it 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-8 the composer keeps the draft on a failed send > the composer shows the kept draft, the inline error and the provider error 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-8 the composer keeps the draft on a failed send > send is disabled while sending and for an empty draft; quick replies are listed 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-8 the composer keeps the draft on a failed send > the hook helpers: 503 is unavailable, the error code comes from the body, network is its own code 0ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > open window: text composer, no template panel, no banners 2ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > window closing: closing banner with hours and minutes 2ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > window closed: the composer becomes the template panel; pending and unsupported templates are not sendable 5ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > template panel: empty list and load error states 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > W2c F7: a contact_us handover shows its own reason label, not the generic one 0ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > awaiting staff: banner with the reason; resolved: read-only with Reopen, no composer, no Retry 2ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > bubbles: author (staff name or Automated), ticks, template badge, purged placeholder, failed with Retry, day groups 4ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > pending send shows a pending bubble with the typed text 5ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > customer info: a member gets a member link, a non-member the chip 3ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-6 / AC-7 / AC-9 thread states > read helpers: newest inbound id; merges keep older pages and loaded rows 0ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-5 list, views, page states and wiring > views tabs: Open, Awaiting staff, Window closed, Failed, Resolved 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-5 list, views, page states and wiring > row chips: unread, awaiting, window closing, failed, not a member; empty state 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-5 list, views, page states and wiring > AC-12 inbox unavailable shows its own state and no data; loading, error and thread states 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-5 list, views, page states and wiring > AC-UI reachable: the sidebar Inbox entry points at /dashboard/inbox with the unread badge; none at zero or unknown 0ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-5 list, views, page states and wiring > W2d AC-UI the sidebar has no Inbox entry while the unread endpoint answers 404 (switched off) or has not answered 1ms
+ ✓ src/components/dashboard/__tests__/inbox-ui.test.tsx > AC-5 list, views, page states and wiring > every inbox and nav key used here exists in en and zh-HK, and every error code has a sentence 6ms
+
+ Test Files  2 passed (2)
+      Tests  34 passed (34)
+   Start at  12:33:18
+   Duration  1.10s (transform 532ms, setup 0ms, import 889ms, tests 74ms, environment 0ms)
+
+exit=0

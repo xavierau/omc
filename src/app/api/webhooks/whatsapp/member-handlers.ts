@@ -34,11 +34,23 @@ export async function handleUnsubscribe(
   phone: string,
   restaurantId: string
 ) {
-  const { emitEvent } = await import('@/application/emit-event')
-  const member = await findMemberByPhone(restaurantId, phone)
+  const member = await recordUnsubscribe(phone, restaurantId)
   if (!member) return
 
   const language = await resolveLanguageForMember(member, restaurantId)
+  return sendTextMessage(phoneNumberId, phone, getSystemReply('unsubscribed', language))
+}
+
+/**
+ * STOP's writes without its confirmation reply: the member unsubscribed, the
+ * marketing consent revoked (WAQ-015), the event emitted. INBOX-001 F4: during handover the webhook
+ * calls this alone, so the opt-out is recorded while the bot stays silent.
+ */
+export async function recordUnsubscribe(phone: string, restaurantId: string) {
+  const { emitEvent } = await import('@/application/emit-event')
+  const member = await findMemberByPhone(restaurantId, phone)
+  if (!member) return null
+
   const supabase = createServerSupabaseClient()
   await supabase.from('members').update({ status: 'unsubscribed' }).eq('id', member.id)
 
@@ -51,7 +63,7 @@ export async function handleUnsubscribe(
     dataJson: {},
   })
 
-  return sendTextMessage(phoneNumberId, phone, getSystemReply('unsubscribed', language))
+  return member
 }
 
 // WAQ-015 (owner rule 2026-12-10): STOP opts out of MARKETING only; the diner

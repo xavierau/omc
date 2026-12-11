@@ -1,0 +1,17 @@
+2026-12-10T16:08:51Z
+2026-12-10T15:11:50Z 27324 3424
+2026-12-10T15:36:50Z 27333 3429
+2026-12-10T15:37:50Z 27343 3431
+2026-12-10T16:07:51Z 27362 3446
+== app: before 2026-12-10T15:11:50Z..2026-12-10T15:36:50Z 9 lines, 9 err/warn | after 2026-12-10T15:37:50Z..2026-12-10T16:07:51Z 19 lines, 16 err/warn
+  before    0  after    3  Error: The Server Reference ID did not  <-- NEW
+  before    0  after    3  Read more: https://nextjs.org/docs/messages/failed-to-find-server-action  <-- NEW
+  before    4  after    4  [Kapso] Error listing templates: WhatsApp configuration not
+  before    5  after    6  [StampRewards] reconcile {<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>}
+== worker: before 2026-12-10T15:11:50Z..2026-12-10T15:36:50Z 5 lines, 5 err/warn | after 2026-12-10T15:37:50Z..2026-12-10T16:07:51Z 15 lines, 6 err/warn
+  before    5  after    6  [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: <s> }
+http 201
+[{"p":{"at":"2026-12-10T16:08:52.264498+00:00","ro":"on","ledger_ge_108":["108","109","110","111","112","113","114"],"inbox_rls":{"inbox_conversations":true,"inbox_enabled_restaurants":true,"inbox_messages":true,"inbox_status_parked":true},"enabled":["2e578557-e903-4b1d-877e-598b43956c39"],"inbox_parked":0,"inbox_conv_by_restaurant":null,"inbox_msg_by_restaurant":null,"content_preview_nonnull":{"96676002-4ba4-46cc-966c-061adc5d26f1":8977,"1398d9a8-9c80-43c7-bc15-a9de2651c20d":599,"55f33c80-62c2-4050-8330-5b6c38ea804f":507},"members_unsubscribed_total":0,"marketing_opted_out_total":0,"consent_opted_out_by_category":null}}]
+daemon-746791:daemon-746791_00   RUNNING   pid 1595245, uptime 0:31:05
+daemon-801730:daemon-801730_00   RUNNING   pid 1595314, uptime 0:31:02
+health 200
