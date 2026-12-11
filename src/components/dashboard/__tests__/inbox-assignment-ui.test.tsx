@@ -20,13 +20,13 @@ import en from '@/messages/en.json'
 import zhHK from '@/messages/zh-HK.json'
 import type { InboxConversationSummaryDto, InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import { INBOX_ASSIGNMENT_VIEWS, isInboxView } from '@/domain/inbox/inbox-views'
-import { composerReducer, EMPTY_COMPOSER, inboxErrorCode, listUrl, type ComposerState, type InboxAssigneeOption } from '@/hooks/use-inbox'
+import { assigneesReadKey, composerReducer, EMPTY_COMPOSER, inboxErrorCode, listUrl, type ComposerState, type InboxAssigneeOption, type InboxLoadStatus } from '@/hooks/use-inbox'
 import { assignBody, createAssigner, type AssignNotice, type PostResult } from '@/hooks/inbox-assignment'
 import { threadAfterPoll, threadMessages } from '@/hooks/inbox-paging'
 import { InboxThreadPanel } from '../inbox/inbox-thread'
 import { InboxConversationList, InboxViewTabs, INBOX_TABS } from '../inbox/inbox-list'
 import { AssignmentBar } from '../inbox/inbox-assignment'
-import { composerMode, isStaleAfterChange, refusalKey } from '../inbox/inbox-assignee'
+import { composerMode, isStaleAfterChange, noticeSettled, refusalKey, refusalSettled } from '../inbox/inbox-assignee'
 import { staleStep } from '@/hooks/use-clear-on-change'
 import { LiveStatus } from '../inbox/inbox-screen'
 
@@ -279,7 +279,7 @@ describe('AC-UI-SEND the send paths (spec G3, AC-3, UI Feedback States)', () => 
 function refusalEffect() {
   let seen: string | null = null
   return (state: ComposerState, conversation: InboxThreadDto['conversation']): ComposerState => {
-    const step = staleStep(seen, isStaleAfterChange(state.error), refusalKey(conversation))
+    const step = staleStep(seen, { showing: isStaleAfterChange(state.error), key: refusalKey(conversation), settled: refusalSettled(state.error, conversation) })
     seen = step.seen
     return step.stale ? composerReducer(state, { type: 'clear_error' }) : state
   }
@@ -335,22 +335,125 @@ describe('AC-F5 a stale-looking refusal clears only when the conversation change
 describe('AC-NITS F6 the assign notice clears when the holder changes (W2 r2 F6)', () => {
   it('race-lost notice shown against Amy stays through re-renders, and clears once the holder is someone else', () => {
     const notice: AssignNotice = { kind: 'race_lost', name: LONG }
-    let step = staleStep(null, true, AMY)
-    step = staleStep(step.seen, true, AMY)
+    const at = (c: InboxThreadDto['conversation']) => ({ showing: true, key: c.assigneeUserId ?? '', settled: noticeSettled(notice, c) })
+    let step = staleStep(null, at(amys().conversation))
+    step = staleStep(step.seen, at(amys().conversation))
     expect(step.stale).toBe(false)
     const shown = renderToStaticMarkup(<AssignmentBar conversation={amys().conversation} users={USERS} busy={false} notice={notice} onAssign={() => {}} />)
     expect(shown).toContain('data-testid="inbox-assign-notice"')
-    step = staleStep(step.seen, true, ME)
+    step = staleStep(step.seen, at(mine().conversation))
     expect(step).toEqual({ seen: null, stale: true })
     const after = renderToStaticMarkup(<AssignmentBar conversation={mine().conversation} users={USERS} busy={false} notice={null} onAssign={() => {}} />)
     expect(after).not.toContain('data-testid="inbox-assign-notice"')
   })
 
   it('the failed notice (Retry) clears too when the conversation is unassigned meanwhile; no notice → nothing to clear', () => {
-    let step = staleStep(null, true, ME)
-    step = staleStep(step.seen, true, '')
+    const failed: AssignNotice = { kind: 'failed', request: { kind: 'nobody' } }
+    const at = (c: InboxThreadDto['conversation']) => ({ showing: true, key: c.assigneeUserId ?? '', settled: noticeSettled(failed, c) })
+    let step = staleStep(null, at(mine().conversation))
+    step = staleStep(step.seen, at(unassigned().conversation))
     expect(step.stale).toBe(true)
-    expect(staleStep(null, false, ME)).toEqual({ seen: null, stale: false })
+    expect(staleStep(null, { showing: false, key: ME, settled: true })).toEqual({ seen: null, stale: false })
+  })
+})
+
+describe('AC-NITS N4 a refusal or notice is never cleared by the refresh that shows the very change it reports (W2 r3 N4)', () => {
+  const typed = 'María-José, 今晚 7 點 🙏'
+  const refusedOn = (error: string) =>
+    composerReducer(composerReducer(composerReducer(EMPTY_COMPOSER, { type: 'edit', draft: typed }), { type: 'send' }), { type: 'failed', error, providerError: null })
+
+  it('assigned_to_other recorded against a stale "unassigned" snapshot survives the refresh that shows holder=B, and clears when it becomes mine', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('assigned_to_other'), unassigned().conversation)
+    state = effect(state, amys().conversation) // the refresh that shows what the refusal reports
+    expect(state.error).toBe('assigned_to_other')
+    expect(panel(amys(), state)).toContain('data-testid="inbox-composer-locked-raced"')
+    state = effect(state, amys().conversation)
+    expect(state.error).toBe('assigned_to_other')
+    state = effect(state, mine().conversation)
+    expect(state).toEqual({ draft: typed, sending: false, error: null, providerError: null })
+  })
+
+  it('recorded against a stale "mine" snapshot: holder=B keeps it, taking it back clears it', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('assigned_to_other'), mine().conversation)
+    state = effect(state, amys().conversation)
+    expect(state.error).toBe('assigned_to_other')
+    state = effect(state, mine().conversation)
+    expect(state.error).toBeNull()
+  })
+
+  it('assigned_to_other is not cleared by the conversation becoming unassigned (only by it becoming mine)', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('assigned_to_other'), amys().conversation)
+    state = effect(state, unassigned().conversation)
+    expect(state.error).toBe('assigned_to_other')
+  })
+
+  it('conversation_resolved shown against a stale open snapshot: the refresh that shows it resolved keeps it; a reopen clears it', () => {
+    const effect = refusalEffect()
+    let state = effect(refusedOn('conversation_resolved'), mine().conversation)
+    state = effect(state, mine({ resolved: true }).conversation)
+    expect(state.error).toBe('conversation_resolved')
+    state = effect(state, mine().conversation)
+    expect(state).toMatchObject({ draft: typed, error: null })
+  })
+
+  it('race_lost notice against a stale unassigned snapshot survives holder=B; clears when unassigned, or when mine', () => {
+    const notice: AssignNotice = { kind: 'race_lost', name: LONG }
+    const at = (c: InboxThreadDto['conversation']) => ({ showing: true, key: c.assigneeUserId ?? '', settled: noticeSettled(notice, c) })
+    let step = staleStep(null, at(unassigned().conversation))
+    step = staleStep(step.seen, at(amys().conversation))
+    expect(step.stale).toBe(false)
+    expect(staleStep(step.seen, at(unassigned().conversation)).stale).toBe(true)
+    expect(staleStep(step.seen, at(mine().conversation)).stale).toBe(true)
+  })
+})
+
+/**
+ * useInboxAssignees' effect rule: React runs the read again when its deps [restaurant, readKey] change and
+ * readKey is set. Each step is one render: the status the hook holds and the conversation open in it.
+ */
+function assigneeReads(renders: Array<{ status: InboxLoadStatus | null; open: string | null }>): number {
+  let previous: string | null = null
+  let reads = 0
+  for (const r of renders) {
+    const readKey = assigneesReadKey(r.status, r.open)
+    if (readKey !== null && readKey !== previous) reads++
+    previous = readKey
+  }
+  return reads
+}
+const C2 = '22222222-2222-4222-8222-222222222222'
+const C3 = '33333333-3333-4333-8333-333333333333'
+const C4 = '44444444-4444-4444-8444-444444444444'
+const pickerDisabled = (status: InboxLoadStatus) => {
+  const users = status === 'ready' ? USERS : null // InboxScreen's mapping
+  const html = renderToStaticMarkup(<AssignmentBar conversation={mine().conversation} users={users} busy={false} notice={null} onAssign={() => {}} />)
+  return /<select[^>]*data-testid="inbox-reassign-picker"[^>]*disabled=""/.test(html)
+}
+
+describe('AC-R3 the staff list is read again after an error, still once when ready (W2 r3 R3)', () => {
+  it('the first read errors; opening another conversation triggers exactly one new read; the picker becomes enabled', () => {
+    const first = [{ status: null, open: CID }, { status: 'error' as const, open: CID }, { status: 'error' as const, open: CID }]
+    expect(assigneeReads(first)).toBe(1)
+    expect(pickerDisabled('error')).toBe(true)
+    const thenOpen = [...first, { status: 'error' as const, open: C2 }, { status: 'error' as const, open: C2 }]
+    expect(assigneeReads(thenOpen)).toBe(2)
+    const answered = [...thenOpen, { status: 'ready' as const, open: C2 }, { status: 'ready' as const, open: C3 }]
+    expect(assigneeReads(answered)).toBe(2)
+    expect(pickerDisabled('ready')).toBe(false)
+  })
+
+  it('back to the list and into the same conversation after an error also reads again', () => {
+    expect(assigneeReads([{ status: null, open: CID }, { status: 'error', open: CID }, { status: 'error', open: null }, { status: 'error', open: CID }])).toBe(2)
+  })
+
+  it('a ready result is read once across 3 thread switches (F8 stays)', () => {
+    const renders = [{ status: null, open: CID }, { status: 'ready' as const, open: CID }, { status: 'ready' as const, open: C2 }, { status: 'ready' as const, open: C3 }, { status: 'ready' as const, open: C4 }]
+    expect(assigneeReads(renders)).toBe(1)
+    expect(assigneesReadKey('ready', C2)).toBeNull()
+    expect(assigneesReadKey(null, null)).toBeNull()
   })
 })
 

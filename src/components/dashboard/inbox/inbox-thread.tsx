@@ -19,7 +19,7 @@ import type { ActionResult, ComposerAction, ComposerState, InboxAssigneeOption, 
 import type { AssignNotice, AssignRequest } from '@/hooks/inbox-assignment'
 import { useClearOnChange } from '@/hooks/use-clear-on-change'
 import { AssignmentBar, LockedComposer } from './inbox-assignment'
-import { composerMode } from './inbox-assignee'
+import { composerMode, noticeSettled } from './inbox-assignee'
 import { TextComposer } from './inbox-composer'
 import { displayName, errorKey, formatInboxDay, groupByDay } from './inbox-format'
 import { MessageBubble, PendingBubble } from './inbox-message'
@@ -224,8 +224,9 @@ export function InboxThreadPanel(props: {
   const [actionError, setActionError] = useState<string | null>(null)
   const [notice, setNotice] = useState<AssignNotice | null>(null)
   // W2 r2 F6: the notice is about the holder it was shown against; a new holder makes it stale.
+  // W2 r3 N4: a lost race stays while someone else holds it, and clears once it is mine or nobody's.
   const clearNotice = useCallback(() => setNotice(null), [])
-  useClearOnChange(notice !== null, c.assigneeUserId ?? '', clearNotice)
+  useClearOnChange({ showing: notice !== null, key: c.assigneeUserId ?? '', settled: noticeSettled(notice, c) }, clearNotice)
   const assign = async (request: AssignRequest) => {
     if (busy) return
     setBusy(true)

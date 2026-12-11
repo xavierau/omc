@@ -4,6 +4,7 @@
  * pick what the screen shows from the server's `isMine` and assignee fields.
  */
 import type { InboxThreadDto } from '@/application/inbox/inbox-dto'
+import type { AssignNotice } from '@/hooks/inbox-assignment'
 
 type Conversation = Pick<InboxThreadDto['conversation'], 'resolved' | 'assigneeUserId' | 'isMine' | 'window'>
 
@@ -41,4 +42,17 @@ export function isStaleAfterChange(error: string | null): boolean {
 /** W2 r2 F5: what such a refusal was shown against: who holds it, and whether it is resolved. */
 export function refusalKey(c: Pick<Conversation, 'assigneeUserId' | 'resolved'>): string {
   return `${c.assigneeUserId ?? ''}|${c.resolved}`
+}
+
+/** W2 r3 N4: the refusal no longer applies: assigned_to_other once it is mine, conversation_resolved once reopened. */
+export function refusalSettled(error: string | null, c: Pick<Conversation, 'isMine' | 'resolved'>): boolean {
+  if (error === 'assigned_to_other') return c.isMine
+  if (error === 'conversation_resolved') return !c.resolved
+  return false
+}
+
+/** W2 r3 N4: a lost race no longer applies once it is mine or nobody's; a failed action (Retry) once anything changed (F6). */
+export function noticeSettled(notice: AssignNotice | null, c: Pick<Conversation, 'isMine' | 'assigneeUserId'>): boolean {
+  if (notice?.kind === 'race_lost') return c.isMine || c.assigneeUserId === null
+  return notice !== null
 }

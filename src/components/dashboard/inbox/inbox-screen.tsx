@@ -33,7 +33,7 @@ import { pollPaused, type LiveState } from '@/hooks/inbox-live'
 import { useClearOnChange } from '@/hooks/use-clear-on-change'
 import { InboxConversationList, InboxViewTabs } from './inbox-list'
 import { InboxThreadPanel, ThreadState } from './inbox-thread'
-import { composerMode, isStaleAfterChange, refusalKey } from './inbox-assignee'
+import { composerMode, isStaleAfterChange, refusalKey, refusalSettled } from './inbox-assignee'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -96,8 +96,11 @@ function ThreadColumn({ conversationId, onBack, onChanged, live, cue, assignees 
   }, [cue, reload])
   // W2 r2 F5: a 409 refusal clears only once the conversation changed since it showed (holder or resolved);
   // a failed refresh changes nothing, so the refusal stays. The draft stays either way.
+  // W2 r3 N4: and only into a state it no longer describes (mine, reopened), never on the refresh that shows it.
   const clearRefusal = useCallback(() => dispatch({ type: 'clear_error' }), [dispatch])
-  useClearOnChange(isStaleAfterChange(composer.state.error), thread.thread ? refusalKey(thread.thread.conversation) : '', clearRefusal)
+  const shown = thread.thread?.conversation ?? null
+  const { error } = composer.state
+  useClearOnChange({ showing: isStaleAfterChange(error), key: shown ? refusalKey(shown) : '', settled: shown ? refusalSettled(error, shown) : false }, clearRefusal)
 
   if (thread.status !== 'ready' || !thread.thread) return <ThreadState status={thread.status} onRetry={() => void thread.reload()} onBack={onBack} />
   return (
@@ -128,7 +131,7 @@ export function InboxScreen() {
   const liveState = useInboxLive({ openConversationId: selectedId, onList: onListCue, onThread: onThreadCue })
   const isLive = pollPaused(liveState)
   const list = useInboxList(view, { live: isLive })
-  const assignees = useInboxAssignees(selectedId !== null)
+  const assignees = useInboxAssignees(selectedId)
   useEffect(() => {
     listReload.current = list.reload
   }, [list.reload])

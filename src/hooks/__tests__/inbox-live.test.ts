@@ -37,7 +37,7 @@ vi.mock('@/infrastructure/supabase/client', () => ({
   },
 }))
 
-import { LIVE_COALESCE_MS, LIVE_CONNECT_GRACE_MS, LIVE_READY, LIVE_SAFETY_MS, coalesce, pollPaused, signalConversationId, startInboxLive, type LiveHandlers, type LiveState } from '../inbox-live'
+import { LIVE_COALESCE_MS, LIVE_CONNECT_GRACE_MS, LIVE_JOINED_GRACE_MS, LIVE_READY, LIVE_SAFETY_MS, coalesce, pollPaused, signalConversationId, startInboxLive, type LiveHandlers, type LiveState } from '../inbox-live'
 import { inboxLiveFilters, isRefusal, subscribeInboxLive, systemStatus } from '@/lib/inbox-live-channel'
 import { openLiveSession, shownLiveState, type LiveCache } from '../use-inbox-live'
 
@@ -280,7 +280,7 @@ describe('AC-F3 the join ack is not live: only the postgres_changes ok goes live
   it('SUBSCRIBED alone keeps connecting: no state change, poll on, no catch-up; the grace still ends in reconnecting', () => {
     const h = harness()
     h.channel().onStatus('SUBSCRIBED')
-    vi.advanceTimersByTime(LIVE_CONNECT_GRACE_MS - 1)
+    vi.advanceTimersByTime(LIVE_JOINED_GRACE_MS - 1) // W2 r3 N5: the ack restarts the grace with the joined grace
     expect(h.states).toEqual([])
     expect(pollPaused(shownLiveState(null, A))).toBe(false)
     expect(h.calls).toEqual({ list: 0, thread: 0 })
@@ -382,5 +382,45 @@ describe('AC-NITS F7 a new live session always starts as connecting (W2 r2 F7)',
     openLiveSession(A, { subscribe: subscribe(), latest, setLive })
     expect(shownLiveState(cache, A)).toBe('connecting')
     expect(pollPaused(shownLiveState(cache, A))).toBe(false)
+  })
+})
+
+describe('AC-NITS N5 the join ack restarts the first-connect grace, so a slow postgres_changes ok does not flash the banner (W2 r3 N5)', () => {
+  it('join ack at 300 ms, ok at 2.4 s → never reconnecting, straight to live', () => {
+    const h = harness()
+    vi.advanceTimersByTime(300)
+    h.channel().onStatus('SUBSCRIBED')
+    expect(h.states).toEqual([])
+    vi.advanceTimersByTime(2_100)
+    expect(h.states).toEqual([])
+    h.channel().onStatus(LIVE_READY)
+    expect(h.states).toEqual(['live'])
+  })
+
+  it('the ack alone never goes live; with no ok the banner still comes, LIVE_JOINED_GRACE_MS after the ack', () => {
+    const h = harness()
+    vi.advanceTimersByTime(300)
+    h.channel().onStatus('SUBSCRIBED')
+    vi.advanceTimersByTime(LIVE_JOINED_GRACE_MS - 1)
+    expect(h.states).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(h.states).toEqual(['reconnecting'])
+    vi.advanceTimersByTime(60_000)
+    expect(h.states).toEqual(['reconnecting'])
+    expect(h.calls).toEqual({ list: 0, thread: 0 })
+  })
+
+  it('no ack at all → reconnecting after the first-connect grace, as before', () => {
+    const h = harness()
+    vi.advanceTimersByTime(LIVE_CONNECT_GRACE_MS)
+    expect(h.states).toEqual(['reconnecting'])
+  })
+
+  it('after a drop the re-join ack does not hide the banner or restart anything', () => {
+    const h = liveHarness()
+    h.channel().onStatus('CLOSED')
+    h.channel().onStatus('SUBSCRIBED')
+    vi.advanceTimersByTime(60_000)
+    expect(h.states).toEqual(['live', 'reconnecting'])
   })
 })

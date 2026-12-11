@@ -14,6 +14,9 @@
  *     short grace on first connect (or at once after a drop), shows the
  *     reconnecting state (AC-9). Each time it becomes live it catches up
  *     with one list and one thread refetch.
+ *   - W2 r3 N5: on first connect the join ack restarts the grace with
+ *     LIVE_JOINED_GRACE_MS (without going live), so a slow hosted
+ *     postgres_changes ok does not flash the banner.
  *   - While live, a slow safety refetch (LIVE_SAFETY_MS) catches what no
  *     signal reports (W2 r2 F1), and a tab coming back to visible catches up
  *     in every state (F4).
@@ -22,6 +25,8 @@
 export const LIVE_COALESCE_MS = 1_000
 /** First connect: no banner for this long, so a normal page load never flashes it. */
 export const LIVE_CONNECT_GRACE_MS = 2_000
+/** First connect, once joined: this long for the postgres_changes ok before the banner shows (N5). */
+export const LIVE_JOINED_GRACE_MS = 5_000
 /** While live: one list and one thread refetch at least this often, signals or not (W2 r2 F1). */
 export const LIVE_SAFETY_MS = 60_000
 /** The status the channel forwards once postgres_changes is active (Realtime's `system` ok). */
@@ -89,7 +94,8 @@ export function startInboxLive(options: LiveOptions): () => void {
   const thread = coalesce(options.refetchThread, LIVE_COALESCE_MS)
   let state: LiveState = 'connecting'
   let stopped = false
-  let grace: ReturnType<typeof setTimeout> | null = setTimeout(() => setState('reconnecting'), LIVE_CONNECT_GRACE_MS)
+  const startGrace = (ms: number) => setTimeout(() => setState('reconnecting'), ms)
+  let grace: ReturnType<typeof setTimeout> | null = startGrace(LIVE_CONNECT_GRACE_MS)
   let safety: ReturnType<typeof setInterval> | null = null
   const isVisible = options.isVisible ?? (() => true)
 
@@ -101,6 +107,13 @@ export function startInboxLive(options: LiveOptions): () => void {
     if (safety) clearInterval(safety)
     safety = next === 'live' ? setInterval(() => isVisible() && catchUp(), LIVE_SAFETY_MS) : null
     options.onState(next)
+  }
+
+  /** N5: the join ack on first connect (grace still pending) gives the ok more time; after a drop it changes nothing. */
+  function joined() {
+    if (!grace || stopped) return
+    clearTimeout(grace)
+    grace = startGrace(LIVE_JOINED_GRACE_MS)
   }
 
   function catchUp() {
@@ -119,7 +132,7 @@ export function startInboxLive(options: LiveOptions): () => void {
       if (open && conversationId === open) thread.fire()
     },
     onStatus(status) {
-      if (status === JOINED) return
+      if (status === JOINED) return joined()
       if (status !== LIVE_READY) return setState('reconnecting')
       if (state === 'live' || stopped) return
       setState('live')

@@ -10,15 +10,21 @@
  *     more" landed while it ran) reads again instead of being discarded.
  *   - F1: the open thread refetches when its reply window changes state
  *     (open → closing, closing → closed), even if no signal says so.
+ *   - W2 r3 R2: only a successful answer (status 200) advances what counts as
+ *     applied, so a failed newer refresh never blocks an older good one.
+ *   - W2 r3 R1: the boundary follows the server's rule (reply-window.ts) and
+ *     the state the server reported; the hook arms again after every applied
+ *     snapshot, and a boundary already passed on our clock (the server still
+ *     reports the old state: our clock is ahead) retries after WINDOW_RETRY_MS.
  */
-import { CLOSING_THRESHOLD_MINUTES, type ReplyWindow } from '@/domain/inbox/reply-window'
+import { closingStartsAtMs, type ReplyWindow } from '@/domain/inbox/reply-window'
 import type { ListWalk } from './inbox-paging'
 
 export interface RefreshGate {
   /** The number of a refresh that starts now. */
   issue: () => number
-  /** True when refresh `n` may be applied (nothing newer was), and records it as applied. */
-  accept: (n: number) => boolean
+  /** True when refresh `n` may be applied (nothing newer succeeded); records it as applied only when `ok` (R2). */
+  accept: (n: number, ok: boolean) => boolean
 }
 
 export function createRefreshGate(): RefreshGate {
@@ -26,19 +32,19 @@ export function createRefreshGate(): RefreshGate {
   let applied = 0
   return {
     issue: () => ++issued,
-    accept(n) {
+    accept(n, ok) {
       if (n < applied) return false
-      applied = n
+      if (ok) applied = n
       return true
     },
   }
 }
 
-/** Loads, then applies only if no newer refresh was applied meanwhile. */
-export async function refreshLatest<T>(gate: RefreshGate, load: () => Promise<T>, apply: (result: T) => void): Promise<void> {
+/** Loads, then applies only if no newer refresh succeeded meanwhile. */
+export async function refreshLatest<T extends { status: number }>(gate: RefreshGate, load: () => Promise<T>, apply: (result: T) => void): Promise<void> {
   const n = gate.issue()
   const result = await load()
-  if (gate.accept(n)) apply(result)
+  if (gate.accept(n, result.status === 200)) apply(result)
 }
 
 export interface ListRefresh {
@@ -57,25 +63,28 @@ export async function refreshList(r: ListRefresh, attempts = LIST_REFRESH_ATTEMP
   const requested = r.pages()
   const walk = await r.load(requested)
   if (walk.status === 200 && r.pages() !== requested && attempts > 1) return refreshList(r, attempts - 1)
-  if (r.gate.accept(n)) r.apply(walk)
+  if (r.gate.accept(n, walk.status === 200)) r.apply(walk)
 }
 
 /** Late by this much, so the server's clock has passed the boundary too. */
 export const WINDOW_BOUNDARY_SLACK_MS = 1_000
+/** R1: the boundary has passed on our clock but the server still reports the old state; ask again this soon. */
+export const WINDOW_RETRY_MS = 5_000
 
-/** The next moment the window changes state (closing starts, or it closes), or null when nothing is left. */
-export function nextWindowBoundary(window: Pick<ReplyWindow, 'closesAt'>, nowMs: number): number | null {
-  if (!window.closesAt) return null
+type WindowSnapshot = Pick<ReplyWindow, 'closesAt' | 'state'>
+
+/** The moment the reported state ends (open → closing starts, closing → it closes), or null when it never changes. */
+export function nextWindowBoundary(window: WindowSnapshot): number | null {
+  if (!window.closesAt || window.state === 'closed') return null
   const closesAt = Date.parse(window.closesAt)
-  const closing = closesAt - CLOSING_THRESHOLD_MINUTES * 60_000
-  if (nowMs < closing) return closing
-  return nowMs < closesAt ? closesAt : null
+  return window.state === 'closing' ? closesAt : closingStartsAtMs(closesAt)
 }
 
-/** Runs `refetch` once just after the window's next boundary; returns the cancel function. */
-export function scheduleWindowRefetch(window: Pick<ReplyWindow, 'closesAt'>, refetch: () => void, nowMs = Date.now()): () => void {
-  const at = nextWindowBoundary(window, nowMs)
+/** Runs `refetch` once just after the window's next boundary (or soon, when it already passed); returns the cancel function. */
+export function scheduleWindowRefetch(window: WindowSnapshot, refetch: () => void, nowMs = Date.now()): () => void {
+  const at = nextWindowBoundary(window)
   if (at === null) return () => undefined
-  const timer = setTimeout(refetch, at - nowMs + WINDOW_BOUNDARY_SLACK_MS)
+  const due = at + WINDOW_BOUNDARY_SLACK_MS - nowMs
+  const timer = setTimeout(refetch, due > 0 ? due : WINDOW_RETRY_MS)
   return () => clearTimeout(timer)
 }

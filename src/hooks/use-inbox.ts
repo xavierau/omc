@@ -215,9 +215,9 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
 
   const current = state?.id === conversationId ? state : null
   // F1: the window changing state (closing, closed) changes the composer; refetch then, signal or not.
-  const closesAt = current?.thread?.conversation.window.closesAt ?? null
-  const windowState = current?.thread?.conversation.window.state
-  useEffect(() => scheduleWindowRefetch({ closesAt }, () => void refresh()), [closesAt, windowState, refresh])
+  // W2 r3 R1: armed again after every applied snapshot, so a boundary refetch that came back unchanged retries.
+  const snapshot = current?.thread ?? null
+  useEffect(() => (snapshot ? scheduleWindowRefetch(snapshot.conversation.window, () => void refresh()) : undefined), [snapshot, refresh])
   const messages = current?.thread ? threadMessages({ older: current.older, latest: current.thread.messages, olderCursor: current.olderCursor }) : []
 
   // AC-9: read up to the newest diner message shown, once per newest message.
@@ -288,14 +288,23 @@ export interface InboxAssigneeOption {
   displayName: string | null
 }
 
+/**
+ * W2 r3 R3: what the staff-list read is keyed on. Nothing while no conversation is open or once a list is
+ * ready (F8: once per restaurant); otherwise the open conversation, so after an error opening another
+ * conversation (or the same one again) reads again.
+ */
+export function assigneesReadKey(status: InboxLoadStatus | null, openConversationId: string | null): string | null {
+  return openConversationId === null || status === 'ready' ? null : openConversationId
+}
+
 /** W2 r2 F8: read once per restaurant (the screen holds it, so switching conversations asks again for nothing). */
-export function useInboxAssignees(enabled: boolean) {
+export function useInboxAssignees(openConversationId: string | null) {
   const { restaurantId } = useTenant()
   const [result, setResult] = useState<{ key: string; status: InboxLoadStatus; users: InboxAssigneeOption[] } | null>(null)
   const key = restaurantId ?? ''
-  const loaded = result?.key === key && result.status === 'ready'
+  const read = assigneesReadKey(result?.key === key ? result.status : null, openConversationId)
   useEffect(() => {
-    if (!enabled || loaded) return
+    if (read === null) return
     let active = true
     void requestJson('/api/dashboard/inbox/assignees').then((res) => {
       if (!active) return
@@ -305,7 +314,7 @@ export function useInboxAssignees(enabled: boolean) {
     return () => {
       active = false
     }
-  }, [enabled, key, loaded])
+  }, [key, read])
   const current = result?.key === key ? result : null
   return { status: current?.status ?? 'loading', users: current?.users ?? [] }
 }
