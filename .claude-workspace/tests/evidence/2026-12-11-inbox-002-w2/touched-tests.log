@@ -1,0 +1,9 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+
+
+ Test Files  5 passed (5)
+      Tests  119 passed (119)
+   Start at  13:29:03
+   Duration  1.18s (transform 1.51s, setup 0ms, import 2.55s, tests 256ms, environment 0ms)
+

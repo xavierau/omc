@@ -1,0 +1,3 @@
+PASS staff-B-of-A: events=3 [state,state,state] status=SUBSCRIBED,system:ok
+PASS admin-of-restaurant-B: events=0 [] status=SUBSCRIBED,system:ok
+PASS anon: events=0 [] status=SUBSCRIBED,system:error

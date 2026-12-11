@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-11 | dev | INBOX-002 W2 assignment UI + live updates (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2-handoff | main: review PR #281 W2, then W3 release | none |
 | 2026-12-11 | dev | INBOX-002 W1 r2 code-review fixes (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w1r2-handoff | main: re-review PR #281, then W2 on the r2 API | none |
 | 2026-12-11 | dev | INBOX-002 W1 assignment + live-signal backend | done | artifacts/2026-12-11-dev-inbox-002-w1-handoff | main: review PR #281, then W2 (UI) | none |
 | 2026-12-10 | dev | INBOX-001 W3 r4 pilot release (+ WAQ-015) | done | artifacts/2026-12-10-dev-inbox-001-w3r4-handoff | owner: Owner checklist (S1-S6, phone 1-10, W1-W4); merge docs PR | none |
