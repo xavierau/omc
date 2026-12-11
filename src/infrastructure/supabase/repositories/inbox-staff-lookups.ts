@@ -98,7 +98,7 @@ export const inboxWindowReader: InboxWindowReader = {
   },
 }
 
-/** R11: ids only — the details JSON carries restaurant, conversation and message ids, never text or phone. */
+/** R11: ids only — the details JSON carries restaurant, conversation and message ids, never text or phone. INBOX-002 R5: plus old/new assignee ids. */
 export const inboxAudit: InboxAudit = {
   async record(entry) {
     const { error } = await createServerSupabaseClient().from('admin_audit_logs').insert({
@@ -106,7 +106,12 @@ export const inboxAudit: InboxAudit = {
       action: entry.action,
       resource_type: 'inbox_conversation',
       resource_id: entry.conversationId,
-      details: { restaurant_id: entry.restaurantId, conversation_id: entry.conversationId, message_id: entry.messageId },
+      details: {
+        restaurant_id: entry.restaurantId,
+        conversation_id: entry.conversationId,
+        message_id: entry.messageId,
+        ...(entry.assignment ? { from_user_id: entry.assignment.fromUserId, to_user_id: entry.assignment.toUserId } : {}),
+      },
     })
     if (error) throw inboxError('audit', error)
   },

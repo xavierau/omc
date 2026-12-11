@@ -38,7 +38,7 @@ function msg(patch: Partial<InboxMessageDto> = {}): InboxMessageDto {
 
 function thread(conversation: Partial<InboxThreadDto['conversation']> = {}, messages: InboxMessageDto[] = [msg()]): InboxThreadDto {
   return {
-    conversation: { id: CID, phone: '+999550000001', contactName: '陳大文', memberId: null, memberName: null, unread: 0, awaitingStaff: false, handoffReason: null, resolved: false, window: { state: 'open', closesAt: '2026-12-10T02:00:00Z', remainingMinutes: 1200 }, ...conversation },
+    conversation: { id: CID, phone: '+999550000001', contactName: '陳大文', memberId: null, memberName: null, unread: 0, awaitingStaff: false, handoffReason: null, resolved: false, window: { state: 'open', closesAt: '2026-12-10T02:00:00Z', remainingMinutes: 1200 }, assigneeUserId: null, assigneeName: null, ...conversation },
     messages,
     olderCursor: null,
   }
@@ -49,6 +49,8 @@ function summary(patch: Partial<InboxConversationSummaryDto> = {}): InboxConvers
     id: CID, phone: '+999550000001', contactName: null, memberId: null, memberName: null, lastMessageAt: '2026-12-09T02:00:00Z',
     preview: { direction: 'in', automated: false, type: 'text', text: 'hi', purged: false, templateName: null, status: null },
     chips: { unread: 2, awaitingStaff: true, window: 'closing', failed: true, notMember: true, resolved: false },
+    assigneeUserId: null,
+    assigneeName: null,
     ...patch,
   }
 }

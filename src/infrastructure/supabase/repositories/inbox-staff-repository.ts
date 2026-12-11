@@ -62,6 +62,7 @@ export function toConversationRow(r: Row): InboxConversationRow {
     hasFailed: r.has_failed === true,
     memberId: str(r.member_id),
     memberName: str(r.member_name),
+    assignedUserId: str(r.assigned_user_id),
     last: r.last_kind
       ? {
           kind: r.last_kind === 'in' ? 'in' : 'out',
@@ -76,13 +77,14 @@ export function toConversationRow(r: Row): InboxConversationRow {
   }
 }
 
-async function list(restaurantId: string, view: InboxView, before: InboxCursor | null, limit: number): Promise<InboxConversationRow[]> {
+async function list(restaurantId: string, view: InboxView, before: InboxCursor | null, limit: number, viewerUserId: string): Promise<InboxConversationRow[]> {
   const { data, error } = await createServerSupabaseClient().rpc('list_inbox_conversations', {
     p_restaurant_id: restaurantId,
     p_view: view,
     p_before_at: before?.at ?? null,
     p_before_id: before?.id ?? null,
     p_limit: limit,
+    p_actor_user_id: viewerUserId,
   })
   if (error) throw inboxError('list', error)
   return (Array.isArray(data) ? data : []).map((r) => toConversationRow(r as Row))
@@ -108,7 +110,7 @@ async function memberFor(restaurantId: string, phoneE164: string) {
 async function findConversation(restaurantId: string, conversationId: string): Promise<InboxConversationRef | null> {
   const { data, error } = await createServerSupabaseClient()
     .from('inbox_conversations')
-    .select('id, phone_e164, contact_name, unread_count, last_inbound_at, resolved_at, handoff_at, handoff_reason')
+    .select('id, phone_e164, contact_name, unread_count, last_inbound_at, resolved_at, handoff_at, handoff_reason, assigned_user_id')
     .eq('restaurant_id', restaurantId)
     .eq('id', conversationId)
     .maybeSingle()
@@ -127,6 +129,7 @@ async function findConversation(restaurantId: string, conversationId: string): P
     memberId: member?.id ?? null,
     memberName: member?.name ?? null,
     memberUnsubscribed: member?.status === 'unsubscribed',
+    assignedUserId: data.assigned_user_id ?? null,
   }
 }
 

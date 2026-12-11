@@ -3,6 +3,8 @@
  * restaurant and every read/write filters by it, as the SQL does (R1), so a
  * test can prove a foreign id is a 404 that writes nothing. The provider is a
  * recording fake (R16: nothing can reach Kapso), with a scriptable result.
+ * INBOX-002: assignment mirrors migration 115 (claim only when unassigned or
+ * mine; a target must be an admin|staff tenant row of the same restaurant).
  */
 import { randomUUID } from 'node:crypto'
 import { InboxKeyring } from '@/domain/inbox/inbox-keyring'
@@ -17,6 +19,7 @@ import type {
   StaffInboxStore,
 } from '@/domain/ports/staff-inbox'
 import type { SendResult } from '@/domain/value-objects/send-result'
+import type { InboxAssignmentStore } from '@/domain/ports/staff-inbox'
 import type { StaffInboxDeps } from '@/application/inbox/staff-inbox-types'
 
 export interface FakeConversation extends InboxConversationRef {
@@ -47,6 +50,8 @@ export interface FakeStaffInbox {
   templates: Array<InboxTemplate & { restaurantId: string }>
   consents: Array<ConsentRowLike & { restaurantId: string; phone: string }>
   windowsOpen: Set<string>
+  /** INBOX-002: user_tenants rows (who may be assigned in which restaurant). */
+  tenants: Array<{ userId: string; restaurantId: string; role: string }>
   audit: InboxAuditEntry[]
   logs: Array<{ level: string; event: string; data: Record<string, unknown> }>
   calls: ProviderCall[]
@@ -86,8 +91,10 @@ function store(world: FakeStaffInbox): StaffInboxStore {
   const conv = (rid: string, id: string) => world.conversations.find((c) => c.restaurantId === rid && c.id === id) ?? null
   const msg = (rid: string, cid: string, id: string) => world.messages.find((m) => m.restaurantId === rid && m.conversationId === cid && m.id === id) ?? null
   return {
-    async list(rid) {
-      return world.conversations.filter((c) => c.restaurantId === rid).map((c) => conversationRow(world, c))
+    async list(rid, view, _before, _limit, viewer) {
+      const inView = (c: FakeConversation) =>
+        view === 'mine' ? c.assignedUserId === viewer && !c.resolvedAt : view === 'unassigned' ? c.assignedUserId === null && !c.resolvedAt : true
+      return world.conversations.filter((c) => c.restaurantId === rid && inView(c)).map((c) => conversationRow(world, c))
     },
     async unreadTotal(rid) {
       return world.conversations.filter((c) => c.restaurantId === rid).reduce((sum, c) => sum + c.unreadCount, 0)
@@ -178,6 +185,36 @@ function store(world: FakeStaffInbox): StaffInboxStore {
   }
 }
 
+/** Synchronous between awaits, so a claim is atomic exactly as the SQL row lock makes it. */
+function assignment(world: FakeStaffInbox): InboxAssignmentStore {
+  const conv = (rid: string, id: string) => world.conversations.find((c) => c.restaurantId === rid && c.id === id) ?? null
+  return {
+    async claim(rid, cid, actor) {
+      const c = conv(rid, cid)
+      if (!c) return { kind: 'not_found' }
+      if (c.assignedUserId !== null && c.assignedUserId !== actor) return { kind: 'assigned_to_other', assigneeUserId: c.assignedUserId }
+      if (c.assignedUserId === actor) return { kind: 'already_mine' }
+      world.writes.push(`claim:${cid}:${actor}`)
+      c.assignedUserId = actor
+      return { kind: 'claimed' }
+    },
+    async assign(rid, cid, target) {
+      const c = conv(rid, cid)
+      if (!c) return { kind: 'not_found' }
+      const ok = target === null || world.tenants.some((t) => t.userId === target && t.restaurantId === rid && ['admin', 'staff'].includes(t.role))
+      if (!ok) return { kind: 'invalid_target' }
+      if (c.assignedUserId === target) return { kind: 'unchanged' }
+      const previousUserId = c.assignedUserId
+      world.writes.push(`assign:${cid}:${target}`)
+      c.assignedUserId = target
+      return { kind: 'assigned', previousUserId }
+    },
+    async inboxUserIds(rid) {
+      return world.tenants.filter((t) => t.restaurantId === rid && ['admin', 'staff'].includes(t.role)).map((t) => t.userId)
+    },
+  }
+}
+
 async function provider(world: FakeStaffInbox, call: ProviderCall): Promise<SendResult> {
   world.calls.push(call)
   if (world.gate) await world.gate
@@ -193,6 +230,7 @@ export function fakeStaffInbox(options: { keyring?: InboxKeyring | null; allowSe
     templates: [],
     consents: [],
     windowsOpen: new Set<string>(),
+    tenants: [],
     audit: [],
     logs: [],
     calls: [],
@@ -216,6 +254,7 @@ export function fakeStaffInbox(options: { keyring?: InboxKeyring | null; allowSe
       memberId: null,
       memberName: null,
       memberUnsubscribed: false,
+      assignedUserId: null,
       ...patch,
     }
     world.conversations.push(c)
@@ -278,6 +317,7 @@ export function fakeStaffInbox(options: { keyring?: InboxKeyring | null; allowSe
         return new Map(ids.map((id) => [id, `staff-${id.slice(0, 4)}`]))
       },
     },
+    assignment: assignment(world),
     keyring: () => (options.keyring === undefined ? keyring : options.keyring),
     allowSend: options.allowSend ?? (() => true),
     now: () => new Date(),

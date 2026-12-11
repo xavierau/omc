@@ -31,6 +31,9 @@ export interface InboxConversationSummaryDto {
   lastMessageAt: string
   preview: InboxPreviewDto | null
   chips: ConversationChips
+  /** INBOX-002 AC-1 / D5: null = unassigned; the name comes from staffNameLookup. */
+  assigneeUserId: string | null
+  assigneeName: string | null
 }
 
 export interface InboxMessageDto {
@@ -61,6 +64,9 @@ export interface InboxThreadDto {
     handoffReason: string | null
     resolved: boolean
     window: { state: WindowState; closesAt: string | null; remainingMinutes: number }
+    /** INBOX-002 AC-1 / AC-3: who may send (null = anyone; the first send claims it). */
+    assigneeUserId: string | null
+    assigneeName: string | null
   }
   /** Oldest first. */
   messages: InboxMessageDto[]

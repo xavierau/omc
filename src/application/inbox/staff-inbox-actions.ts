@@ -10,6 +10,7 @@ import { openBody } from './inbox-dto'
 import { assertSendAllowed, targetOf, writableConversation, type StaffSendOutcome } from './send-staff-message'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
 import { safeErrorText } from './inbox-cipher'
+import { claimForSend } from './assign-conversation'
 
 async function retryablePreflight(deps: StaffInboxDeps, actor: InboxActor, conversationId: string, messageId: string) {
   const conv = await writableConversation(deps, actor, conversationId)
@@ -30,6 +31,8 @@ export async function retryStaffMessage(
   const keyring = requireKeyring(deps)
   assertSendAllowed(deps, actor)
   const conv = await retryablePreflight(deps, actor, conversationId, messageId)
+  // INBOX-002 R3: only the assignee (or the first sender on an unassigned conversation) retries.
+  await claimForSend(deps, actor, conversationId)
   const claim = await deps.store.claimRetry(actor.restaurantId, conversationId, messageId)
   if (!claim) throw new InboxRequestError(409, 'retry_in_progress')
   const text = openBody(keyring, claim.body)

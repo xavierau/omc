@@ -17,7 +17,7 @@ import {
   type InboxConversationSummaryDto,
   type InboxThreadDto,
 } from './inbox-dto'
-import { notFound, requireKeyring, type StaffInboxDeps } from './staff-inbox-types'
+import { notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
 
 export const INBOX_PAGE_SIZE = 50
 export const THREAD_PAGE_SIZE = 50
@@ -36,7 +36,7 @@ function preview(row: InboxConversationRow, keyring: InboxKeyring): InboxConvers
   }
 }
 
-function toSummary(row: InboxConversationRow, keyring: InboxKeyring, now: Date): InboxConversationSummaryDto {
+function toSummary(row: InboxConversationRow, keyring: InboxKeyring, now: Date, names: Map<string, string>): InboxConversationSummaryDto {
   return {
     id: row.id,
     phone: row.phoneE164,
@@ -46,17 +46,27 @@ function toSummary(row: InboxConversationRow, keyring: InboxKeyring, now: Date):
     lastMessageAt: row.lastMessageAt,
     preview: preview(row, keyring),
     chips: conversationChips(row, now),
+    assigneeUserId: row.assignedUserId,
+    assigneeName: row.assignedUserId ? (names.get(row.assignedUserId) ?? null) : null,
   }
 }
 
-export async function listInbox(deps: StaffInboxDeps, restaurantId: string, view: InboxView, before: InboxCursor | null) {
+/** INBOX-002 D5: one name lookup per distinct id; a failed lookup shows no names, never fails the read. */
+async function namesOf(deps: StaffInboxDeps, ids: Array<string | null>): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter((id): id is string => id !== null))]
+  return unique.length > 0 ? deps.names.namesFor(unique).catch(() => new Map<string, string>()) : new Map<string, string>()
+}
+
+/** The actor's user id decides the 'mine' view (INBOX-002 AC-5). */
+export async function listInbox(deps: StaffInboxDeps, actor: InboxActor, view: InboxView, before: InboxCursor | null) {
   const keyring = requireKeyring(deps)
-  const rows = await deps.store.list(restaurantId, view, before, INBOX_PAGE_SIZE + 1)
+  const rows = await deps.store.list(actor.restaurantId, view, before, INBOX_PAGE_SIZE + 1, actor.userId)
   const page = rows.slice(0, INBOX_PAGE_SIZE)
   const last = page[page.length - 1]
   const now = deps.now()
+  const names = await namesOf(deps, page.map((row) => row.assignedUserId))
   return {
-    conversations: page.map((row) => toSummary(row, keyring, now)),
+    conversations: page.map((row) => toSummary(row, keyring, now, names)),
     nextCursor: rows.length > INBOX_PAGE_SIZE && last ? encodeCursor({ at: last.lastMessageAt, id: last.id }) : null,
   }
 }
@@ -75,7 +85,7 @@ export async function getInboxThread(
     deps.windows.openUntil(restaurantId, conv.phoneE164),
   ])
   const page = rows.slice(0, THREAD_PAGE_SIZE)
-  const authors = [...new Set(page.map((m) => m.authorUserId).filter((id): id is string => id !== null))]
+  const authors = [...new Set([...page.map((m) => m.authorUserId), conv.assignedUserId].filter((id): id is string => id !== null))]
   const names = authors.length > 0 ? await deps.names.namesFor(authors) : new Map<string, string>()
   const oldest = page[page.length - 1]
   return {
@@ -90,6 +100,8 @@ export async function getInboxThread(
       handoffReason: conv.handoffReason,
       resolved: conv.resolvedAt !== null,
       window: replyWindowUntil(openUntil, deps.now()),
+      assigneeUserId: conv.assignedUserId,
+      assigneeName: conv.assignedUserId ? (names.get(conv.assignedUserId) ?? null) : null,
     },
     messages: page.map((row) => toMessageDto(row, keyring, names)).reverse(),
     olderCursor: rows.length > THREAD_PAGE_SIZE && oldest ? encodeCursor({ at: oldest.sentAt, id: oldest.id }) : null,

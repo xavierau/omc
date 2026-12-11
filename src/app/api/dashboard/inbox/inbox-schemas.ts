@@ -15,3 +15,6 @@ export const SendTemplateBody = z.object({
 export const MarkReadBody = z.object({ upToMessageId: z.string().max(64) })
 
 export const EmptyBody = z.object({}).passthrough()
+
+/** INBOX-002: "me" (race-safe claim), a user id (checked against the restaurant in SQL), or null (unassign). */
+export const AssignBody = z.object({ userId: z.union([z.string().max(64), z.null()]) })

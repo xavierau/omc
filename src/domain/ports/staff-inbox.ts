@@ -1,6 +1,7 @@
 import type { SealedText } from '@/domain/inbox/inbox-keyring'
 import type { DeliveryStatus } from '@/domain/inbox/delivery-status'
 import type { InboxView } from '@/domain/inbox/inbox-views'
+import type { AssignOutcome, ClaimOutcome } from '@/domain/inbox/assignment'
 import type { ConsentState, InboxTemplate } from '@/domain/inbox/staff-send-rules'
 import type { StaffSendRecordInput } from '@/domain/ports/inbox'
 import type { SendResult } from '@/domain/value-objects/send-result'
@@ -40,6 +41,8 @@ export interface InboxConversationRow {
   memberId: string | null
   memberName: string | null
   last: LastMessageRow | null
+  /** INBOX-002 D1: null = unassigned. */
+  assignedUserId: string | null
 }
 
 export interface InboxConversationRef {
@@ -54,6 +57,8 @@ export interface InboxConversationRef {
   memberId: string | null
   memberName: string | null
   memberUnsubscribed: boolean
+  /** INBOX-002 D1: null = unassigned. */
+  assignedUserId: string | null
 }
 
 export interface InboxCursor {
@@ -78,7 +83,8 @@ export interface RetryResult {
 }
 
 export interface StaffInboxStore {
-  list(restaurantId: string, view: InboxView, before: InboxCursor | null, limit: number): Promise<InboxConversationRow[]>
+  /** `viewerUserId` decides the 'mine' view (INBOX-002 AC-5). */
+  list(restaurantId: string, view: InboxView, before: InboxCursor | null, limit: number, viewerUserId: string): Promise<InboxConversationRow[]>
   unreadTotal(restaurantId: string): Promise<number>
   findConversation(restaurantId: string, conversationId: string): Promise<InboxConversationRef | null>
   /** Newest first, strictly older than `before` when given. */
@@ -117,6 +123,11 @@ export const INBOX_AUDIT_ACTIONS = [
   'inbox.retry',
   'inbox.resolve',
   'inbox.reopen',
+  // INBOX-002 R5: explicit assignment changes, and the claim a first reply makes.
+  'inbox.assign',
+  'inbox.reassign',
+  'inbox.unassign',
+  'inbox.claim',
 ] as const
 export type InboxAuditAction = (typeof INBOX_AUDIT_ACTIONS)[number]
 
@@ -127,6 +138,8 @@ export interface InboxAuditEntry {
   restaurantId: string
   conversationId: string
   messageId: string | null
+  /** INBOX-002 R5: old and new assignee ids on assignment rows (absent on the slice-1 actions). */
+  assignment?: { fromUserId: string | null; toUserId: string | null }
 }
 
 export interface InboxAudit {
@@ -147,4 +160,17 @@ export interface StaffWhatsAppSender {
 
 export interface StaffNameLookup {
   namesFor(userIds: readonly string[]): Promise<Map<string, string>>
+}
+
+/**
+ * INBOX-002 D2 (migration 115): the assignment gates. Every method is scoped
+ * by restaurant in SQL (R1); a foreign or unknown conversation is not_found.
+ */
+export interface InboxAssignmentStore {
+  /** Race-safe claim-or-verify (R3, R4): one conditional UPDATE under the row lock. */
+  claim(restaurantId: string, conversationId: string, actorUserId: string): Promise<ClaimOutcome>
+  /** Reassign (target id) or unassign (null); the target is checked in the same statement (R2). */
+  assign(restaurantId: string, conversationId: string, targetUserId: string | null): Promise<AssignOutcome>
+  /** The restaurant's admin and staff user ids (the reassign picker, R2). */
+  inboxUserIds(restaurantId: string): Promise<string[]>
 }

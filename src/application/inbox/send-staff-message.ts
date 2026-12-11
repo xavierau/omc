@@ -9,6 +9,9 @@
  * text (R10). One audit row per send: send_text, send_template or send_failed
  * (R11). A failed send is still recorded (status failed, error code + title),
  * so the bubble shows it and Retry can resend it.
+ * INBOX-002 R3: after the checks and BEFORE the pending row and the provider
+ * call, the send claims the conversation (claimForSend): another user's
+ * conversation → 409 assigned_to_other and nothing is written or sent.
  */
 import { fillTemplate } from '@/domain/inbox/template-variables'
 import { providerErrorText, sendFailureCode, staffTextError, templateRefusal } from '@/domain/inbox/staff-send-rules'
@@ -17,6 +20,7 @@ import type { InboxConversationRef, RetryResult, StaffSendTarget } from '@/domai
 import type { SendResult } from '@/domain/value-objects/send-result'
 import type { InboxMessageDto } from './inbox-dto'
 import { safeErrorText } from './inbox-cipher'
+import { claimForSend } from './assign-conversation'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
 
 export interface StaffSendOutcome {
@@ -128,6 +132,7 @@ export async function sendStaffText(deps: StaffInboxDeps, actor: InboxActor, con
   if ((await deps.windows.openUntil(actor.restaurantId, conv.phoneE164)) === null) {
     throw new InboxRequestError(422, 'window_closed')
   }
+  await claimForSend(deps, actor, conv.id)
   const started = await startSend(deps, actor, { conv, text, body: keyring.seal(text), messageType: 'text', templateName: null })
   const result = await deps.sender.sendText(targetOf(actor, conv), text)
   return completeSend(deps, actor, started, result)
@@ -147,6 +152,7 @@ export async function sendStaffTemplate(
   const consent = await deps.consent.consentFor(actor.restaurantId, conv.phoneE164, conv.memberUnsubscribed)
   const refusal = templateRefusal(template, input.variables, consent)
   if (refusal) throw new InboxRequestError(422, refusal)
+  await claimForSend(deps, actor, conv.id)
   const text = fillTemplate(template.bodyText ?? '', input.variables)
   const started = await startSend(deps, actor, { conv, text, body: keyring.seal(text), messageType: 'template', templateName: template.name })
   const result = await deps.sender.sendTemplate(targetOf(actor, conv), template, input.variables)

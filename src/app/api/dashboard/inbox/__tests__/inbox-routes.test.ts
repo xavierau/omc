@@ -298,7 +298,11 @@ describe('AC-R7 staff input validation', () => {
 })
 
 describe('AC-R11 one audit row per action, ids only', () => {
-  beforeEach(() => as('staff'))
+  // INBOX-002: the sender already holds the conversation, so a send writes only its own row (the claim row is R5's test).
+  beforeEach(() => {
+    as('staff')
+    convA.assignedUserId = USER
+  })
   const expectOne = (action: string, messageId: string | null) => {
     expect(world.audit).toEqual([{ action, actorUserId: USER, restaurantId: A, conversationId: convA.id, messageId }])
   }
