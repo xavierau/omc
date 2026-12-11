@@ -1,0 +1,7 @@
+# AC-5 local walk 2026-12-11T05:14:29Z: local Supabase (wt15, 127.0.0.1:56151, migrations 001-114 + 116), next dev :3150, real Gemini (.env.local key), Kapso sends trapped (kapso-trap.jsonl)
+05:14:31Z wamid.waq017.s1 from=+85200000017 type=text payload='remove me from your list' -> HTTP 200 {"status":"ok"}
+05:14:32Z wamid.waq017.s2 from=+85200000018 type=text payload='please stop' -> HTTP 200 {"status":"ok"}
+05:14:32Z wamid.waq017.s3 from=+85200000018 type=interactive payload='STOP' -> HTTP 200 {"status":"ok"}
+05:14:33Z wamid.waq017.s4 from=+85200000019 type=text payload='please stop' -> HTTP 200 {"status":"ok"}
+05:14:33Z wamid.waq017.s5 from=+85200000019 type=interactive payload='KEEP_PROMOS' -> HTTP 200 {"status":"ok"}
+05:14:33Z wamid.waq017.s6 from=+85200000019 type=text payload='幾多錢一位' -> HTTP 200 {"status":"ok"}

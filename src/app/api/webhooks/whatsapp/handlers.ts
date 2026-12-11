@@ -18,9 +18,11 @@ import { handleHelp, handleUnknown } from './unknown-help-handlers'
 import { handleContact } from './contact-handler'
 import { handleContactUs } from './contact-us-handler'
 import { handleContactFormSubmission } from './contact-form-handler'
-import { handleBookCommand, maybeReplyToBookingIntent } from './book-handler'
+import { handleBookCommand } from './book-handler'
 import { maybeHandleBookingConfirmCode } from './booking-confirm-code-handler'
-import { agentOwnsBookings, maybeQueueAgentReply } from './agent-handler'
+import { dispatchUnmatchedText } from './unmatched-text-handler'
+import { handleKeepPromotions, startInboundClassification, type InboundClassification } from './opt-out-handler'
+import { mayReachUnmatchedText } from './reaches-unmatched-text'
 import { handleMyCard } from './my-card-handler'
 import { handleJoin, handleReceiptImage, handlePoints } from './join-and-image-handlers'
 import { handleReceiptConfirmation } from './receipt-confirmation'
@@ -70,11 +72,19 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   if (gate === 'state_only') return runStateHandlersSilently(message, restaurantId, log)
   if (gate === 'none') return
 
+  // WAQ-017: one shared classification per text message (opt-out check +
+  // booking router), created only past the handover gate (no model calls there).
+  const classification = startInboundClassification(message, restaurantId, log)
+
   // WONB-007: side-effect alongside dispatchRoute. Sends an opt-in
   // confirmation template for the first qualifying inbound from a member
   // without strong marketing consent. Never throws — failure is logged
-  // and the regular dispatch continues.
-  await maybePromptOptin(message, restaurantId, log)
+  // and the regular dispatch continues. WAQ-017: never on an opt-out request;
+  // the check classifies only text that can reach the unmatched path (F2).
+  const preempt = classification && mayReachUnmatchedText(message)
+    ? () => classification.optOut.preemptsOptinPrompt()
+    : undefined
+  await maybePromptOptin(message, restaurantId, log, preempt)
 
   if (await maybeHandleLanguageCommand(message, restaurantId)) return
 
@@ -85,7 +95,7 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
     ? await findMemberByPhone(restaurantId, PhoneNumber.create(message.from).value)
     : null
 
-  const result = await dispatchRoute(message, restaurantId, log, inboxOn)
+  const result = await dispatchRoute(message, restaurantId, log, { inboxOn, classification })
 
   // Silent script-based detection runs AFTER routing so it can never block
   // the primary flow. Only persists when the pre-loaded member exists and
@@ -103,7 +113,12 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   return result
 }
 
-async function dispatchRoute(message: KapsoMessage, restaurantId: string, log: LogFn, inboxOn: boolean) {
+interface DispatchOptions {
+  inboxOn: boolean
+  classification: InboundClassification | null
+}
+
+async function dispatchRoute(message: KapsoMessage, restaurantId: string, log: LogFn, options: DispatchOptions) {
   const text = message.text ?? ''
   const phone = PhoneNumber.create(message.from).value
   const phoneNumberId = await getRestaurantPhoneNumberId(restaurantId)
@@ -123,7 +138,7 @@ async function dispatchRoute(message: KapsoMessage, restaurantId: string, log: L
   const resolved = resolveRoute(text, message.type)
   log('info', 'handler.route', { route: resolved.route, phone: maskPhone(phone) })
 
-  return dispatchByRoute({ resolved, message, restaurantId, phone, phoneNumberId, log, inboxOn })
+  return dispatchByRoute({ resolved, message, restaurantId, phone, phoneNumberId, log, ...options })
 }
 
 interface DispatchContext {
@@ -134,6 +149,7 @@ interface DispatchContext {
   phoneNumberId: string
   log: LogFn
   inboxOn: boolean
+  classification: InboundClassification | null
 }
 
 // REPLY-003: routes whose function a tenant can switch off. A disabled function
@@ -177,6 +193,9 @@ async function dispatchByRoute(ctx: DispatchContext) {
       return handleMyCard(phoneNumberId, phone, restaurantId)
     case 'STOP':
       return handleUnsubscribe(phoneNumberId, phone, restaurantId)
+    case 'KEEP_PROMOS':
+      // WAQ-017: the 'No, thanks' tap on the opt-out question; no writes.
+      return handleKeepPromotions(phoneNumberId, phone, restaurantId)
     case 'START':
       return handleResubscribe(phoneNumberId, phone, restaurantId, message.messageId)
     case 'REWARDS':
@@ -220,16 +239,10 @@ async function dispatchConfirmation(
   if (route === 'YES' && (await handleOptinConfirmation(optinCtx))) return
   if (route === 'NO' && (await handleOptinRejection(optinCtx))) return
 
-  // BOOK-001 (AC-4, AC-8): only genuinely unmatched text reaches the booking
-  // classifier — never a YES/NO that receipt/opt-in did not claim, and never
-  // a gated route that fell back. AGENT-004: not when the auto agent is
-  // offered a booking tool; it owns the conversation (the text goes to it below).
-  if (route === null && !(await agentOwnsBookings(ctx)) && (await maybeReplyToBookingIntent(ctx))) return
-
-  // AGENT-001 (R1): text the booking router declined goes to the reply agent
-  // (stored + queued, no model call here). Auto mode answers from the worker,
-  // so the fallback menu is skipped; off and shadow keep it.
-  if (route === null && (await maybeQueueAgentReply(ctx))) return
+  // BOOK-001 (AC-4, AC-8) / WAQ-017: only genuinely unmatched text reaches the
+  // classifier (opt-out check, booking router, then the reply agent) — never a
+  // YES/NO that receipt/opt-in did not claim, and never a gated route that fell back.
+  if (route === null) return dispatchUnmatchedText(ctx)
 
   return handleUnknown(phoneNumberId, phone, restaurantId)
 }

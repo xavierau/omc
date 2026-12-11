@@ -18,13 +18,19 @@ type LogFn = (
 export async function maybePromptOptin(
   message: KapsoMessage,
   restaurantId: string,
-  log: LogFn
+  log: LogFn,
+  /** WAQ-017: true when this message asks to stop marketing; no prompt then. */
+  preempt?: () => Promise<boolean>
 ): Promise<void> {
   if (!isPromptable(message)) {
     log('info', 'optin.skip', { reason: 'system_keyword' })
     return
   }
   try {
+    if (preempt && (await preempt())) {
+      log('info', 'optin.skip', { reason: 'opt_out_request' })
+      return
+    }
     const result = await promptMarketingOptin({
       restaurantId,
       phoneE164: PhoneNumber.create(message.from).value,

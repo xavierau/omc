@@ -9,6 +9,7 @@ export type ResolvedRoute =
   | 'REDEEM_CODE'
   | 'REWARD_REDEEM'
   | 'receipt-image'
+  | 'KEEP_PROMOS'
   | 'unknown'
 
 export interface RouteResult {
@@ -28,6 +29,7 @@ export interface RouteResult {
  *   2. JOIN / JOIN-<id>   → 'JOIN'
  *   3. CLAIM_<id>         → 'CLAIM' with campaignId argument (case preserved)
  *   4. REWARD_<id>        → 'REWARD_REDEEM'
+ *      KEEP_PROMOS        → 'KEEP_PROMOS' (WAQ-017 'No, thanks' button id)
  *   5. REDEEM <code>      → 'REDEEM_CODE' with argument
  *   6. matchCommand()     → its result (bare REDEEM / 兌換 → 'REDEEM')
  *   7. fallback           → 'unknown'
@@ -49,6 +51,7 @@ export function resolveRoute(text: string, type: string): RouteResult {
     return { route: 'CLAIM', argument: trimmed.slice('CLAIM_'.length) }
   }
   if (upper.startsWith('REWARD_')) return { route: 'REWARD_REDEEM' }
+  if (upper === 'KEEP_PROMOS') return { route: 'KEEP_PROMOS' }
 
   // Accept both English "REDEEM <code>" and Chinese "兌換 <代碼>" prefixes.
   // English path uses the uppercased form (existing behavior: code returned

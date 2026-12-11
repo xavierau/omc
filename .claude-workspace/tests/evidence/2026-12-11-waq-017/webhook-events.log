@@ -1,0 +1,16 @@
+{"timestamp":"2026-12-11T05:14:31.850Z","level":"info","event":"opt_out.assessed","data":{"messageId":"wamid.waq017.s1","route":"unsubscribe","confidence":0.9957523487459055},"requestId":"d622f02e-f120-4fd0-8386-bf9e3114bf18"}
+{"timestamp":"2026-12-11T05:14:31.851Z","level":"info","event":"optin.skip","data":{"reason":"opt_out_request"},"requestId":"d622f02e-f120-4fd0-8386-bf9e3114bf18"}
+{"timestamp":"2026-12-11T05:14:31.866Z","level":"info","event":"handler.route","data":{"route":"unknown","phone":"***0017"},"requestId":"d622f02e-f120-4fd0-8386-bf9e3114bf18"}
+{"timestamp":"2026-12-11T05:14:32.188Z","level":"info","event":"optin.skip","data":{"reason":"has_strong_consent"},"requestId":"ae7f5c52-ea63-4e3f-850a-28745584b7ca"}
+{"timestamp":"2026-12-11T05:14:32.199Z","level":"info","event":"handler.route","data":{"route":"unknown","phone":"***0018"},"requestId":"ae7f5c52-ea63-4e3f-850a-28745584b7ca"}
+{"timestamp":"2026-12-11T05:14:32.531Z","level":"info","event":"opt_out.assessed","data":{"messageId":"wamid.waq017.s2","route":"ask","confidence":0.7438503914435274},"requestId":"ae7f5c52-ea63-4e3f-850a-28745584b7ca"}
+{"timestamp":"2026-12-11T05:14:32.616Z","level":"info","event":"optin.skip","data":{"reason":"system_keyword"},"requestId":"3b765fe6-3869-4c86-8cc8-314565063147"}
+{"timestamp":"2026-12-11T05:14:32.619Z","level":"info","event":"handler.route","data":{"route":"STOP","phone":"***0018"},"requestId":"3b765fe6-3869-4c86-8cc8-314565063147"}
+{"timestamp":"2026-12-11T05:14:32.730Z","level":"info","event":"optin.skip","data":{"reason":"has_strong_consent"},"requestId":"12ce4597-729a-4fa2-b70b-0f37ad5b3a14"}
+{"timestamp":"2026-12-11T05:14:32.736Z","level":"info","event":"handler.route","data":{"route":"unknown","phone":"***0019"},"requestId":"12ce4597-729a-4fa2-b70b-0f37ad5b3a14"}
+{"timestamp":"2026-12-11T05:14:33.057Z","level":"info","event":"opt_out.assessed","data":{"messageId":"wamid.waq017.s4","route":"ask","confidence":0.7438503914435274},"requestId":"12ce4597-729a-4fa2-b70b-0f37ad5b3a14"}
+{"timestamp":"2026-12-11T05:14:33.163Z","level":"info","event":"optin.skip","data":{"reason":"system_keyword"},"requestId":"d630e08d-21a0-4aba-a9c0-40115e9ff167"}
+{"timestamp":"2026-12-11T05:14:33.168Z","level":"info","event":"handler.route","data":{"route":"KEEP_PROMOS","phone":"***0019"},"requestId":"d630e08d-21a0-4aba-a9c0-40115e9ff167"}
+{"timestamp":"2026-12-11T05:14:33.251Z","level":"info","event":"optin.skip","data":{"reason":"has_strong_consent"},"requestId":"30af181f-9efd-4267-ad65-e3a471e70bc6"}
+{"timestamp":"2026-12-11T05:14:33.259Z","level":"info","event":"handler.route","data":{"route":"unknown","phone":"***0019"},"requestId":"30af181f-9efd-4267-ad65-e3a471e70bc6"}
+{"timestamp":"2026-12-11T05:14:33.577Z","level":"info","event":"opt_out.assessed","data":{"messageId":"wamid.waq017.s6","route":"none","confidence":0.9977521647594095},"requestId":"30af181f-9efd-4267-ad65-e3a471e70bc6"}
