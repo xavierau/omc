@@ -1,0 +1,820 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts (7 tests | 7 failed) 59570ms
+     × F1 forced: mark_inbox_read holding the conversation while finish_inbox_staff_send runs → both commit, no 40P01 1374ms
+     × F1 forced: record_inbox_inbound holding the conversation while finish_inbox_staff_send runs → both commit, no 40P01 1391ms
+     × F1 forced: inbox_assign_conversation holding the conversation while finish_inbox_staff_send runs → both commit, no 40P01 1366ms
+     × F1 forced: mark_inbox_read holding the conversation while finish_inbox_retry runs → both commit, no 40P01 1400ms
+     × F1 forced: record_inbox_inbound holding the conversation while finish_inbox_retry runs → both commit, no 40P01 1407ms
+     × F1 forced: inbox_assign_conversation holding the conversation while finish_inbox_retry runs → both commit, no 40P01 1407ms
+     × F1 stress: 40 rounds of first-reply finish + mark read + inbound + assign in parallel on one conversation → zero 40P01 50804ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 forced: mark_inbox_read holding the conversation while finish_inbox_staff_send runs → both commit, no 40P01
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9170 waits for ShareLock on transaction 2138; blocked by process 9169.
++ Process 9169 waits for ShareLock on transaction 2139; blocked by process 9170.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,3) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:85:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 forced: record_inbox_inbound holding the conversation while finish_inbox_staff_send runs → both commit, no 40P01
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9174 waits for ShareLock on transaction 2142; blocked by process 9173.
++ Process 9173 waits for ShareLock on transaction 2143; blocked by process 9174.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,7) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:85:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 forced: inbox_assign_conversation holding the conversation while finish_inbox_staff_send runs → both commit, no 40P01
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9185 waits for ShareLock on transaction 2146; blocked by process 9184.
++ Process 9184 waits for ShareLock on transaction 2147; blocked by process 9185.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,12) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:85:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 forced: mark_inbox_read holding the conversation while finish_inbox_retry runs → both commit, no 40P01
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9196 waits for ShareLock on transaction 2151; blocked by process 9195.
++ Process 9195 waits for ShareLock on transaction 2152; blocked by process 9196.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,16) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:85:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 forced: record_inbox_inbound holding the conversation while finish_inbox_retry runs → both commit, no 40P01
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9208 waits for ShareLock on transaction 2156; blocked by process 9200.
++ Process 9200 waits for ShareLock on transaction 2157; blocked by process 9208.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,20) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:85:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 forced: inbox_assign_conversation holding the conversation while finish_inbox_retry runs → both commit, no 40P01
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9213 waits for ShareLock on transaction 2161; blocked by process 9212.
++ Process 9212 waits for ShareLock on transaction 2162; blocked by process 9213.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,25) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:85:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts > INBOX-002 F1 lock order: the finishers take the conversation before the live-signal row > F1 stress: 40 rounds of first-reply finish + mark read + inbound + assign in parallel on one conversation → zero 40P01
+AssertionError: expected [ …(58) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9231 waits for ShareLock on transaction 2175; blocked by process 9230.
++ Process 9230 waits for ShareLock on transaction 2173; blocked by process 9231.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,37) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9233 waits for ShareLock on transaction 2173; blocked by process 9231.
++ Process 9231 waits for ExclusiveLock on tuple (0,37) of relation 18295 of database 5; blocked by process 9232.
++ Process 9232 waits for ShareLock on transaction 2172; blocked by process 9233.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,88) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9232 waits for ShareLock on transaction 2173; blocked by process 9231.
++ Process 9231 waits for ExclusiveLock on tuple (0,37) of relation 18295 of database 5; blocked by process 9230.
++ Process 9230 waits for ShareLock on transaction 2174; blocked by process 9232.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,88) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'assignment')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 6 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c
++      SET assigned_user_id = p_target_user_id,
++          assigned_at = CASE WHEN p_target_user_id IS NULL THEN NULL
++                             WHEN c.assigned_user_id IS NOT DISTINCT FROM p_target_user_id THEN c.assigned_at
++                             ELSE now() END
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id
++      AND (p_target_user_id IS NULL OR EXISTS (
++            SELECT 1 FROM user_tenants ut
++             WHERE ut.user_id = p_target_user_id AND ut.restaurant_id = p_restaurant_id
++               AND ut.role IN ('admin', 'staff')))\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 12 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9243 waits for ShareLock on transaction 2180; blocked by process 9245.
++ Process 9245 waits for ShareLock on transaction 2179; blocked by process 9243.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,44) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9244 waits for ShareLock on transaction 2179; blocked by process 9243.
++ Process 9243 waits for ShareLock on transaction 2178; blocked by process 9244.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,95) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9264 waits for ShareLock on transaction 2185; blocked by process 9267.
++ Process 9267 waits for ShareLock on transaction 2186; blocked by process 9264.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,51) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9265 waits for ShareLock on transaction 2185; blocked by process 9267.
++ Process 9267 waits for ShareLock on transaction 2186; blocked by process 9264.
++ Process 9264 waits for ExclusiveLock on tuple (0,51) of relation 18295 of database 5; blocked by process 9265.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,51) in relation \"inbox_conversations\"
++ SQL statement \"SELECT 1 FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 6 at PERFORM",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9266 waits for ExclusiveLock on tuple (0,51) of relation 18295 of database 5; blocked by process 9265.
++ Process 9265 waits for ShareLock on transaction 2185; blocked by process 9267.
++ Process 9267 waits for ShareLock on transaction 2186; blocked by process 9264.
++ Process 9264 waits for ExclusiveLock on tuple (0,51) of relation 18295 of database 5; blocked by process 9266.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"INSERT INTO inbox_conversations AS c (restaurant_id, phone_e164, contact_name, last_message_at)
++   VALUES (p_restaurant_id, p_phone_e164, p_contact_name, v_at)
++   ON CONFLICT (restaurant_id, phone_e164)
++   DO UPDATE SET contact_name = COALESCE(EXCLUDED.contact_name, c.contact_name)
++   RETURNING c.id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 9 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9278 waits for ShareLock on transaction 2190; blocked by process 9277.
++ Process 9277 waits for ShareLock on transaction 2189; blocked by process 9278.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,107) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9280 waits for ShareLock on transaction 2189; blocked by process 9278.
++ Process 9278 waits for ShareLock on transaction 2190; blocked by process 9277.
++ Process 9277 waits for ExclusiveLock on tuple (0,55) of relation 18295 of database 5; blocked by process 9280.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,55) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9287 waits for ShareLock on transaction 2198; blocked by process 9284.
++ Process 9284 waits for ShareLock on transaction 2197; blocked by process 9287.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,9) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'assignment')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 6 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c
++      SET assigned_user_id = p_target_user_id,
++          assigned_at = CASE WHEN p_target_user_id IS NULL THEN NULL
++                             WHEN c.assigned_user_id IS NOT DISTINCT FROM p_target_user_id THEN c.assigned_at
++                             ELSE now() END
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id
++      AND (p_target_user_id IS NULL OR EXISTS (
++            SELECT 1 FROM user_tenants ut
++             WHERE ut.user_id = p_target_user_id AND ut.restaurant_id = p_restaurant_id
++               AND ut.role IN ('admin', 'staff')))\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 12 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9297 waits for ShareLock on transaction 2203; blocked by process 9299.
++ Process 9299 waits for ShareLock on transaction 2202; blocked by process 9297.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,36) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9298 waits for ShareLock on transaction 2202; blocked by process 9297.
++ Process 9297 waits for ShareLock on transaction 2201; blocked by process 9298.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,17) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9318 waits for ShareLock on transaction 2215; blocked by process 9317.
++ Process 9317 waits for ShareLock on transaction 2214; blocked by process 9318.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,41) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9332 waits for ShareLock on transaction 2223; blocked by process 9333.
++ Process 9333 waits for ShareLock on transaction 2224; blocked by process 9332.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,73) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9346 waits for ShareLock on transaction 2237; blocked by process 9345.
++ Process 9345 waits for ShareLock on transaction 2238; blocked by process 9346.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,79) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9347 waits for ShareLock on transaction 2236; blocked by process 9348.
++ Process 9348 waits for ShareLock on transaction 2237; blocked by process 9345.
++ Process 9345 waits for ExclusiveLock on tuple (0,61) of relation 18295 of database 5; blocked by process 9347.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,61) in relation \"inbox_conversations\"
++ SQL statement \"INSERT INTO inbox_conversations AS c (restaurant_id, phone_e164, contact_name, last_message_at)
++   VALUES (p_restaurant_id, p_phone_e164, p_contact_name, v_at)
++   ON CONFLICT (restaurant_id, phone_e164)
++   DO UPDATE SET contact_name = COALESCE(EXCLUDED.contact_name, c.contact_name)
++   RETURNING c.id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 9 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9348 waits for ShareLock on transaction 2237; blocked by process 9345.
++ Process 9345 waits for ExclusiveLock on tuple (0,61) of relation 18295 of database 5; blocked by process 9346.
++ Process 9346 waits for ShareLock on transaction 2236; blocked by process 9348.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,79) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'assignment')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 6 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c
++      SET assigned_user_id = p_target_user_id,
++          assigned_at = CASE WHEN p_target_user_id IS NULL THEN NULL
++                             WHEN c.assigned_user_id IS NOT DISTINCT FROM p_target_user_id THEN c.assigned_at
++                             ELSE now() END
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id
++      AND (p_target_user_id IS NULL OR EXISTS (
++            SELECT 1 FROM user_tenants ut
++             WHERE ut.user_id = p_target_user_id AND ut.restaurant_id = p_restaurant_id
++               AND ut.role IN ('admin', 'staff')))\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 12 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9358 waits for ExclusiveLock on tuple (0,77) of relation 18295 of database 5; blocked by process 9360.
++ Process 9360 waits for ShareLock on transaction 2241; blocked by process 9359.
++ Process 9359 waits for ShareLock on transaction 2242; blocked by process 9358.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9361 waits for ShareLock on transaction 2241; blocked by process 9359.
++ Process 9359 waits for ShareLock on transaction 2242; blocked by process 9358.
++ Process 9358 waits for ExclusiveLock on tuple (0,77) of relation 18295 of database 5; blocked by process 9361.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,77) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9372 waits for ShareLock on transaction 2249; blocked by process 9374.
++ Process 9374 waits for ShareLock on transaction 2248; blocked by process 9372.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,83) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9373 waits for ShareLock on transaction 2248; blocked by process 9372.
++ Process 9372 waits for ExclusiveLock on tuple (0,83) of relation 18295 of database 5; blocked by process 9374.
++ Process 9374 waits for ShareLock on transaction 2247; blocked by process 9373.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,95) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9375 waits for ShareLock on transaction 2247; blocked by process 9373.
++ Process 9373 waits for ShareLock on transaction 2248; blocked by process 9372.
++ Process 9372 waits for ExclusiveLock on tuple (0,83) of relation 18295 of database 5; blocked by process 9375.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,83) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9386 waits for ExclusiveLock on tuple (0,89) of relation 18295 of database 5; blocked by process 9387.
++ Process 9387 waits for ShareLock on transaction 2252; blocked by process 9388.
++ Process 9388 waits for ShareLock on transaction 2253; blocked by process 9386.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9385 waits for ShareLock on transaction 2252; blocked by process 9388.
++ Process 9388 waits for ShareLock on transaction 2253; blocked by process 9386.
++ Process 9386 waits for ExclusiveLock on tuple (0,89) of relation 18295 of database 5; blocked by process 9385.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,89) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9400 waits for ShareLock on transaction 2260; blocked by process 9401.
++ Process 9401 waits for ShareLock on transaction 2259; blocked by process 9400.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,56) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9399 waits for ShareLock on transaction 2258; blocked by process 9402.
++ Process 9402 waits for ShareLock on transaction 2259; blocked by process 9400.
++ Process 9400 waits for ExclusiveLock on tuple (0,56) of relation 18295 of database 5; blocked by process 9399.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,56) in relation \"inbox_conversations\"
++ SQL statement \"SELECT 1 FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 6 at PERFORM",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9402 waits for ShareLock on transaction 2259; blocked by process 9400.
++ Process 9400 waits for ExclusiveLock on tuple (0,56) of relation 18295 of database 5; blocked by process 9401.
++ Process 9401 waits for ShareLock on transaction 2258; blocked by process 9402.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,113) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'assignment')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 6 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c
++      SET assigned_user_id = p_target_user_id,
++          assigned_at = CASE WHEN p_target_user_id IS NULL THEN NULL
++                             WHEN c.assigned_user_id IS NOT DISTINCT FROM p_target_user_id THEN c.assigned_at
++                             ELSE now() END
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id
++      AND (p_target_user_id IS NULL OR EXISTS (
++            SELECT 1 FROM user_tenants ut
++             WHERE ut.user_id = p_target_user_id AND ut.restaurant_id = p_restaurant_id
++               AND ut.role IN ('admin', 'staff')))\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 12 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9413 waits for ShareLock on transaction 2265; blocked by process 9415.
++ Process 9415 waits for ShareLock on transaction 2264; blocked by process 9413.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,78) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9414 waits for ShareLock on transaction 2264; blocked by process 9413.
++ Process 9413 waits for ShareLock on transaction 2263; blocked by process 9414.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,118) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9434 waits for ExclusiveLock on tuple (0,101) of relation 18295 of database 5; blocked by process 9433.
++ Process 9433 waits for ShareLock on transaction 2276; blocked by process 9436.
++ Process 9436 waits for ShareLock on transaction 2277; blocked by process 9434.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9435 waits for ShareLock on transaction 2276; blocked by process 9436.
++ Process 9436 waits for ShareLock on transaction 2277; blocked by process 9434.
++ Process 9434 waits for ExclusiveLock on tuple (0,101) of relation 18295 of database 5; blocked by process 9435.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,101) in relation \"inbox_conversations\"
++ SQL statement \"SELECT 1 FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 6 at PERFORM",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9446 waits for ShareLock on transaction 2290; blocked by process 9454.
++ Process 9454 waits for ShareLock on transaction 2289; blocked by process 9446.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,100) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9447 waits for ShareLock on transaction 2289; blocked by process 9446.
++ Process 9446 waits for ShareLock on transaction 2288; blocked by process 9447.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,51) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9474 waits for ExclusiveLock on tuple (0,103) of relation 18295 of database 5; blocked by process 9477.
++ Process 9477 waits for ShareLock on transaction 2303; blocked by process 9476.
++ Process 9476 waits for ShareLock on transaction 2302; blocked by process 9474.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9494 waits for ShareLock on transaction 2322; blocked by process 9495.
++ Process 9495 waits for ExclusiveLock on tuple (0,123) of relation 18295 of database 5; blocked by process 9496.
++ Process 9496 waits for ShareLock on transaction 2321; blocked by process 9494.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,127) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9496 waits for ShareLock on transaction 2322; blocked by process 9495.
++ Process 9495 waits for ShareLock on transaction 2323; blocked by process 9496.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,127) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.conversation_id, 'message')\"
++ PL/pgSQL function inbox_messages_live_signal() line 4 at PERFORM
++ SQL statement \"INSERT INTO inbox_messages (restaurant_id, conversation_id, kind, message_type,
++                               body_ciphertext, body_key_id, sent_at, provider_message_id)
++   VALUES (p_restaurant_id, v_conv, 'in', p_message_type, p_body_ciphertext, p_body_key_id, v_at, p_provider_message_id)
++   ON CONFLICT (restaurant_id, provider_message_id) DO NOTHING
++   RETURNING id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 15 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9497 waits for ShareLock on transaction 2321; blocked by process 9494.
++ Process 9494 waits for ShareLock on transaction 2322; blocked by process 9495.
++ Process 9495 waits for ExclusiveLock on tuple (0,123) of relation 18295 of database 5; blocked by process 9497.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,123) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9522 waits for ShareLock on transaction 2334; blocked by process 9521.
++ Process 9521 waits for ExclusiveLock on tuple (0,128) of relation 18295 of database 5; blocked by process 9524.
++ Process 9524 waits for ShareLock on transaction 2333; blocked by process 9522.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,6) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9523 waits for ShareLock on transaction 2334; blocked by process 9521.
++ Process 9521 waits for ShareLock on transaction 2335; blocked by process 9523.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,6) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.conversation_id, 'message')\"
++ PL/pgSQL function inbox_messages_live_signal() line 4 at PERFORM
++ SQL statement \"INSERT INTO inbox_messages (restaurant_id, conversation_id, kind, message_type,
++                               body_ciphertext, body_key_id, sent_at, provider_message_id)
++   VALUES (p_restaurant_id, v_conv, 'in', p_message_type, p_body_ciphertext, p_body_key_id, v_at, p_provider_message_id)
++   ON CONFLICT (restaurant_id, provider_message_id) DO NOTHING
++   RETURNING id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 15 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9524 waits for ShareLock on transaction 2335; blocked by process 9523.
++ Process 9523 waits for ShareLock on transaction 2334; blocked by process 9521.
++ Process 9521 waits for ExclusiveLock on tuple (0,128) of relation 18295 of database 5; blocked by process 9524.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,128) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9534 waits for ShareLock on transaction 2340; blocked by process 9537.
++ Process 9537 waits for ShareLock on transaction 2339; blocked by process 9534.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,76) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9535 waits for ShareLock on transaction 2339; blocked by process 9534.
++ Process 9534 waits for ExclusiveLock on tuple (0,76) of relation 18295 of database 5; blocked by process 9537.
++ Process 9537 waits for ShareLock on transaction 2338; blocked by process 9535.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,20) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9536 waits for ShareLock on transaction 2338; blocked by process 9535.
++ Process 9535 waits for ShareLock on transaction 2339; blocked by process 9534.
++ Process 9534 waits for ExclusiveLock on tuple (0,76) of relation 18295 of database 5; blocked by process 9536.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,76) in relation \"inbox_conversations\"
++ SQL statement \"INSERT INTO inbox_conversations AS c (restaurant_id, phone_e164, contact_name, last_message_at)
++   VALUES (p_restaurant_id, p_phone_e164, p_contact_name, v_at)
++   ON CONFLICT (restaurant_id, phone_e164)
++   DO UPDATE SET contact_name = COALESCE(EXCLUDED.contact_name, c.contact_name)
++   RETURNING c.id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 9 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9549 waits for ShareLock on transaction 2345; blocked by process 9548.
++ Process 9548 waits for ShareLock on transaction 2344; blocked by process 9549.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,38) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9562 waits for ShareLock on transaction 2357; blocked by process 9564.
++ Process 9564 waits for ShareLock on transaction 2358; blocked by process 9562.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (0,134) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9561 waits for ShareLock on transaction 2357; blocked by process 9564.
++ Process 9564 waits for ShareLock on transaction 2358; blocked by process 9562.
++ Process 9562 waits for ExclusiveLock on tuple (0,134) of relation 18295 of database 5; blocked by process 9561.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,134) in relation \"inbox_conversations\"
++ SQL statement \"INSERT INTO inbox_conversations AS c (restaurant_id, phone_e164, contact_name, last_message_at)
++   VALUES (p_restaurant_id, p_phone_e164, p_contact_name, v_at)
++   ON CONFLICT (restaurant_id, phone_e164)
++   DO UPDATE SET contact_name = COALESCE(EXCLUDED.contact_name, c.contact_name)
++   RETURNING c.id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 9 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9563 waits for ShareLock on transaction 2357; blocked by process 9564.
++ Process 9564 waits for ShareLock on transaction 2358; blocked by process 9562.
++ Process 9562 waits for ExclusiveLock on tuple (0,134) of relation 18295 of database 5; blocked by process 9563.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,134) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9597 waits for ShareLock on transaction 2374; blocked by process 9598.
++ Process 9598 waits for ShareLock on transaction 2375; blocked by process 9596.
++ Process 9596 waits for ExclusiveLock on tuple (0,149) of relation 18295 of database 5; blocked by process 9597.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,149) in relation \"inbox_conversations\"
++ SQL statement \"SELECT 1 FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 6 at PERFORM",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9595 waits for ExclusiveLock on tuple (0,149) of relation 18295 of database 5; blocked by process 9597.
++ Process 9597 waits for ShareLock on transaction 2374; blocked by process 9598.
++ Process 9598 waits for ShareLock on transaction 2375; blocked by process 9596.
++ Process 9596 waits for ExclusiveLock on tuple (0,149) of relation 18295 of database 5; blocked by process 9595.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"INSERT INTO inbox_conversations AS c (restaurant_id, phone_e164, contact_name, last_message_at)
++   VALUES (p_restaurant_id, p_phone_e164, p_contact_name, v_at)
++   ON CONFLICT (restaurant_id, phone_e164)
++   DO UPDATE SET contact_name = COALESCE(EXCLUDED.contact_name, c.contact_name)
++   RETURNING c.id\"
++ PL/pgSQL function record_inbox_inbound(uuid,text,text,text,timestamp with time zone,text,text,text) line 9 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9598 waits for ShareLock on transaction 2375; blocked by process 9596.
++ Process 9596 waits for ShareLock on transaction 2374; blocked by process 9598.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,133) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'assignment')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 6 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c
++      SET assigned_user_id = p_target_user_id,
++          assigned_at = CASE WHEN p_target_user_id IS NULL THEN NULL
++                             WHEN c.assigned_user_id IS NOT DISTINCT FROM p_target_user_id THEN c.assigned_at
++                             ELSE now() END
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id
++      AND (p_target_user_id IS NULL OR EXISTS (
++            SELECT 1 FROM user_tenants ut
++             WHERE ut.user_id = p_target_user_id AND ut.restaurant_id = p_restaurant_id
++               AND ut.role IN ('admin', 'staff')))\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 12 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9609 waits for ExclusiveLock on tuple (0,155) of relation 18295 of database 5; blocked by process 9611.
++ Process 9611 waits for ShareLock on transaction 2379; blocked by process 9612.
++ Process 9612 waits for ShareLock on transaction 2380; blocked by process 9609.
++ HINT:  See server log for query details.
++ CONTEXT:  SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9610 waits for ShareLock on transaction 2379; blocked by process 9612.
++ Process 9612 waits for ShareLock on transaction 2380; blocked by process 9609.
++ Process 9609 waits for ExclusiveLock on tuple (0,155) of relation 18295 of database 5; blocked by process 9610.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (0,155) in relation \"inbox_conversations\"
++ SQL statement \"SELECT 1 FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 6 at PERFORM",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9623 waits for ShareLock on transaction 2392; blocked by process 9622.
++ Process 9622 waits for ShareLock on transaction 2391; blocked by process 9623.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,38) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9635 waits for ShareLock on transaction 2397; blocked by process 9636.
++ Process 9636 waits for ShareLock on transaction 2398; blocked by process 9635.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (1,4) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_staff_send(uuid,uuid,text,text,text) line 25 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9649 waits for ShareLock on transaction 2406; blocked by process 9650.
++ Process 9650 waits for ShareLock on transaction 2405; blocked by process 9649.
++ HINT:  See server log for query details.
++ CONTEXT:  while updating tuple (1,11) in relation \"inbox_conversations\"
++ SQL statement \"UPDATE inbox_conversations c
++        SET handoff_at = now(), handoff_reason = 'staff_reply'
++      WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL\"
++ PL/pgSQL function finish_inbox_retry(uuid,uuid,timestamp with time zone,text,text,text) line 23 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9652 waits for ShareLock on transaction 2405; blocked by process 9649.
++ Process 9649 waits for ExclusiveLock on tuple (1,11) of relation 18295 of database 5; blocked by process 9650.
++ Process 9650 waits for ShareLock on transaction 2404; blocked by process 9652.
++ HINT:  See server log for query details.
++ CONTEXT:  while inserting index tuple (0,103) in relation \"inbox_live_signals\"
++ SQL function \"inbox_emit_live_signal\" statement 1
++ SQL statement \"SELECT inbox_emit_live_signal(NEW.restaurant_id, NEW.id, 'state')\"
++ PL/pgSQL function inbox_conversations_live_signal() line 11 at PERFORM
++ SQL statement \"UPDATE inbox_conversations c SET unread_count = v_unread
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id\"
++ PL/pgSQL function mark_inbox_read(uuid,uuid,uuid) line 18 at SQL statement",
++   "ERROR:  deadlock detected
++ DETAIL:  Process 9651 waits for ShareLock on transaction 2404; blocked by process 9652.
++ Process 9652 waits for ShareLock on transaction 2405; blocked by process 9649.
++ Process 9649 waits for ExclusiveLock on tuple (1,11) of relation 18295 of database 5; blocked by process 9651.
++ HINT:  See server log for query details.
++ CONTEXT:  while locking tuple (1,11) in relation \"inbox_conversations\"
++ SQL statement \"SELECT c.assigned_user_id             FROM inbox_conversations c
++    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE\"
++ PL/pgSQL function inbox_assign_conversation(uuid,uuid,uuid) line 5 at SQL statement",
++ ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/inbox-lock-order.slot.db.test.ts:98:55
+     96|       errors.push(...errorsOf(results))
+     97|     }
+     98|     expect(errors.filter((e) => /deadlock/i.test(e))).toEqual([])
+       |                                                       ^
+     99|     expect(errors).toEqual([])
+    100|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+   Start at  11:33:46
+   Duration  59.88s (transform 36ms, setup 0ms, import 52ms, tests 59.57s, environment 0ms)
+

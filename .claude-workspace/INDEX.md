@@ -146,6 +146,7 @@ no artifact files were lost._
 
 ### Tests
 - [evidence/2026-12-11-inbox-002-w1](tests/evidence/2026-12-11-inbox-002-w1/) — INBOX-002 W1: slot-DB SQL tests, route tests, gate, R10 grep (dev)
+- [evidence/2026-12-11-inbox-002-w1r2](tests/evidence/2026-12-11-inbox-002-w1r2/) — INBOX-002 W1 r2: F1 deadlock red/green, slot-DB + route tests, mutants, gate (dev)
 - [evidence/2026-12-10-waq-015](tests/evidence/2026-12-10-waq-015/) — WAQ-015 walk: STOP/CARD/START/JOIN on local Supabase, trapped sends (dev)
 - [evidence/2026-12-07-stamp-reward-retry-r2](tests/evidence/2026-12-07-stamp-reward-retry-r2/) — EATS-005 r2: red/green unit+DB, mig 108 local, gate, push (dev)
 - [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
@@ -178,6 +179,7 @@ no artifact files were lost._
 
 ### Artifacts
 - [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
+- [2026-12-11-dev-inbox-002-w1r2-handoff](artifacts/2026-12-11-dev-inbox-002-w1r2-handoff.md) — INBOX-002 W1 r2 dev handoff: six PR #281 review fixes (dev)
 - [2026-12-11-inbox-002-w1-impl](artifacts/2026-12-11-inbox-002-w1-impl.md) — INBOX-002 W1 impl note: mig 115, claim/assign, Mine/Unassigned, live signals (dev)
 - [2026-12-10-dev-inbox-001-w2f-handoff](artifacts/2026-12-10-dev-inbox-001-w2f-handoff.md) — INBOX-001 W2f: develop (WAQ-015) merged, silent START in handover (dev)
 - [2026-12-09-dev-inbox-001-w1-handoff](artifacts/2026-12-09-dev-inbox-001-w1-handoff.md) — INBOX-001 W1 dev handoff: inbox backend slice, draft PR #269 (dev)

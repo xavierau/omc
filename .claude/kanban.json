@@ -1862,7 +1862,8 @@
             "plans/2026-12-11-inbox-002-assignment-live-updates",
             "threats/2026-12-11-inbox-002-assignment-live-updates",
             "artifacts/2026-12-11-inbox-002-w1-impl",
-            "artifacts/2026-12-11-dev-inbox-002-w1-handoff"
+            "artifacts/2026-12-11-dev-inbox-002-w1-handoff",
+        "artifacts/2026-12-11-dev-inbox-002-w1r2-handoff"
           ],
           "branch": "feature/inbox-002-assignment-live"
         }
