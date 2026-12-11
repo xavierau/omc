@@ -6,6 +6,7 @@ import {
   parseDecisionsResponse,
   DECISIONS_URL,
   INTENT_CRITERIA,
+  OPT_OUT_CRITERIA,
 } from '../decisions-client'
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
@@ -26,8 +27,9 @@ describe('W2-05 R9: request builder', () => {
     expect(Object.keys(body).sort()).toEqual(['input', 'model', 'questions'])
     expect(body.model).toBe('gemini-decision-1')
     expect(body.input).toBe('想訂位')
-    expect(Object.keys(body.questions)).toEqual(['intent'])
+    expect(Object.keys(body.questions).sort()).toEqual(['intent', 'opt_out'])
     expect(body.questions.intent.type).toBe('choice')
+    expect(body.questions.opt_out.type).toBe('choice')
   })
 
   it('offers exactly the four non-positional options, each described', () => {
@@ -52,6 +54,8 @@ describe('W2-05 R9: request builder', () => {
     expect(Object.keys(body.questions.intent).sort()).toEqual(['criteria', 'instructions', 'type'])
     // Instructions and option text are static: the same for every diner and tenant.
     expect(JSON.stringify(body.questions.intent.criteria)).toBe(JSON.stringify(INTENT_CRITERIA))
+    expect(Object.keys(body.questions.opt_out).sort()).toEqual(['criteria', 'instructions', 'type'])
+    expect(JSON.stringify(body.questions.opt_out.criteria)).toBe(JSON.stringify(OPT_OUT_CRITERIA))
   })
 
   it('cuts a 5,000-char message to ≤ 1,000 chars, never splitting a surrogate pair', () => {
@@ -67,7 +71,7 @@ describe('response mapping', () => {
     expect(parseDecisionsResponse({
       answers: { intent: { type: 'choice', choice: 'booking', probabilities: { booking: 0.83 }, confidence: 0.83 } },
       usage: { total_tokens: 100 },
-    })).toEqual({ ok: true, label: 'booking', confidence: 0.83 })
+    })).toEqual({ ok: true, label: 'booking', confidence: 0.83, optOut: { ok: false, reason: 'parse' } })
   })
 
   it.each([
@@ -77,7 +81,63 @@ describe('response mapping', () => {
     ['confidence out of range', { answers: { intent: { choice: 'booking', confidence: 1.4 } } }],
     ['null body', null],
   ])('%s → parse failure', (_, body) => {
-    expect(parseDecisionsResponse(body)).toEqual({ ok: false, reason: 'parse' })
+    expect(parseDecisionsResponse(body)).toEqual({ ok: false, reason: 'parse', optOut: { ok: false, reason: 'parse' } })
+  })
+})
+
+// WAQ-017 AC-2: one request, two questions; each answer parsed on its own.
+describe('WAQ-017: the opt-out question', () => {
+  const OPT_OUT_YES = 'The diner asks to stop receiving promotional or marketing messages from this restaurant: ' +
+    "unsubscribe, opt out, remove me from the list, don't send ads or offers any more."
+  const OPT_OUT_NO = 'Anything else, including cancelling or changing a booking, stopping or cancelling an order, ' +
+    'asking about parking, or stopping by the restaurant.'
+
+  it('asks exactly two questions: intent with its four labels, opt_out with the two owner labels', () => {
+    const { questions } = buildDecisionsRequest('unsubscribe')
+    expect(Object.keys(questions).sort()).toEqual(['intent', 'opt_out'])
+    expect(Object.keys(questions.intent.criteria).sort()).toEqual(['booking', 'loyalty', 'other', 'talk_to_staff'])
+    expect(questions.opt_out.criteria).toEqual({ opt_out: OPT_OUT_YES, no: OPT_OUT_NO })
+  })
+
+  it('keeps the intent option text unchanged', () => {
+    expect(INTENT_CRITERIA.booking).toContain('table reservation')
+    expect(INTENT_CRITERIA.talk_to_staff).toContain('not a reservation')
+    expect(INTENT_CRITERIA.other).toContain('no clear request')
+    expect(INTENT_CRITERIA.loyalty).toContain('points, stamps, rewards, coupons')
+  })
+
+  it('returns both answers from one response', () => {
+    expect(parseDecisionsResponse({
+      answers: {
+        intent: { type: 'choice', choice: 'other', confidence: 0.9 },
+        opt_out: { type: 'choice', choice: 'opt_out', probabilities: { opt_out: 0.97, no: 0.03 }, confidence: 0.97 },
+      },
+    })).toEqual({ ok: true, label: 'other', confidence: 0.9, optOut: { ok: true, label: 'opt_out', confidence: 0.97 } })
+  })
+
+  it.each([
+    ['missing', undefined],
+    ['unknown label', { choice: 'maybe', confidence: 0.9 }],
+    ['confidence missing', { choice: 'opt_out' }],
+    ['confidence out of range', { choice: 'no', confidence: -0.1 }],
+  ])('a %s opt_out answer is a parse failure for that question only; intent stays usable', (_, optOut) => {
+    expect(parseDecisionsResponse({ answers: { intent: { choice: 'booking', confidence: 0.8 }, opt_out: optOut } }))
+      .toEqual({ ok: true, label: 'booking', confidence: 0.8, optOut: { ok: false, reason: 'parse' } })
+  })
+
+  it('a malformed intent answer still carries a usable opt_out answer', () => {
+    expect(parseDecisionsResponse({ answers: { intent: { choice: 'billing' }, opt_out: { choice: 'opt_out', confidence: 0.95 } } }))
+      .toEqual({ ok: false, reason: 'parse', optOut: { ok: true, label: 'opt_out', confidence: 0.95 } })
+  })
+
+  it('one fetch per classify call, carrying both questions', async () => {
+    const { classifier, fetchImpl, calls } = client(async () => json(200, {
+      answers: { intent: { choice: 'other', confidence: 0.6 }, opt_out: { choice: 'no', confidence: 0.99 } },
+    }))
+    const result = await classifier.classify('can I stop by tomorrow?')
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(Object.keys(JSON.parse(String(calls[0].init.body)).questions).sort()).toEqual(['intent', 'opt_out'])
+    expect(result).toEqual({ ok: true, label: 'other', confidence: 0.6, optOut: { ok: true, label: 'no', confidence: 0.99 } })
   })
 })
 

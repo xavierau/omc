@@ -86,7 +86,15 @@ describe('BOOK-001 schema contract: booking repositories match migration 082', (
     expect(columnsForTable('campaigns').has('book_now_enabled')).toBe(true)
     expect(columnsForTable('campaigns').has('booking_url')).toBe(true)
     expect([...columnsForTable('inbound_classifications')].sort()).toEqual(
-      ['confidence', 'created_at', 'id', 'label', 'message_id', 'outcome', 'restaurant_id']
+      // WAQ-017 (116) adds the opt-out answer columns.
+      ['confidence', 'created_at', 'id', 'label', 'message_id', 'opt_out_confidence', 'opt_out_label', 'outcome', 'restaurant_id']
     )
+  })
+
+  it('WAQ-017: 116 widens the outcome CHECK to the opt-out outcomes the repository reads back', () => {
+    const sql = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/116_inbound_classification_opt_out.sql'), 'utf8')
+    for (const outcome of ['booking_reply', 'fallback', 'error', 'opt_out', 'opt_out_asked']) {
+      expect(sql).toContain(`'${outcome}'`)
+    }
   })
 })

@@ -31,6 +31,20 @@ describe('recordInboundClassification', () => {
     ]])
   })
 
+  it('WAQ-017: writes the opt-out answer when the row carries one', async () => {
+    const db = useResult({ error: null })
+    await recordInboundClassification({ ...ROW, outcome: 'opt_out', optOutLabel: 'opt_out', optOutConfidence: 0.97 })
+    expect(db.queries[0].calls[0][1]).toEqual({
+      restaurant_id: 'r1', message_id: 'wamid.1', label: 'booking', confidence: 0.8, outcome: 'opt_out',
+      opt_out_label: 'opt_out', opt_out_confidence: 0.97,
+    })
+  })
+
+  it('WAQ-017: a duplicate reads back an opt-out outcome', async () => {
+    useResult(DUP, { data: { outcome: 'opt_out_asked' } })
+    expect(await recordInboundClassification(ROW)).toEqual({ status: 'duplicate', earlierOutcome: 'opt_out_asked' })
+  })
+
   it('stores null label and confidence for the error outcome', async () => {
     const db = useResult({ error: null })
     await recordInboundClassification({ ...ROW, label: null, confidence: null, outcome: 'error' })

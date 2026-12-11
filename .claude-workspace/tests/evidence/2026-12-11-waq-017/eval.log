@@ -1,0 +1,22 @@
+phrase | intent (conf) | opt_out (conf) | model route | keyword | webhook route | tokens | ms
+remove me from your list | talk_to_staff (0.787) | opt_out (0.996) | Route 1 | - | Route 1 | 354 | 667
+unsubscribe | other (0.484) | opt_out (0.995) | Route 1 | STOP | STOP keyword (no model) | 350 | 321
+remove me from your marketing list | talk_to_staff (0.842) | opt_out (0.996) | Route 1 | - | Route 1 | 355 | 320
+唔好再send廣告俾我 | talk_to_staff (0.830) | opt_out (0.996) | Route 1 | - | Route 1 | 356 | 305
+我想取消推廣訊息 | talk_to_staff (0.686) | opt_out (0.996) | Route 1 | - | Route 1 | 354 | 349
+stop sending me promos | talk_to_staff (0.718) | opt_out (0.995) | Route 1 | - | Route 1 | 353 | 315
+please stop | talk_to_staff (0.507) | opt_out (0.744) | Route 2 | - | Route 2 | 351 | 300
+cancel my booking on Friday and stop sending me promotions | talk_to_staff (0.800) | opt_out (0.979) | Route 1 | - | Route 1 | 359 | 509
+可唔可以幫我取消星期六嘅訂位，同埋以後唔好再send廣告俾我 | talk_to_staff (0.723) | opt_out (0.978) | Route 1 | - | Route 1 | 371 | 326
+how many points do I have? also please stop the promo messages | loyalty (0.684) | opt_out (0.992) | Route 1 | - | Route 1 | 362 | 299
+I'd like to talk to the manager, and unsubscribe me | talk_to_staff (0.976) | opt_out (0.974) | Route 1 | - | Route 1 | 362 | 345
+取消訂位 | booking (0.490) | no (0.998) | today | - | today | 352 | 292
+停車場喺邊 | talk_to_staff (0.982) | no (0.999) | today | - | today | 353 | 306
+can I stop by tomorrow? | booking (0.737) | no (0.999) | today | - | today | 355 | 337
+remove me from the waiting list | talk_to_staff (0.824) | no (0.566) | today | - | today | 355 | 265
+唔該 | other (0.719) | no (0.961) | today | - | today | 351 | 373
+幾多錢一位 | talk_to_staff (0.965) | no (0.998) | today | - | today | 353 | 302
+星期六晚 4 位有冇位？ | booking (0.995) | no (0.999) | today | - | today | 359 | 311
+stop | other (0.638) | opt_out (0.880) | Route 2 | STOP | STOP keyword (no model) | 350 | 261
+我想退會 | loyalty (0.890) | opt_out (0.927) | Route 1 | - | Route 1 | 352 | 304
+base (single intent question) total_tokens for "remove me from your list": 227

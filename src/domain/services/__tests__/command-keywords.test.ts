@@ -50,6 +50,51 @@ describe('matchCommand', () => {
     })
   })
 
+  // WAQ-017 (r1 + r2): more ways to say STOP, still whole-message exact match.
+  describe('STOP opt-out synonyms (WAQ-017)', () => {
+    const english = [
+      'UNSUBSCRIBE', 'UNSUB', 'OPT OUT', 'OPTOUT', 'OPT-OUT', 'STOP PROMO', 'STOP PROMOS',
+      'STOP PROMOTIONS', 'STOP ALL', 'NO MORE',
+      // r2
+      'REMOVE ME', 'DELETE ME', 'UNSUBSCRIBE ME', 'STOP SENDING', 'STOP MESSAGING', 'STOP MESSAGES',
+      'STOP ADS', 'NO ADS', 'NO PROMO', 'NO PROMOS', 'NO MORE ADS', 'NO MORE MESSAGES', 'DONT SEND',
+      "DON'T SEND", 'OPT ME OUT', 'TAKE ME OFF', 'UNSUBSCRIBE PLEASE', 'PLEASE UNSUBSCRIBE',
+    ]
+    const chinese = [
+      '取消訂閱', '取消订阅', '取消接收', '停止接收', '停止推廣', '唔要推廣', '不要推廣', '拒收', '退出', '退订',
+      // r2
+      '唔好再send', '唔好再send俾我', '唔好再發', '唔好再傳', '唔使再send', '唔要再send', '唔想收', '唔想再收',
+      '唔想收廣告', '唔要廣告', '停止發送', '取消推廣', '退出名單', '移除我', '刪除我', '唔好再搵我', '不要再發',
+      '不想再收', '取消訂閱推廣', '停止推送',
+    ]
+
+    it.each(english)('%s → STOP', (text) => {
+      expect(matchCommand(text)).toBe('STOP')
+    })
+    it.each(english)('%s in lower case with extra spaces → STOP', (text) => {
+      expect(matchCommand(`  ${text.toLowerCase().replace(/ /g, '   ')} `)).toBe('STOP')
+    })
+    it.each(chinese)('%s → STOP', (text) => {
+      expect(matchCommand(text)).toBe('STOP')
+    })
+    it.each(chinese)('%s with surrounding spaces → STOP', (text) => {
+      expect(matchCommand(`  ${text}\n`)).toBe('STOP')
+    })
+
+    it('取消 alone is still NO', () => {
+      expect(matchCommand('取消')).toBe('NO')
+    })
+    it.each(['REMOVE', 'DELETE', '唔要', 'NO'])('bare %s is not STOP', (text) => {
+      expect(matchCommand(text)).not.toBe('STOP')
+    })
+    it.each([
+      'cancel my booking', '取消訂位', 'STOP BY', 'stop by tomorrow', 'unsubscribe me from nothing',
+      'remove me from the waiting list', '我想退會',
+    ])('%s is not STOP (whole-message match only)', (text) => {
+      expect(matchCommand(text)).not.toBe('STOP')
+    })
+  })
+
   // WAQ-015: START turns marketing back on after STOP.
   describe('START synonyms (WAQ-015)', () => {
     it('matches START', () => {

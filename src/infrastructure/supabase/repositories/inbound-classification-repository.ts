@@ -16,7 +16,13 @@ import type {
 } from '@/domain/ports/inbound-classification'
 
 const UNIQUE_VIOLATION = '23505'
-const OUTCOMES: readonly ClassificationOutcome[] = ['booking_reply', 'fallback', 'error']
+const OUTCOMES: readonly ClassificationOutcome[] = ['booking_reply', 'fallback', 'error', 'opt_out', 'opt_out_asked']
+
+/** WAQ-017 columns (migration 116), sent only when the caller set them. */
+function optOutColumns(row: InboundClassificationRow): Record<string, unknown> {
+  if (row.optOutLabel === undefined && row.optOutConfidence === undefined) return {}
+  return { opt_out_label: row.optOutLabel ?? null, opt_out_confidence: row.optOutConfidence ?? null }
+}
 
 export async function recordInboundClassification(row: InboundClassificationRow): Promise<RecordClassificationResult> {
   try {
@@ -27,6 +33,7 @@ export async function recordInboundClassification(row: InboundClassificationRow)
       label: row.label,
       confidence: row.confidence,
       outcome: row.outcome,
+      ...optOutColumns(row),
     })
     if (!error) return { status: 'recorded' }
     if ((error as { code?: string }).code === UNIQUE_VIOLATION) {

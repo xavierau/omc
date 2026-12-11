@@ -3,9 +3,10 @@
  *
  * - `handleBookCommand`: exact BOOK / BOOKING / 訂位 / 訂枱 (spec AC-5). Mode
  *   off returns 'off' so the caller runs today's unknown path unchanged.
- * - `maybeReplyToBookingIntent`: the unknown path's classifier hook
- *   (spec AC-4, AC-6). Returns true when it answered (or the wamid was
- *   already answered), false to let today's fallback run.
+ * - `decideBookingReply`: the unknown path's classifier hook (spec AC-4,
+ *   AC-6). WAQ-017: it only decides; the caller sends (`sendBookingReply`),
+ *   so an opt-out reply can go first. It classifies through the message's
+ *   shared session (one Decisions call, one row per message).
  *
  * Both send the same reply: a CTA URL button to the personal booking page
  * (simple) or the restaurant's own booking URL (external), in the member's
@@ -16,7 +17,13 @@ import { findMemberByPhone } from '@/infrastructure/supabase/repositories/member
 import { Language } from '@/domain/value-objects/language'
 import { inboundBookingDeps } from '@/application/booking/inbound-booking-deps'
 import { resolveBookingReplyTarget, type BookingReplyTarget } from '@/application/booking/resolve-booking-reply-target'
-import { routeBookingIntent, type BookingLogFn } from '@/application/booking/route-booking-intent'
+import {
+  routeBookingIntent,
+  type BookingIntentDecision,
+  type BookingLogFn,
+  type RouteBookingIntentDeps,
+} from '@/application/booking/route-booking-intent'
+import type { ClassificationSession } from '@/application/opt-out/classification-session'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { resolveLanguageForMember } from './resolve-language'
 
@@ -40,7 +47,7 @@ export interface BookContext {
   log: BookingLogFn
 }
 
-async function sendBookingReply(ctx: BookContext, target: BookingReplyTarget) {
+export async function sendBookingReply(ctx: BookContext, target: BookingReplyTarget) {
   const member = await findMemberByPhone(ctx.restaurantId, ctx.phone)
   const language = await resolveLanguageForMember(member, ctx.restaurantId)
   const lang = language.equals(Language.EN) ? 'en' : 'zh'
@@ -58,15 +65,17 @@ export async function handleBookCommand(ctx: BookContext): Promise<'off' | 'unav
   return 'sent'
 }
 
-export async function maybeReplyToBookingIntent(ctx: BookContext): Promise<boolean> {
-  const decision = await routeBookingIntent(inboundBookingDeps(ctx.log), {
+export async function decideBookingReply(
+  ctx: BookContext,
+  session: ClassificationSession | null
+): Promise<BookingIntentDecision> {
+  const deps: RouteBookingIntentDeps = inboundBookingDeps(ctx.log)
+  const shared = session ? { ...deps, classifier: session, classifications: session } : deps
+  return routeBookingIntent(shared, {
     restaurantId: ctx.restaurantId,
     phone: ctx.phone,
     messageId: ctx.message.messageId,
     messageType: ctx.message.type,
     text: ctx.message.text ?? '',
   })
-  if (decision.kind === 'fallback') return false
-  if (decision.kind === 'booking_reply') await sendBookingReply(ctx, decision.target)
-  return true
 }

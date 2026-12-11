@@ -8,6 +8,9 @@
  * top option's probability). Option keys are sorted by the API, so none is
  * positional; each carries its own description.
  *
+ * WAQ-017: the same request asks a second question, `opt_out` (two labels),
+ * so one call per message answers both; each answer is parsed on its own.
+ *
  * Only the message text, cut to 1,000 chars, leaves this process (R9, R12).
  * A hard 2 s AbortController timeout covers the response body too. Every
  * failure maps to a `ClassifyResult` reason and is never thrown; errors are
@@ -16,20 +19,26 @@
 import { truncateForClassifier } from '@/domain/services/booking-intent'
 import {
   INTENT_LABELS,
+  OPT_OUT_LABELS,
   type ClassifierFailure,
   type ClassifyResult,
   type IntentClassifierPort,
   type IntentLabel,
+  type OptOutAnswer,
+  type OptOutLabel,
 } from '@/domain/ports/intent-classifier'
 
 export const DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions'
 export const DECISIONS_MODEL = 'gemini-decision-1'
 export const DECISIONS_TIMEOUT_MS = 2000
 export const INTENT_QUESTION_KEY = 'intent'
+export const OPT_OUT_QUESTION_KEY = 'opt_out'
 
-const INSTRUCTIONS =
-  'A diner sent this WhatsApp reply to a restaurant. It may be in Cantonese, written Chinese, ' +
-  'English or a mix. Which option best describes what the diner wants?'
+// Each question carries its own instructions (the API has no shared field),
+// so the shared context is one short sentence (WAQ-017: input-token cost).
+const CONTEXT = "A diner's WhatsApp message to a restaurant, in Cantonese, written Chinese, English or a mix."
+const INTENT_INSTRUCTIONS = `${CONTEXT} Which option best describes what the diner wants?`
+const OPT_OUT_INSTRUCTIONS = `${CONTEXT} Does the diner ask to stop marketing messages?`
 
 export const INTENT_CRITERIA: Record<IntentLabel, string> = {
   booking:
@@ -43,19 +52,36 @@ export const INTENT_CRITERIA: Record<IntentLabel, string> = {
   other: 'Anything else: greetings, thanks, emoji, chit-chat, or no clear request.',
 }
 
+/** WAQ-017 (owner wording): only a request to stop marketing is `opt_out`. */
+export const OPT_OUT_CRITERIA: Record<OptOutLabel, string> = {
+  opt_out:
+    'The diner asks to stop receiving promotional or marketing messages from this restaurant: ' +
+    "unsubscribe, opt out, remove me from the list, don't send ads or offers any more.",
+  no:
+    'Anything else, including cancelling or changing a booking, stopping or cancelling an order, ' +
+    'asking about parking, or stopping by the restaurant.',
+}
+
+interface ChoiceQuestion<L extends string> {
+  type: 'choice'
+  instructions: string
+  criteria: Record<L, string>
+}
+
 export interface DecisionsRequestBody {
   model: string
   input: string
-  questions: Record<string, { type: 'choice'; instructions: string; criteria: Record<IntentLabel, string> }>
+  questions: { intent: ChoiceQuestion<IntentLabel>; opt_out: ChoiceQuestion<OptOutLabel> }
 }
 
-/** The whole request body: model, the truncated text and the question, nothing else (R9). */
+/** The whole request body: model, the truncated text and the two questions, nothing else (R9). */
 export function buildDecisionsRequest(text: string): DecisionsRequestBody {
   return {
     model: DECISIONS_MODEL,
     input: truncateForClassifier(text),
     questions: {
-      [INTENT_QUESTION_KEY]: { type: 'choice', instructions: INSTRUCTIONS, criteria: INTENT_CRITERIA },
+      [INTENT_QUESTION_KEY]: { type: 'choice', instructions: INTENT_INSTRUCTIONS, criteria: INTENT_CRITERIA },
+      [OPT_OUT_QUESTION_KEY]: { type: 'choice', instructions: OPT_OUT_INSTRUCTIONS, criteria: OPT_OUT_CRITERIA },
     },
   }
 }
@@ -63,14 +89,26 @@ export function buildDecisionsRequest(text: string): DecisionsRequestBody {
 const SAFETY_CODES = new Set(['safety', 'prohibited_content', 'blocklist', 'image_safety', 'content_blocked'])
 const fail = (reason: ClassifierFailure): ClassifyResult => ({ ok: false, reason })
 const isLabel = (v: unknown): v is IntentLabel => (INTENT_LABELS as readonly unknown[]).includes(v)
+const isOptOutLabel = (v: unknown): v is OptOutLabel => (OPT_OUT_LABELS as readonly unknown[]).includes(v)
 const isProbability = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1
 
-/** Maps a 2xx JSON body to a label; anything off-contract is a parse failure. */
+type RawAnswer = { choice?: unknown; confidence?: unknown } | undefined
+
+function parseOptOut(answer: RawAnswer): OptOutAnswer {
+  if (!answer || !isOptOutLabel(answer.choice) || !isProbability(answer.confidence)) return { ok: false, reason: 'parse' }
+  return { ok: true, label: answer.choice, confidence: answer.confidence }
+}
+
+/**
+ * Maps a 2xx JSON body to both answers; anything off-contract is a parse
+ * failure for that question only (WAQ-017).
+ */
 export function parseDecisionsResponse(body: unknown): ClassifyResult {
   const answers = (body as { answers?: Record<string, unknown> } | null)?.answers
-  const answer = answers?.[INTENT_QUESTION_KEY] as { choice?: unknown; confidence?: unknown } | undefined
-  if (!answer || !isLabel(answer.choice) || !isProbability(answer.confidence)) return fail('parse')
-  return { ok: true, label: answer.choice, confidence: answer.confidence }
+  const optOut = parseOptOut(answers?.[OPT_OUT_QUESTION_KEY] as RawAnswer)
+  const answer = answers?.[INTENT_QUESTION_KEY] as RawAnswer
+  if (!answer || !isLabel(answer.choice) || !isProbability(answer.confidence)) return { ok: false, reason: 'parse', optOut }
+  return { ok: true, label: answer.choice, confidence: answer.confidence, optOut }
 }
 
 async function failureFor(res: Response): Promise<ClassifyResult> {
