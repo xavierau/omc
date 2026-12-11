@@ -29,6 +29,10 @@ unverified:
   - "R1 and R3-error path not run in a browser (unit-tested only)"
   - "hook effect deps not unit-tested (no DOM env, R9); walk covers F3/N5, F8, the refusal path"
   - "PR CI checks on the pushed head: read with gh pr checks 281"
+scope_drift:
+  - "PR went CONFLICTING after push (develop gained WAQ-017 #284): merged origin/develop in 5f081a38; only poc-log.md conflicted, both sides kept; no inbox file in the merge delta; touched inbox tests re-run green after the merge (post-merge-touched-tests.log); the full gate ran on the pre-merge head d887e853"
+  - ".claude/kanban.json not linked to the r3 artifacts (outside files_allowed)"
+  - "untracked AGENTS.md left untouched"
 in_flight: []
 next_step: "main: re-review PR #281 r3 delta 5da000bb..HEAD, then W3 release"
 ```
