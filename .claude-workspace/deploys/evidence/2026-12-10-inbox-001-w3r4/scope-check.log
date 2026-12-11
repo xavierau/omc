@@ -1,0 +1,164 @@
+2026-12-10T15:11:02Z
+== origin/main..origin/develop commits
+979c9fca Merge pull request #276 from xavierau/fix/waq-015-stop-marketing-only
+75352c66 fix: STOP opts out of marketing only; the diner stays a member (WAQ-015)
+2b129721 Merge pull request #275 from xavierau/chore/sec-006-kanban-dep-bump
+f8fa6ef0 chore: track SEC-007 transitive dependency bump
+26d4862e Merge pull request #274 from xavierau/docs/eats365-name-release-2026-12-10
+9f7b28f7 docs(deploys): EATS-007 record box helper-dir deletion after the record push
+e10166f0 docs(deploys): EATS-007 release a1237a08 to prod, till names verified
+== files outside .claude-workspace (main...develop)
+ .claude/kanban.json                                |  37 +++-
+ .../2026-12-10-stop-revokes-all-consent.md         |  29 +++
+ .../whatsapp/__tests__/fallback-menu.test.ts       |   8 +-
+ .../webhooks/whatsapp/__tests__/handlers.test.ts   | 237 ++++++++++++++++++---
+ .../whatsapp/__tests__/my-card-handler.test.ts     |  44 ++++
+ .../whatsapp/__tests__/route-resolver.test.ts      |  12 ++
+ .../whatsapp/__tests__/system-replies.test.ts      |  40 +++-
+ src/app/api/webhooks/whatsapp/fallback-menu.ts     |   4 +-
+ src/app/api/webhooks/whatsapp/handlers.ts          |   4 +-
+ .../webhooks/whatsapp/join-and-image-handlers.ts   |  24 ++-
+ src/app/api/webhooks/whatsapp/join-consent.ts      |   5 +-
+ src/app/api/webhooks/whatsapp/member-handlers.ts   |  42 +++-
+ src/app/api/webhooks/whatsapp/my-card-handler.ts   |  18 +-
+ src/app/api/webhooks/whatsapp/system-replies.ts    |  15 +-
+ .../__tests__/resubscribe-marketing.test.ts        | 161 ++++++++++++++
+ src/application/resubscribe-marketing.ts           |  95 +++++++++
+ .../services/__tests__/command-keywords.test.ts    |  25 +++
+ src/domain/services/command-keywords.ts            |   3 +
+ .../__tests__/member-repository-status.test.ts     |  68 ++++++
+ .../supabase/repositories/member-repository.ts     |  37 ++++
+ 20 files changed, 849 insertions(+), 59 deletions(-)
+== feature vs develop outside workspace
+.claude/kanban.json
+.env.example
+scripts/inbox-w2-dev-app.sh
+scripts/inbox-w2-seed.ts
+scripts/inbox-w2-walk.mjs
+src/app/api/cron/inbox-prune/__tests__/route.test.ts
+src/app/api/cron/inbox-prune/route.ts
+src/app/api/dashboard/inbox/[conversationId]/messages/[messageId]/retry/route.ts
+src/app/api/dashboard/inbox/[conversationId]/messages/route.ts
+src/app/api/dashboard/inbox/[conversationId]/read/route.ts
+src/app/api/dashboard/inbox/[conversationId]/reopen/route.ts
+src/app/api/dashboard/inbox/[conversationId]/resolve/route.ts
+src/app/api/dashboard/inbox/[conversationId]/route.ts
+src/app/api/dashboard/inbox/[conversationId]/template/route.ts
+src/app/api/dashboard/inbox/__tests__/inbox-routes.test.ts
+src/app/api/dashboard/inbox/__tests__/inbox-staff.postgrest.db.test.ts
+src/app/api/dashboard/inbox/inbox-http.ts
+src/app/api/dashboard/inbox/inbox-schemas.ts
+src/app/api/dashboard/inbox/route.ts
+src/app/api/dashboard/inbox/send-status.ts
+src/app/api/dashboard/inbox/templates/route.ts
+src/app/api/dashboard/inbox/unread/route.ts
+src/app/api/webhooks/flowforge/route.ts
+src/app/api/webhooks/whatsapp/__tests__/book-routing.test.ts
+src/app/api/webhooks/whatsapp/__tests__/contact-us-handler.test.ts
+src/app/api/webhooks/whatsapp/__tests__/handlers.test.ts
+src/app/api/webhooks/whatsapp/__tests__/inbox-switch.postgrest.db.test.ts
+src/app/api/webhooks/whatsapp/__tests__/inbox-w2c.postgrest.db.test.ts
+src/app/api/webhooks/whatsapp/__tests__/inbox-w2e.postgrest.db.test.ts
+src/app/api/webhooks/whatsapp/__tests__/inbox-webhook.postgrest.db.test.ts
+src/app/api/webhooks/whatsapp/contact-us-handler.ts
+src/app/api/webhooks/whatsapp/handlers.ts
+src/app/api/webhooks/whatsapp/handover-ack.ts
+src/app/api/webhooks/whatsapp/handover-gate.ts
+src/app/api/webhooks/whatsapp/handover-state-handlers.ts
+src/app/api/webhooks/whatsapp/member-handlers.ts
+src/app/api/webhooks/whatsapp/route.ts
+src/app/api/webhooks/whatsapp/system-replies.ts
+src/app/dashboard/inbox/page.tsx
+src/application/__tests__/agent-fakes.ts
+src/application/agent/__tests__/agent-inbox-handover-race.test.ts
+src/application/agent/agent-deps.ts
+src/application/agent/agent-tools.ts
+src/application/agent/process-agent-reply.ts
+src/application/inbox/__tests__/contact-us-handover.test.ts
+src/application/inbox/__tests__/inbox-application.test.ts
+src/application/inbox/__tests__/inbox-switch.test.ts
+src/application/inbox/__tests__/staff-send-after-accept.test.ts
+src/application/inbox/agent-handover.ts
+src/application/inbox/apply-inbox-statuses.ts
+src/application/inbox/contact-us-handover.ts
+src/application/inbox/handover-gate.ts
+src/application/inbox/inbox-cipher.ts
+src/application/inbox/inbox-deps.ts
+src/application/inbox/inbox-dto.ts
+src/application/inbox/inbox-switch.ts
+src/application/inbox/ingest-inbox-webhook.ts
+src/application/inbox/prune-inbox.ts
+src/application/inbox/read-inbox.ts
+src/application/inbox/record-automated-send.ts
+src/application/inbox/send-staff-message.ts
+src/application/inbox/staff-inbox-actions.ts
+src/application/inbox/staff-inbox-deps.ts
+src/application/inbox/staff-inbox-types.ts
+src/application/inbox/start-diner-handover.ts
+src/components/dashboard/__tests__/inbox-ui.test.tsx
+src/components/dashboard/inbox/inbox-composer.tsx
+src/components/dashboard/inbox/inbox-format.ts
+src/components/dashboard/inbox/inbox-list.tsx
+src/components/dashboard/inbox/inbox-message.tsx
+src/components/dashboard/inbox/inbox-screen.tsx
+src/components/dashboard/inbox/inbox-template-panel.tsx
+src/components/dashboard/inbox/inbox-thread.tsx
+src/components/dashboard/sidebar.tsx
+src/domain/inbox/__tests__/delivery-status.test.ts
+src/domain/inbox/__tests__/extract-inbox-events.test.ts
+src/domain/inbox/__tests__/handover.test.ts
+src/domain/inbox/__tests__/inbox-content.test.ts
+src/domain/inbox/__tests__/inbox-keyring.test.ts
+src/domain/inbox/__tests__/staff-send-rules.test.ts
+src/domain/inbox/__tests__/w2-helpers.test.ts
+src/domain/inbox/delivery-status.ts
+src/domain/inbox/describe-outbound.ts
+src/domain/inbox/extract-inbox-events.ts
+src/domain/inbox/handover.ts
+src/domain/inbox/inbound-content.ts
+src/domain/inbox/inbound-timestamp.ts
+src/domain/inbox/inbox-keyring.ts
+src/domain/inbox/inbox-phone.ts
+src/domain/inbox/inbox-views.ts
+src/domain/inbox/quick-replies.ts
+src/domain/inbox/reply-window.ts
+src/domain/inbox/retention-policy.ts
+src/domain/inbox/staff-send-rules.ts
+src/domain/inbox/template-variables.ts
+src/domain/ports/inbox.ts
+src/domain/ports/staff-inbox.ts
+src/hooks/__tests__/inbox-paging.test.ts
+src/hooks/__tests__/inbox-timing.test.ts
+src/hooks/inbox-paging.ts
+src/hooks/inbox-timing.ts
+src/hooks/use-inbox.ts
+src/infrastructure/config/inbox-encryption-config.ts
+src/infrastructure/supabase/repositories/__tests__/inbox-store.postgrest.db.test.ts
+src/infrastructure/supabase/repositories/inbox-conversation-repository.ts
+src/infrastructure/supabase/repositories/inbox-message-repository.ts
+src/infrastructure/supabase/repositories/inbox-staff-lookups.ts
+src/infrastructure/supabase/repositories/inbox-staff-repository.ts
+src/infrastructure/supabase/repositories/inbox-switch-repository.ts
+src/infrastructure/whatsapp/__tests__/dev-fake-provider.test.ts
+src/infrastructure/whatsapp/__tests__/inbox-mirror.test.ts
+src/infrastructure/whatsapp/__tests__/provider-factory.test.ts
+src/infrastructure/whatsapp/__tests__/send-suppression.test.ts
+src/infrastructure/whatsapp/dev-fake-provider.ts
+src/infrastructure/whatsapp/inbox-mirror.ts
+src/infrastructure/whatsapp/provider-factory.ts
+src/infrastructure/whatsapp/send-suppression.ts
+src/messages/en.json
+src/messages/zh-HK.json
+src/test-utils/fake-staff-inbox.ts
+src/test-utils/fake-whatsapp-provider.ts
+supabase/migrations/109_inbox.sql
+supabase/migrations/110_inbox_staff_read.sql
+supabase/migrations/111_inbox_contact_us_handover.sql
+supabase/migrations/112_inbox_early_receipts_and_staff_send.sql
+supabase/migrations/113_inbox_restaurant_switch.sql
+supabase/migrations/114_inbox_unread_total_open_only.sql
+== develop ancestor of HEAD?
+yes
+== merge-tree main HEAD
+574319d3d7348d338112e7915c2105e23dc69ea0
+574319d3d7348d338112e7915c2105e23dc69ea0

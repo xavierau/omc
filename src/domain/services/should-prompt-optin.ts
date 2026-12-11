@@ -9,7 +9,8 @@ export type SkipReason =
 
 export interface ShouldPromptInput {
   existingMember: { id: string } | null
-  activeMarketingConsent: ConsentRecord | null
+  /** Latest marketing record across ALL statuses, so a STOP (opted_out) is seen. */
+  latestMarketingConsent: ConsentRecord | null
   recentPendingConsent: ConsentRecord | null
   isSystemKeyword: boolean
   now?: Date
@@ -38,7 +39,7 @@ export function shouldPromptOptin(
   if (input.isSystemKeyword) return skip('system_keyword')
   if (!input.existingMember) return skip('no_member')
 
-  const consent = input.activeMarketingConsent?.snapshot
+  const consent = input.latestMarketingConsent?.snapshot
   if (consent?.status === 'opted_in' && consent.consentGrade === 'strong') {
     return skip('has_strong_consent')
   }

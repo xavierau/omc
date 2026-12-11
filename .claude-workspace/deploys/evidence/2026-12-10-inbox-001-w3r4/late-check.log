@@ -1,0 +1,25 @@
+2026-12-10T22:22:02Z
+/home/forge/.forge/scheduled-2248954.log:1:2026-12-10T20:15:01Z inbox-prune: requesting https://app.ohmyclient.io/api/cron/inbox-prune
+/home/forge/.forge/scheduled-2248954.log:2:2026-12-10T20:15:01Z inbox-prune: {"bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0}
+scheduled-2090251.log
+daemon-801730.log
+scheduled-2216322.log
+scheduled-2246944.log
+daemon-746791.log
+http 200
+{
+  "region": "ap-southeast-2",
+  "walg_enabled": true,
+  "pitr_enabled": false,
+  "backups": [
+    {
+      "id": 2523290438,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-10T19:31:15.677Z",
+      "is_physical_backup": true
+    },
+[{"p":{"at":"2026-12-10T22:22:03.539838+00:00","ro":"on","ledger_ge_108":["108","109","110","111","112","113","114"],"inbox_rls":{"inbox_conversations":true,"inbox_enabled_restaurants":true,"inbox_messages":true,"inbox_status_parked":true},"enabled":["2e578557-e903-4b1d-877e-598b43956c39"],"inbox_parked":0,"inbox_conv_by_restaurant":null,"inbox_msg_by_restaurant":null,"content_preview_nonnull":{"96676002-4ba4-46cc-966c-061adc5d26f1":8977,"1398d9a8-9c80-43c7-bc15-a9de2651c20d":599,"55f33c80-62c2-4050-8330-5b6c38ea804f":507},"members_unsubscribed_total":0,"marketing_opted_out_total":0,"consent_opted_out_by_category":null}}]
+daemon-746791:daemon-746791_00   RUNNING   pid 1595245, uptime 6:44:17
+daemon-801730:daemon-801730_00   RUNNING   pid 1595314, uptime 6:44:14
+health 200
+marks-running

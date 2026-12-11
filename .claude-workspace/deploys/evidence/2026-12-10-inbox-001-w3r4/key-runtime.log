@@ -1,0 +1,8 @@
+environ has key line: 0
+0
+directory=/home/forge/app.ohmyclient.io/
+command=bash -c 'cd /home/forge/app.ohmyclient.io && PORT=3100 npm start'
+2026-12-10T15:11:50Z 27324 3424
+2026-12-10T15:37:50Z 27343 3431
+2026-12-10T15:36:50Z 27333 3429
+2026-12-10T15:37:50Z 27343 3431

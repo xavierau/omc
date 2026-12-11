@@ -1,0 +1,16 @@
+2026-12-10T15:13:50Z 27324 3424
+marks-running
+http 400
+{"message":"Failed to run sql query: ERROR:  42703: column \"at\" does not exist\nLINE 2: select json_build_object(at, now(),\n                                 ^\n"}
+HEAD a1237a08
+RELEASE 347b14e1d0c660e5f97a1fe7a09e76ff291865da TF7bbu0R0s8KUgliKZUQh
+BUILD_ID TF7bbu0R0s8KUgliKZUQh
+daemon-746791:daemon-746791_00   RUNNING   pid 1458022, uptime 5:42:55
+daemon-801730:daemon-801730_00   RUNNING   pid 1458074, uptime 5:42:52
+/dev/root          58447 33100     25332  57% /
+MemAvailable:    1881848 kB
+SwapFree:           1252 kB
+ 15:14:15 up 76 days,  9:56,  2 users,  load average: 0.16, 0.28, 0.34
+INBOX_ENCRYPTION_KEY absent
+CRON_SECRET set
+APP_URL set

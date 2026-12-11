@@ -1,0 +1,53 @@
+WAQ-016 fix restored  2026-12-10T10:47:43Z  gate files = working tree fix
+-- remove the pending row the base-code control (B2) created, so the latest marketing record is the STOP (opted_out) again:
+  phone_e164  | status  |             source             
+--------------+---------+--------------------------------
+ +85200000016 | pending | inbound_first_wamid.walk016.b2
+(1 row)
+
+================ STEP R1: +85200000016 sends "你好" (wamid wamid.walk016.r1)
+POST "你好" wamid.walk016.r1 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 {"messaging_product":"whatsapp","recipient_type":"individual","to":"+85200000016","type":"interactive","interactive":{"type":"button","body":{"text":"抱歉，我不明白您的訊息。請輸入 POINTS / 積分 查詢餘額，或 HELP / 幫助 查看選項。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | unsubscribed  |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+ +85200000016 | marketing | opted_out | whatsapp_start_keyword         | strong        | 10:47:08.293 | 10:47:27.427
+(3 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+
+================ STEP R2: +85200000016 sends "早晨" (wamid wamid.walk016.r2)
+POST "早晨" wamid.walk016.r2 -> 200 {"status":"ok"}
+-- outbound sends (trapped Kapso calls):
+   [POST /meta/whatsapp/v23.0/pn-waq016-local/messages] to=+85200000016 {"messaging_product":"whatsapp","recipient_type":"individual","to":"+85200000016","type":"interactive","interactive":{"type":"button","body":{"text":"抱歉，我不明白您的訊息。請輸入 POINTS / 積分 查詢餘額，或 HELP / 幫助 查看選項。
+-- DB after:
+    phone     | member_status | points_balance 
+--------------+---------------+----------------
+ +85200000016 | unsubscribed  |             50
+ +85200000116 | active        |              0
+(2 rows)
+
+  phone_e164  | category  |  status   |             source             | consent_grade |   captured   |   revoked    
+--------------+-----------+-----------+--------------------------------+---------------+--------------+--------------
+ +85200000016 | marketing | opted_out | whatsapp_join_keyword          | strong        | 10:46:29.046 | 10:47:01.393
+ +85200000116 | marketing | pending   | inbound_first_wamid.walk016.c1 | strong        | 10:46:59.058 | 
+ +85200000016 | marketing | opted_out | whatsapp_start_keyword         | strong        | 10:47:08.293 | 10:47:27.427
+(3 rows)
+
+ pending_marketing_rows 
+------------------------
+                      1
+(1 row)
+

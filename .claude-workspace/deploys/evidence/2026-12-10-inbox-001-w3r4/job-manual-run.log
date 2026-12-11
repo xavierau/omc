@@ -1,0 +1,7 @@
+before 2026-12-10T15:39:23.530321+00:00 content_preview {'96676002-4ba4-46cc-966c-061adc5d26f1': 8977, '1398d9a8-9c80-43c7-bc15-a9de2651c20d': 599, '55f33c80-62c2-4050-8330-5b6c38ea804f': 507} inbox_conv None
+run start 2026-12-10T15:39:23Z
+2026-12-10T15:39:23Z inbox-prune: requesting https://app.ohmyclient.io/api/cron/inbox-prune
+2026-12-10T15:39:24Z inbox-prune: {"bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0}
+exit 0
+run end 2026-12-10T15:39:24Z
+after 2026-12-10T15:39:24.892356+00:00 content_preview {'96676002-4ba4-46cc-966c-061adc5d26f1': 8977, '1398d9a8-9c80-43c7-bc15-a9de2651c20d': 599, '55f33c80-62c2-4050-8330-5b6c38ea804f': 507} enabled ['2e578557-e903-4b1d-877e-598b43956c39'] unsub 0 optout 0
