@@ -3,8 +3,10 @@
  * restaurant and every read/write filters by it, as the SQL does (R1), so a
  * test can prove a foreign id is a 404 that writes nothing. The provider is a
  * recording fake (R16: nothing can reach Kapso), with a scriptable result.
- * INBOX-002: assignment mirrors migration 115 (claim only when unassigned or
- * mine; a target must be an admin|staff tenant row of the same restaurant).
+ * INBOX-002: assignment mirrors migration 115 (a send claims only an open
+ * conversation that is unassigned or mine; Assign to me also takes over from
+ * the expected holder; a target must be an admin|staff tenant row of the same
+ * restaurant). discardStaffSend mirrors discard_inbox_staff_send (W1 r2 F4).
  */
 import { randomUUID } from 'node:crypto'
 import { InboxKeyring } from '@/domain/inbox/inbox-keyring'
@@ -163,6 +165,14 @@ function store(world: FakeStaffInbox): StaffInboxStore {
       if (result.status === 'sent') c.handoffAt ??= new Date().toISOString()
       return true
     },
+    async discardStaffSend(rid, id) {
+      const i = world.messages.findIndex((m) => m.restaurantId === rid && m.id === id)
+      const m = world.messages[i]
+      if (!m || m.kind !== 'out' || m.automated || m.status !== 'pending' || m.providerMessageId !== null) return false
+      world.writes.push(`discard:${id}`)
+      world.messages.splice(i, 1)
+      return true
+    },
     async claimRetry(rid, cid, id) {
       const m = msg(rid, cid, id)
       if (!m || m.kind !== 'out' || m.automated || m.status !== 'failed' || m.retryClaimedAt) return null
@@ -189,14 +199,16 @@ function store(world: FakeStaffInbox): StaffInboxStore {
 function assignment(world: FakeStaffInbox): InboxAssignmentStore {
   const conv = (rid: string, id: string) => world.conversations.find((c) => c.restaurantId === rid && c.id === id) ?? null
   return {
-    async claim(rid, cid, actor) {
+    async claim(rid, cid, { actorUserId: actor, expectedUserId, forSend }) {
       const c = conv(rid, cid)
       if (!c) return { kind: 'not_found' }
-      if (c.assignedUserId !== null && c.assignedUserId !== actor) return { kind: 'assigned_to_other', assigneeUserId: c.assignedUserId }
-      if (c.assignedUserId === actor) return { kind: 'already_mine' }
+      if (forSend && c.resolvedAt) return { kind: 'resolved' }
+      const prev = c.assignedUserId
+      if (prev === actor) return { kind: 'already_mine' }
+      if (prev !== null && (forSend || prev !== expectedUserId)) return { kind: 'assigned_to_other', assigneeUserId: prev }
       world.writes.push(`claim:${cid}:${actor}`)
       c.assignedUserId = actor
-      return { kind: 'claimed' }
+      return prev === null ? { kind: 'claimed' } : { kind: 'taken_over', previousUserId: prev }
     },
     async assign(rid, cid, target) {
       const c = conv(rid, cid)

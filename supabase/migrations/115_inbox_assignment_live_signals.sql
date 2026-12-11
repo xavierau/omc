@@ -4,9 +4,11 @@
 --
 --   * D1: inbox_conversations.assigned_user_id (+ assigned_at). A deleted auth user unassigns.
 --   * D2 / R3 / R4: inbox_claim_conversation is the one gate in front of every staff send and of
---     "Assign to me": a conditional UPDATE that succeeds only when the conversation is unassigned or
---     already the actor's, taken under the conversation's row lock, so two parallel claims give one
---     winner. Zero rows = assigned to someone else (the app answers 409, sends nothing).
+--     "Assign to me", decided under the conversation's row lock, so two parallel claims give one
+--     winner. A send (p_for_send) claims only an open conversation that is unassigned or already the
+--     actor's. Assign to me is a compare-and-set on the assignee the user saw (p_expected_user_id,
+--     spec AC-1 take-over, AC-4): it also wins when the holder is still that user. Otherwise
+--     'assigned_to_other' names the holder (the app answers 409, sends nothing).
 --   * R1 / R2: inbox_assign_conversation (reassign / unassign) is scoped by restaurant AND checks the
 --     target is an admin|staff user_tenants row of the same restaurant in the same UPDATE.
 --   * AC-5: list_inbox_conversations gains p_actor_user_id, the views 'mine' and 'unassigned' (open
@@ -18,14 +20,23 @@
 --     with the inbox switched on get rows. RLS on, one SELECT policy for authenticated users of the
 --     restaurant, no write policy or grant; the table is in supabase_realtime so the browser hears
 --     postgres_changes, which Realtime checks against that policy per subscriber.
---     Note: Supabase Realtime does not apply RLS to DELETE events. Signal rows are deleted only by the
---     cascade when retention deletes a conversation, so such an event carries a dead conversation id.
+--     Supabase Realtime does not apply RLS to DELETE events, and they carry the old primary key
+--     (REPLICA IDENTITY DEFAULT). So the primary key is a random surrogate id: a DELETE event (only the
+--     cascade when retention deletes a conversation) carries no conversation or restaurant id.
+--   * Lock order (code review PR #281 F1): every writer takes the conversation row before the
+--     conversation's signal row. finish_inbox_staff_send and finish_inbox_retry (112) updated the
+--     message (its trigger takes the signal row) before the conversation, which deadlocked against
+--     mark read, inbound, claim and assign; they are replaced below with the conversation locked first.
+--   * discard_inbox_staff_send removes a pending staff message whose send was refused by the claim
+--     (F4: the claim runs after the pending row exists, so a refused send leaves nothing behind).
 --
 -- ROLLBACK: ALTER PUBLICATION supabase_realtime DROP TABLE inbox_live_signals; DROP TRIGGER
 -- inbox_messages_live_signal ON inbox_messages; DROP TRIGGER inbox_conversations_live_signal ON
 -- inbox_conversations; DROP FUNCTION inbox_messages_live_signal(), inbox_conversations_live_signal(),
--- inbox_emit_live_signal(UUID, UUID, TEXT), inbox_signal_rank(TEXT), inbox_claim_conversation(UUID, UUID, UUID),
--- inbox_assign_conversation(UUID, UUID, UUID); DROP TABLE inbox_live_signals; DROP FUNCTION
+-- inbox_emit_live_signal(UUID, UUID, TEXT), inbox_signal_rank(TEXT),
+-- inbox_claim_conversation(UUID, UUID, UUID, UUID, BOOLEAN), inbox_assign_conversation(UUID, UUID, UUID),
+-- discard_inbox_staff_send(UUID, UUID); re-run the 112 bodies of finish_inbox_staff_send and
+-- finish_inbox_retry (grants are kept by CREATE OR REPLACE); DROP TABLE inbox_live_signals; DROP FUNCTION
 -- list_inbox_conversations(UUID, TEXT, TIMESTAMPTZ, UUID, INT, UUID) and re-run its 110 definition with
 -- its grants; ALTER TABLE inbox_conversations DROP COLUMN assigned_at, DROP COLUMN assigned_user_id.
 
@@ -35,35 +46,50 @@ ALTER TABLE inbox_conversations ADD COLUMN assigned_at TIMESTAMPTZ;
 CREATE INDEX idx_inbox_conversations_assignee
   ON inbox_conversations (restaurant_id, assigned_user_id) WHERE assigned_user_id IS NOT NULL;
 
--- ── 2. Claim (D2, R3, R4): Assign to me, and every staff send before the provider call ──
--- outcome: 'claimed' (was unassigned, now the actor's), 'already_mine', 'assigned_to_other'
--- (assignee_user_id = the holder; nothing written) or 'not_found' (not this restaurant's).
-CREATE FUNCTION inbox_claim_conversation(p_restaurant_id UUID, p_conversation_id UUID, p_actor_user_id UUID)
-RETURNS TABLE (outcome TEXT, assignee_user_id UUID, previous_user_id UUID)
+-- ── 2. Claim (D2, R3, R4): Assign to me (with take-over), and every staff send before the provider call ──
+-- p_expected_user_id: the assignee the user saw (NULL = unassigned); a send passes NULL.
+-- p_for_send: the claim of a staff send, which also needs the conversation open (slice-1 AC-9).
+-- outcome: 'claimed' (was unassigned), 'taken_over' (was p_expected_user_id; previous_user_id = them),
+-- 'already_mine', 'assigned_to_other' (assignee_user_id = the holder), 'resolved' (send only) or
+-- 'not_found' (not this restaurant's). Only 'claimed' and 'taken_over' write.
+CREATE FUNCTION inbox_claim_conversation(
+  p_restaurant_id UUID,
+  p_conversation_id UUID,
+  p_actor_user_id UUID,
+  p_expected_user_id UUID,
+  p_for_send BOOLEAN
+) RETURNS TABLE (outcome TEXT, assignee_user_id UUID, previous_user_id UUID)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_prev UUID;
+  v_resolved TIMESTAMPTZ;
 BEGIN
-  SELECT c.assigned_user_id INTO v_prev FROM inbox_conversations c
+  SELECT c.assigned_user_id, c.resolved_at INTO v_prev, v_resolved FROM inbox_conversations c
    WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id FOR UPDATE;
   IF NOT FOUND THEN
     RETURN QUERY SELECT 'not_found'::TEXT, NULL::UUID, NULL::UUID;
     RETURN;
   END IF;
-
-  UPDATE inbox_conversations c
-     SET assigned_user_id = p_actor_user_id,
-         assigned_at = CASE WHEN c.assigned_user_id IS NULL THEN now() ELSE c.assigned_at END
-   WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id
-     AND (c.assigned_user_id IS NULL OR c.assigned_user_id = p_actor_user_id);
-  IF NOT FOUND THEN
+  IF p_for_send AND v_resolved IS NOT NULL THEN
+    RETURN QUERY SELECT 'resolved'::TEXT, v_prev, v_prev;
+    RETURN;
+  END IF;
+  IF v_prev = p_actor_user_id THEN
+    RETURN QUERY SELECT 'already_mine'::TEXT, v_prev, v_prev;
+    RETURN;
+  END IF;
+  IF v_prev IS NOT NULL AND (p_for_send OR v_prev IS DISTINCT FROM p_expected_user_id) THEN
     RETURN QUERY SELECT 'assigned_to_other'::TEXT, v_prev, v_prev;
     RETURN;
   END IF;
-  RETURN QUERY SELECT CASE WHEN v_prev IS NULL THEN 'claimed' ELSE 'already_mine' END, p_actor_user_id, v_prev;
+
+  UPDATE inbox_conversations c
+     SET assigned_user_id = p_actor_user_id, assigned_at = now()
+   WHERE c.id = p_conversation_id AND c.restaurant_id = p_restaurant_id;
+  RETURN QUERY SELECT CASE WHEN v_prev IS NULL THEN 'claimed' ELSE 'taken_over' END, p_actor_user_id, v_prev;
 END;
 $$;
 
@@ -176,14 +202,18 @@ AS $$
 $$;
 
 -- ── 5. Live signals (D3, R6, R7, R8) ─────────────────────────────────────────
+-- id: a random surrogate, so a Realtime DELETE event (old primary key only) names no conversation (R6, R7).
 CREATE TABLE inbox_live_signals (
-  conversation_id UUID PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id UUID NOT NULL,
   restaurant_id UUID NOT NULL,
   kind TEXT NOT NULL CHECK (kind IN ('message', 'status', 'assignment', 'state')),
   changed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT inbox_live_signals_conversation_key UNIQUE (conversation_id),
   CONSTRAINT inbox_live_signals_conversation_fk FOREIGN KEY (conversation_id, restaurant_id)
     REFERENCES inbox_conversations (id, restaurant_id) ON DELETE CASCADE
 );
+ALTER TABLE inbox_live_signals REPLICA IDENTITY DEFAULT;
 
 ALTER TABLE inbox_live_signals ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON inbox_live_signals FROM PUBLIC, anon, authenticated, service_role;
@@ -269,8 +299,146 @@ CREATE TRIGGER inbox_conversations_live_signal
 
 ALTER PUBLICATION supabase_realtime ADD TABLE inbox_live_signals;
 
--- ── 6. Grants: service role only for the callable functions ──────────────────
-REVOKE ALL ON FUNCTION inbox_claim_conversation(UUID, UUID, UUID) FROM PUBLIC, anon, authenticated;
+-- ── 6. Lock order: conversation row before the signal row (code review PR #281 F1) ──
+-- The 112 bodies, with the conversation locked before the message UPDATE whose trigger takes the
+-- signal row. Same signatures; CREATE OR REPLACE keeps their grants (service_role only).
+CREATE OR REPLACE FUNCTION finish_inbox_staff_send(
+  p_restaurant_id UUID,
+  p_message_id UUID,
+  p_status TEXT,
+  p_provider_message_id TEXT,
+  p_status_error TEXT
+) RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_conv UUID;
+BEGIN
+  IF p_status NOT IN ('sent', 'failed') OR (p_status = 'sent' AND p_provider_message_id IS NULL) THEN
+    RAISE EXCEPTION 'finish_inbox_staff_send: sent needs a provider id; status must be sent or failed' USING ERRCODE = '22023';
+  END IF;
+  IF p_provider_message_id IS NOT NULL THEN
+    PERFORM inbox_status_lock(p_restaurant_id, p_provider_message_id);
+  END IF;
+  SELECT m.conversation_id INTO v_conv FROM inbox_messages m
+   WHERE m.id = p_message_id AND m.restaurant_id = p_restaurant_id;
+  IF v_conv IS NULL THEN
+    RETURN FALSE;
+  END IF;
+  PERFORM 1 FROM inbox_conversations c WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id FOR UPDATE;
+
+  UPDATE inbox_messages m
+     SET status = p_status,
+         provider_message_id = p_provider_message_id,
+         status_error = CASE WHEN p_status = 'failed' THEN p_status_error END
+   WHERE m.id = p_message_id AND m.restaurant_id = p_restaurant_id
+     AND m.kind = 'out' AND NOT m.automated AND m.status = 'pending';
+  IF NOT FOUND THEN
+    RETURN FALSE;
+  END IF;
+  IF p_provider_message_id IS NOT NULL THEN
+    PERFORM inbox_apply_parked_status(p_restaurant_id, p_message_id, p_provider_message_id);
+  END IF;
+  IF p_status = 'sent' THEN
+    UPDATE inbox_conversations c
+       SET handoff_at = now(), handoff_reason = 'staff_reply'
+     WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL;
+  END IF;
+  RETURN TRUE;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION finish_inbox_retry(
+  p_restaurant_id UUID,
+  p_message_id UUID,
+  p_claimed_at TIMESTAMPTZ,
+  p_status TEXT,
+  p_provider_message_id TEXT,
+  p_status_error TEXT
+) RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_conv UUID;
+BEGIN
+  IF p_provider_message_id IS NOT NULL THEN
+    PERFORM inbox_status_lock(p_restaurant_id, p_provider_message_id);
+  END IF;
+  SELECT m.conversation_id INTO v_conv FROM inbox_messages m
+   WHERE m.id = p_message_id AND m.restaurant_id = p_restaurant_id;
+  IF v_conv IS NULL THEN
+    RETURN FALSE;
+  END IF;
+  PERFORM 1 FROM inbox_conversations c WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id FOR UPDATE;
+
+  UPDATE inbox_messages m
+     SET status = p_status,
+         provider_message_id = COALESCE(p_provider_message_id, m.provider_message_id),
+         status_error = CASE WHEN p_status = 'failed' THEN COALESCE(p_status_error, m.status_error) END,
+         retry_claimed_at = NULL
+   WHERE m.id = p_message_id AND m.restaurant_id = p_restaurant_id
+     AND m.retry_claimed_at = p_claimed_at AND p_status IN ('sent', 'failed');
+  IF NOT FOUND THEN
+    RETURN FALSE;
+  END IF;
+  IF p_provider_message_id IS NOT NULL THEN
+    PERFORM inbox_apply_parked_status(p_restaurant_id, p_message_id, p_provider_message_id);
+  END IF;
+  IF p_status = 'sent' THEN
+    UPDATE inbox_conversations c
+       SET handoff_at = now(), handoff_reason = 'staff_reply'
+     WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.handoff_at IS NULL;
+  END IF;
+  RETURN TRUE;
+END;
+$$;
+
+-- ── 7. Discard a pending staff send the claim refused (code review PR #281 F4) ──
+-- Only a pending, provider-less staff message of this restaurant goes; FALSE otherwise. The
+-- conversation's last-message pointer moves back to the newest remaining message, and a 'message'
+-- signal tells open screens to refetch (the bubble disappears).
+CREATE FUNCTION discard_inbox_staff_send(p_restaurant_id UUID, p_message_id UUID)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_conv UUID;
+  v_last_id UUID;
+  v_last_at TIMESTAMPTZ;
+BEGIN
+  SELECT m.conversation_id INTO v_conv FROM inbox_messages m
+   WHERE m.id = p_message_id AND m.restaurant_id = p_restaurant_id;
+  IF v_conv IS NULL THEN
+    RETURN FALSE;
+  END IF;
+  PERFORM 1 FROM inbox_conversations c WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id FOR UPDATE;
+
+  DELETE FROM inbox_messages m
+   WHERE m.id = p_message_id AND m.restaurant_id = p_restaurant_id
+     AND m.kind = 'out' AND NOT m.automated AND m.status = 'pending' AND m.provider_message_id IS NULL;
+  IF NOT FOUND THEN
+    RETURN FALSE;
+  END IF;
+  SELECT m.id, m.sent_at INTO v_last_id, v_last_at FROM inbox_messages m
+   WHERE m.conversation_id = v_conv AND m.restaurant_id = p_restaurant_id
+   ORDER BY m.sent_at DESC, m.arrival_seq DESC LIMIT 1;
+  UPDATE inbox_conversations c
+     SET last_message_id = v_last_id, last_message_at = COALESCE(v_last_at, c.created_at)
+   WHERE c.id = v_conv AND c.restaurant_id = p_restaurant_id AND c.last_message_id = p_message_id;
+  PERFORM inbox_emit_live_signal(p_restaurant_id, v_conv, 'message');
+  RETURN TRUE;
+END;
+$$;
+
+-- ── 8. Grants: service role only for the callable functions ──────────────────
+REVOKE ALL ON FUNCTION inbox_claim_conversation(UUID, UUID, UUID, UUID, BOOLEAN) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION discard_inbox_staff_send(UUID, UUID) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION inbox_assign_conversation(UUID, UUID, UUID) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION list_inbox_conversations(UUID, TEXT, TIMESTAMPTZ, UUID, INT, UUID) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION inbox_signal_rank(TEXT) FROM PUBLIC, anon, authenticated;
@@ -278,6 +446,7 @@ REVOKE ALL ON FUNCTION inbox_emit_live_signal(UUID, UUID, TEXT) FROM PUBLIC, ano
 REVOKE ALL ON FUNCTION inbox_messages_live_signal() FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION inbox_conversations_live_signal() FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT EXECUTE ON FUNCTION inbox_claim_conversation(UUID, UUID, UUID) TO service_role;
+GRANT EXECUTE ON FUNCTION inbox_claim_conversation(UUID, UUID, UUID, UUID, BOOLEAN) TO service_role;
+GRANT EXECUTE ON FUNCTION discard_inbox_staff_send(UUID, UUID) TO service_role;
 GRANT EXECUTE ON FUNCTION inbox_assign_conversation(UUID, UUID, UUID) TO service_role;
 GRANT EXECUTE ON FUNCTION list_inbox_conversations(UUID, TEXT, TIMESTAMPTZ, UUID, INT, UUID) TO service_role;

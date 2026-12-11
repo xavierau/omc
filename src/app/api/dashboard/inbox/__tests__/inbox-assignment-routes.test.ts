@@ -1,4 +1,5 @@
-// INBOX-002 W1 route tests (threat R1, R2, R3, R4 in-process, R5; spec AC-1..AC-5)
+// INBOX-002 W1 route tests (threat R1, R2, R3, R4 in-process, R5; spec AC-1..AC-5;
+// W1 r2 code review PR #281: F2 take-over, F4 claim only with a send, F6 resolved race)
 // over the in-memory inbox, whose assignment mirrors migration 115. The SQL
 // itself (race, scoping, target check, live signals, RLS) is proven on the
 // slot Postgres in inbox-assignment.slot.db.test.ts. The provider is a
@@ -44,7 +45,7 @@ const post = (path: string, body: unknown) =>
   new NextRequest(url(path), { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } })
 const p = <T extends Record<string, string>>(params: T) => ({ params: Promise.resolve(params) })
 
-const assign = (cid: string, userId: unknown) => assignRoute(post(`/${cid}/assign`, { userId }), p({ conversationId: cid }))
+const assign = (cid: string, userId: unknown, extra: Record<string, unknown> = {}) => assignRoute(post(`/${cid}/assign`, { userId, ...extra }), p({ conversationId: cid }))
 const sendText = (cid: string, text = 'hi') => sendTextRoute(post(`/${cid}/messages`, { text }), p({ conversationId: cid }))
 const thread = async (cid: string) => (await threadRoute(new NextRequest(url(`/${cid}`)), p({ conversationId: cid }))).json()
 
@@ -253,7 +254,7 @@ describe('R5 exactly one ids-only audit row per assignment change', () => {
 
 describe('R3 only the assignee sends: every send path claims before the provider', () => {
   for (const path of ['text', 'template', 'retry'] as const) {
-    it(`R3 ${path}: assigned to X, Y sends → 409 assigned_to_other naming X; no provider call, no outbound row, no handover`, async () => {
+    it(`R3 ${path}: assigned to X, Y sends → 409 assigned_to_other naming X; no provider call, no outbound row left, no handover`, async () => {
       conv.assignedUserId = X
       const send = sendPaths(conv)[path]
       as(Y)
@@ -262,7 +263,10 @@ describe('R3 only the assignee sends: every send path claims before the provider
       expect([res.status, await res.json()]).toEqual([409, { error: 'assigned_to_other', assigneeUserId: X, assigneeName: 'staff-cccc' }])
       expect(world.calls).toEqual([])
       expect(world.messages.length - before).toBe(path === 'retry' ? 1 : 0) // retry: only the seeded failed message
-      expect(world.writes.filter((w) => !w.startsWith('claim:'))).toEqual([])
+      // F4: the claim runs after the pending row / retry claim; a refused claim takes it back, nothing else is written.
+      const undo = path === 'retry' ? [expect.stringMatching(/^retry:.+:failed$/)] : [`staff_send:${conv.id}`, expect.stringMatching(/^discard:/)]
+      expect(world.writes).toEqual(undo)
+      expect(world.messages.every((m) => m.retryClaimedAt === null && m.status !== 'pending')).toBe(true)
       expect(conv.handoffAt).toBeNull()
       expect(conv.assignedUserId).toBe(X)
     })
@@ -310,6 +314,154 @@ describe('R3 only the assignee sends: every send path claims before the provider
     expect(await (await sendText(conv.id)).json()).toEqual({ error: 'conversation_resolved' })
     expect(conv.assignedUserId).toBeNull()
   })
+})
+
+describe('F2 Assign to me takes over by compare-and-set on the assignee the user saw (spec AC-1, AC-4)', () => {
+  const row = (action: string, actor: string, from: string | null, to: string | null) => ({
+    action, actorUserId: actor, restaurantId: A, conversationId: conv.id, messageId: null, assignment: { fromUserId: from, toUserId: to },
+  })
+
+  it('F2 Y with expected = X on X\'s conversation → 200, Y is the assignee, one inbox.reassign row X → Y', async () => {
+    conv.assignedUserId = X
+    as(Y)
+    const res = await assign(conv.id, 'me', { expectedAssigneeUserId: X })
+    expect([res.status, await res.json()]).toEqual([200, { assigneeUserId: Y, assigneeName: 'staff-dddd' }])
+    expect(conv.assignedUserId).toBe(Y)
+    expect(world.audit).toEqual([row('inbox.reassign', Y, X, Y)])
+  })
+
+  it('F2 Y with expected = X after X was reassigned to Z → 409 naming Z, no change, no audit', async () => {
+    conv.assignedUserId = X
+    as(Z)
+    await assign(conv.id, Z)
+    world.audit.length = 0
+    as(Y)
+    const res = await assign(conv.id, 'me', { expectedAssigneeUserId: X })
+    expect([res.status, await res.json()]).toEqual([409, { error: 'assigned_to_other', assigneeUserId: Z, assigneeName: 'staff-eeee' }])
+    expect(conv.assignedUserId).toBe(Z)
+    expect(world.audit).toEqual([])
+  })
+
+  it('F2 two parallel take-overs with the same expected holder → exactly one 200, the other 409 naming the winner; one audit row', async () => {
+    conv.assignedUserId = X
+    as(Y)
+    const first = assign(conv.id, 'me', { expectedAssigneeUserId: X })
+    as(Z)
+    const second = assign(conv.id, 'me', { expectedAssigneeUserId: X })
+    const results = await Promise.all([first, second])
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409])
+    expect((await results.find((r) => r.status === 409)!.json()).assigneeUserId).toBe(conv.assignedUserId)
+    expect(world.audit).toEqual([row('inbox.reassign', conv.assignedUserId!, X, conv.assignedUserId)])
+  })
+
+  it("F2 'me' with expected null (or missing) on an unassigned conversation keeps the claim: 200, inbox.assign from null", async () => {
+    as(Y)
+    expect((await assign(conv.id, 'me', { expectedAssigneeUserId: null })).status).toBe(200)
+    expect(world.audit).toEqual([row('inbox.assign', Y, null, Y)])
+    expect(conv.assignedUserId).toBe(Y)
+    as(Z)
+    expect((await assign(conv.id, 'me')).status).toBe(409)
+    expect((await assign(conv.id, 'me', { expectedAssigneeUserId: null })).status).toBe(409)
+    expect(conv.assignedUserId).toBe(Y)
+  })
+
+  it('F2 expected = the caller or any id on an unassigned conversation → 200 (unassigned is always claimable); a non-UUID expected → 422 invalid_body', async () => {
+    as(Y)
+    expect((await assign(conv.id, 'me', { expectedAssigneeUserId: X })).status).toBe(200)
+    expect((await assign(conv.id, 'me', { expectedAssigneeUserId: Z })).status).toBe(200) // already mine
+    expect(world.audit).toEqual([row('inbox.assign', Y, null, Y)])
+    const bad = await assign(conv.id, 'me', { expectedAssigneeUserId: 'not-a-uuid' })
+    expect([bad.status, await bad.json()]).toEqual([422, { error: 'invalid_body' }])
+  })
+
+  it('F2 a send never takes over: X holds it, Y sends → 409 (sends keep claim-or-verify)', async () => {
+    conv.assignedUserId = X
+    as(Y)
+    expect((await sendText(conv.id)).status).toBe(409)
+    expect(conv.assignedUserId).toBe(X)
+  })
+})
+
+describe('F4 a refused or failed send never claims the conversation', () => {
+  it('F4 retry_in_progress on an unassigned conversation → 409, assignee stays null, no inbox.claim row', async () => {
+    const m = world.addMessage(conv, { kind: 'out', status: 'failed', statusError: '131000 x', body: world.keyring.seal('再試'), authorUserId: X, retryClaimedAt: new Date().toISOString() })
+    as(Y)
+    const res = await retryRoute(post(`/${conv.id}/messages/${m.id}/retry`, {}), p({ conversationId: conv.id, messageId: m.id }))
+    expect([res.status, await res.json()]).toEqual([409, { error: 'retry_in_progress' }])
+    expect(conv.assignedUserId).toBeNull()
+    expect(world.audit.filter((a) => a.action === 'inbox.claim')).toEqual([])
+    expect(world.calls).toEqual([])
+  })
+
+  it('F4 the pending row is not written (store answers null) → 404, assignee null, no claim row, nothing sent', async () => {
+    world.deps.store = { ...world.deps.store, recordStaffSend: async () => null }
+    as(Y)
+    expect((await sendText(conv.id)).status).toBe(404)
+    expect(conv.assignedUserId).toBeNull()
+    expect(world.audit).toEqual([])
+    expect(world.calls).toEqual([])
+  })
+
+  it('F4 the pending write throws → 500, assignee null, no claim row, nothing sent (text and template)', async () => {
+    world.deps.store = { ...world.deps.store, recordStaffSend: async () => Promise.reject(new Error('inbox.record_staff_send failed: 08006')) }
+    as(Y)
+    const paths = sendPaths(conv)
+    for (const send of [paths.text, paths.template]) expect((await send()).status).toBe(500)
+    expect(conv.assignedUserId).toBeNull()
+    expect(world.audit).toEqual([])
+    expect(world.calls).toEqual([])
+  })
+
+  it('F4 the claim itself fails (DB error) → 500, the pending row / retry claim is taken back, nothing sent (text, template, retry)', async () => {
+    world.deps.assignment = { ...world.deps.assignment, claim: async () => Promise.reject(new Error('inbox.claim failed: 08006')) }
+    as(Y)
+    const paths = sendPaths(conv)
+    const before = world.messages.length
+    for (const send of [paths.text, paths.template, paths.retry]) expect((await send()).status).toBe(500)
+    expect(world.calls).toEqual([])
+    expect(world.messages.length - before).toBe(1) // only the retry's seeded failed message
+    expect(world.messages.every((m) => m.status !== 'pending' && m.retryClaimedAt === null)).toBe(true)
+    expect(world.audit).toEqual([])
+  })
+
+  it('F4 a refused claim whose undo fails still answers 409 and logs the ids (no body, no name)', async () => {
+    conv.assignedUserId = X
+    world.deps.store = { ...world.deps.store, discardStaffSend: async () => Promise.reject(new Error('inbox.discard_staff_send failed: 08006')) }
+    as(Y)
+    const res = await sendText(conv.id, 'SENTINEL-body')
+    expect(res.status).toBe(409)
+    expect(world.calls).toEqual([])
+    const log = world.logs.find((l) => l.event === 'inbox.refused_send_undo_failed')
+    expect(log).toMatchObject({ level: 'error', data: { restaurantId: A, conversationId: conv.id, error: 'inbox.discard_staff_send failed: 08006' } })
+    expect(JSON.stringify(world.logs)).not.toMatch(/SENTINEL|staff-|陳大文/)
+  })
+})
+
+describe('F6 resolved between the writable check and the claim', () => {
+  for (const path of ['text', 'template', 'retry'] as const) {
+    it(`F6 ${path}: resolved after the check → 409 conversation_resolved, the provider got nothing, no outbound row left, no claim`, async () => {
+      const send = sendPaths(conv)[path]
+      const original = world.deps.store.findConversation
+      world.deps.store = {
+        ...world.deps.store,
+        findConversation: async (rid, cid) => {
+          const ref = await original(rid, cid)
+          const seen = ref && { ...ref }
+          conv.resolvedAt = new Date().toISOString()
+          return seen
+        },
+      }
+      as(Y)
+      const before = world.messages.length
+      const res = await send()
+      expect([res.status, await res.json()]).toEqual([409, { error: 'conversation_resolved' }])
+      expect(world.calls).toEqual([])
+      expect(world.messages.length - before).toBe(path === 'retry' ? 1 : 0)
+      expect(world.messages.every((m) => m.status !== 'pending' && m.retryClaimedAt === null)).toBe(true)
+      expect(conv.assignedUserId).toBeNull()
+      expect(world.audit).toEqual([])
+    })
+  }
 })
 
 describe('R4 (in-process) two claims at once → one winner', () => {

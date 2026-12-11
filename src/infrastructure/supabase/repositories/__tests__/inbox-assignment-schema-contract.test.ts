@@ -47,8 +47,10 @@ function rpcArgs(file: string, name: string): string[] {
 }
 
 describe('AC-SCHEMA 115 tables and columns', () => {
-  it('AC-SCHEMA inbox_live_signals has exactly the four PII-free columns (R6)', () => {
-    expect([...columnsForTable('inbox_live_signals')].sort()).toEqual(['changed_at', 'conversation_id', 'kind', 'restaurant_id'])
+  it('AC-SCHEMA inbox_live_signals has exactly the four PII-free columns plus the random surrogate key (R6, F3)', () => {
+    expect([...columnsForTable('inbox_live_signals')].sort()).toEqual(['changed_at', 'conversation_id', 'id', 'kind', 'restaurant_id'])
+    expect(M115).toContain('id UUID PRIMARY KEY DEFAULT gen_random_uuid()')
+    expect(M115).not.toMatch(/conversation_id UUID PRIMARY KEY/)
   })
 
   it('AC-SCHEMA inbox_conversations gains assigned_user_id and assigned_at', () => {
@@ -74,6 +76,8 @@ describe('AC-SCHEMA 115 tables and columns', () => {
       ['inbox-assignment-repository.ts', 'inbox_claim_conversation'],
       ['inbox-assignment-repository.ts', 'inbox_assign_conversation'],
       ['inbox-staff-repository.ts', 'list_inbox_conversations'],
+      ['inbox-staff-repository.ts', 'discard_inbox_staff_send'],
+      ['inbox-message-repository.ts', 'finish_inbox_staff_send'],
     ] as const) {
       expect(rpcArgs(file, fn).sort(), fn).toEqual(latestFunction(fn).params.sort())
     }
@@ -102,6 +106,9 @@ describe('AC-SCHEMA repositories on recorded PostgREST rows', () => {
 
   it('maps claim rows; an unknown or holder-less row is never a claim', () => {
     expect(toClaimOutcome({ outcome: 'claimed', assignee_user_id: 'u1', previous_user_id: null })).toEqual({ kind: 'claimed' })
+    expect(toClaimOutcome({ outcome: 'taken_over', assignee_user_id: 'u1', previous_user_id: 'u0' })).toEqual({ kind: 'taken_over', previousUserId: 'u0' })
+    expect(toClaimOutcome({ outcome: 'taken_over', assignee_user_id: 'u1', previous_user_id: null })).toEqual({ kind: 'not_found' })
+    expect(toClaimOutcome({ outcome: 'resolved', assignee_user_id: null, previous_user_id: null })).toEqual({ kind: 'resolved' })
     expect(toClaimOutcome({ outcome: 'already_mine', assignee_user_id: 'u1', previous_user_id: 'u1' })).toEqual({ kind: 'already_mine' })
     expect(toClaimOutcome({ outcome: 'assigned_to_other', assignee_user_id: 'u2', previous_user_id: 'u2' })).toEqual({ kind: 'assigned_to_other', assigneeUserId: 'u2' })
     expect(toClaimOutcome({ outcome: 'assigned_to_other', assignee_user_id: null })).toEqual({ kind: 'not_found' })
@@ -119,13 +126,21 @@ describe('AC-SCHEMA repositories on recorded PostgREST rows', () => {
 
   it('claim / assign call their functions with the restaurant id; errors name the operation and code only', async () => {
     use([{ data: [{ outcome: 'claimed', assignee_user_id: 'u', previous_user_id: null }] }, { data: [{ outcome: 'unchanged', previous_user_id: 'u' }] }, { error: { message: 'x', code: '42501' } as never }])
-    expect(await inboxAssignmentStore.claim('r', 'c', 'u')).toEqual({ kind: 'claimed' })
+    expect(await inboxAssignmentStore.claim('r', 'c', { actorUserId: 'u', expectedUserId: 'e', forSend: false })).toEqual({ kind: 'claimed' })
     expect(await inboxAssignmentStore.assign('r', 'c', null)).toEqual({ kind: 'unchanged' })
     expect(rec.queries.map((q) => [q.table, q.calls[0]])).toEqual([
-      ['rpc:inbox_claim_conversation', ['rpc', { p_restaurant_id: 'r', p_conversation_id: 'c', p_actor_user_id: 'u' }]],
+      ['rpc:inbox_claim_conversation', ['rpc', { p_restaurant_id: 'r', p_conversation_id: 'c', p_actor_user_id: 'u', p_expected_user_id: 'e', p_for_send: false }]],
       ['rpc:inbox_assign_conversation', ['rpc', { p_restaurant_id: 'r', p_conversation_id: 'c', p_target_user_id: null }]],
     ])
-    await expect(inboxAssignmentStore.claim('r', 'c', 'u')).rejects.toThrow('inbox.claim failed: 42501')
+    await expect(inboxAssignmentStore.claim('r', 'c', { actorUserId: 'u', expectedUserId: null, forSend: true })).rejects.toThrow('inbox.claim failed: 42501')
+  })
+
+  it('F4 discardStaffSend calls discard_inbox_staff_send with the restaurant id; true only on TRUE', async () => {
+    use([{ data: true }, { data: false }, { error: { message: 'x', code: '42501' } as never }])
+    expect(await staffInboxStore.discardStaffSend('r', 'm')).toBe(true)
+    expect(await staffInboxStore.discardStaffSend('r', 'm')).toBe(false)
+    expect(rec.queries[0].calls[0]).toEqual(['rpc', { p_restaurant_id: 'r', p_message_id: 'm' }])
+    await expect(staffInboxStore.discardStaffSend('r', 'm')).rejects.toThrow('inbox.discard_staff_send failed: 42501')
   })
 
   it("inboxUserIds reads only this restaurant's admin and staff user ids", async () => {

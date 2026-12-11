@@ -1,7 +1,7 @@
 import type { SealedText } from '@/domain/inbox/inbox-keyring'
 import type { DeliveryStatus } from '@/domain/inbox/delivery-status'
 import type { InboxView } from '@/domain/inbox/inbox-views'
-import type { AssignOutcome, ClaimOutcome } from '@/domain/inbox/assignment'
+import type { AssignOutcome, ClaimOutcome, ClaimRequest } from '@/domain/inbox/assignment'
 import type { ConsentState, InboxTemplate } from '@/domain/inbox/staff-send-rules'
 import type { StaffSendRecordInput } from '@/domain/ports/inbox'
 import type { SendResult } from '@/domain/value-objects/send-result'
@@ -97,6 +97,8 @@ export interface StaffInboxStore {
   recordStaffSend(input: StaffSendRecordInput): Promise<string | null>
   /** W2c F5/F6: the provider's answer for a pending staff message; 'sent' sets handover. False when nothing pending matched. */
   finishStaffSend(restaurantId: string, messageId: string, result: RetryResult): Promise<boolean>
+  /** INBOX-002 F4: removes a pending staff message whose send the claim refused. False when nothing pending matched. */
+  discardStaffSend(restaurantId: string, messageId: string): Promise<boolean>
   claimRetry(restaurantId: string, conversationId: string, messageId: string): Promise<RetryClaim | null>
   finishRetry(restaurantId: string, messageId: string, claimedAt: string, result: RetryResult): Promise<boolean>
 }
@@ -167,8 +169,8 @@ export interface StaffNameLookup {
  * by restaurant in SQL (R1); a foreign or unknown conversation is not_found.
  */
 export interface InboxAssignmentStore {
-  /** Race-safe claim-or-verify (R3, R4): one conditional UPDATE under the row lock. */
-  claim(restaurantId: string, conversationId: string, actorUserId: string): Promise<ClaimOutcome>
+  /** Race-safe claim (R3, R4): a send's claim-or-verify, or Assign to me's compare-and-set, under the row lock. */
+  claim(restaurantId: string, conversationId: string, request: ClaimRequest): Promise<ClaimOutcome>
   /** Reassign (target id) or unassign (null); the target is checked in the same statement (R2). */
   assign(restaurantId: string, conversationId: string, targetUserId: string | null): Promise<AssignOutcome>
   /** The restaurant's admin and staff user ids (the reassign picker, R2). */

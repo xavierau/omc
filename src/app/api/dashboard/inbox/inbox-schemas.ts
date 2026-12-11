@@ -16,5 +16,11 @@ export const MarkReadBody = z.object({ upToMessageId: z.string().max(64) })
 
 export const EmptyBody = z.object({}).passthrough()
 
-/** INBOX-002: "me" (race-safe claim), a user id (checked against the restaurant in SQL), or null (unassign). */
-export const AssignBody = z.object({ userId: z.union([z.string().max(64), z.null()]) })
+/**
+ * INBOX-002: "me" (compare-and-set), a user id (checked against the restaurant in SQL), or null (unassign).
+ * W1 r2 F2: with "me", expectedAssigneeUserId is the assignee the user saw (missing = null = unassigned).
+ */
+export const AssignBody = z.object({
+  userId: z.union([z.string().max(64), z.null()]),
+  expectedAssigneeUserId: z.union([z.string().max(64), z.null()]).optional(),
+})

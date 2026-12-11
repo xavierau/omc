@@ -190,6 +190,16 @@ async function finishRetry(restaurantId: string, messageId: string, claimedAt: s
   return data === true
 }
 
+/** INBOX-002 F4 (115 discard_inbox_staff_send): removes a pending staff message the claim refused. */
+async function discardStaffSend(restaurantId: string, messageId: string): Promise<boolean> {
+  const { data, error } = await createServerSupabaseClient().rpc('discard_inbox_staff_send', {
+    p_restaurant_id: restaurantId,
+    p_message_id: messageId,
+  })
+  if (error) throw inboxError('discard_staff_send', error)
+  return data === true
+}
+
 export const staffInboxStore: StaffInboxStore = {
   list,
   unreadTotal,
@@ -201,6 +211,7 @@ export const staffInboxStore: StaffInboxStore = {
   reopen: reopenInboxConversation,
   recordStaffSend: recordInboxStaffSend,
   finishStaffSend: finishInboxStaffSend,
+  discardStaffSend,
   claimRetry,
   finishRetry,
 }

@@ -6,7 +6,7 @@
  * Errors name the operation and the Postgres code only (R10, as slice 1).
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import type { AssignOutcome, ClaimOutcome } from '@/domain/inbox/assignment'
+import type { AssignOutcome, ClaimOutcome, ClaimRequest } from '@/domain/inbox/assignment'
 import type { InboxAssignmentStore } from '@/domain/ports/staff-inbox'
 import { inboxError } from './inbox-message-repository'
 
@@ -18,13 +18,18 @@ const uuidOrNull = (v: unknown): string | null => (typeof v === 'string' ? v : n
 /** Maps one inbox_claim_conversation row; anything unexpected reads as not found (never as a claim). */
 export function toClaimOutcome(row: Row | null): ClaimOutcome {
   const holder = uuidOrNull(row?.assignee_user_id)
+  const previous = uuidOrNull(row?.previous_user_id)
   switch (row?.outcome) {
     case 'claimed':
       return { kind: 'claimed' }
+    case 'taken_over':
+      return previous ? { kind: 'taken_over', previousUserId: previous } : { kind: 'not_found' }
     case 'already_mine':
       return { kind: 'already_mine' }
     case 'assigned_to_other':
       return holder ? { kind: 'assigned_to_other', assigneeUserId: holder } : { kind: 'not_found' }
+    case 'resolved':
+      return { kind: 'resolved' }
     default:
       return { kind: 'not_found' }
   }
@@ -44,11 +49,13 @@ export function toAssignOutcome(row: Row | null): AssignOutcome {
   }
 }
 
-async function claim(restaurantId: string, conversationId: string, actorUserId: string): Promise<ClaimOutcome> {
+async function claim(restaurantId: string, conversationId: string, request: ClaimRequest): Promise<ClaimOutcome> {
   const { data, error } = await createServerSupabaseClient().rpc('inbox_claim_conversation', {
     p_restaurant_id: restaurantId,
     p_conversation_id: conversationId,
-    p_actor_user_id: actorUserId,
+    p_actor_user_id: request.actorUserId,
+    p_expected_user_id: request.expectedUserId,
+    p_for_send: request.forSend,
   })
   if (error) throw inboxError('claim', error)
   return toClaimOutcome(firstRow(data))

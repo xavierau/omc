@@ -2,17 +2,21 @@
  * INBOX-002 W1 AC-1..AC-4: assign to me, reassign, unassign, the claim every
  * staff send makes before the provider call, and the reassign picker.
  *
- *   - "me" is the race-safe claim (R4): it wins only on an unassigned
- *     conversation (or one already the actor's); otherwise 409
- *     assigned_to_other with the holder's name. Taking over a colleague's
- *     conversation is a reassign naming the target user (own id included).
+ *   - "me" is a compare-and-set on the assignee the user saw (R4, AC-1
+ *     take-over): it wins on an unassigned conversation, one already the
+ *     actor's, or one still held by the expected user; otherwise 409
+ *     assigned_to_other with the current holder's name.
+ *   - A send's claim (W1 r2 F4) runs after the pending row or retry claim
+ *     exists and before the provider call; a refused claim undoes that row or
+ *     retry claim, so a refused or failed send never changes the assignee.
  *   - A reassign/unassign target must be an admin or staff user of the same
  *     restaurant, checked in the same SQL statement as the write (R2): 422.
  *   - Every change writes one ids-only audit row with old and new assignee (R5);
  *     a no-op (already mine, unchanged) writes none.
  */
-import { assignmentAction, type AssignTarget } from '@/domain/inbox/assignment'
+import { assignmentAction, type AssignTarget, type ClaimOutcome } from '@/domain/inbox/assignment'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
+import { safeErrorText } from './inbox-cipher'
 
 export interface AssignmentDto {
   assigneeUserId: string | null
@@ -35,19 +39,47 @@ async function assignedToOther(deps: StaffInboxDeps, holder: string): Promise<In
   return new InboxRequestError(409, 'assigned_to_other', { assigneeUserId: holder, assigneeName: await nameOf(deps, holder) })
 }
 
-/** R3/R4: call BEFORE any outbound row or provider call. Unassigned → the sender becomes the assignee (spec G3). */
-export async function claimForSend(deps: StaffInboxDeps, actor: InboxActor, conversationId: string): Promise<void> {
-  const outcome = await deps.assignment.claim(actor.restaurantId, conversationId, actor.userId)
-  if (outcome.kind === 'not_found') throw notFound()
-  if (outcome.kind === 'assigned_to_other') throw await assignedToOther(deps, outcome.assigneeUserId)
-  if (outcome.kind === 'claimed') await audit(deps, actor, 'inbox.claim', conversationId, null, { fromUserId: null, toUserId: actor.userId })
+type Won = Extract<ClaimOutcome, { kind: 'claimed' | 'taken_over' }>
+type Refused = Extract<ClaimOutcome, { kind: 'assigned_to_other' | 'resolved' | 'not_found' }>
+
+const won = (o: ClaimOutcome): o is Won => o.kind === 'claimed' || o.kind === 'taken_over'
+const previousOf = (o: Won): string | null => (o.kind === 'taken_over' ? o.previousUserId : null)
+
+async function refusal(deps: StaffInboxDeps, outcome: Refused): Promise<InboxRequestError> {
+  if (outcome.kind === 'assigned_to_other') return assignedToOther(deps, outcome.assigneeUserId)
+  if (outcome.kind === 'resolved') return new InboxRequestError(409, 'conversation_resolved')
+  return notFound()
 }
 
-async function assignToMe(deps: StaffInboxDeps, actor: InboxActor, conversationId: string): Promise<AssignmentDto> {
-  const outcome = await deps.assignment.claim(actor.restaurantId, conversationId, actor.userId)
-  if (outcome.kind === 'not_found') throw notFound()
-  if (outcome.kind === 'assigned_to_other') throw await assignedToOther(deps, outcome.assigneeUserId)
-  if (outcome.kind === 'claimed') await audit(deps, actor, 'inbox.assign', conversationId, null, { fromUserId: null, toUserId: actor.userId })
+/** F4: a refused claim takes back the pending row / retry claim; a failed undo is logged (ids only), the refusal stands. */
+async function undoRefusedSend(deps: StaffInboxDeps, actor: InboxActor, conversationId: string, undo: () => Promise<boolean>): Promise<void> {
+  const error = await undo().then((done) => (done ? null : 'no_row'), safeErrorText)
+  if (error) deps.log('error', 'inbox.refused_send_undo_failed', { restaurantId: actor.restaurantId, conversationId, error })
+}
+
+/**
+ * R3/R4/F4: call AFTER the pending row (or retry claim) exists and BEFORE the
+ * provider call; `undo` removes that row (or releases the retry claim) when
+ * the claim is refused or fails. Unassigned → the sender becomes the assignee (spec G3).
+ */
+export async function claimForSend(deps: StaffInboxDeps, actor: InboxActor, conversationId: string, undo: () => Promise<boolean>): Promise<void> {
+  const request = { actorUserId: actor.userId, expectedUserId: null, forSend: true }
+  const outcome = await deps.assignment.claim(actor.restaurantId, conversationId, request).catch(async (err: unknown) => {
+    await undoRefusedSend(deps, actor, conversationId, undo)
+    throw err
+  })
+  if (outcome.kind === 'already_mine') return
+  if (won(outcome)) return audit(deps, actor, 'inbox.claim', conversationId, null, { fromUserId: previousOf(outcome), toUserId: actor.userId })
+  await undoRefusedSend(deps, actor, conversationId, undo)
+  throw await refusal(deps, outcome)
+}
+
+async function assignToMe(deps: StaffInboxDeps, actor: InboxActor, conversationId: string, expectedUserId: string | null): Promise<AssignmentDto> {
+  const outcome = await deps.assignment.claim(actor.restaurantId, conversationId, { actorUserId: actor.userId, expectedUserId, forSend: false })
+  if (won(outcome)) {
+    const change = { fromUserId: previousOf(outcome), toUserId: actor.userId }
+    await audit(deps, actor, assignmentAction(change.fromUserId, actor.userId), conversationId, null, change)
+  } else if (outcome.kind !== 'already_mine') throw await refusal(deps, outcome)
   return { assigneeUserId: actor.userId, assigneeName: await nameOf(deps, actor.userId) }
 }
 
@@ -69,7 +101,7 @@ export async function assignInboxConversation(
   target: AssignTarget
 ): Promise<AssignmentDto> {
   requireKeyring(deps)
-  if (target.kind === 'me') return assignToMe(deps, actor, conversationId)
+  if (target.kind === 'me') return assignToMe(deps, actor, conversationId, target.expectedUserId)
   return assignTo(deps, actor, conversationId, target.kind === 'user' ? target.userId : null)
 }
 
