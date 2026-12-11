@@ -1847,26 +1847,6 @@
       "label": "Review",
       "tasks": [
         {
-          "id": "WAQ-017",
-          "title": "Catch opt-out requests in any wording",
-          "description": "Owner test on prod 2026-12-11: 'unsubscribe' and 'remove me from your marketing list' got the fallback menu; PDPO needs an opt-out honoured in any wording. (1) Route STOP gets the owner's longer exact-keyword list (r1 + r2: UNSUBSCRIBE, OPT OUT, REMOVE ME, 取消訂閱, 唔好再send, 停止推送 ...; never bare 取消/REMOVE/DELETE/唔要). (2) The Gemini Decisions call asks a second yes/no question, opt_out, in the same request (one call per unmatched text message, every restaurant, members not already opted out): >= 0.90 runs the WAQ-015 unsubscribe (marketing only, same reply); 0.60-0.90 sends one reply-button question (Stop promotions -> STOP / No, thanks -> keep reply, no writes); below or any failure -> today's path. Opt-out replies replace the menu/agent queue; a Book now reply goes after. No WONB-007 opt-in prompt on that inbound. Migration 116 adds opt_out_label/opt_out_confidence and outcomes opt_out/opt_out_asked to inbound_classifications.",
-          "priority": "high",
-          "labels": [
-            "whatsapp",
-            "consent",
-            "ai"
-          ],
-          "related": [
-            "kanban:WAQ-015",
-            "kanban:WAQ-016",
-            "kanban:WAQ-018"
-          ],
-          "workspace_artifacts": [
-            "tests/evidence/2026-12-11-waq-017"
-          ],
-          "status_note": "2026-12-11: PR into develop open (branch feature/waq-017-model-opt-out). Live eval eval.log; local walk walk-log.md. Not released; migration 116 must ship with it."
-        },
-        {
           "id": "INBOX-001",
           "title": "Restaurant WhatsApp inbox, slice 1: text + template + handover (port of ebclub EB-020)",
           "description": "Owner 2026-12-09: port ebclub's operator inbox to OMC per restaurant. Slice 1 = store every in/out message per restaurant, /dashboard/inbox list+thread, reply in 24h window, template after, retry/read/resolve, handover where the bot sends nothing in reply (only human messages), bodies encrypted + 90d purge. Staff reply only from the web inbox (no Business App echoes). Slice 2 assignment+SSE, slice 3 media.",
@@ -2248,6 +2228,28 @@
     "done": {
       "label": "Done",
       "tasks": [
+        {
+          "id": "WAQ-017",
+          "title": "Catch opt-out requests in any wording",
+          "description": "Owner test on prod 2026-12-11: 'unsubscribe' and 'remove me from your marketing list' got the fallback menu; PDPO needs an opt-out honoured in any wording. (1) Route STOP gets the owner's longer exact-keyword list (r1 + r2: UNSUBSCRIBE, OPT OUT, REMOVE ME, 取消訂閱, 唔好再send, 停止推送 ...; never bare 取消/REMOVE/DELETE/唔要). (2) The Gemini Decisions call asks a second yes/no question, opt_out, in the same request (one call per unmatched text message, every restaurant, members not already opted out): >= 0.90 runs the WAQ-015 unsubscribe (marketing only, same reply); 0.60-0.90 sends one reply-button question (Stop promotions -> STOP / No, thanks -> keep reply, no writes); below or any failure -> today's path. Opt-out replies replace the menu/agent queue; a Book now reply goes after. No WONB-007 opt-in prompt on that inbound. Migration 116 adds opt_out_label/opt_out_confidence and outcomes opt_out/opt_out_asked to inbound_classifications.",
+          "priority": "high",
+          "labels": [
+            "whatsapp",
+            "consent",
+            "ai"
+          ],
+          "related": [
+            "kanban:WAQ-015",
+            "kanban:WAQ-016",
+            "kanban:WAQ-018",
+            "github:285"
+          ],
+          "workspace_artifacts": [
+            "tests/evidence/2026-12-11-waq-017",
+            "deploys/2026-12-11-waq-017-release"
+          ],
+          "status_note": "2026-12-11: RELEASED to prod (release d1f7aee8, main cc1ed290, PR #285, BUILD_ID es2_BJUWBY-WcsBrTb_ac, Forge 85482951). Migration 116 applied by deploy.sh (ledger 116; opt_out_label/opt_out_confidence + widened outcome CHECK). No env or job change. Box Decisions call with the prod key: HTTP 200, opt_out=opt_out 0.996 for 'remove me from your list'. Phone check NOT RUN (Owner checklist in deploys/2026-12-11-waq-017-release). 2026-12-11: merged to develop (#284); live eval tests/evidence/2026-12-11-waq-017/eval.log, local walk walk-log.md."
+        },
         {
           "id": "BOOK-014",
           "title": "Booking deposits: Stripe Connect Standard behind a provider-agnostic payment port, all four channels",
