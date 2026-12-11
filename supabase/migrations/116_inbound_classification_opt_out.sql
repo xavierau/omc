@@ -4,7 +4,8 @@
 -- 'opt_out_asked' = the confirm buttons were sent). No text column (R17).
 
 ALTER TABLE inbound_classifications
-  ADD COLUMN IF NOT EXISTS opt_out_label TEXT;
+  ADD COLUMN IF NOT EXISTS opt_out_label TEXT
+    CHECK (opt_out_label IS NULL OR opt_out_label IN ('opt_out', 'no'));
 
 ALTER TABLE inbound_classifications
   ADD COLUMN IF NOT EXISTS opt_out_confidence DOUBLE PRECISION

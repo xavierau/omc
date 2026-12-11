@@ -41,14 +41,34 @@ describe('ClassificationSession', () => {
     expect(store.rows).toEqual([])
   })
 
-  it('a classifier failure is recorded as error with null answers', async () => {
+  // Review F5: no opt-out answer → the migration-116 columns are not sent at all.
+  it('a classifier failure is recorded as error without opt-out columns', async () => {
     const classifier = new FakeIntentClassifier({ ok: false, reason: 'timeout' })
     const store = new FakeClassificationStore()
     const s = new ClassificationSession(classifier, store)
     await s.classify('x')
     await s.recordIfClassified('r', 'm')
-    expect(store.rows).toEqual([{
-      restaurantId: 'r', messageId: 'm', label: null, confidence: null, outcome: 'error', optOutLabel: null, optOutConfidence: null,
-    }])
+    expect(store.rows).toStrictEqual([{ restaurantId: 'r', messageId: 'm', label: null, confidence: null, outcome: 'error' }])
+  })
+
+  it.each([
+    ['no opt-out answer', { ok: true as const, label: 'booking' as const, confidence: 0.9 }],
+    ['unparseable opt-out answer', { ok: true as const, label: 'booking' as const, confidence: 0.9, optOut: { ok: false as const, reason: 'parse' as const } }],
+  ])('%s → a booking-only row without opt-out columns', async (_, result) => {
+    const store = new FakeClassificationStore()
+    const s = new ClassificationSession(new FakeIntentClassifier(result), store)
+    await s.classify('x')
+    await s.record({ restaurantId: 'r', messageId: 'm', label: 'booking', confidence: 0.9, outcome: 'booking_reply' })
+    expect(store.rows).toStrictEqual([{ restaurantId: 'r', messageId: 'm', label: 'booking', confidence: 0.9, outcome: 'booking_reply' }])
+  })
+
+  it('a rejecting classifier: recordIfClassified writes nothing and does not throw', async () => {
+    const classifier = new FakeIntentClassifier()
+    classifier.classify = async () => { throw new Error('boom') }
+    const store = new FakeClassificationStore()
+    const s = new ClassificationSession(classifier, store)
+    await s.classify('x').catch(() => undefined)
+    expect(await s.recordIfClassified('r', 'm')).toBeNull()
+    expect(store.rows).toEqual([])
   })
 })

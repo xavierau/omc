@@ -7,16 +7,19 @@
  * or its confirm question (Route 2) replaces the agent queue and the menu;
  * when the booking router also has a Book now reply, the opt-out message goes
  * first and Book now after it. One classification and one row per message
- * (ClassificationSession); without an opt-out everything is as before.
+ * (ClassificationSession); without an opt-out everything is as before. A
+ * webhook retry of a message that already got an opt-out reply sends nothing
+ * new (review F1).
  */
 import { optOutOutcome } from '@/domain/services/opt-out-decision'
 import type { BookingIntentDecision } from '@/application/booking/route-booking-intent'
-import type { OptOutAssessment } from '@/application/opt-out/assess-opt-out'
+import { isOptOutOutcome, type OptOutAssessment, type OptOutOutcome } from '@/application/opt-out/assess-opt-out'
+import type { RecordClassificationResult } from '@/domain/ports/inbound-classification'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { decideBookingReply, sendBookingReply } from './book-handler'
 import { agentOwnsBookings, maybeQueueAgentReply } from './agent-handler'
 import { handleUnknown } from './unknown-help-handlers'
-import { replyToOptOut, type InboundClassification } from './opt-out-handler'
+import { replyToOptOut, replyToOptOutRetry, type InboundClassification } from './opt-out-handler'
 
 type LogFn = (level: 'info' | 'warn' | 'error', event: string, data: unknown) => void
 
@@ -41,8 +44,11 @@ export async function dispatchUnmatchedText(ctx: UnmatchedTextContext) {
   const booking = (await agentOwnsBookings(ctx)) ? NO_BOOKING : await decideBookingReply(ctx, session)
   const recorded = (await session?.recordIfClassified(ctx.restaurantId, ctx.message.messageId)) ?? null
 
+  const earlier = await earlierOptOutReply(ctx, recorded)
+  if (earlier) return replyToOptOutRetry(ctx, optOut, earlier)
+
   if (optOut.route !== 'none') {
-    await replyToOptOut(ctx, optOut, recorded)
+    await replyToOptOut(ctx, optOut)
     if (booking.kind === 'booking_reply') await sendBookingReply(ctx, booking.target)
     return
   }
@@ -57,4 +63,18 @@ export async function dispatchUnmatchedText(ctx: UnmatchedTextContext) {
   // so the fallback menu is skipped; off and shadow keep it.
   if (await maybeQueueAgentReply(ctx)) return
   return handleUnknown(ctx.phoneNumberId, ctx.phone, ctx.restaurantId)
+}
+
+/**
+ * The opt-out reply this wamid already got: from the row collision when this
+ * delivery classified, else (an opted-out member is never classified) from a
+ * lookup of the stored row.
+ */
+async function earlierOptOutReply(
+  ctx: UnmatchedTextContext,
+  recorded: RecordClassificationResult | null
+): Promise<OptOutOutcome | null> {
+  if (recorded?.status === 'duplicate') return isOptOutOutcome(recorded.earlierOutcome) ? recorded.earlierOutcome : null
+  if (recorded) return null
+  return (await ctx.classification?.optOut.earlierOptOutOutcome()) ?? null
 }

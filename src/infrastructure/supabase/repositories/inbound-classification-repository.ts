@@ -37,7 +37,7 @@ export async function recordInboundClassification(row: InboundClassificationRow)
     })
     if (!error) return { status: 'recorded' }
     if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
-      return { status: 'duplicate', earlierOutcome: await findStoredOutcome(row) }
+      return { status: 'duplicate', earlierOutcome: await findInboundClassificationOutcome(row.restaurantId, row.messageId) }
     }
     console.warn('[Booking] classification record failed:', (error as { code?: string }).code ?? 'unknown')
     return { status: 'failed' }
@@ -47,14 +47,20 @@ export async function recordInboundClassification(row: InboundClassificationRow)
   }
 }
 
-/** The outcome recorded for this wamid, or null when it cannot be read. */
-async function findStoredOutcome(row: InboundClassificationRow): Promise<ClassificationOutcome | null> {
+/**
+ * The outcome recorded for this wamid, or null when there is none or it cannot
+ * be read. Never throws. WAQ-017 F1 also reads it for an opted-out member's retry.
+ */
+export async function findInboundClassificationOutcome(
+  restaurantId: string,
+  messageId: string
+): Promise<ClassificationOutcome | null> {
   try {
     const { data, error } = await createServerSupabaseClient()
       .from('inbound_classifications')
       .select('outcome')
-      .eq('restaurant_id', row.restaurantId)
-      .eq('message_id', row.messageId)
+      .eq('restaurant_id', restaurantId)
+      .eq('message_id', messageId)
       .maybeSingle()
     if (error) console.warn('[Booking] classification lookup failed:', (error as { code?: string }).code ?? 'unknown')
     const outcome = (data as { outcome?: unknown } | null)?.outcome

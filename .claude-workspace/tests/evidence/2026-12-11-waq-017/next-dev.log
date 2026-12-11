@@ -1,12 +1,10 @@
 ▲ Next.js 16.4.6 (Turbopack)
 - Local:         http://localhost:3150
-- Network:       http://192.168.15.73:3150
 - Environments: .env.local
 ✓ Ready in 513ms
 ✓ Running next.config.ts took 2.8s
 
 ✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable.
-<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
 [unsubscribe] marketing consent revoked { memberId: '00000000-0000-4000-8000-0000000000a1', count: 1 }
  POST /api/webhooks/whatsapp 200 in 1300ms (next.js: 199ms, application-code: 1101ms)
  POST /api/webhooks/whatsapp 200 in 525ms (next.js: 1.4ms, application-code: 524ms)
@@ -15,4 +13,3 @@
  POST /api/webhooks/whatsapp 200 in 424ms (next.js: 0.8ms, application-code: 423ms)
  POST /api/webhooks/whatsapp 200 in 47ms (next.js: 1.2ms, application-code: 46ms)
  POST /api/webhooks/whatsapp 200 in 416ms (next.js: 0.8ms, application-code: 415ms)
-[?25h

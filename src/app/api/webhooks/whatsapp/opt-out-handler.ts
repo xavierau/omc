@@ -8,6 +8,8 @@
  *   (marketing only, same reply); Route 2 (0.60–0.90) changes nothing and
  *   asks with two reply buttons. The 'stop' button's id is STOP, so a tap
  *   runs the same unsubscribe as typing STOP.
+ * - `replyToOptOutRetry`: a webhook retry of a message already answered
+ *   with an opt-out reply (review F1).
  * - `handleKeepPromotions`: the 'No, thanks' tap; a reply, no writes.
  */
 import { sendInteractiveButtons, sendTextMessage } from '@/infrastructure/whatsapp/messaging'
@@ -17,9 +19,13 @@ import { PhoneNumber } from '@/domain/value-objects/phone-number'
 import { inboundBookingDeps } from '@/application/booking/inbound-booking-deps'
 import type { BookingLogFn } from '@/application/booking/route-booking-intent'
 import { ClassificationSession } from '@/application/opt-out/classification-session'
-import { OptOutAssessor, type OptOutAssessment, type OptOutMember } from '@/application/opt-out/assess-opt-out'
+import {
+  OptOutAssessor,
+  type OptOutAssessment,
+  type OptOutMember,
+  type OptOutOutcome,
+} from '@/application/opt-out/assess-opt-out'
 import { optOutDeps } from '@/application/opt-out/opt-out-deps'
-import type { RecordClassificationResult } from '@/domain/ports/inbound-classification'
 import type { KapsoMessage } from '@/infrastructure/whatsapp/webhooks'
 import { handleUnsubscribe } from './member-handlers'
 import { resolveLanguageForMember } from './resolve-language'
@@ -50,7 +56,7 @@ export function startInboundClassification(
   if (message.type !== 'text') return null
   const booking = inboundBookingDeps(log)
   const session = new ClassificationSession(booking.classifier, booking.classifications)
-  const optOut = new OptOutAssessor(optOutDeps(session, log), {
+  const optOut = new OptOutAssessor(optOutDeps(session, booking.getConfig, log), {
     restaurantId,
     phone: PhoneNumber.create(message.from).value,
     messageId: message.messageId,
@@ -71,26 +77,32 @@ async function langFor(member: OptOutMember | null, restaurantId: string): Promi
   return language.equals(Language.EN) ? 'en' : 'zh'
 }
 
-/**
- * A webhook retry never asks twice; a retried Route 1 runs the unsubscribe
- * again (its writes are idempotent) so an opt-out is never lost.
- */
-export async function replyToOptOut(
-  ctx: OptOutReplyContext,
-  assessment: OptOutAssessment,
-  recorded: RecordClassificationResult | null
-): Promise<void> {
+export async function replyToOptOut(ctx: OptOutReplyContext, assessment: OptOutAssessment): Promise<void> {
   if (assessment.route === 'unsubscribe') {
     await handleUnsubscribe(ctx.phoneNumberId, ctx.phone, ctx.restaurantId)
     return
   }
   if (assessment.route !== 'ask') return
-  if (recorded?.status === 'duplicate' && recorded.earlierOutcome === 'opt_out_asked') return
   const lang = await langFor(assessment.member, ctx.restaurantId)
   await sendInteractiveButtons(ctx.phoneNumberId, ctx.phone, COPY.ask[lang], [
     { id: 'STOP', title: COPY.stopButton[lang] },
     { id: KEEP_PROMOS_BUTTON_ID, title: COPY.keepButton[lang] },
   ])
+}
+
+/**
+ * Review F1: the earlier answer decides a retry; nothing new is sent (no
+ * question, no menu, no agent, no Book now). Only a Route 1 whose unsubscribe
+ * never landed (still not opted out, the model again >= 0.90) runs it again,
+ * so an opt-out is never lost; its writes are idempotent.
+ */
+export async function replyToOptOutRetry(
+  ctx: OptOutReplyContext,
+  assessment: OptOutAssessment,
+  earlier: OptOutOutcome
+): Promise<void> {
+  if (earlier !== 'opt_out' || assessment.route !== 'unsubscribe') return
+  await handleUnsubscribe(ctx.phoneNumberId, ctx.phone, ctx.restaurantId)
 }
 
 export async function handleKeepPromotions(phoneNumberId: string, phone: string, restaurantId: string) {

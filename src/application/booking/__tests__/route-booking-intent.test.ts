@@ -150,6 +150,13 @@ describe('routeBookingIntent — record (AC-7, R17)', () => {
     expect(classifications.rows).toHaveLength(1)
   })
 
+  // WAQ-017 review F1: an earlier opt-out reply (alone or with Book now) also answered the diner.
+  it.each(['opt_out', 'opt_out_asked'] as const)('a retry whose earlier outcome was %s → duplicate, nothing re-sent', async (earlierOutcome) => {
+    const { deps } = setup()
+    deps.classifications = { record: async () => ({ status: 'duplicate', earlierOutcome }) }
+    expect(await routeBookingIntent(deps, input())).toEqual({ kind: 'duplicate' })
+  })
+
   it('a retry whose earlier outcome is unknown → fallback, routing continues', async () => {
     const { deps } = setup()
     deps.classifications = { record: async () => ({ status: 'duplicate', earlierOutcome: null }) }

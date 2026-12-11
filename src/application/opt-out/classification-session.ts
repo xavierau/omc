@@ -42,11 +42,15 @@ export class ClassificationSession implements IntentClassifierPort, InboundClass
     return this.recording
   }
 
-  /** Writes the row when the message was classified and nobody recorded it yet; null = never classified. */
+  /**
+   * Writes the row when the message was classified and nobody recorded it yet;
+   * null = never classified, or the classifier threw (fail open, no row).
+   */
   async recordIfClassified(restaurantId: string, messageId: string): Promise<RecordClassificationResult | null> {
     if (!this.pending) return null
     if (this.recording) return this.recording
-    const result = await this.pending
+    const result = await this.pending.catch(() => null)
+    if (!result) return null
     return this.record({
       restaurantId,
       messageId,
@@ -56,13 +60,11 @@ export class ClassificationSession implements IntentClassifierPort, InboundClass
     })
   }
 
+  /** No opt-out answer → the opt-out fields stay undefined, so the row does not send the migration-116 columns. */
   private withOptOut(row: InboundClassificationRow): InboundClassificationRow {
     const answer = this.result?.optOut
-    return {
-      ...row,
-      outcome: this.outcomeOverride ?? row.outcome,
-      optOutLabel: answer?.ok ? answer.label : null,
-      optOutConfidence: answer?.ok ? answer.confidence : null,
-    }
+    const outcome = this.outcomeOverride ?? row.outcome
+    if (!answer?.ok) return { ...row, outcome }
+    return { ...row, outcome, optOutLabel: answer.label, optOutConfidence: answer.confidence }
   }
 }

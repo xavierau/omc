@@ -46,6 +46,9 @@ vi.mock('../agent-handler', () => ({
 }))
 vi.mock('@/application/booking/inbound-booking-deps', () => ({ inboundBookingDeps: vi.fn() }))
 vi.mock('@/infrastructure/supabase/client', () => ({ createServerSupabaseClient: vi.fn() }))
+vi.mock('@/infrastructure/supabase/repositories/inbound-classification-repository', () => ({
+  findInboundClassificationOutcome: vi.fn(async () => null),
+}))
 
 import { routeMessage } from '../handlers'
 import { promptMarketingOptin } from '@/application/prompt-marketing-optin'
@@ -60,6 +63,11 @@ import { handleUnknown } from '../unknown-help-handlers'
 import { agentOwnsBookings, maybeQueueAgentReply } from '../agent-handler'
 import { inboundBookingDeps } from '@/application/booking/inbound-booking-deps'
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
+import { findInboundClassificationOutcome } from '@/infrastructure/supabase/repositories/inbound-classification-repository'
+import { maybeHandleLanguageCommand } from '../language-handler'
+import { maybeHandleBookingConfirmCode } from '../booking-confirm-code-handler'
+import { handleReceiptConfirmation } from '../receipt-confirmation'
+import { handleContactFormSubmission } from '../contact-form-handler'
 import { resolveReplyConfig } from '@/domain/services/reply-config'
 import { Language } from '@/domain/value-objects/language'
 import { DEFAULT_BOOKING_CONFIG, type BookingConfig } from '@/domain/value-objects/booking-config'
@@ -111,7 +119,11 @@ beforeEach(() => {
   consent('opted_in')
   vi.mocked(resolveLanguageForMember).mockResolvedValue(Language.ZH_HK)
   vi.mocked(promptMarketingOptin).mockResolvedValue({ promptSent: true })
+  vi.mocked(agentOwnsBookings).mockResolvedValue(false)
   for (const send of [sendCtaUrlButton, sendInteractiveButtons, sendTextMessage]) vi.mocked(send).mockResolvedValue(okResult())
+  // The stored outcome for a wamid, read from the same in-memory rows the session writes.
+  vi.mocked(findInboundClassificationOutcome).mockImplementation(async (restaurantId, messageId) =>
+    classifications.rows.find((r) => r.restaurantId === restaurantId && r.messageId === messageId)?.outcome ?? null)
 })
 
 const expectTodaysPath = () => {
@@ -316,5 +328,159 @@ describe('booking-off tenant', () => {
       restaurantId: R, messageId: 'wamid.1', label: 'other', confidence: 0.95, outcome: 'fallback',
       optOutLabel: 'no', optOutConfidence: 0.97,
     }])
+  })
+})
+
+// WAQ-017 review F1: a webhook retry of a message whose row already says
+// opt_out / opt_out_asked sends nothing new (owner: no false-positive unsubscribes).
+describe('webhook retry after an opt-out reply (F1)', () => {
+  const expectNoMenuNoAgent = () => {
+    expect(handleUnknown).not.toHaveBeenCalled()
+    expect(maybeQueueAgentReply).not.toHaveBeenCalled()
+  }
+
+  it('Route 1 redelivered (member now opted out) → no menu, no agent queue, no second STOP reply', async () => {
+    classifier.result = classified(0.95)
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    consent('opted_out') // the first delivery's unsubscribe landed
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    expect(handleUnsubscribe).toHaveBeenCalledTimes(1)
+    expectNoMenuNoAgent()
+    expect(sendInteractiveButtons).not.toHaveBeenCalled()
+    expect(classifier.calls).toHaveLength(1)
+  })
+
+  it('Route 1 redelivered when the auto agent owns bookings → nothing re-sent', async () => {
+    config = { ...DEFAULT_BOOKING_CONFIG, mode: 'simple', aiRoutingEnabled: true }
+    vi.mocked(agentOwnsBookings).mockResolvedValue(true)
+    classifier.result = classified(0.95)
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    consent('opted_out')
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    expect(handleUnsubscribe).toHaveBeenCalledTimes(1)
+    expectNoMenuNoAgent()
+  })
+
+  it('Route 1 redelivered when its unsubscribe never landed → the unsubscribe runs again, still no menu', async () => {
+    classifier.result = classified(0.95)
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    expect(handleUnsubscribe).toHaveBeenCalledTimes(2)
+    expectNoMenuNoAgent()
+  })
+
+  it('an opted-out member\'s new message (no earlier row) → today\'s menu', async () => {
+    consent('opted_out')
+    await routeMessage(msg({ text: 'remove me from your list', messageId: 'wamid.new' }), R)
+    expectTodaysPath()
+  })
+
+  it('Route 2 redelivered → no second button message', async () => {
+    classifier.result = classified(0.75)
+    await routeMessage(msg({ text: 'fewer msgs pls' }), R)
+    await routeMessage(msg({ text: 'fewer msgs pls' }), R)
+    expect(sendInteractiveButtons).toHaveBeenCalledTimes(1)
+    expectNoMenuNoAgent()
+  })
+
+  it('Route 2 redelivered and the model now says no → still nothing (no menu, no agent queue)', async () => {
+    classifier.result = classified(0.75)
+    await routeMessage(msg({ text: 'fewer msgs pls' }), R)
+    classifier.result = classified('no')
+    await routeMessage(msg({ text: 'fewer msgs pls' }), R)
+    expect(sendInteractiveButtons).toHaveBeenCalledTimes(1)
+    expectNoMenuNoAgent()
+  })
+
+  it('Route 2 redelivered and the model now says 0.95 → no unsubscribe (the earlier answer decides)', async () => {
+    classifier.result = classified(0.75)
+    await routeMessage(msg({ text: 'fewer msgs pls' }), R)
+    classifier.result = classified(0.95)
+    await routeMessage(msg({ text: 'fewer msgs pls' }), R)
+    expect(handleUnsubscribe).not.toHaveBeenCalled()
+    expect(sendInteractiveButtons).toHaveBeenCalledTimes(1)
+  })
+
+  describe('with booking routing', () => {
+    beforeEach(() => {
+      config = { ...DEFAULT_BOOKING_CONFIG, mode: 'simple', aiRoutingEnabled: true }
+    })
+
+    it('mixed opt-out + Book now redelivered → nothing re-sent', async () => {
+      classifier.result = classified(0.95, 'booking')
+      await routeMessage(msg({ text: 'table for 2 and stop the promos' }), R)
+      consent('opted_out')
+      await routeMessage(msg({ text: 'table for 2 and stop the promos' }), R)
+      expect(handleUnsubscribe).toHaveBeenCalledTimes(1)
+      expect(sendCtaUrlButton).toHaveBeenCalledTimes(1)
+      expectNoMenuNoAgent()
+    })
+
+    it('mixed ask + Book now redelivered → no second buttons, no second Book now', async () => {
+      classifier.result = classified(0.7, 'booking')
+      await routeMessage(msg({ text: 'table for 2? fewer promos pls' }), R)
+      await routeMessage(msg({ text: 'table for 2? fewer promos pls' }), R)
+      expect(sendInteractiveButtons).toHaveBeenCalledTimes(1)
+      expect(sendCtaUrlButton).toHaveBeenCalledTimes(1)
+      expectNoMenuNoAgent()
+    })
+  })
+})
+
+// WAQ-017 review F2: the early opt-out check before the opt-in prompt only
+// classifies text that will reach the unmatched-text path.
+describe('opt-in prompt preempt scope (F2)', () => {
+  beforeEach(() => consent('opted_in', 'weak')) // prompt-eligible: the preempt would classify
+
+  it.each<[string, () => void, Partial<KapsoMessage>]>([
+    ['language command', () => vi.mocked(maybeHandleLanguageCommand).mockResolvedValueOnce(true), { text: 'LANG EN' }],
+    ['booking confirm code', () => vi.mocked(maybeHandleBookingConfirmCode).mockResolvedValueOnce(true), { text: 'Confirm my booking K7MQ3X' }],
+    ['receipt amount', () => vi.mocked(handleReceiptConfirmation).mockResolvedValueOnce(true), { text: '120.5' }],
+    ['contact-form submission', () => {}, { text: 'submitted', flowResponse: { name: 'A' } } as Partial<KapsoMessage>],
+  ])('%s → no classifier call, opt-in prompt as today', async (_, claim, partial) => {
+    claim()
+    await routeMessage(msg(partial), R)
+    expect(classifier.calls).toEqual([])
+    expect(promptMarketingOptin).toHaveBeenCalledTimes(1)
+    expect(handleUnknown).not.toHaveBeenCalled()
+  })
+
+  it('the contact-form submission reached its handler', async () => {
+    await routeMessage(msg({ text: 'submitted', flowResponse: { name: 'A' } } as Partial<KapsoMessage>), R)
+    expect(handleContactFormSubmission).toHaveBeenCalledTimes(1)
+  })
+
+  it('unmatched text → one classifier call shared by the preempt and the dispatcher', async () => {
+    classifier.result = classified(0.95)
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    expect(classifier.calls).toHaveLength(1)
+    expect(promptMarketingOptin).not.toHaveBeenCalled()
+  })
+})
+
+// WAQ-017 review F3: a restaurant with AI routing off gets no model call; keywords still work.
+describe('AI routing off (F3)', () => {
+  it.each(['off', 'simple'] as const)('booking mode %s, aiRoutingEnabled false → no classifier call, today\'s path', async (mode) => {
+    config = { ...DEFAULT_BOOKING_CONFIG, mode, aiRoutingEnabled: false }
+    classifier.result = classified(0.95)
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    expect(classifier.calls).toEqual([])
+    expectTodaysPath()
+  })
+
+  it.each(['STOP', 'unsubscribe', '取消訂閱'])('%s still unsubscribes', async (text) => {
+    config = { ...DEFAULT_BOOKING_CONFIG, mode: 'off', aiRoutingEnabled: false }
+    await routeMessage(msg({ text }), R)
+    expect(handleUnsubscribe).toHaveBeenCalledWith('pn-a', PHONE, R)
+    expect(classifier.calls).toEqual([])
+  })
+})
+
+// WAQ-017 review F6: a classifier that throws or rejects falls open.
+describe('classifier rejection (F6)', () => {
+  it('a rejecting classifier → today\'s path, the request does not throw', async () => {
+    classifier.classify = async () => { throw new Error('boom') }
+    await routeMessage(msg({ text: 'remove me from your list' }), R)
+    expectTodaysPath()
   })
 })

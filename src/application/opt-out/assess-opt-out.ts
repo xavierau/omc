@@ -3,14 +3,16 @@
  * marketing (or ask them to confirm)?
  *
  * Only a member whose latest marketing consent is not already opted_out is
- * asked about; everyone else keeps today's flow with no model call for this
- * check. Every lookup or classifier failure falls open to 'none'. Memoized:
- * the opt-in prompt guard and the dispatcher share one assessment. Logs carry
- * the message id, never the text or the phone (R8).
+ * asked about, and only when the restaurant has AI routing on (review F3);
+ * everyone else keeps today's flow with no model call for this check. Every
+ * lookup or classifier failure, thrown or returned, falls open to 'none'.
+ * Memoized: the opt-in prompt guard and the dispatcher share one assessment.
+ * Logs carry the message id, never the text or the phone (R8).
  */
 import { truncateForClassifier } from '@/domain/services/booking-intent'
 import { decideOptOut, type OptOutRoute } from '@/domain/services/opt-out-decision'
 import type { IntentClassifierPort } from '@/domain/ports/intent-classifier'
+import type { ClassificationOutcome } from '@/domain/ports/inbound-classification'
 
 export interface OptOutMember {
   id: string
@@ -27,8 +29,19 @@ export type OptOutLogFn = (level: 'info' | 'warn', event: string, data: Record<s
 export interface AssessOptOutDeps {
   findMember(restaurantId: string, phone: string): Promise<OptOutMember | null>
   latestMarketingConsent(restaurantId: string, phone: string): Promise<MarketingConsentState | null>
+  /** The restaurant's AI routing switch (BOOK-012 `aiRoutingEnabled`); off = no model call. */
+  aiRoutingEnabled(restaurantId: string): Promise<boolean>
+  /** The outcome already recorded for this wamid (null = none or unreadable). */
+  earlierOutcome(restaurantId: string, messageId: string): Promise<ClassificationOutcome | null>
   classifier: IntentClassifierPort
   log: OptOutLogFn
+}
+
+export type OptOutOutcome = Extract<ClassificationOutcome, 'opt_out' | 'opt_out_asked'>
+
+/** Review F1: the row outcomes of a message that already got an opt-out reply. */
+export function isOptOutOutcome(outcome: ClassificationOutcome | null | undefined): outcome is OptOutOutcome {
+  return outcome === 'opt_out' || outcome === 'opt_out_asked'
 }
 
 export interface OptOutMessage {
@@ -54,6 +67,7 @@ const NONE: OptOutAssessment = { route: 'none', member: null }
 export class OptOutAssessor {
   private prospect: Promise<Prospect | null> | null = null
   private assessment: Promise<OptOutAssessment> | null = null
+  private optedOut = false
 
   constructor(
     private readonly deps: AssessOptOutDeps,
@@ -76,18 +90,37 @@ export class OptOutAssessor {
     return (await this.assess()).route !== 'none'
   }
 
+  /**
+   * Review F1: a member who is opted out now is never classified, so a webhook
+   * retry of the message that opted them out has no fresh row to collide
+   * with. For that member only, read the outcome stored for this wamid.
+   */
+  async earlierOptOutOutcome(): Promise<OptOutOutcome | null> {
+    await this.loadProspect()
+    if (!this.optedOut) return null
+    const { restaurantId, messageId } = this.message
+    const outcome = await this.deps.earlierOutcome(restaurantId, messageId).catch(() => null)
+    return isOptOutOutcome(outcome) ? outcome : null
+  }
+
   private async runAssessment(): Promise<OptOutAssessment> {
     const prospect = await this.loadProspect()
     if (!prospect) return NONE
-    const result = await this.deps.classifier.classify(truncateForClassifier(this.message.text))
-    const route = decideOptOut(result)
-    const answer = result.optOut
-    this.deps.log('info', 'opt_out.assessed', {
-      messageId: this.message.messageId,
-      route,
-      confidence: answer?.ok ? answer.confidence : null,
-    })
-    return route === 'none' ? NONE : { route, member: prospect.member }
+    try {
+      if (!(await this.deps.aiRoutingEnabled(this.message.restaurantId))) return NONE
+      const result = await this.deps.classifier.classify(truncateForClassifier(this.message.text))
+      const route = decideOptOut(result)
+      const answer = result.optOut
+      this.deps.log('info', 'opt_out.assessed', {
+        messageId: this.message.messageId,
+        route,
+        confidence: answer?.ok ? answer.confidence : null,
+      })
+      return route === 'none' ? NONE : { route, member: prospect.member }
+    } catch (err) {
+      this.deps.log('warn', 'opt_out.classify_failed', { messageId: this.message.messageId, errorClass: (err as Error)?.name ?? 'unknown' })
+      return NONE
+    }
   }
 
   private loadProspect(): Promise<Prospect | null> {
@@ -102,7 +135,8 @@ export class OptOutAssessor {
       const member = await this.deps.findMember(restaurantId, phone)
       if (!member) return null
       const consent = await this.deps.latestMarketingConsent(restaurantId, phone)
-      return consent?.status === 'opted_out' ? null : { member, consent }
+      this.optedOut = consent?.status === 'opted_out'
+      return this.optedOut ? null : { member, consent }
     } catch (err) {
       this.deps.log('warn', 'opt_out.lookup_failed', { messageId, errorClass: (err as Error)?.name ?? 'unknown' })
       return null

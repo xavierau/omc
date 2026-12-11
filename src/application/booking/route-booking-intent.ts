@@ -6,7 +6,7 @@
  * out (`aiRoutingEnabled: false`; on by default since BOOK-012). The label
  * only selects a reply (R13): the only writes are the classification row
  * and, in simple mode, a chat token. A webhook retry replies again only when
- * the first delivery did not send the Book now reply (BOOK-012 r2).
+ * the first delivery did not answer the diner (BOOK-012 r2; WAQ-017 F1).
  * Every classifier failure falls open to the fallback (R12). Logs carry the
  * message id and outcome, never the text or the phone (R8).
  */
@@ -47,6 +47,12 @@ export type BookingIntentDecision =
 
 const FALLBACK: BookingIntentDecision = { kind: 'fallback' }
 
+/**
+ * Earlier outcomes that already answered the diner: the Book now reply, or a
+ * WAQ-017 opt-out reply (which replaces the row's booking_reply when both went).
+ */
+const ANSWERED: readonly ClassificationOutcome[] = ['booking_reply', 'opt_out', 'opt_out_asked']
+
 export async function routeBookingIntent(
   deps: RouteBookingIntentDeps,
   message: InboundTextMessage
@@ -76,9 +82,10 @@ export async function routeBookingIntent(
 }
 
 /**
- * BOOK-012 r2: a retry stops only when the diner already got the Book now
- * reply. After a fallback, an error or an unreadable row, routing goes on to
- * the agent queue / fallback menu, as with the classifier off.
+ * BOOK-012 r2: a retry stops only when the diner was already answered (Book
+ * now, or a WAQ-017 opt-out reply). After a fallback, an error or an
+ * unreadable row, routing goes on to the agent queue / fallback menu, as with
+ * the classifier off.
  */
 function decideRetry(
   deps: RouteBookingIntentDeps,
@@ -86,7 +93,7 @@ function decideRetry(
   earlierOutcome: ClassificationOutcome | null
 ): BookingIntentDecision {
   deps.log('info', 'booking.classified', { messageId: message.messageId, recorded: 'duplicate', earlierOutcome })
-  return earlierOutcome === 'booking_reply' ? { kind: 'duplicate' } : FALLBACK
+  return earlierOutcome !== null && ANSWERED.includes(earlierOutcome) ? { kind: 'duplicate' } : FALLBACK
 }
 
 /** A confident booking whose link could not be built still gets the fallback. */

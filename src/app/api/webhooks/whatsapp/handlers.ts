@@ -22,6 +22,7 @@ import { handleBookCommand } from './book-handler'
 import { maybeHandleBookingConfirmCode } from './booking-confirm-code-handler'
 import { dispatchUnmatchedText } from './unmatched-text-handler'
 import { handleKeepPromotions, startInboundClassification, type InboundClassification } from './opt-out-handler'
+import { mayReachUnmatchedText } from './reaches-unmatched-text'
 import { handleMyCard } from './my-card-handler'
 import { handleJoin, handleReceiptImage, handlePoints } from './join-and-image-handlers'
 import { handleReceiptConfirmation } from './receipt-confirmation'
@@ -78,8 +79,11 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   // WONB-007: side-effect alongside dispatchRoute. Sends an opt-in
   // confirmation template for the first qualifying inbound from a member
   // without strong marketing consent. Never throws — failure is logged
-  // and the regular dispatch continues. WAQ-017: never on an opt-out request.
-  const preempt = classification ? () => classification.optOut.preemptsOptinPrompt() : undefined
+  // and the regular dispatch continues. WAQ-017: never on an opt-out request;
+  // the check classifies only text that can reach the unmatched path (F2).
+  const preempt = classification && mayReachUnmatchedText(message)
+    ? () => classification.optOut.preemptsOptinPrompt()
+    : undefined
   await maybePromptOptin(message, restaurantId, log, preempt)
 
   if (await maybeHandleLanguageCommand(message, restaurantId)) return
