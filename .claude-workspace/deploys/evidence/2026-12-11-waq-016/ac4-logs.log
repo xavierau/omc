@@ -1,0 +1,23 @@
+[forge command 15310432 finished]
+2026-12-11T03:08:50Z
+2026-12-11T02:37:09Z 27572 3582
+2026-12-11T02:52:09Z 27577 3586
+2026-12-11T02:53:09Z 27587 3596
+2026-12-11T03:08:09Z 27592 3624
+== app: before 2026-12-11T02:37:09Z..2026-12-11T02:52:09Z 5 lines, 5 err/warn | after 2026-12-11T02:53:09Z..2026-12-11T03:08:09Z 5 lines, 5 err/warn
+  before    2  after    2  [Kapso] Error listing templates: WhatsApp configuration not
+  before    3  after    3  [StampRewards] reconcile {<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>}
+== worker: before 2026-12-11T02:37:09Z..2026-12-11T02:52:09Z 4 lines, 3 err/warn | after 2026-12-11T02:53:09Z..2026-12-11T03:08:09Z 28 lines, 9 err/warn
+  before    0  after    1  [Campaign] <n>/<n> sends failed  <-- NEW
+  before    0  after    1  [Campaign] Member send failed: SendFailedError: campaign send  <-- NEW
+  before    0  after    1  [Kapso] Error sending template: (#<n>) Rate limit  <-- NEW
+  before    3  after    3  [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: <s> }
+  before    0  after    1  at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>)  <-- NEW
+  before    0  after    1  errored: <n>,  <-- NEW
+  before    0  after    1  failed: <n>,  <-- NEW
+http 201
+[{"p":{"at":"2026-12-11T03:08:51.838069+00:00","ro":"on","ledger_max":"114","ledger_gt_114":null,"members_unsubscribed_total":0,"members_unsubscribed_by_restaurant":null,"marketing_opted_out_total":0,"marketing_opted_out_by_restaurant":null,"consent_opted_out_by_category":null}}]
+daemon-746791:daemon-746791_00   RUNNING   pid 1849996, uptime 0:16:05
+daemon-801730:daemon-801730_00   RUNNING   pid 1850072, uptime 0:15:59
+health 200
+

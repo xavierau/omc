@@ -1,0 +1,21 @@
+[forge command 15310484 finished]
+130429 lines total: 1
+before line 3587: 0
+501:Workers shut down cleanly
+1051:Workers shut down cleanly
+2928:Workers shut down cleanly
+3341:Workers shut down cleanly
+3431:Workers shut down cleanly
+3588:Workers shut down cleanly
+3609:[Kapso] Error sending template: (#130429) Rate limit hit
+3621:[Campaign] 1/444 sends failed
+
+Job 6768 lines:
+2685:[CampaignQueue] Job 6765 completed
+2902:[CampaignQueue] Job 6766 completed
+3240:[CampaignQueue] Job 6767 completed
+3622:[CampaignQueue] Job 6768 completed
+2890:campaign.probe_chunk_complete {
+3227:campaign.probe_chunk_complete {
+3598:campaign.probe_chunk_complete {
+
