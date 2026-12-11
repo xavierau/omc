@@ -1,0 +1,117 @@
+# WAQ-017-ACC box folder cleanup (Forge site commands, server 1149990 site 3123752)
+## 1. before + process check (cmd 15320891)
+[forge command 15320891 finished]
+2026-12-11T09:26:48Z
+== backups
+total 60
+drwx------ 15 forge forge 4096 Dec 11 08:04 .
+drwxr-xr-x 35 forge forge 4096 Dec  4 05:04 ..
+drwx------  2 forge forge 4096 Sep 10 07:19 2026-09-10-camp-012-013
+drwx------  2 forge forge 4096 Oct  7 08:41 2026-10-07-mem-001-004
+drwx------  2 forge forge 4096 Nov 12 14:49 2026-11-12-book-001
+drwx------  2 forge forge 4096 Nov 19 08:24 2026-11-19-agent-001
+drwx------  2 forge forge 4096 Nov 19 13:19 2026-11-19-agent-003
+drwx------  2 forge forge 4096 Nov 19 08:21 2026-11-19-book-003
+drwx------  2 forge forge 4096 Nov 20 05:32 2026-11-20-agent-timeout
+drwx------  2 forge forge 4096 Nov 20 04:29 2026-11-20-book-007
+drwx------  2 forge forge 4096 Nov 20 08:22 2026-11-20-book-008
+drwx------  2 forge forge 4096 Nov 20 13:28 2026-11-20-wonb-020
+drwx------  2 forge forge 4096 Nov 22 13:59 2026-11-22-book-009-010
+drwx------  2 forge forge 4096 Dec 10 22:22 2026-12-10-inbox-001
+drwx------  2 forge forge 4096 Dec 11 08:57 2026-12-11-waq-017
+== folder
+total 76
+drwx------  2 forge forge 4096 Dec 11 08:57 .
+drwx------ 15 forge forge 4096 Dec 11 08:04 ..
+-rwx------  1 forge forge 1956 Dec 11 08:04 ac_off.py
+-rw-------  1 forge forge 1140 Dec 11 08:57 after-schema.json
+-rw-------  1 forge forge  332 Dec 11 08:57 after.json
+-rwx------  1 forge forge  765 Dec 11 08:04 backups.sh
+-rw-------  1 forge forge 1131 Dec 11 08:04 counts.sql
+-rw-------  1 forge forge 1298 Dec 11 08:42 decisions-body.json
+-rwx------  1 forge forge 2191 Dec 11 08:42 decisions_call.py
+-rw-------  1 forge forge  848 Dec 11 08:05 managed-backups.json
+-rw-------  1 forge forge 2624 Dec 11 09:25 marks.log
+-rwx------  1 forge forge  355 Dec 11 08:04 marks.sh
+-rw-------  1 forge forge 1140 Dec 11 08:41 post-schema.json
+-rwx------  1 forge forge 1572 Dec 11 08:04 post-verify.sh
+-rw-------  1 forge forge  332 Dec 11 08:41 post.json
+-rw-------  1 forge forge  598 Dec 11 08:05 pre-schema.json
+-rw-------  1 forge forge  329 Dec 11 08:05 pre.json
+-rwx------  1 forge forge  766 Dec 11 08:04 q.sh
+-rw-------  1 forge forge 1319 Dec 11 08:04 schema.sql
+== marks tail
+2026-12-11T09:23:56Z 27729 3720
+2026-12-11T09:24:56Z 27738 3720
+2026-12-11T09:25:56Z 27739 3720
+== procs
+none by args
+== lsof
+lsof: none
+== cwd
+/proc/1965853 /home/forge/backups/2026-12-11-waq-017
+/proc/1996665 /home/forge/backups/2026-12-11-waq-017
+end
+
+
+## 2. process identification (cmd 15320901)
+[forge command 15320901 finished]
+== 1965853
+    PID    PPID USER         ELAPSED COMMAND
+1965853       1 forge       01:22:05 bash marks.sh
+lr-x------ 1 forge forge 64 Dec 11 08:05 255 -> /home/forge/backups/2026-12-11-waq-017/marks.sh
+== 1996665
+    PID    PPID USER         ELAPSED COMMAND
+== children
+1965853       1    01:22:05 bash marks.sh
+1997438 1965853       00:04  \_ sleep 60
+== marks.sh
+#!/usr/bin/env bash
+# minute line marks of the app and worker daemon logs; stops after 120 samples (2 h)
+cd /home/forge/backups/2026-12-11-waq-017 || exit 1
+for i in $(seq 1 120); do
+  printf "%s %s %s\n" "$(date -u +%FT%TZ)" "$(wc -l < /home/forge/.forge/daemon-746791.log)" "$(wc -l < /home/forge/.forge/daemon-801730.log)" >> marks.log
+  sleep 60
+done
+
+
+## 3. stop marks loop by PID, rm -rf, after (cmd 15320915)
+[forge command 15320915 finished]
+2026-12-11T09:27:18Z
+killed 1965853
+1965853 gone
+== cwd check
+/proc/1997438 sleep 60  /home/forge/backups/2026-12-11-waq-017
+== rm
+rm exit 0
+gone
+== backups after
+total 56
+drwx------ 14 forge forge 4096 Dec 11 09:27 .
+drwxr-xr-x 35 forge forge 4096 Dec  4 05:04 ..
+drwx------  2 forge forge 4096 Sep 10 07:19 2026-09-10-camp-012-013
+drwx------  2 forge forge 4096 Oct  7 08:41 2026-10-07-mem-001-004
+drwx------  2 forge forge 4096 Nov 12 14:49 2026-11-12-book-001
+drwx------  2 forge forge 4096 Nov 19 08:24 2026-11-19-agent-001
+drwx------  2 forge forge 4096 Nov 19 13:19 2026-11-19-agent-003
+drwx------  2 forge forge 4096 Nov 19 08:21 2026-11-19-book-003
+drwx------  2 forge forge 4096 Nov 20 05:32 2026-11-20-agent-timeout
+drwx------  2 forge forge 4096 Nov 20 04:29 2026-11-20-book-007
+drwx------  2 forge forge 4096 Nov 20 08:22 2026-11-20-book-008
+drwx------  2 forge forge 4096 Nov 20 13:28 2026-11-20-wonb-020
+drwx------  2 forge forge 4096 Nov 22 13:59 2026-11-22-book-009-010
+drwx------  2 forge forge 4096 Dec 10 22:22 2026-12-10-inbox-001
+
+
+## 4. recheck (cmd 15320922)
+[forge command 15320922 finished]
+2026-12-11T09:27:33Z
+1997438 still running
+no marks.sh
+folder absent
+
+
+## 5. recheck (cmd 15320933)
+2026-12-11T09:28:17Z
+1997438 gone
+folder absent
