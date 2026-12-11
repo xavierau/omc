@@ -1,0 +1,59 @@
+at 2026-12-11T08:05:24Z
+main 26b82efb4a2e4565eec188c1b8e7a960c1ee5a19 develop 18f983a97e3d64ba98b5aeca0c0790f3eb2abe7f
+== commits origin/main..origin/develop (first-parent)
+18f983a9 feat: catch opt-out requests in any wording (WAQ-017) (#284)
+8b1e4ea9 Merge pull request #283 from xavierau/docs/waq-016-phone-check
+75968eb7 Merge pull request #282 from xavierau/docs/waq-016-release-2026-12-11
+== all commits
+18f983a9 feat: catch opt-out requests in any wording (WAQ-017) (#284)
+8b1e4ea9 Merge pull request #283 from xavierau/docs/waq-016-phone-check
+5889ceab docs(deploys): WAQ-016 owner phone check Q1-Q3 passed on prod; poc-log outcomes
+75968eb7 Merge pull request #282 from xavierau/docs/waq-016-release-2026-12-11
+b2ee1d95 docs(deploys): WAQ-016 release record (19227080, main 26b82efb, #280)
+== docs PRs #282/#283 (main..8b1e4ea9) paths outside .claude-workspace/
+[]
+== tree diff main...develop outside .claude-workspace/
+.claude/kanban.json
+scripts/opt-out-eval.ts
+src/app/api/webhooks/whatsapp/__tests__/booking-confirm-code.test.ts
+src/app/api/webhooks/whatsapp/__tests__/opt-out-routing.test.ts
+src/app/api/webhooks/whatsapp/book-handler.ts
+src/app/api/webhooks/whatsapp/handlers.ts
+src/app/api/webhooks/whatsapp/opt-out-handler.ts
+src/app/api/webhooks/whatsapp/optin-prompt.ts
+src/app/api/webhooks/whatsapp/reaches-unmatched-text.ts
+src/app/api/webhooks/whatsapp/route-resolver.ts
+src/app/api/webhooks/whatsapp/unmatched-text-handler.ts
+src/application/booking/__tests__/route-booking-intent.test.ts
+src/application/booking/route-booking-intent.ts
+src/application/opt-out/__tests__/classification-session.test.ts
+src/application/opt-out/assess-opt-out.ts
+src/application/opt-out/classification-session.ts
+src/application/opt-out/opt-out-deps.ts
+src/domain/ports/inbound-classification.ts
+src/domain/ports/intent-classifier.ts
+src/domain/services/__tests__/command-keywords.test.ts
+src/domain/services/__tests__/opt-out-decision.test.ts
+src/domain/services/command-keywords.ts
+src/domain/services/opt-out-decision.ts
+src/infrastructure/gemini/__tests__/decisions-client.test.ts
+src/infrastructure/gemini/decisions-client.ts
+src/infrastructure/supabase/repositories/__tests__/booking-schema-contract.test.ts
+src/infrastructure/supabase/repositories/__tests__/inbound-classification-repository.test.ts
+src/infrastructure/supabase/repositories/inbound-classification-repository.ts
+supabase/migrations/116_inbound_classification_opt_out.sql
+== every one of those paths changed by #284 (8b1e4ea9..18f983a9)?
+== migrations
+A	supabase/migrations/116_inbound_classification_opt_out.sql
+== forbidden (package, lockfile, deploy.sh, release.sh)
+[]
+== migration 116 statements (additive check)
+ALTER TABLE inbound_classifications
+ADD COLUMN IF NOT EXISTS opt_out_label TEXT
+ALTER TABLE inbound_classifications
+ADD COLUMN IF NOT EXISTS opt_out_confidence DOUBLE PRECISION
+ALTER TABLE inbound_classifications
+DROP CONSTRAINT IF EXISTS inbound_classifications_outcome_check
+ALTER TABLE inbound_classifications
+ADD CONSTRAINT inbound_classifications_outcome_check
+SCOPE: PASS
