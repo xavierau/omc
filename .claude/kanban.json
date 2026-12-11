@@ -6,6 +6,22 @@
       "label": "Backlog",
       "tasks": [
         {
+          "id": "WAQ-018",
+          "title": "Multi-question classifier with one combined reply",
+          "description": "Replace the single intent choice with one yes/no question per reply intent (booking, menu_price, loyalty, talk_to_staff) plus 'automated' (send nothing, >= 0.90) in the same Decisions call (~600 tokens, ~US$0.06 per 1,000 messages at the reported $0.10/1M input). Every intent that fires adds a part to ONE combined WhatsApp message (max 2 parts, booking first, up to 3 buttons); none fires -> today's fallback menu; auto-agent restaurants keep the agent's single answer. First build an ~80-message eval set (Cantonese/written Chinese/English, mixed-intent and look-alikes) comparing single-choice vs yes/no-per-intent vs hybrid on accuracy and tokens, then pick.",
+          "priority": "medium",
+          "labels": [
+            "whatsapp",
+            "ai"
+          ],
+          "related": [
+            "kanban:WAQ-017",
+            "kanban:WAQ-015",
+            "kanban:WAQ-016"
+          ],
+          "status_note": "2026-12-11: added to backlog (not started), follow-up to WAQ-017."
+        },
+        {
           "id": "EATS-006",
           "title": "Remove the deploy-window legacy coupon adoption one release after migration 108 is on prod",
           "description": "From review reviews/2026-12-07-stamp-reward-retry-r2-rereview N1. The EATS-005 r2 retry adopts an unlinked reward coupon of the same name created within 10 minutes of card completion, to cover cards the old code completed between migrate and restart. It runs on every reconcile retry, so after the release a same-named points coupon redeemed within 10 minutes can be adopted in place of the stamp reward of a card whose immediate mint failed. One release after migration 108 is on prod, delete src/application/adopt-legacy-stamp-reward-coupon.ts, its repository src/infrastructure/supabase/repositories/legacy-stamp-reward-coupon-repository.ts and the call in issue-stamp-card-reward.ts, with their tests.",
@@ -1876,6 +1892,26 @@
     "review": {
       "label": "Review",
       "tasks": [
+        {
+          "id": "WAQ-017",
+          "title": "Catch opt-out requests in any wording",
+          "description": "Owner test on prod 2026-12-11: 'unsubscribe' and 'remove me from your marketing list' got the fallback menu; PDPO needs an opt-out honoured in any wording. (1) Route STOP gets the owner's longer exact-keyword list (r1 + r2: UNSUBSCRIBE, OPT OUT, REMOVE ME, 取消訂閱, 唔好再send, 停止推送 ...; never bare 取消/REMOVE/DELETE/唔要). (2) The Gemini Decisions call asks a second yes/no question, opt_out, in the same request (one call per unmatched text message, every restaurant, members not already opted out): >= 0.90 runs the WAQ-015 unsubscribe (marketing only, same reply); 0.60-0.90 sends one reply-button question (Stop promotions -> STOP / No, thanks -> keep reply, no writes); below or any failure -> today's path. Opt-out replies replace the menu/agent queue; a Book now reply goes after. No WONB-007 opt-in prompt on that inbound. Migration 116 adds opt_out_label/opt_out_confidence and outcomes opt_out/opt_out_asked to inbound_classifications.",
+          "priority": "high",
+          "labels": [
+            "whatsapp",
+            "consent",
+            "ai"
+          ],
+          "related": [
+            "kanban:WAQ-015",
+            "kanban:WAQ-016",
+            "kanban:WAQ-018"
+          ],
+          "workspace_artifacts": [
+            "tests/evidence/2026-12-11-waq-017"
+          ],
+          "status_note": "2026-12-11: PR into develop open (branch feature/waq-017-model-opt-out). Live eval eval.log; local walk walk-log.md. Not released; migration 116 must ship with it."
+        },
         {
           "id": "INBOX-001",
           "title": "Restaurant WhatsApp inbox, slice 1: text + template + handover (port of ebclub EB-020)",

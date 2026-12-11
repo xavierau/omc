@@ -1,0 +1,29 @@
+    phone     |    status    
+--------------+--------------
+ +85200000017 | unsubscribed
+ +85200000018 | unsubscribed
+ +85200000019 | active
+(3 rows)
+
+  phone_e164  | category  |  status   | consent_grade | revoked 
+--------------+-----------+-----------+---------------+---------
+ +85200000017 | marketing | opted_out | medium        | t
+ +85200000017 | utility   | opted_in  | medium        | f
+ +85200000018 | marketing | opted_out | strong        | t
+ +85200000019 | marketing | opted_in  | strong        | f
+(4 rows)
+
+   message_id    |     label     | conf  |    outcome    | opt_out_label | opt_out_conf 
+-----------------+---------------+-------+---------------+---------------+--------------
+ wamid.waq017.s1 | talk_to_staff | 0.787 | opt_out       | opt_out       |        0.996
+ wamid.waq017.s2 | talk_to_staff | 0.507 | opt_out_asked | opt_out       |        0.744
+ wamid.waq017.s4 | talk_to_staff | 0.507 | opt_out_asked | opt_out       |        0.744
+ wamid.waq017.s6 | talk_to_staff | 0.965 | fallback      | no            |        0.998
+(4 rows)
+
+    phone     |    type     
+--------------+-------------
+ +85200000017 | unsubscribe
+ +85200000018 | unsubscribe
+(2 rows)
+

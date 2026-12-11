@@ -30,7 +30,9 @@ vi.mock('../my-card-handler', () => ({ handleMyCard: vi.fn() }))
 vi.mock('../unknown-help-handlers', () => ({ handleUnknown: vi.fn(), handleHelp: vi.fn() }))
 vi.mock('../receipt-confirmation', () => ({ handleReceiptConfirmation: vi.fn(async () => false) }))
 vi.mock('../optin-confirmation', () => ({ handleOptinConfirmation: vi.fn(async () => false), handleOptinRejection: vi.fn(async () => false) }))
-vi.mock('../book-handler', () => ({ handleBookCommand: vi.fn(), maybeReplyToBookingIntent: vi.fn(async () => false) }))
+vi.mock('../book-handler', () => ({
+  handleBookCommand: vi.fn(), decideBookingReply: vi.fn(async () => ({ kind: 'fallback' })), sendBookingReply: vi.fn(),
+}))
 vi.mock('@/application/booking/booking-deps', () => ({ verifyAgentBookingDeps: vi.fn() }))
 
 import { routeMessage } from '../handlers'
