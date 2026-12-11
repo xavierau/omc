@@ -1,0 +1,3 @@
+resource-lock: waiting for 'heavy' (held by PID 75739 CWD /Users/xavierau/Code/kolin/gym-pa CMD ./gradlew :app:coachEval -q)
+scripts/inbox-002-w2-live-ready-probe.ts(19,145): error TS1501: This regular expression flag is only available when targeting 'es2018' or later.
+tsc exit=2

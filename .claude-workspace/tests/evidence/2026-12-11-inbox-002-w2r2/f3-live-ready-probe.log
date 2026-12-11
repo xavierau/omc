@@ -1,0 +1,11 @@
++  178 ms  frame join ack SUBSCRIBED → forwarded SUBSCRIBED; state now connecting
++  190 ms  frame system extension=postgres_changes status=ok → forwarded POSTGRES_CHANGES_OK
++  190 ms  state → live (list refetches so far 0, thread 0)
++ 3739 ms  signal UPDATE conversation=94aa2b52-c7aa-44e2-baef-3e9fc612f644
++ 6236 ms  frame join ack CLOSED → forwarded CLOSED; state now live
+PASS the join ack left the state connecting
+PASS the postgres_changes system ok arrived
+PASS the ok came before live
+PASS live caught up with exactly one list and one thread refetch
+PASS a signal after live reached the controller (list refetch)
+exit=0
