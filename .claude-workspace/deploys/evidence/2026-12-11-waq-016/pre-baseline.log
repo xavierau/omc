@@ -1,0 +1,41 @@
+[forge command 15309137 finished]
+http 200
+{
+  "region": "ap-southeast-2",
+  "walg_enabled": true,
+  "pitr_enabled": false,
+  "backups": [
+    {
+      "id": 2523290438,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-10T19:31:15.677Z",
+      "is_physical_backup": true
+    },
+    {
+      "id": 2513241770,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-09T19:31:18.326Z",
+      "is_physical_backup": true
+    },
+    {
+      "id": 2503243025,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-08T19:31:16.309Z",
+      "is_physical_backup": true
+    }
+  ]
+}
+2026-12-11T02:21:26Z
+http 201
+[{"p":{"at":"2026-12-11T02:21:27.206976+00:00","ro":"on","ledger_max":"114","ledger_gt_114":null,"members_unsubscribed_total":0,"members_unsubscribed_by_restaurant":null,"marketing_opted_out_total":0,"marketing_opted_out_by_restaurant":null,"consent_opted_out_by_category":null}}]
+
+HEAD 8481b9b3c147e0d3fc06c764dfeedc20d80f833f
+RELEASE fbeb64fe0b8998b91c0ed4e76160ef66be2fc1ac rel-inbox001 0268N-S_pisYEJvlLQbG3
+BUILD_ID 0268N-S_pisYEJvlLQbG3
+daemon-746791:daemon-746791_00   RUNNING   pid 1595245, uptime 10:43:40
+daemon-801730:daemon-801730_00   RUNNING   pid 1595314, uptime 10:43:37
+/dev/root          58447 33052     25379  57% /
+MemAvailable:    1849352 kB
+ 02:21:27 up 76 days, 21:03,  2 users,  load average: 0.02, 0.10, 0.16
+2026-12-11T02:21:09Z 27567 3578
+

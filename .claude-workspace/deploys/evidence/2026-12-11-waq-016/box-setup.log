@@ -1,0 +1,14 @@
+[forge command 15309134 finished]
+1
+total 36
+drwx------  2 forge forge 4096 Dec 11 02:21 .
+drwx------ 15 forge forge 4096 Dec 11 02:21 ..
+-rwx------  1 forge forge 1954 Dec 11 02:20 ac_off.py
+-rwx------  1 forge forge  630 Dec 11 02:21 backups.sh
+-rw-------  1 forge forge 1131 Dec 11 02:20 counts.sql
+-rw-------  1 forge forge   32 Dec 11 02:21 marks.log
+-rwx------  1 forge forge  355 Dec 11 02:20 marks.sh
+-rwx------  1 forge forge 1569 Dec 11 02:20 post-verify.sh
+-rwx------  1 forge forge  717 Dec 11 02:21 q.sh
+2026-12-11T02:21:09Z 27567 3578
+

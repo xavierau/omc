@@ -4,10 +4,14 @@
  * before (a webhook retry) and carries the outcome stored then (null when it
  * could not be read), so the caller replies again only if it never did
  * (BOOK-012 r2).
+ *
+ * WAQ-017: every restaurant's classified messages are recorded, with the
+ * opt-out answer for threshold tuning; `opt_out` = unsubscribed on the
+ * model's word, `opt_out_asked` = the confirm buttons were sent.
  */
-import type { IntentLabel } from './intent-classifier'
+import type { IntentLabel, OptOutLabel } from './intent-classifier'
 
-export type ClassificationOutcome = 'booking_reply' | 'fallback' | 'error'
+export type ClassificationOutcome = 'booking_reply' | 'fallback' | 'error' | 'opt_out' | 'opt_out_asked'
 
 export interface InboundClassificationRow {
   restaurantId: string
@@ -15,6 +19,9 @@ export interface InboundClassificationRow {
   label: IntentLabel | null
   confidence: number | null
   outcome: ClassificationOutcome
+  /** WAQ-017 (migration 116). Undefined = not written (column default null). */
+  optOutLabel?: OptOutLabel | null
+  optOutConfidence?: number | null
 }
 
 export type RecordClassificationResult =
