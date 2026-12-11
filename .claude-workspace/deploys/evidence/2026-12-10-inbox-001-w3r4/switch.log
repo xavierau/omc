@@ -1,0 +1,5 @@
+2026-12-10T15:38:49Z
+http 201
+[{"restaurant_id":"2e578557-e903-4b1d-877e-598b43956c39","enabled_at":"2026-12-10 15:38:50.702282+00"}]
+http 201
+[{"p":{"at":"2026-12-10T15:38:51.793457+00:00","ro":"on","ledger_ge_108":["108","109","110","111","112","113","114"],"inbox_rls":{"inbox_conversations":true,"inbox_enabled_restaurants":true,"inbox_messages":true,"inbox_status_parked":true},"enabled":["2e578557-e903-4b1d-877e-598b43956c39"],"inbox_parked":0,"inbox_conv_by_restaurant":null,"inbox_msg_by_restaurant":null,"content_preview_nonnull":{"96676002-4ba4-46cc-966c-061adc5d26f1":8977,"1398d9a8-9c80-43c7-bc15-a9de2651c20d":599,"55f33c80-62c2-4050-8330-5b6c38ea804f":507},"members_unsubscribed_total":0,"marketing_opted_out_total":0,"consent_opted_out_by_category":null}}]

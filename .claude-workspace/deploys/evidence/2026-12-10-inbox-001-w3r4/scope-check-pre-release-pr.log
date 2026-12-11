@@ -1,0 +1,12 @@
+2026-12-10T15:22:33Z
+main 347b14e1d0c660e5f97a1fe7a09e76ff291865da develop 348ad71bed6db77b9f7e14323dc70c5e6ba2040e
+== first-parent commits main..develop
+348ad71b Merge pull request #269 from xavierau/feature/inbox-001-operator-inbox
+979c9fca Merge pull request #276 from xavierau/fix/waq-015-stop-marketing-only
+2b129721 Merge pull request #275 from xavierau/chore/sec-006-kanban-dep-bump
+26d4862e Merge pull request #274 from xavierau/docs/eats365-name-release-2026-12-10
+== files outside workspace, not in INBOX(HEAD vs old develop) nor WAQ-015 (#276) nor kanban
+(end; empty = in scope)
+total files outside workspace:      142
+== develop tree == feature HEAD tree?
+yes

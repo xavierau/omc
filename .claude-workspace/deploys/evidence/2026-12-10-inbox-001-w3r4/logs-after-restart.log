@@ -1,0 +1,22 @@
+== app since 27333
+
+> whatsapp-crm-scaffold@0.1.0 start
+> next start
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3100
+- Network:       http://10.148.0.3:3100
+✓ Ready in 486ms
+✓ Running next.config.ts took 722ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+== worker since 3429
+Workers shutting down (draining active jobs) on SIGTERM...
+Workers shut down cleanly
+[CampaignQueue] Worker started
+[EventDispatchQueue] Worker started
+[ReceiptQueue] Worker started
+[EmailQueue] Worker started
+[IntegrationInboundQueue] Worker started
+[IntegrationOutboundQueue] Worker started
+[AgentReplyQueue] Worker started
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply

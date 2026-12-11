@@ -4,9 +4,9 @@ type: handoff
 contract: handoff-file-v1
 author: dev
 created: 2026-12-10
-status: active
+status: superseded
 supersedes: artifacts/2026-12-10-dev-inbox-001-w3r2-handoff
-superseded_by: null
+superseded_by: artifacts/2026-12-10-dev-inbox-001-w3r4-handoff
 item: INBOX-001-W3-r3
 state: blocked
 brief: inline (brief-v1 INBOX-001-W3-r3, main 2026-12-10)
