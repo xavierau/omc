@@ -1,0 +1,19 @@
+[forge command 15309987 finished]
+2026-12-11T02:54:26Z
+2026-12-11T02:37:09Z 27572 3582
+2026-12-11T02:52:09Z 27577 3586
+2026-12-11T02:53:09Z 27587 3596
+Traceback (most recent call last):
+  File "/home/forge/backups/2026-12-11-waq-016/ac_off.py", line 32, in <module>
+    nb, cb = window(name, bs, be); na, ca = window(name, as_, ae)
+                                            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/forge/backups/2026-12-11-waq-016/ac_off.py", line 22, in window
+    lines = open(LOGS[name], errors="replace").read().splitlines()[marks[a][name]:marks[b][name]]
+                                                                                  ~~~~~^^^
+KeyError: '2026-12-11T03:08:09Z'
+http 201
+[{"p":{"at":"2026-12-11T02:54:28.069176+00:00","ro":"on","ledger_max":"114","ledger_gt_114":null,"members_unsubscribed_total":0,"members_unsubscribed_by_restaurant":null,"marketing_opted_out_total":0,"marketing_opted_out_by_restaurant":null,"consent_opted_out_by_category":null}}]
+daemon-746791:daemon-746791_00   RUNNING   pid 1849996, uptime 0:01:41
+daemon-801730:daemon-801730_00   RUNNING   pid 1850072, uptime 0:01:35
+health 200
+

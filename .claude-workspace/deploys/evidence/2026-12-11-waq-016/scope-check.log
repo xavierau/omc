@@ -1,0 +1,23 @@
+at 2026-12-11T02:19:29Z
+main fbeb64fe0b8998b91c0ed4e76160ef66be2fc1ac develop 189941b770427bdd73015763f6cac81658869d3f
+== commits origin/main..origin/develop (first-parent)
+189941b7 Merge pull request #277 from xavierau/fix/waq-016-no-optin-prompt-after-stop
+ed536ba9 docs(deploys): INBOX-001 + WAQ-015 release record (8481b9b3) (#279)
+== all commits
+189941b7 Merge pull request #277 from xavierau/fix/waq-016-no-optin-prompt-after-stop
+75f092d8 chore: merge develop (ed536ba9, #279) into WAQ-016; kanban WAQ-015 related keeps both WAQ-016 and github:278
+ed536ba9 docs(deploys): INBOX-001 + WAQ-015 release record (8481b9b3) (#279)
+97236a4f fix: no marketing opt-in prompt after STOP (WAQ-016)
+== tree diff main...develop paths outside .claude-workspace/
+.claude/kanban.json
+debugging_journals/2026-12-10-optin-prompt-after-stop.md
+src/app/api/webhooks/whatsapp/__tests__/route.opt-in-prompt.integration.test.ts
+src/application/__tests__/prompt-marketing-optin.test.ts
+src/application/prompt-marketing-optin.ts
+src/domain/services/__tests__/should-prompt-optin.test.ts
+src/domain/services/should-prompt-optin.ts
+test files: 3 (allowed 3)
+test: src/app/api/webhooks/whatsapp/__tests__/route.opt-in-prompt.integration.test.ts
+test: src/application/__tests__/prompt-marketing-optin.test.ts
+test: src/domain/services/__tests__/should-prompt-optin.test.ts
+SCOPE: PASS
