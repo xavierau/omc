@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-11 | dev | INBOX-002 W2 r3 round-2 review fixes (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2r3-handoff | main: re-review PR #281 r3, then W3 release | none |
 | 2026-12-11 | dev | INBOX-002 W2 r2 code-review fixes + develop merge (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2r2-handoff | main: re-review PR #281 W2 r2, then W3 release | none |
 | 2026-12-11 | dev | INBOX-002 W2 assignment UI + live updates (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2-handoff | main: review PR #281 W2, then W3 release | none |
 | 2026-12-11 | dev | INBOX-002 W1 r2 code-review fixes (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w1r2-handoff | main: re-review PR #281, then W2 on the r2 API | none |

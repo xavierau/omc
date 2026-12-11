@@ -1,0 +1,209 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx (38 tests | 14 failed) 92ms
+     × 409 assigned_to_other with a failed refresh: the screen still shows it unassigned, and the error stays 4ms
+     × then a refresh shows the assignee changed to me: the error clears and the draft is kept 0ms
+     × the usual path: refresh shows the holder (locked, raced line); taking it over clears; a reopen clears conversation_resolved 0ms
+     × other errors are never cleared by a conversation change (the user clears them by editing) 0ms
+     × race-lost notice shown against Amy stays through re-renders, and clears once the holder is someone else 0ms
+     × the failed notice (Retry) clears too when the conversation is unassigned meanwhile; no notice → nothing to clear 0ms
+     × assigned_to_other recorded against a stale "unassigned" snapshot survives the refresh that shows holder=B, and clears when it becomes mine 0ms
+     × recorded against a stale "mine" snapshot: holder=B keeps it, taking it back clears it 0ms
+     × assigned_to_other is not cleared by the conversation becoming unassigned (only by it becoming mine) 0ms
+     × conversation_resolved shown against a stale open snapshot: the refresh that shows it resolved keeps it; a reopen clears it 0ms
+     × race_lost notice against a stale unassigned snapshot survives holder=B; clears when unassigned, or when mine 0ms
+     × the first read errors; opening another conversation triggers exactly one new read; the picker becomes enabled 0ms
+     × back to the list and into the same conversation after an error also reads again 0ms
+     × a ready result is read once across 3 thread switches (F8 stays) 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-F5 a stale-looking refusal clears only when the conversation changed since it showed (W2 r2 F5) > 409 assigned_to_other with a failed refresh: the screen still shows it unassigned, and the error stays
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:296:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-F5 a stale-looking refusal clears only when the conversation changed since it showed (W2 r2 F5) > then a refresh shows the assignee changed to me: the error clears and the draft is kept
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:306:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-F5 a stale-looking refusal clears only when the conversation changed since it showed (W2 r2 F5) > the usual path: refresh shows the holder (locked, raced line); taking it over clears; a reopen clears conversation_resolved
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:316:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-F5 a stale-looking refusal clears only when the conversation changed since it showed (W2 r2 F5) > other errors are never cleared by a conversation change (the user clears them by editing)
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:329:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS F6 the assign notice clears when the holder changes (W2 r2 F6) > race-lost notice shown against Amy stays through re-renders, and clears once the holder is someone else
+TypeError: noticeSettled is not a function
+ ❯ at src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:338:111
+    336|   it('race-lost notice shown against Amy stays through re-renders, and…
+    337|     const notice: AssignNotice = { kind: 'race_lost', name: LONG }
+    338|     const at = (c: InboxThreadDto['conversation']) => ({ showing: true…
+       |                                                                                                               ^
+    339|     let step = staleStep(null, at(amys().conversation))
+    340|     step = staleStep(step.seen, at(amys().conversation))
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:339:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS F6 the assign notice clears when the holder changes (W2 r2 F6) > the failed notice (Retry) clears too when the conversation is unassigned meanwhile; no notice → nothing to clear
+TypeError: noticeSettled is not a function
+ ❯ at src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:352:111
+    350|   it('the failed notice (Retry) clears too when the conversation is un…
+    351|     const failed: AssignNotice = { kind: 'failed', request: { kind: 'n…
+    352|     const at = (c: InboxThreadDto['conversation']) => ({ showing: true…
+       |                                                                                                               ^
+    353|     let step = staleStep(null, at(mine().conversation))
+    354|     step = staleStep(step.seen, at(unassigned().conversation))
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:353:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS N4 a refusal or notice is never cleared by the refresh that shows the very change it reports (W2 r3 N4) > assigned_to_other recorded against a stale "unassigned" snapshot survives the refresh that shows holder=B, and clears when it becomes mine
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:367:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS N4 a refusal or notice is never cleared by the refresh that shows the very change it reports (W2 r3 N4) > recorded against a stale "mine" snapshot: holder=B keeps it, taking it back clears it
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:379:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS N4 a refusal or notice is never cleared by the refresh that shows the very change it reports (W2 r3 N4) > assigned_to_other is not cleared by the conversation becoming unassigned (only by it becoming mine)
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:388:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS N4 a refusal or notice is never cleared by the refresh that shows the very change it reports (W2 r3 N4) > conversation_resolved shown against a stale open snapshot: the refresh that shows it resolved keeps it; a reopen clears it
+TypeError: refusalSettled is not a function
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:282:118
+    280|   let seen: string | null = null
+    281|   return (state: ComposerState, conversation: InboxThreadDto['conversa…
+    282|     const step = staleStep(seen, { showing: isStaleAfterChange(state.e…
+       |                                                                                                                      ^
+    283|     seen = step.seen
+    284|     return step.stale ? composerReducer(state, { type: 'clear_error' }…
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:395:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-NITS N4 a refusal or notice is never cleared by the refresh that shows the very change it reports (W2 r3 N4) > race_lost notice against a stale unassigned snapshot survives holder=B; clears when unassigned, or when mine
+TypeError: noticeSettled is not a function
+ ❯ at src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:404:111
+    402|   it('race_lost notice against a stale unassigned snapshot survives ho…
+    403|     const notice: AssignNotice = { kind: 'race_lost', name: LONG }
+    404|     const at = (c: InboxThreadDto['conversation']) => ({ showing: true…
+       |                                                                                                               ^
+    405|     let step = staleStep(null, at(unassigned().conversation))
+    406|     step = staleStep(step.seen, at(amys().conversation))
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:405:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-R3 the staff list is read again after an error, still once when ready (W2 r3 R3) > the first read errors; opening another conversation triggers exactly one new read; the picker becomes enabled
+TypeError: assigneesReadKey is not a function
+ ❯ assigneeReads src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:421:21
+    419|   let reads = 0
+    420|   for (const r of renders) {
+    421|     const readKey = assigneesReadKey(r.status, r.open)
+       |                     ^
+    422|     if (readKey !== null && readKey !== previous) reads++
+    423|     previous = readKey
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:439:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-R3 the staff list is read again after an error, still once when ready (W2 r3 R3) > back to the list and into the same conversation after an error also reads again
+TypeError: assigneesReadKey is not a function
+ ❯ assigneeReads src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:421:21
+    419|   let reads = 0
+    420|   for (const r of renders) {
+    421|     const readKey = assigneesReadKey(r.status, r.open)
+       |                     ^
+    422|     if (readKey !== null && readKey !== previous) reads++
+    423|     previous = readKey
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:449:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx > AC-R3 the staff list is read again after an error, still once when ready (W2 r3 R3) > a ready result is read once across 3 thread switches (F8 stays)
+TypeError: assigneesReadKey is not a function
+ ❯ assigneeReads src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:421:21
+    419|   let reads = 0
+    420|   for (const r of renders) {
+    421|     const readKey = assigneesReadKey(r.status, r.open)
+       |                     ^
+    422|     if (readKey !== null && readKey !== previous) reads++
+    423|     previous = readKey
+ ❯ src/components/dashboard/__tests__/inbox-assignment-ui.test.tsx:454:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 24 passed (38)
+   Start at  15:57:28
+   Duration  1.21s (transform 489ms, setup 0ms, import 869ms, tests 92ms, environment 0ms)
+
