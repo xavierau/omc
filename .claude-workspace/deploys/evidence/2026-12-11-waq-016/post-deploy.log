@@ -1,0 +1,22 @@
+[forge command 15309961 finished]
+at 2026-12-11T02:53:18Z
+HEAD 1922708053e206f45327f43e20c8c3001b44fcd5
+RELEASE source_commit 26b82efb4a2e4565eec188c1b8e7a960c1ee5a19 source_ref rel-waq016 build_id _NashKANAU6iG9w0WhcKd
+BUILD_ID _NashKANAU6iG9w0WhcKd
+ M supabase/.temp/cli-latest
+route-cache: absent
+daemon-746791:daemon-746791_00   RUNNING   pid 1849996, uptime 0:00:33
+daemon-801730:daemon-801730_00   RUNNING   pid 1850072, uptime 0:00:27
+login http 200
+login embeds new id: 1; old 0268N-S_pisYEJvlLQbG3: 0
+chunk /_next/static/chunks/37iqnemg7s-h5.js http 200
+health public 200 local 200
+MemAvailable:    1892480 kB
+/dev/root          58447 32926     25505  57% /
+ 02:53:20 up 76 days, 21:35,  2 users,  load average: 1.66, 0.72, 0.34
+http 201
+[{"p":{"at":"2026-12-11T02:53:21.467078+00:00","ro":"on","ledger_max":"114","ledger_gt_114":null,"members_unsubscribed_total":0,"members_unsubscribed_by_restaurant":null,"marketing_opted_out_total":0,"marketing_opted_out_by_restaurant":null,"consent_opted_out_by_category":null}}]
+2026-12-11T02:51:09Z 27577 3584
+2026-12-11T02:52:09Z 27577 3586
+2026-12-11T02:53:09Z 27587 3596
+

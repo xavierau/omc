@@ -1,0 +1,40 @@
+[forge command 15310475 finished]
+Workers shutting down (draining active jobs) on SIGTERM...
+Workers shut down cleanly
+[CampaignQueue] Worker started
+[EventDispatchQueue] Worker started
+[ReceiptQueue] Worker started
+[EmailQueue] Worker started
+[IntegrationInboundQueue] Worker started
+[IntegrationOutboundQueue] Worker started
+[AgentReplyQueue] Worker started
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply
+[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+campaign.probe_chunk_complete {
+  campaignId: '<uuid>',
+  probeSize: 100,
+  sent: 100,
+  skipped: 0,
+  failed: 0,
+  errored: 0,
+  pacingStrategy: 'engagement_tier',
+  activeHoursStartLocal: '10:00:00',
+  activeHoursEndLocal: '22:00:00'
+}
+[Kapso] Error sending template: (#130429) Rate limit hit
+[Campaign] Member send failed: SendFailedError: campaign send failed: kapso_send_error
+    at throwIfNotOk (/home/forge/app.ohmyclient.io/src/application/execute-campaign-broadcast.ts:170:9)
+    at sendMarketingOnlyToMember (/home/forge/app.ohmyclient.io/src/application/execute-campaign-broadcast.ts:77:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Promise.allSettled (index 9)
+    at async runChunk (/home/forge/app.ohmyclient.io/src/application/execute-campaign-batch.ts:94:21)
+    at async sendInBatches (/home/forge/app.ohmyclient.io/src/application/execute-campaign-batch.ts:65:5)
+    at async executeCampaign (/home/forge/app.ohmyclient.io/src/application/execute-campaign.ts:75:22)
+    at async Worker.processFn (/home/forge/app.ohmyclient.io/src/infrastructure/queue/campaign-queue.ts:122:7)
+    at async <anonymous> (/home/forge/app.ohmyclient.io/node_modules/bullmq/src/classes/worker.ts:1020:26)
+[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+[Campaign] 1/444 sends failed
+[CampaignQueue] Job 6768 completed
+{"ts":"2026-12-11T03:05:28.770Z","level":"info","event":"agent.reply","messageId":"<uuid>","restaurantId":"<uuid>","outcome":"shadow_draft","latencyMs":2094,"httpStatus":200,"promptTokens":2873,"outputTokens":559,"toolCalls":[]}
+[sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: 'pruneOrphanIntegrationEvents (deliveries): Bad Request' }
+

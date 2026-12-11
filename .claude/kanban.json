@@ -1898,9 +1898,10 @@
             "kanban:WAQ-015"
           ],
           "workspace_artifacts": [
-            "tests/evidence/2026-12-10-waq-016"
+            "tests/evidence/2026-12-10-waq-016",
+            "deploys/2026-12-11-waq-016-release"
           ],
-          "status_note": "2026-12-10: fix on branch fix/waq-016-no-optin-prompt-after-stop, PR into develop open; journal debugging_journals/2026-12-10-optin-prompt-after-stop.md."
+          "status_note": "2026-12-11: RELEASED to prod (release 19227080, main 26b82efb, PR #280, BUILD_ID _NashKANAU6iG9w0WhcKd, Forge 85461093). No migration, env or job change. Phone check NOT RUN (Owner checklist in deploys/2026-12-11-waq-016-release). Prod counts before = after: members unsubscribed 0, marketing opted_out 0. 2026-12-10: merged to develop (#277). 2026-12-10: fix on branch fix/waq-016-no-optin-prompt-after-stop, PR into develop open; journal debugging_journals/2026-12-10-optin-prompt-after-stop.md."
         },
         {
           "id": "EATS-007",
