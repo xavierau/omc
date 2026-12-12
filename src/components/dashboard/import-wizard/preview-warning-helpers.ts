@@ -13,10 +13,13 @@
  *   merge ON:  active consent wins regardless of membership (the merge path
  *              finds the member, then the consent insert decides) →
  *              duplicate_active; else already-a-member → merged.
+ *   WAQ-019:   opted out (latest marketing consent opted_out) wins over both, in
+ *              either mode: the commit skips those rows before resolveMemberId.
  */
 import type { PreviewLookups } from '@/hooks/use-import-batch'
 
 export interface PreviewWarnings {
+  willSkipOptedOut: number
   willMerge: number
   willSkipAlreadyMember: number
   willSkipActiveConsent: number
@@ -36,7 +39,9 @@ export function buildPreviewWarnings({
 }: BuildPreviewWarningsInput): PreviewWarnings {
   const alreadyMember = new Set(lookups.alreadyMemberPhones)
   const activeConsent = new Set(lookups.activeConsentPhones)
+  const optedOut = new Set(lookups.optedOutPhones)
 
+  let willSkipOptedOut = 0
   let willMerge = 0
   let willSkipAlreadyMember = 0
   let willSkipActiveConsent = 0
@@ -44,6 +49,11 @@ export function buildPreviewWarnings({
 
   for (const row of rows) {
     const phone = row.phoneE164
+    if (optedOut.has(phone)) {
+      willSkipOptedOut++
+      warnedPhones.add(phone)
+      continue
+    }
     const isMember = alreadyMember.has(phone)
     const hasConsent = activeConsent.has(phone)
     if (!isMember && !hasConsent) continue
@@ -65,5 +75,5 @@ export function buildPreviewWarnings({
     }
   }
 
-  return { willMerge, willSkipAlreadyMember, willSkipActiveConsent, warnedPhones }
+  return { willSkipOptedOut, willMerge, willSkipAlreadyMember, willSkipActiveConsent, warnedPhones }
 }

@@ -163,12 +163,13 @@ d('R10 + R11: redeem is atomic and idempotent per (integration, request_token)',
     expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_id = '${cid}' AND rolled_back_at IS NULL`)).toBe('0')
   })
 
-  it('review F7 (spec AC-4): an unsubscribed member\'s coupon -> not_found (2000), nothing written', () => {
+  // WAQ-019 (#291) replaces review F7: STOP is marketing-only (owner rule 2026-12-10, WAQ-015), so an
+  // unsubscribed member still redeems at the till. A member of another restaurant is still not_found.
+  it('WAQ-019: an unsubscribed member\'s coupon -> redeemed, one redemption written', () => {
     const t = tenant(), cid = coupon(t)
     psql(`UPDATE members SET status = 'unsubscribed' WHERE id = '${t.mid}'`)
-    expect(redeem(t, cid, 'tok-unsub')).toEqual({ outcome: 'not_found' })
-    expect(couponState(cid)).toBe('active|0|false')
-    expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_id = '${cid}'`)).toBe('0')
+    expect(redeem(t, cid, 'tok-unsub').outcome).toBe('redeemed')
+    expect(psql(`SELECT count(*) FROM coupon_redemptions WHERE coupon_id = '${cid}' AND rolled_back_at IS NULL`)).toBe('1')
   })
 
   it('review F4 (spec AC-3): a coupon with no till offer and no pos_discount_code -> unsupported; a POS code alone is enough', () => {

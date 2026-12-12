@@ -57,6 +57,7 @@ const ROWS = [
 const LOOKUPS: PreviewLookups = {
   alreadyMemberPhones: ['+85291234567'],
   activeConsentPhones: ['+85291234568'],
+  optedOutPhones: [],
   status: 'ok',
 }
 

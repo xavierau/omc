@@ -41,6 +41,11 @@ export function PreviewWarnings({ rows, lookups, merge }: Props) {
 
   return (
     <div className="space-y-1">
+      {warnings.willSkipOptedOut > 0 && (
+        <p className="text-xs text-amber-600" data-warning="opted-out">
+          {t('preview.warnOptedOut', { count: warnings.willSkipOptedOut })}
+        </p>
+      )}
       {!merge && warnings.willSkipAlreadyMember > 0 && (
         <p className="text-xs text-amber-600" data-warning="already-member-skip">
           {t('preview.warnAlreadyMemberSkip', { count: warnings.willSkipAlreadyMember })}

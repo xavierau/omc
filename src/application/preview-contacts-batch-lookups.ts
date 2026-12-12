@@ -2,6 +2,7 @@ import {
   findExistingMemberPhones,
   findActiveMarketingConsentPhones,
 } from '@/infrastructure/supabase/repositories/import-preview-lookups'
+import { findOptedOutMarketingPhones } from '@/infrastructure/supabase/repositories/marketing-opt-out-lookup'
 
 /** Above this many accepted rows, the DB pre-check is skipped (R-6). */
 export const PREVIEW_LOOKUP_MAX_ROWS = 5000
@@ -9,10 +10,16 @@ export const PREVIEW_LOOKUP_MAX_ROWS = 5000
 export interface PreviewLookups {
   alreadyMemberPhones: string[]
   activeConsentPhones: string[]
+  // WAQ-019 (#292): latest marketing consent is opted_out; the commit skips these rows.
+  optedOutPhones: string[]
   status: 'ok' | 'skipped_too_many_rows' | 'failed'
 }
 
-const EMPTY_SETS = { alreadyMemberPhones: [] as string[], activeConsentPhones: [] as string[] }
+const EMPTY_SETS = {
+  alreadyMemberPhones: [] as string[],
+  activeConsentPhones: [] as string[],
+  optedOutPhones: [] as string[],
+}
 
 /**
  * Advisory, read-only pre-check for the import preview step (#139.2). Never
@@ -34,9 +41,11 @@ export async function runPreviewLookups(
     // flight against a documented budget of 4 (review M-3).
     const alreadyMember = await findExistingMemberPhones(restaurantId, phones)
     const activeConsent = await findActiveMarketingConsentPhones(restaurantId, phones)
+    const optedOut = await findOptedOutMarketingPhones(restaurantId, phones)
     return {
       alreadyMemberPhones: Array.from(alreadyMember),
       activeConsentPhones: Array.from(activeConsent),
+      optedOutPhones: Array.from(optedOut),
       status: 'ok',
     }
   } catch (error) {

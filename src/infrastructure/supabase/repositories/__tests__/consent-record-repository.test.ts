@@ -258,6 +258,21 @@ describe('insertConsentRecord', () => {
     })
   })
 
+  // WAQ-019 (#292): migration 117's consent_partner_guard raises P0001
+  // 'consent_opted_out_absorbing' for a contact-import row over an opted_out history.
+  it('WAQ-019: throws ConsentImportError(opted_out) when the opted_out guard refuses the insert', async () => {
+    const { client } = buildInsertClient({ code: 'P0001', message: 'consent_opted_out_absorbing' })
+    vi.mocked(createServerSupabaseClient).mockReturnValue(client)
+
+    const record = ConsentRecord.grant({
+      id: 'cr-oo', restaurantId: 'r-1', memberId: null, phoneE164: '+85291234567',
+      category: 'marketing', source: 'paper list', importBatchId: 'batch-1',
+    })
+
+    await expect(insertConsentRecord(record)).rejects.toMatchObject({ name: 'ConsentImportError', reason: 'opted_out' })
+    await expect(insertConsentRecord(record)).rejects.not.toMatchObject({ message: expect.stringContaining('+85291234567') })
+  })
+
   it('throws a generic error for non-23505 database errors', async () => {
     const { client } = buildInsertClient({
       code: '42501',

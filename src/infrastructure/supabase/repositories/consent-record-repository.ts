@@ -118,6 +118,9 @@ export async function findLatestConsentByCategory(
   return toEntity(data as ConsentRecordRow)
 }
 
+// WAQ-019: the RAISE EXCEPTION text of consent_partner_guard (072, extended by 117).
+const OPTED_OUT_GUARD_MESSAGE = 'consent_opted_out_absorbing'
+
 export async function insertConsentRecord(
   record: ConsentRecord
 ): Promise<void> {
@@ -130,6 +133,12 @@ export async function insertConsentRecord(
     throw new ConsentImportError(
       'duplicate_active',
       `consent already exists for (${record.snapshot.restaurantId}, ${maskPhoneForError(record.snapshot.phoneE164)}, ${record.snapshot.category})`
+    )
+  }
+  if (error.message === OPTED_OUT_GUARD_MESSAGE) {
+    throw new ConsentImportError(
+      'opted_out',
+      `latest ${record.snapshot.category} consent is opted_out for (${record.snapshot.restaurantId}, ${maskPhoneForError(record.snapshot.phoneE164)})`
     )
   }
   throw new Error(`insertConsentRecord: ${error.message}`)

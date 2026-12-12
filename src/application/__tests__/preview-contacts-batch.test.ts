@@ -16,7 +16,7 @@ import {
 import { runPreviewLookups } from '../preview-contacts-batch-lookups'
 
 const NOW = new Date('2026-05-04T12:00:00.000Z')
-const OK_LOOKUPS = { alreadyMemberPhones: [], activeConsentPhones: [], status: 'ok' as const }
+const OK_LOOKUPS = { alreadyMemberPhones: [], activeConsentPhones: [], optedOutPhones: [], status: 'ok' as const }
 
 beforeEach(() => {
   vi.mocked(runPreviewLookups).mockReset().mockResolvedValue(OK_LOOKUPS)
@@ -211,6 +211,7 @@ describe('previewContactsBatch — lookups (TAG-001 B5)', () => {
     const lookups = {
       alreadyMemberPhones: ['+85291234567'],
       activeConsentPhones: [],
+      optedOutPhones: [],
       status: 'ok' as const,
     }
     vi.mocked(runPreviewLookups).mockResolvedValue(lookups)
@@ -237,6 +238,7 @@ describe('previewContactsBatch — lookups (TAG-001 B5)', () => {
     vi.mocked(runPreviewLookups).mockResolvedValue({
       alreadyMemberPhones: [],
       activeConsentPhones: [],
+      optedOutPhones: [],
       status: 'failed',
     })
 

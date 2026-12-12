@@ -14,6 +14,8 @@ export interface FanOutArgs {
   batchId: string
   grade: ConsentGrade
   rows: PreflightAcceptedRow[]
+  // WAQ-019: phones whose latest marketing consent is opted_out; skipped before any per-row work.
+  optedOut: Set<string>
 }
 
 export interface RowTagPairing {
@@ -26,6 +28,8 @@ export interface FanOutResult {
   membersCreated: number
   gradeBuckets: ConsentGrade[]
   rejected: ImportRowReject[]
+  // WAQ-019: rows skipped because their latest marketing consent is opted_out (never re-granted).
+  optedOutPhones: string[]
   // TAG-001: resolved member id per committed row (created AND merged); null
   // for consent-only rows. Nulls are filtered by the orchestrator before tagging.
   memberIds: Array<string | null>
@@ -37,10 +41,14 @@ export interface FanOutResult {
 export async function fanOutRows(args: FanOutArgs): Promise<FanOutResult> {
   const meta = buildRowMeta(args.input, args.batchId)
   const out: FanOutResult = {
-    inserted: 0, membersCreated: 0, gradeBuckets: [], rejected: [], memberIds: [],
+    inserted: 0, membersCreated: 0, gradeBuckets: [], rejected: [], optedOutPhones: [], memberIds: [],
     taggedRows: [],
   }
   for (const row of args.rows) {
+    if (args.optedOut.has(row.phoneE164)) {
+      out.optedOutPhones.push(row.phoneE164)
+      continue
+    }
     await runOneRow({ input: args.input, grade: args.grade, meta, row, out })
   }
   return out
@@ -76,6 +84,7 @@ async function runOneRow(args: RunOneRowArgs): Promise<void> {
       row: { phoneE164: row.phoneE164, name: row.name, preferredLanguage: row.preferredLanguage },
     })
     if (outcome.ok) accumulateOk(out, outcome, row)
+    else if ('optedOut' in outcome) out.optedOutPhones.push(outcome.phoneE164)
     else out.rejected.push(outcome.reject)
   } catch (err) {
     out.rejected.push({

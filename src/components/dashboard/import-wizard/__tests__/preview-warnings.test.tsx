@@ -36,8 +36,8 @@ function attr(el: ReactElement, name: string): unknown {
 
 const rows = [{ phoneE164: '+85291111111', name: null, grade: 'strong' as const, tags: [] }]
 
-function lookups(alreadyMemberPhones: string[], activeConsentPhones: string[]): PreviewLookups {
-  return { alreadyMemberPhones, activeConsentPhones, status: 'ok' }
+function lookups(alreadyMemberPhones: string[], activeConsentPhones: string[], optedOutPhones: string[] = []): PreviewLookups {
+  return { alreadyMemberPhones, activeConsentPhones, optedOutPhones, status: 'ok' }
 }
 
 describe('PreviewWarnings — merge OFF', () => {
@@ -88,7 +88,7 @@ describe('PreviewWarnings — no warnings', () => {
 
 describe('PreviewWarnings — T-F1.7 degraded: skipped_too_many_rows', () => {
   it('renders the skip warning and suppresses per-count lines', () => {
-    const degraded: PreviewLookups = { alreadyMemberPhones: [], activeConsentPhones: [], status: 'skipped_too_many_rows' }
+    const degraded: PreviewLookups = { alreadyMemberPhones: [], activeConsentPhones: [], optedOutPhones: [], status: 'skipped_too_many_rows' }
     const tree = renderTree(<PreviewWarnings rows={rows} lookups={degraded} merge={false} />)
     const line = tree.find((el) => attr(el, 'data-warning') === 'lookup-skipped')
     expect(line).toBeDefined()
@@ -101,10 +101,22 @@ describe('PreviewWarnings — T-F1.7 degraded: skipped_too_many_rows', () => {
 
 describe('PreviewWarnings — T-F1.8 degraded: failed', () => {
   it('renders the failure warning', () => {
-    const degraded: PreviewLookups = { alreadyMemberPhones: [], activeConsentPhones: [], status: 'failed' }
+    const degraded: PreviewLookups = { alreadyMemberPhones: [], activeConsentPhones: [], optedOutPhones: [], status: 'failed' }
     const tree = renderTree(<PreviewWarnings rows={rows} lookups={degraded} merge={false} />)
     const line = tree.find((el) => attr(el, 'data-warning') === 'lookup-failed')
     expect(line).toBeDefined()
     expect(attr(line as ReactElement, 'children')).toBe('t:preview.lookupFailed')
+  })
+})
+
+describe('PreviewWarnings — opted out (WAQ-019)', () => {
+  it.each([false, true])('merge=%s: shows the opted-out line with its count and no member/consent line for that row', (merge) => {
+    const tree = renderTree(
+      <PreviewWarnings rows={rows} lookups={lookups(['+85291111111'], ['+85291111111'], ['+85291111111'])} merge={merge} />
+    )
+    const line = tree.find((el) => attr(el, 'data-warning') === 'opted-out')
+    expect(line).toBeDefined()
+    expect(attr(line as ReactElement, 'children')).toBe('t:preview.warnOptedOut:{"count":1}')
+    expect(tree.filter((el) => attr(el, 'data-warning') !== undefined).map((el) => attr(el, 'data-warning'))).toEqual(['opted-out'])
   })
 })

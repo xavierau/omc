@@ -1187,6 +1187,7 @@
       "warnAlreadyMemberSkip": "{count} 列已是會員，將被略過。勾選「與現有會員合併」以改為為他們記錄同意。",
       "warnAlreadyMemberMerge": "{count} 列將合併至現有會員。",
       "warnActiveConsent": "{count} 列已持有有效的行銷同意，無論如何都會被略過。",
+      "warnOptedOut": "{count} 列已取消接收推廣訊息（曾回覆 STOP），將被略過。他們仍是會員，積分及獎賞不受影響。",
       "lookupSkipped": "資料列過多（{count}），無法預先檢查重複。重複項目將於提交後回報。",
       "lookupFailed": "無法預先檢查重複。你仍可繼續——重複項目將於提交後回報。",
       "showingFirst": "僅顯示首 {shown} 筆，共 {count} 筆"
@@ -1211,6 +1212,7 @@
       "aboutToCommit": "確認後會建立批次、會員及同意紀錄，無法復原。",
       "successTitle": "匯入完成",
       "successDescription": "已寫入 {inserted} 條同意紀錄；新增 {members} 位會員。",
+      "optedOut": "已略過（已取消接收推廣訊息）",
       "rejected": "被拒絕",
       "rejectedTitle": "{total} 列中有 {count} 列被拒絕",
       "copy": "複製清單",

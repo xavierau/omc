@@ -98,6 +98,8 @@ export type ConsentImportReason =
   | 'missing_consent_source'
   | 'member_insert_failed'
   | 'consent_insert_failed'
+  // WAQ-019: the opted_out-is-absorbing guard (migration 117) refused the insert.
+  | 'opted_out'
 
 export class ConsentImportError extends Error {
   constructor(public readonly reason: ConsentImportReason, message?: string) {

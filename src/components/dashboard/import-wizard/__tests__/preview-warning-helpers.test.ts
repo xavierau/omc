@@ -4,8 +4,8 @@ import type { PreviewLookups } from '@/hooks/use-import-batch'
 
 const rows = (phones: string[]) => phones.map((phoneE164) => ({ phoneE164 }))
 
-function lookups(alreadyMemberPhones: string[], activeConsentPhones: string[]): PreviewLookups {
-  return { alreadyMemberPhones, activeConsentPhones, status: 'ok' }
+function lookups(alreadyMemberPhones: string[], activeConsentPhones: string[], optedOutPhones: string[] = []): PreviewLookups {
+  return { alreadyMemberPhones, activeConsentPhones, optedOutPhones, status: 'ok' }
 }
 
 describe('buildPreviewWarnings — merge OFF (AM-4 precedence)', () => {
@@ -108,12 +108,35 @@ describe('buildPreviewWarnings — no match / aggregation / degraded lookups', (
   it('degraded lookups (empty sets from skipped/failed status) produce zero warnings', () => {
     const result = buildPreviewWarnings({
       rows: rows(['+85291111111']),
-      lookups: { alreadyMemberPhones: [], activeConsentPhones: [], status: 'skipped_too_many_rows' },
+      lookups: { alreadyMemberPhones: [], activeConsentPhones: [], optedOutPhones: [], status: 'skipped_too_many_rows' },
       merge: false,
     })
     expect(result.willSkipAlreadyMember).toBe(0)
     expect(result.willMerge).toBe(0)
     expect(result.willSkipActiveConsent).toBe(0)
     expect(result.warnedPhones.size).toBe(0)
+  })
+})
+
+// WAQ-019 (#292): an opted-out phone is skipped before membership or consent decide anything,
+// in both merge modes, mirroring the commit path (the lookup runs before resolveMemberId).
+describe('buildPreviewWarnings — opted out (WAQ-019)', () => {
+  it.each([false, true])('merge=%s: opted out wins over already-a-member and active consent', (merge) => {
+    const result = buildPreviewWarnings({
+      rows: rows(['+85291110001', '+85291110002']),
+      lookups: lookups(['+85291110001'], ['+85291110001'], ['+85291110001']),
+      merge,
+    })
+    expect(result.willSkipOptedOut).toBe(1)
+    expect(result.willSkipAlreadyMember).toBe(0)
+    expect(result.willMerge).toBe(0)
+    expect(result.willSkipActiveConsent).toBe(0)
+    expect(result.warnedPhones.has('+85291110001')).toBe(true)
+    expect(result.warnedPhones.has('+85291110002')).toBe(false)
+  })
+
+  it('a phone only in optedOutPhones (no member, no active consent) still counts as opted out', () => {
+    const result = buildPreviewWarnings({ rows: rows(['+85291110003']), lookups: lookups([], [], ['+85291110003']), merge: false })
+    expect(result.willSkipOptedOut).toBe(1)
   })
 })

@@ -154,7 +154,7 @@ describe('importOneContactRow', () => {
     })
 
     expect(outcome.ok).toBe(false)
-    if (!outcome.ok) {
+    if (!outcome.ok && 'reject' in outcome) {
       expect(outcome.reject.reason).toBe('phone_already_member')
     }
     expect(insertConsentRecord).not.toHaveBeenCalled()
@@ -218,8 +218,29 @@ describe('importOneContactRow', () => {
     })
 
     expect(outcome.ok).toBe(false)
-    if (!outcome.ok) {
+    if (!outcome.ok && 'reject' in outcome) {
       expect(outcome.reject.reason).toBe('duplicate_active')
     }
+  })
+
+  // WAQ-019 (#292): the DB guard (migration 117) refused the insert because the latest
+  // marketing consent for this phone is opted_out (a STOP landed after the batch lookup).
+  it('WAQ-019: a consent insert refused as opted_out -> optedOut outcome, no consent_imported event', async () => {
+    const { client } = buildClient({ existingMember: { id: 'mem-x' } })
+    vi.mocked(createServerSupabaseClient).mockReturnValue(client)
+    vi.mocked(insertConsentRecord).mockRejectedValue(
+      new ConsentImportError('opted_out', 'latest marketing consent is opted_out')
+    )
+
+    const outcome = await importOneContactRow({
+      restaurantId: 'rest-1',
+      mergeExistingMembers: true,
+      grade: 'weak',
+      meta: META,
+      row: { phoneE164: '+85291234567', name: null, preferredLanguage: null },
+    })
+
+    expect(outcome).toEqual({ ok: false, optedOut: true, phoneE164: '+85291234567' })
+    expect(emitEvent).not.toHaveBeenCalled()
   })
 })

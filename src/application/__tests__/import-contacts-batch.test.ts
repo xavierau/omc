@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+// WAQ-019: the opted-out pre-check (covered in import-contacts-batch-opt-out.test.ts); nobody opted out here.
+vi.mock('@/infrastructure/supabase/repositories/marketing-opt-out-lookup', () => ({
+  findOptedOutMarketingPhones: vi.fn().mockResolvedValue(new Set()),
+}))
+
 vi.mock('@/application/import-contacts-batch-row', () => ({
   importOneContactRow: vi.fn(),
 }))

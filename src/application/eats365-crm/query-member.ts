@@ -1,5 +1,5 @@
 import {
-  findActivePosMember,
+  findPosMember,
   listRedeemableMemberCoupons,
   type PosMember,
   type PosMemberLookup,
@@ -43,7 +43,7 @@ export async function queryEats365Member(
   integration: PosIntegration
 ): Promise<MemberQueryResponse> {
   const lookup = toLookup(req)
-  const member = lookup ? await findActivePosMember(integration.restaurantId, lookup) : null
+  const member = lookup ? await findPosMember(integration.restaurantId, lookup) : null
   if (!member) return { message_code: Eats365Code.MEMBER_NOT_FOUND, message: 'Member is not found' }
   const [coupon_list, extra_information] = await Promise.all([
     redeemableCoupons(integration.restaurantId, member.id),

@@ -53,7 +53,7 @@ describe('AC-8: close', () => {
       p_reference_id: `sale:${ORDER_REF}`, p_amount: 250, p_points_per_dollar: 10, p_payload: CLOSE,
     })
     const member = db.current.queries.find((q) => q.table === 'members')!
-    expect(filtersOf(member)).toEqual(expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `eq:id=${MEMBER_ID}`, 'eq:status=active']))
+    expect(filtersOf(member)).toEqual(expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `eq:id=${MEMBER_ID}`]))
     expect(vi.mocked(emitEvent).mock.calls.map(([e]) => e.type)).toEqual(['pos_transaction', 'points'])
     expect(vi.mocked(emitEvent).mock.calls[1][0].dataJson).toMatchObject({ amount: 25, transaction_id: TX })
     expect(sends().length).toBeGreaterThan(0)
@@ -321,5 +321,17 @@ describe('EATS-004: close stamps, void unstamps, refund never touches stamps', (
     await refund(post({ order: { reference_id: 'r-1', target_reference_id: ORDER_REF, final_price: 50 } }, authed(ctx)))
     expect(rpcArgs('eats365_pos_unstamp')).toBeUndefined()
     expect(rpcArgs('eats365_pos_stamp')).toBeUndefined()
+  })
+})
+
+// WAQ-019 (#291): STOP is marketing-only, so an unsubscribed member still earns points at the till.
+describe('WAQ-019: close for an unsubscribed member', () => {
+  it('awards the points to the member; the member lookup does not filter on members.status', async () => {
+    const ctx = script(memberRow({ status: 'unsubscribed' }), { eats365_close_transaction: { outcome: 'closed', transaction_id: TX, points: 25, reversed_points: 0, balance: 145 } })
+    expect(await (await close(post(CLOSE, authed(ctx)))).json()).toEqual({ message_code: 0 })
+    expect(rpcArgs('eats365_close_transaction')).toMatchObject({ p_member_id: MEMBER_ID, p_amount: 250 })
+    const member = db.current.queries.find((q) => q.table === 'members')!
+    expect(filtersOf(member).filter((f) => f.includes(':status='))).toEqual([])
+    expect(vi.mocked(emitEvent).mock.calls.map(([e]) => e.type)).toEqual(['pos_transaction', 'points'])
   })
 })
