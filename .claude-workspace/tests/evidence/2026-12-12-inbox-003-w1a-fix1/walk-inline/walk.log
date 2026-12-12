@@ -1,0 +1,73 @@
+INBOX-003 W1a local walk 2026-12-12T15:47:30.952Z run 584155; app http://localhost:3150; Supabase http://127.0.0.1:56151 (local); fake Kapso 127.0.0.1:4010; no REDIS_URL
+
+== 1. webhook: pilot photo (caption + a hostile link) answers before the download
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-photo-584155]  → 200 in 2878 ms
+PASS  photo POST → 200
+row right after the POST: {"id":"05289aac-34f1-4a44-bee0-38e26d3e8d57","message_type":"image","media_kind":"image","media_status":"stored","media_mime":"image/jpeg","media_bytes":48213,"has_key":true,"routed":true,"has_body":true}
+PASS  row stored with media_kind image and the caption as the (sealed) body
+
+== 2. webhook: voice note, SVG declared jpeg, Kapso 500, duplicate photo
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [audio, wamid wamid.w1a-voice-584155]  → 200 in 467 ms
+PASS  voice POST → 200
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-svg-584155]  → 200 in 238 ms
+PASS  svg POST → 200
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-broken-584155]  → 200 in 507 ms
+PASS  broken POST → 200
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-photo-584155]  → 200 in 90 ms
+PASS  duplicate photo POST → 200
+
+== 3. the media job (deferred past the response, no Redis)
+photo: {"id":"05289aac-34f1-4a44-bee0-38e26d3e8d57","message_type":"image","media_kind":"image","media_status":"stored","media_mime":"image/jpeg","media_bytes":48213,"has_key":true,"routed":true,"has_body":true}
+voice: {"id":"4b817947-f0e4-4f2e-a101-5c0dd354f9ef","message_type":"audio","media_kind":"audio","media_status":"stored","media_mime":"audio/ogg","media_bytes":23456,"has_key":true,"routed":true,"has_body":false}
+svg: {"id":"e7321f73-f409-4664-a718-8460e1192798","message_type":"image","media_kind":"image","media_status":"failed","media_mime":null,"media_bytes":null,"has_key":false,"routed":true,"has_body":false}
+broken: {"id":"4119095e-a705-42eb-bb57-e9aa2b9401f3","message_type":"image","media_kind":"image","media_status":"failed","media_mime":null,"media_bytes":null,"has_key":false,"routed":true,"has_body":false}
+PASS  photo stored: image/jpeg, 48213 bytes, key id, routed once
+PASS  voice stored: audio/ogg, 23456 bytes, no body
+PASS  SVG declared jpeg → failed (sniff)
+PASS  Kapso 500 → failed after the retries
+PASS  duplicate delivery → one row
+PASS  Kapso 500: 3 download attempts  (3)
+PASS  photo downloaded once despite the duplicate delivery  (1)
+PASS  hostile trap :4011 never hit
+PASS  no provider media id persisted
+
+== 4. storage: sealed at rest, private bucket
+PASS  object at inbox-media/<restaurant>/<message> (service role)  (48241 bytes)
+PASS  stored bytes are not the plaintext (sealed: iv+tag+ciphertext = +28 bytes)
+PASS  anon public URL refused  (400)
+PASS  anon object read refused  (400)
+PASS  bucket public = false
+
+== 5. staff media route
+curl http://localhost:3150/api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57  → 401 {"cache-control":"no-store","content-type":"application/json"} {"error":"unauthorized"}
+PASS  no session → 401
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57  → 200 {"cache-control":"private, no-store","content-disposition":"inline; filename=\"photo.jpg\"","content-type":"image/jpeg","x-content-type-options":"nosniff"} 48213 bytes sha256:2de94f6b571d027c
+PASS  A's staff → 200 with the original bytes
+PASS  exact headers inline
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57?download=1  → 200 {"cache-control":"private, no-store","content-disposition":"attachment; filename=\"photo.jpg\"","content-type":"image/jpeg","x-content-type-options":"nosniff"} 48213 bytes sha256:2de94f6b571d027c
+PASS  ?download=1 → attachment
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/4b817947-f0e4-4f2e-a101-5c0dd354f9ef  → 200 {"cache-control":"private, no-store","content-disposition":"inline; filename=\"voice-message.ogg\"","content-type":"audio/ogg","x-content-type-options":"nosniff"} 23456 bytes sha256:ef486a5886eab2f4
+PASS  voice note → 200 audio/ogg, original bytes
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"not_found"}
+PASS  restaurant B's admin with A's id → 404
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/e7321f73-f409-4664-a718-8460e1192798  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"media_failed"}
+PASS  failed (sniff) → 404 media_failed
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/4119095e-a705-42eb-bb57-e9aa2b9401f3  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"media_failed"}
+PASS  failed (Kapso 500) → 404 media_failed
+thread DTO for the photo: {"type":"image","text":"呢個套餐幾錢？🍜 W1A-CAPTION","media":{"kind":"image","status":"stored","mime":"image/jpeg","bytes":48213}}
+PASS  thread DTO media = {kind, status, mime, bytes}; caption shown as text; no path/bucket/provider id
+
+== 6. prune on the real Storage API (91 days, orphans)
+PASS  orphan uploaded (25 h)  (200)
+PASS  orphan uploaded (23 h)  (200)
+curl -X POST -H 'authorization: Bearer <CRON_SECRET>' http://localhost:3150/api/cron/inbox-prune  → 200 {"bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1,"staleMediaRequeued":0}
+PASS  prune → 200
+PASS  91-day photo: object deleted
+PASS  91-day photo: fields nulled, status purged
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"media_purged"}
+PASS  media route on the purged photo → 404 media_purged
+PASS  recent voice note kept
+PASS  orphan 25 h deleted
+PASS  orphan 23 h kept
+
+38 passed, 0 failed

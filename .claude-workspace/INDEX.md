@@ -149,6 +149,7 @@ no artifact files were lost._
 
 ### Tests
 - [evidence/2026-12-12-inbox-003-w1a](tests/evidence/2026-12-12-inbox-003-w1a/) — INBOX-003 W1a: local-stack media walk 38/38, app/webhook logs deny-listed, gate (dev)
+- [evidence/2026-12-12-inbox-003-w1a-fix1](tests/evidence/2026-12-12-inbox-003-w1a-fix1/) — INBOX-003 W1a-fix1: red-first, real-PostgREST F3, walks inline 38/38 + BullMQ 53/53 (lost job, Redis down), gate (dev)
 - [evidence/2026-12-11-inbox-002-w1](tests/evidence/2026-12-11-inbox-002-w1/) — INBOX-002 W1: slot-DB SQL tests, route tests, gate, R10 grep (dev)
 - [evidence/2026-12-11-inbox-002-w1r2](tests/evidence/2026-12-11-inbox-002-w1r2/) — INBOX-002 W1 r2: F1 deadlock red/green, slot-DB + route tests, mutants, gate (dev)
 - [evidence/2026-12-11-inbox-002-w2](tests/evidence/2026-12-11-inbox-002-w2/) — INBOX-002 W2: two-staff walk on real local Realtime (1440/390), R7 probe, mutants, gate (dev)
@@ -187,6 +188,7 @@ no artifact files were lost._
 ### Artifacts
 - [2026-12-12-inbox-003-w1a-impl](artifacts/2026-12-12-inbox-003-w1a-impl.md) — INBOX-003 W1a impl note: mig 118, media job, private bucket, staff media route, prune; W1b/W2 contract (dev)
 - [2026-12-12-dev-inbox-003-w1a-handoff](artifacts/2026-12-12-dev-inbox-003-w1a-handoff.md) — INBOX-003 W1a dev handoff: inbound media storage + serving, draft PR into develop (dev)
+- [2026-12-12-inbox-003-w1a-fix1-impl](artifacts/2026-12-12-inbox-003-w1a-fix1-impl.md) — INBOX-003 W1a-fix1: PR #301 review F1–F7 (hand-off fallback, stale sweep, fail-fast producer, route retry, paging, sniff); sealed media ref decision open (dev)
 - [2026-12-12-inbox-003-privacy-policy-draft](artifacts/2026-12-12-inbox-003-privacy-policy-draft.md) — INBOX-003 privacy-policy redline (EN+繁中) for legal review, AI/Gemini (dev)
 - [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
 - [2026-12-11-dev-inbox-002-w1r2-handoff](artifacts/2026-12-11-dev-inbox-002-w1r2-handoff.md) — INBOX-002 W1 r2 dev handoff: six PR #281 review fixes (dev)

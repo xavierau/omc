@@ -1,0 +1,26 @@
+fake-kapso on 127.0.0.1:4010
+hostile trap on 127.0.0.1:4011
+{"at":"2026-12-12T15:51:49.312Z","side":"kapso","method":"GET","path":"/v23.0/km-photo-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.318Z","side":"kapso","method":"GET","path":"/v23.0/km-photo-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.319Z","side":"kapso","method":"GET","path":"/files/km-photo-0001","status":200}
+{"at":"2026-12-12T15:51:49.530Z","side":"kapso","method":"GET","path":"/v23.0/km-voice-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.534Z","side":"kapso","method":"GET","path":"/v23.0/km-voice-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.536Z","side":"kapso","method":"GET","path":"/files/km-voice-0001","status":200}
+{"at":"2026-12-12T15:51:49.646Z","side":"kapso","method":"GET","path":"/v23.0/km-svg-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.649Z","side":"kapso","method":"GET","path":"/v23.0/km-svg-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.651Z","side":"kapso","method":"GET","path":"/files/km-svg-0001","status":200}
+{"at":"2026-12-12T15:51:49.788Z","side":"kapso","method":"GET","path":"/v23.0/km-broken-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.789Z","side":"kapso","method":"GET","path":"/v23.0/km-broken-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:49.790Z","side":"kapso","method":"GET","path":"/files/km-broken-0001","status":500}
+{"at":"2026-12-12T15:51:51.866Z","side":"kapso","method":"GET","path":"/v23.0/km-broken-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:51.867Z","side":"kapso","method":"GET","path":"/v23.0/km-broken-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:51.869Z","side":"kapso","method":"GET","path":"/files/km-broken-0001","status":500}
+{"at":"2026-12-12T15:51:56.099Z","side":"kapso","method":"GET","path":"/v23.0/km-broken-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:56.101Z","side":"kapso","method":"GET","path":"/v23.0/km-broken-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:51:56.102Z","side":"kapso","method":"GET","path":"/files/km-broken-0001","status":500}
+{"at":"2026-12-12T15:52:05.831Z","side":"kapso","method":"GET","path":"/v23.0/km-lost-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:52:05.862Z","side":"kapso","method":"GET","path":"/v23.0/km-lost-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:52:05.916Z","side":"kapso","method":"GET","path":"/files/km-lost-0001","status":200}
+{"at":"2026-12-12T15:52:16.458Z","side":"kapso","method":"GET","path":"/v23.0/km-down-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:52:16.503Z","side":"kapso","method":"GET","path":"/v23.0/km-down-0001?phone_number_id=inbox-003-w1a-pnid-a","status":200}
+{"at":"2026-12-12T15:52:16.504Z","side":"kapso","method":"GET","path":"/files/km-down-0001","status":200}
