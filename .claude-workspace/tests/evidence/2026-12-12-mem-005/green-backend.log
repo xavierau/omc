@@ -1,0 +1,9 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--mem-005
+
+
+ Test Files  3 passed (3)
+      Tests  60 passed (60)
+   Start at  16:36:42
+   Duration  497ms (transform 207ms, setup 0ms, import 370ms, tests 212ms, environment 0ms)
+

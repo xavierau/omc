@@ -203,6 +203,96 @@
     "nextBooking": "下次訂座",
     "bookingsShownOf": "顯示最近 {shown} 個，共 {total} 個"
   },
+  "memberHistory": {
+    "title": "記錄",
+    "loading": "正在載入記錄…",
+    "loadingMore": "載入中…",
+    "loadMore": "載入更多",
+    "empty": "此會員暫時未有任何記錄。",
+    "error": "未能載入此會員的記錄。",
+    "moreError": "未能載入更多記錄。",
+    "retry": "重試",
+    "kind": {
+      "messageOutbound": "已發送 WhatsApp 訊息",
+      "messageInbound": "已收到 WhatsApp 訊息",
+      "consentGranted": "同意接收{category}訊息",
+      "consentRevoked": "停止接收{category}訊息",
+      "booking_created": "提出訂座要求",
+      "bookingConfirmed": "訂座已確認",
+      "bookingDeclined": "訂座已拒絕",
+      "booking_cancelled": "訂座已取消",
+      "booking_no_show": "已標記為未到",
+      "booking_checked_in": "已到店",
+      "couponIssued": "已發出優惠券",
+      "couponIssuedTitled": "已發出優惠券：{title}"
+    },
+    "event": {
+      "unknown": "活動：{type}",
+      "join": "已加入",
+      "redeem": "已兌換優惠券",
+      "receipt": "已提交收據",
+      "points": "積分變動",
+      "campaign": "已納入推廣活動發送",
+      "unsubscribe": "已取消訂閱（STOP）",
+      "reward_redeem": "已兌換獎賞",
+      "pos_transaction": "POS 消費",
+      "pos_refund": "POS 退款",
+      "pos_customer_link": "已連結 POS 顧客",
+      "integration_error": "整合錯誤",
+      "whatsapp_error": "WhatsApp 錯誤",
+      "consent_imported": "已匯入同意記錄",
+      "consent_granted": "已確認接收推廣訊息",
+      "consent_revoked": "已拒絕接收推廣訊息",
+      "consent_expired": "同意已過期",
+      "stamp": "已獲得印花",
+      "stamp_reversal": "已移除印花",
+      "reachability_restored": "已恢復可聯絡",
+      "booking_member_relinked": "訂座已連結會員",
+      "booking_staff_created": "職員建立訂座",
+      "booking_staff_edited": "職員修改訂座",
+      "booking_staff_cancelled": "職員取消訂座",
+      "booking_checked_in": "已到店",
+      "booking_check_in_undone": "已取消到店"
+    },
+    "detail": {
+      "money": "HK${amount}",
+      "points": "{amount} 分",
+      "code": "代碼 {code}",
+      "source": "來源：{source}",
+      "campaign": "推廣活動：{name}",
+      "template": "範本：{name}",
+      "status": "{status}",
+      "statusAt": "{status} {time}",
+      "errorCode": "錯誤 {code}",
+      "consentSource": "來源：{source} · {grade}",
+      "booking": "{date} {time} · {count} 位",
+      "couponType": "{type}"
+    },
+    "messageStatus": {
+      "queued": "排隊中",
+      "sent": "已發送",
+      "delivered": "已送達",
+      "read": "已讀",
+      "failed": "發送失敗"
+    },
+    "consentCategory": {
+      "marketing": "推廣",
+      "utility": "服務",
+      "authentication": "驗證"
+    },
+    "consentGrade": {
+      "strong": "有力證明",
+      "medium": "一般證明",
+      "weak": "較弱證明",
+      "none": "沒有證明"
+    },
+    "couponType": {
+      "welcome": "迎新優惠券",
+      "promo": "推廣優惠券",
+      "reward": "獎賞優惠券",
+      "shared": "共用優惠券"
+    }
+  },
   "coupons": {
     "heading": "優惠券",
     "couldntLoad": "無法載入優惠券。",
