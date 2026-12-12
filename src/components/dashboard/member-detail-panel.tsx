@@ -12,6 +12,7 @@ import { fetchMemberDetail, formatDate } from './member-detail-helpers'
 import type { MemberQualityEvidence } from '@/infrastructure/supabase/repositories/member-quality-evidence'
 import { MemberQualityEvidenceSection } from './member-quality-evidence-section'
 import { MemberBookingsSection } from './member-bookings-section'
+import { MemberHistorySection } from './member-history-section'
 import type { MemberBookingHistory } from '@/domain/entities/member-booking'
 
 interface MemberDetail {
@@ -172,6 +173,8 @@ export function MemberDetailPanel({ memberId, open, onClose, onDeleted, onTagsCh
               <ReceiptList receipts={member.receipts} />
               <Separator />
               <CouponList coupons={member.coupons} />
+              <Separator />
+              <MemberHistorySection key={member.id} memberId={member.id} />
               <Separator />
               <MemberStampReversalSection memberId={member.id} />
               <Separator />

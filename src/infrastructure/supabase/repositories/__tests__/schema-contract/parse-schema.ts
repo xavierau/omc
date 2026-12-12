@@ -76,12 +76,13 @@ function columnsFromCreateTable(sql: string, table: string): string[] {
   return extractColumnsFromBody(textBetweenBalancedParens(sql, openIndex))
 }
 
+// One ALTER TABLE statement may add several columns (`ADD COLUMN a ..., ADD
+// COLUMN b ...`, e.g. 047 consent_records.granted_at): read every ADD COLUMN
+// up to the statement's `;`, not only the first (MEM-005).
 function columnsFromAlterTable(sql: string, table: string): string[] {
-  const addColRe = new RegExp(
-    `ALTER TABLE\\s+${table}\\s+ADD COLUMN\\s+(?:IF NOT EXISTS\\s+)?([a-z_][a-z0-9_]*)`,
-    'gi'
-  )
-  return [...sql.matchAll(addColRe)].map((m) => m[1])
+  const alterRe = new RegExp(`ALTER TABLE\\s+${table}\\s+(ADD COLUMN[^;]*)`, 'gi')
+  const addColRe = /ADD COLUMN\s+(?:IF NOT EXISTS\s+)?([a-z_][a-z0-9_]*)/gi
+  return [...sql.matchAll(alterRe)].flatMap((stmt) => [...stmt[1].matchAll(addColRe)].map((m) => m[1]))
 }
 
 /** Every column ever declared for `table` across the full migration

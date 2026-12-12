@@ -203,6 +203,95 @@
     "nextBooking": "Next booking",
     "bookingsShownOf": "Showing the latest {shown} of {total}"
   },
+  "memberHistory": {
+    "title": "History",
+    "loading": "Loading history…",
+    "loadingMore": "Loading…",
+    "loadMore": "Load more",
+    "empty": "Nothing has happened for this member yet.",
+    "error": "Couldn't load this member's history.",
+    "moreError": "Couldn't load more history.",
+    "retry": "Retry",
+    "kind": {
+      "messageOutbound": "WhatsApp message sent",
+      "messageInbound": "WhatsApp message received",
+      "consentGranted": "Agreed to {category} messages",
+      "consentRevoked": "Stopped {category} messages",
+      "booking_created": "Booking requested",
+      "bookingConfirmed": "Booking confirmed",
+      "bookingDeclined": "Booking declined",
+      "booking_cancelled": "Booking cancelled",
+      "booking_no_show": "Marked as no-show",
+      "booking_checked_in": "Checked in",
+      "couponIssued": "Coupon issued",
+      "couponIssuedTitled": "Coupon issued: {title}"
+    },
+    "event": {
+      "unknown": "Activity: {type}",
+      "join": "Joined",
+      "redeem": "Redeemed a coupon",
+      "receipt": "Submitted a receipt",
+      "points": "Points changed",
+      "campaign": "Included in a campaign send",
+      "unsubscribe": "Unsubscribed (STOP)",
+      "reward_redeem": "Redeemed a reward",
+      "pos_transaction": "POS purchase",
+      "pos_refund": "POS refund",
+      "pos_customer_link": "Linked to a POS customer",
+      "integration_error": "Integration error",
+      "whatsapp_error": "WhatsApp error",
+      "consent_imported": "Consent imported",
+      "consent_granted": "Confirmed marketing opt-in",
+      "consent_revoked": "Declined marketing opt-in",
+      "consent_expired": "Consent expired",
+      "stamp": "Collected a stamp",
+      "stamp_reversal": "Stamp removed",
+      "reachability_restored": "Reachable again",
+      "booking_member_relinked": "Booking linked to member",
+      "booking_staff_created": "Booking created by staff",
+      "booking_staff_edited": "Booking edited by staff",
+      "booking_staff_cancelled": "Booking cancelled by staff",
+      "booking_checked_in": "Checked in",
+      "booking_check_in_undone": "Check-in undone"
+    },
+    "detail": {
+      "money": "HK${amount}",
+      "points": "{amount} pts",
+      "code": "Code {code}",
+      "source": "Source: {source}",
+      "campaign": "Campaign: {name}",
+      "template": "Template: {name}",
+      "status": "{status}",
+      "statusAt": "{status} {time}",
+      "errorCode": "Error {code}",
+      "consentSource": "Source: {source} · {grade}",
+      "booking": "{date} {time} · {count, plural, one {# guest} other {# guests}}",
+      "couponType": "{type}"
+    },
+    "messageStatus": {
+      "queued": "Queued",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed"
+    },
+    "consentCategory": {
+      "marketing": "marketing",
+      "utility": "service",
+      "authentication": "verification"
+    },
+    "consentGrade": {
+      "strong": "strong proof",
+      "medium": "medium proof",
+      "weak": "weak proof",
+      "none": "no proof"
+    },
+    "couponType": {
+      "welcome": "Welcome coupon",
+      "promo": "Promotion coupon",
+      "reward": "Reward coupon"
+    }
+  },
   "coupons": {
     "heading": "Coupons",
     "couldntLoad": "Couldn't load coupons.",
