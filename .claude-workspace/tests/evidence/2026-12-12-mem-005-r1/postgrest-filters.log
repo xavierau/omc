@@ -1,0 +1,6 @@
+R captured-grant(opted_out) rows: []
+S captured-grant(opted_out) rows: []
+A captured-grant(opted_out) rows: ["whatsapp_join"]
+like(whatsapp_join%) -> ["whatsapp_join"]
+escaped prefix keeps look-alike: [{"source":"inboundXfirstYlookalike"}] 
+unescaped prefix (wildcard _) drops it: [] 

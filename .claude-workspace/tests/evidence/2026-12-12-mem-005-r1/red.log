@@ -1,0 +1,256 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--mem-005
+
+ ❯ src/components/dashboard/__tests__/member-history-labels.test.ts (7 tests | 1 failed) 31ms
+     × (e) a stop shows no source detail: the stop channel is not stored 7ms
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts (33 tests | 7 failed) 367ms
+     × (c) JOIN-captured opted_in row then STOP: a grant at captured_at and a revoke 9ms
+     × (a) pending prompt row inbound_first_wamid.HBgL123 then rejected: no grant, one revoke 2ms
+     × (a) pending prompt row my_card_22222222-2222-4222-8222-222222222222 then rejected: no grant, one revoke 1ms
+     × (b) pending row then STOP: no grant 1ms
+     × (b) a partner_api row STOPped before any promotion is not proof of a grant (it may have been pending) 1ms
+     × (e) the revoke item carries no source: the stop channel is not stored 0ms
+     × the pending-source deny-list matches the sources the pending writers use 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/dashboard/__tests__/member-history-labels.test.ts > describeHistoryItem > (e) a stop shows no source detail: the stop channel is not stored
+AssertionError: expected [ { key: 'detail.source', …(1) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "key": "detail.source",
++     "values": {
++       "source": undefined,
++     },
++   },
++ ]
+
+ ❯ src/components/dashboard/__tests__/member-history-labels.test.ts:61:26
+     59|     const line = describeHistoryItem({ kind: 'consent_revoked', id: ID…
+     60|     expect(line.title.key).toBe('kind.consentRevoked')
+     61|     expect(line.details).toEqual([])
+       |                          ^
+     62|   })
+     63|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > (c) JOIN-captured opted_in row then STOP: a grant at captured_at and a revoke
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -10,7 +10,8 @@
+    {
+      "at": "2026-12-05T00:00:00.000000Z",
+      "category": "marketing",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "kind": "consent_revoked",
++     "source": "whatsapp_join_keyword",
+    },
+  ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:132:19
+    130|   it('(c) JOIN-captured opted_in row then STOP: a grant at captured_at…
+    131|     const items = mapAll('consent_records', stopped)
+    132|     expect(items).toEqual([
+       |                   ^
+    133|       { kind: 'consent_granted', id: ID, at: '2026-12-01T00:00:00.0000…
+    134|       revoked,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > (a) pending prompt row inbound_first_wamid.HBgL123 then rejected: no grant, one revoke
+AssertionError: expected [ …(2) ] to deeply equal [ { kind: 'consent_revoked', …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
++     "at": "2026-12-01T00:00:00.000000Z",
++     "category": "marketing",
++     "grade": "strong",
++     "id": "11111111-1111-4111-8111-111111111111",
++     "kind": "consent_granted",
++     "source": "inbound_first_wamid.HBgL123",
++   },
++   {
+      "at": "2026-12-05T00:00:00.000000Z",
+      "category": "marketing",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "kind": "consent_revoked",
++     "source": "inbound_first_wamid.HBgL123",
+    },
+  ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:151:65
+    149|     '(a) pending prompt row %s then rejected: no grant, one revoke',
+    150|     (source) => {
+    151|       expect(mapAll('consent_records', { ...stopped, source })).toEqua…
+       |                                                                 ^
+    152|     }
+    153|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > (a) pending prompt row my_card_22222222-2222-4222-8222-222222222222 then rejected: no grant, one revoke
+AssertionError: expected [ …(2) ] to deeply equal [ { kind: 'consent_revoked', …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
++     "at": "2026-12-01T00:00:00.000000Z",
++     "category": "marketing",
++     "grade": "strong",
++     "id": "11111111-1111-4111-8111-111111111111",
++     "kind": "consent_granted",
++     "source": "my_card_22222222-2222-4222-8222-222222222222",
++   },
++   {
+      "at": "2026-12-05T00:00:00.000000Z",
+      "category": "marketing",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "kind": "consent_revoked",
++     "source": "my_card_22222222-2222-4222-8222-222222222222",
+    },
+  ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:151:65
+    149|     '(a) pending prompt row %s then rejected: no grant, one revoke',
+    150|     (source) => {
+    151|       expect(mapAll('consent_records', { ...stopped, source })).toEqua…
+       |                                                                 ^
+    152|     }
+    153|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > (b) pending row then STOP: no grant
+AssertionError: expected [ …(2) ] to deeply equal [ { kind: 'consent_revoked', …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
++     "at": "2026-12-01T00:00:00.000000Z",
++     "category": "marketing",
++     "grade": "strong",
++     "id": "11111111-1111-4111-8111-111111111111",
++     "kind": "consent_granted",
++     "source": "my_card_33333333-3333-4333-8333-333333333333",
++   },
++   {
+      "at": "2026-12-05T00:00:00.000000Z",
+      "category": "marketing",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "kind": "consent_revoked",
++     "source": "my_card_33333333-3333-4333-8333-333333333333",
+    },
+  ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:156:111
+    154|
+    155|   it('(b) pending row then STOP: no grant', () => {
+    156|     expect(mapAll('consent_records', { ...stopped, source: 'my_card_33…
+       |                                                                                                               ^
+    157|   })
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > (b) a partner_api row STOPped before any promotion is not proof of a grant (it may have been pending)
+AssertionError: expected [ …(2) ] to deeply equal [ { kind: 'consent_revoked', …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
++     "at": "2026-12-01T00:00:00.000000Z",
++     "category": "marketing",
++     "grade": "strong",
++     "id": "11111111-1111-4111-8111-111111111111",
++     "kind": "consent_granted",
++     "source": "partner_api",
++   },
++   {
+      "at": "2026-12-05T00:00:00.000000Z",
+      "category": "marketing",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "kind": "consent_revoked",
++     "source": "partner_api",
+    },
+  ]
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:160:78
+    158|
+    159|   it('(b) a partner_api row STOPped before any promotion is not proof …
+    160|     expect(mapAll('consent_records', { ...stopped, source: 'partner_ap…
+       |                                                                              ^
+    161|   })
+    162|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > (e) the revoke item carries no source: the stop channel is not stored
+AssertionError: expected { kind: 'consent_revoked', …(4) } to not have property "source"
+
+- Expected:
+undefined
+
++ Received:
+"whatsapp_join_keyword"
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:175:22
+    173|   it('(e) the revoke item carries no source: the stop channel is not s…
+    174|     const item = mapAll('consent_records', stopped).find((i) => i.kind…
+    175|     expect(item).not.toHaveProperty('source')
+       |                      ^
+    176|   })
+    177|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > the pending-source deny-list matches the sources the pending writers use
+AssertionError: expected undefined to deeply equal { prefixes: [ …(2) ], …(1) }
+
+- Expected:
+{
+  "exact": [
+    "partner_api",
+  ],
+  "prefixes": [
+    "inbound_first_",
+    "my_card_",
+  ],
+}
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:195:37
+    193|     const markPendingCallers = ['src/application/prompt-marketing-opti…
+    194|     expect(markPendingCallers.every((f) => read(f).includes('ConsentRe…
+    195|     expect(PENDING_CONSENT_SOURCES).toEqual({ prefixes: ['inbound_firs…
+       |                                     ^
+    196|   })
+    197| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 32 passed (40)
+   Start at  23:12:44
+   Duration  1.10s (transform 337ms, setup 0ms, import 431ms, tests 397ms, environment 0ms)
+

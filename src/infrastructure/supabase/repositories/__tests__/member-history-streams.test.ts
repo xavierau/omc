@@ -2,7 +2,9 @@
 // and every column a stream reads exists in the migrations SQL (memory
 // incident_int001_fakes_hid_schema_mismatch: mocked clients accept any column).
 import { describe, it, expect } from 'vitest'
-import { HISTORY_STREAMS, type HistoryStream } from '@/infrastructure/supabase/repositories/member-history-streams'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { HISTORY_STREAMS, PENDING_CONSENT_SOURCES, type HistoryStream } from '@/infrastructure/supabase/repositories/member-history-streams'
 import { mergeHistoryPage } from '@/domain/services/member-history-page'
 import { columnsForTable } from './schema-contract/parse-schema'
 
@@ -112,34 +114,85 @@ describe('whatsapp_messages', () => {
 })
 
 describe('consent_records', () => {
+  // A JOIN keyword row is opted_in from the moment it is written (join-consent.ts).
   const stopped = {
     id: ID,
     category: 'marketing',
-    source: 'whatsapp_join',
+    source: 'whatsapp_join_keyword',
     consent_grade: 'strong',
     status: 'opted_out',
     captured_at: '2026-12-01T00:00:00+00:00',
     granted_at: null,
     revoked_at: '2026-12-05T00:00:00+00:00',
   }
+  const revoked = { kind: 'consent_revoked', id: ID, at: '2026-12-05T00:00:00.000000Z', category: 'marketing' }
 
-  it('gives a granted and a revoked item for a row that was revoked', () => {
+  it('(c) JOIN-captured opted_in row then STOP: a grant at captured_at and a revoke', () => {
     const items = mapAll('consent_records', stopped)
     expect(items).toEqual([
-      { kind: 'consent_granted', id: ID, at: '2026-12-01T00:00:00.000000Z', category: 'marketing', source: 'whatsapp_join', grade: 'strong' },
-      { kind: 'consent_revoked', id: ID, at: '2026-12-05T00:00:00.000000Z', category: 'marketing', source: 'whatsapp_join' },
+      { kind: 'consent_granted', id: ID, at: '2026-12-01T00:00:00.000000Z', category: 'marketing', source: 'whatsapp_join_keyword', grade: 'strong' },
+      revoked,
     ])
     const page = mergeHistoryPage(items.map((i) => [i]), 50)
     expect(page.items.map((i) => i.kind)).toEqual(['consent_revoked', 'consent_granted'])
   })
 
-  it('dates a promoted pending row at granted_at, not captured_at', () => {
-    const items = mapAll('consent_records', { ...stopped, status: 'opted_in', granted_at: '2026-12-02T00:00:00+00:00', revoked_at: null })
-    expect(items).toEqual([expect.objectContaining({ kind: 'consent_granted', at: '2026-12-02T00:00:00.000000Z' })])
+  it('(c) a capture-time grant still opted_in gives one grant, whatever its source', () => {
+    for (const source of ['whatsapp_join_keyword', 'partner_api', 'pre-system migration', 'notebook 2025']) {
+      const items = mapAll('consent_records', { ...stopped, source, status: 'opted_in', revoked_at: null })
+      expect(items).toEqual([expect.objectContaining({ kind: 'consent_granted', at: '2026-12-01T00:00:00.000000Z', source })])
+    }
   })
 
-  it('gives no granted item for a row still pending', () => {
-    expect(mapAll('consent_records', { ...stopped, status: 'pending', revoked_at: null })).toEqual([])
+  // prompt-marketing-optin.ts inserts these pending; reject-marketing-optin.ts revokes them.
+  it.each(['inbound_first_wamid.HBgL123', 'my_card_22222222-2222-4222-8222-222222222222'])(
+    '(a) pending prompt row %s then rejected: no grant, one revoke',
+    (source) => {
+      expect(mapAll('consent_records', { ...stopped, source })).toEqual([revoked])
+    }
+  )
+
+  it('(b) pending row then STOP: no grant', () => {
+    expect(mapAll('consent_records', { ...stopped, source: 'my_card_33333333-3333-4333-8333-333333333333' })).toEqual([revoked])
+  })
+
+  it('(b) a partner_api row STOPped before any promotion is not proof of a grant (it may have been pending)', () => {
+    expect(mapAll('consent_records', { ...stopped, source: 'partner_api' })).toEqual([revoked])
+  })
+
+  it('(d) pending promoted to opted_in by YES: one grant at granted_at, not two', () => {
+    const promoted = { ...stopped, source: 'inbound_first_wamid.HBgL123', status: 'opted_in', granted_at: '2026-12-02T00:00:00+00:00', revoked_at: null }
+    expect(mapAll('consent_records', promoted)).toEqual([expect.objectContaining({ kind: 'consent_granted', at: '2026-12-02T00:00:00.000000Z' })])
+    const thenStopped = mapAll('consent_records', { ...promoted, status: 'opted_out', revoked_at: '2026-12-05T00:00:00+00:00' })
+    expect(thenStopped.map((i) => [i.kind, i.at])).toEqual([
+      ['consent_granted', '2026-12-02T00:00:00.000000Z'],
+      ['consent_revoked', '2026-12-05T00:00:00.000000Z'],
+    ])
+  })
+
+  it('(e) the revoke item carries no source: the stop channel is not stored', () => {
+    const item = mapAll('consent_records', stopped).find((i) => i.kind === 'consent_revoked')
+    expect(item).not.toHaveProperty('source')
+  })
+
+  it('gives no item for a row still pending', () => {
+    expect(mapAll('consent_records', { ...stopped, source: 'inbound_first_wamid.X', status: 'pending', revoked_at: null })).toEqual([])
+  })
+
+  it('treats _ in a pending-source prefix literally, as the SQL filter does', () => {
+    const items = mapAll('consent_records', { ...stopped, source: 'inboundXfirstYwamid' })
+    expect(items.map((i) => i.kind)).toEqual(['consent_granted', 'consent_revoked'])
+  })
+
+  // The pending-source deny-list is only right while it names every source a pending row can carry.
+  it('the pending-source deny-list matches the sources the pending writers use', () => {
+    const read = (f: string) => readFileSync(join(process.cwd(), f), 'utf8')
+    expect(read('src/app/api/webhooks/whatsapp/optin-prompt.ts')).toContain('source: `inbound_first_${')
+    expect(read('src/app/api/webhooks/whatsapp/my-card-handler.ts')).toContain('source: `my_card_${')
+    expect(read('src/infrastructure/supabase/repositories/consent-record-repository.ts')).toContain("const PARTNER_API_SOURCE = 'partner_api'")
+    const markPendingCallers = ['src/application/prompt-marketing-optin.ts', 'src/infrastructure/supabase/repositories/consent-record-repository.ts']
+    expect(markPendingCallers.every((f) => read(f).includes('ConsentRecord.markPending('))).toBe(true)
+    expect(PENDING_CONSENT_SOURCES).toEqual({ prefixes: ['inbound_first_', 'my_card_'], exact: ['partner_api'] })
   })
 })
 

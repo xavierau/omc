@@ -80,7 +80,8 @@ export function toConsentGrantedItem(column: 'granted_at' | 'captured_at') {
 }
 
 export function toConsentRevokedItem(row: Row): HistoryItem {
-  return { kind: 'consent_revoked', id: String(row.id), at: tsOf(row, 'revoked_at'), category: String(row.category), source: String(row.source) }
+  // No source: it names how the row was granted, and the stop channel is not stored.
+  return { kind: 'consent_revoked', id: String(row.id), at: tsOf(row, 'revoked_at'), category: String(row.category) }
 }
 
 function bookingFacts(row: Row): HistoryBookingFacts {

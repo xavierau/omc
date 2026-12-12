@@ -22,8 +22,12 @@ function startQuery(table: string, select: string) {
 
 type Query = ReturnType<typeof startQuery>
 
+/** A literal LIKE prefix: escape the wildcards so `_` matches only `_`. */
+const likePrefix = (prefix: string) => `${prefix.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+
 function applyFilter(query: Query, f: StreamFilter): Query {
   if (f.op === 'is_null') return query.is(f.column, null)
+  if (f.op === 'not_prefix') return (f.values ?? []).reduce((q, p) => q.not(f.column, 'like', likePrefix(p)), query)
   if (f.op === 'in') return query.in(f.column, [...(f.values ?? [])])
   return query.not(f.column, 'in', `(${(f.values ?? []).join(',')})`)
 }

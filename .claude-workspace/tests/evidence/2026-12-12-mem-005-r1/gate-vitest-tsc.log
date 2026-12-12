@@ -1,0 +1,68 @@
+resource-lock: waiting for 'heavy' (held by PID 21182 CWD /Users/xavierau/Code/js/payment_management-ck-gates-follow-module/server CMD npx vitest run --config vitest.integration.config.mts src/tests/centralKitchen/stockControl/dispatchLots.sql.test.ts src/tests/centralKitchen/stockControl/foundation.sql.test.ts src/tests/centralKitchen/stockControl/labels.sql.test.ts src/tests/centralKitchen/stockControl/platform.sql.test.ts src/tests/centralKitchen/stockControl/production.sql.test.ts src/tests/centralKitchen/stockControl/returns.sql.test.ts src/tests/centralKitchen/stockControl/review-r1.e8-writeoff.sql.test.ts src/tests/centralKitchen/stockControl/review-r1.platform.sql.test.ts src/tests/centralKitchen/stockControl/review-r1.returns.sql.test.ts src/tests/centralKitchen/stockControl/review-r1.stock.sql.test.ts src/tests/centralKitchen/stockControl/review-r2.platform.sql.test.ts src/tests/centralKitchen/stockControl/rollforward.sql.test.ts src/tests/centralKitchen/stockControl/stock.sql.test.ts src/tests/centralKitchen/stockControl/trace.sql.test.ts src/tests/centralKitchen/sales/portalApi.sql.test.ts src/tests/centralKitchen/sales/portalAuth.sql.test.ts src/tests/centralKitchen/sales/portalLapse.sql.test.ts src/tests/centralKitchen/sales/portalWire.sql.test.ts src/tests/centralKitchen/sales/portalWorkers.sql.test.ts src/tests/centralKitchen/sales/readiness.sql.test.ts src/tests/centralKitchen/sales/faults.sql.test.ts src/tests/centralKitchen/externalSelling/portalApi.sql.test.ts src/tests/centralKitchen/externalSelling/portalClosedAt.sql.test.ts src/tests/centralKitchen/externalSelling/portalIdentity.sql.test.ts src/tests/centralKitchen/externalSelling/portalTotal.sql.test.ts src/tests/centralKitchen/externalSelling/r1aCatalogPaging.sql.test.ts src/tests/centralKitchen/externalSelling/r1aGlyph.sql.test.ts src/tests/centralKitchen/externalSelling/r1aInviteResend.sql.test.ts src/tests/centralKitchen/externalSelling/r1aInvoiceCopies.sql.test.ts src/tests/centralKitchen/externalSelling/r1aPasswordReset.sql.test.ts src/tests/centralKitchen/externalSelling/r1aRefreshRace.sql.test.ts src/tests/centralKitchen/externalSelling/sellingOn.sql.test.ts)
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--mem-005
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+Warning: best-effort deprecate of previous flow flow-old failed: deprecate boom
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+
+ Test Files  878 passed | 45 skipped (923)
+      Tests  10710 passed | 539 skipped | 2 todo (11251)
+   Start at  23:22:03
+   Duration  52.76s (transform 36.12s, setup 0ms, import 166.84s, tests 43.19s, environment 66ms)
+

@@ -75,9 +75,9 @@ export interface HistoryConsentGrantedItem extends ItemBase<'consent_granted'> {
   grade: string
 }
 
+/** No source: consent_records.source is the grant's source; the stop channel is not stored. */
 export interface HistoryConsentRevokedItem extends ItemBase<'consent_revoked'> {
   category: string
-  source: string
 }
 
 export interface HistoryBookingFacts {

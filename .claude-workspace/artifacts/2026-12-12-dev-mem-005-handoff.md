@@ -7,7 +7,7 @@ created: 2026-12-12
 status: active
 item: MEM-005
 state: done
-brief: inline
+brief: inline (r1 review fix, base cb5306cb)
 base: d3cad276
 head: see PR head (branch feature/mem-005-member-timeline)
 branch: feature/mem-005-member-timeline
@@ -16,7 +16,7 @@ stage: poc
 gate: {result: pass, at: 2026-12-12}
 next: {owner: main, action: "review the PR into develop; then MEM-006 (missing life-cycle events)"}
 blockers: []
-refs: [artifacts/2026-12-12-mem-005-impl, tests/evidence/2026-12-12-mem-005, investigations/2026-12-12-member-lifecycle-tracking]
+refs: [artifacts/2026-12-12-mem-005-impl, tests/evidence/2026-12-12-mem-005, tests/evidence/2026-12-12-mem-005-r1, investigations/2026-12-12-member-lifecycle-tracking]
 ---
 ac:
   AC-1: {result: pass, evidence: "tests/evidence/2026-12-12-mem-005/red.log (47 red) → green-backend.log; src/domain/services/__tests__/member-history-page.test.ts"}
@@ -39,6 +39,15 @@ failed:
     why: "MCP refuses paths outside its workspace roots"
     evidence: "walk session 2026-12-12"
     replaced_by: "inline overflow/overlap script (walk-log row 2)"
+r1:
+  ac:
+    AC-1: {result: pass, evidence: "tests/evidence/2026-12-12-mem-005-r1/red.log (8 failing) -> green.log (62 passed, 3 files); cases (a)-(e) in member-history-streams.test.ts + labels (e)"}
+    AC-2: {result: pass, evidence: "01-member-r-rejected-prompt-en-1440.jpg (no Agreed item, stop has no source); member S no Agreed; control 02-member-a-join-then-stop-en-1440.jpg; postgrest-filters.log"}
+    AC-3: {result: pass, evidence: "tests/evidence/2026-12-12-mem-005-r1/gate-vitest-tsc.log: 878 files passed / 45 skipped, 10710 tests, tsc clean, exit 0; no flaky webhook failures this run; eslint.log clean on touched files"}
+    AC-4: {result: PUSH_PENDING, evidence: "impl note section 'r1 review fix'"}
+  discriminator: "consent_records.source deny-list of pending sources (inbound_first_*, my_card_*, partner_api) for opted_out rows with granted_at NULL; member-history-streams.ts:77-103; writers optin-prompt.ts:37, my-card-handler.ts:38, consent-record-repository.ts:27,308; granted_at only at consent-record-repository.ts:184 and 073:203"
+  decided: "rejected prompt shows no neutral item (the existing consent_revoked event reads 'Declined marketing opt-in')"
+  gap: "partner_api opted_out rows without granted_at get no grant item (could have been pending); MEM-006"
 invariants:
   - "member lookup scoped by restaurant runs before any source query; a miss returns 404"
   - "receipts/points/redeem/pos/stamps come from events only"
@@ -51,6 +60,7 @@ review_focus:
   - "src/infrastructure/supabase/repositories/member-history-repository.ts readStream: tie split into two queries"
   - "src/domain/services/member-history-page.ts cursorBound: lte/lt direction by kind order"
   - "src/infrastructure/supabase/repositories/member-history-repository.ts scoped(): consent .or() with quoted phone"
-scope_drift: []
+scope_drift:
+  - "debugging_journals/ and .claude/kanban.json are outside files_allowed: root cause is recorded in the impl note's r1 section instead"
 in_flight: []
-next_step: "Review the PR into develop, then plan MEM-006 so the missing life-cycle steps write events."
+next_step: "Re-review PR #300 r1 commit; then MEM-006 (stored stop channel + partner pending-vs-granted discriminator, missing life-cycle events)."

@@ -82,7 +82,7 @@ export function describeHistoryItem(item: HistoryItem, f: HistoryFormat): Histor
     case 'consent_revoked':
       return {
         title: { key: 'kind.consentRevoked', values: { category: vocab('consentCategory', item.category) } },
-        details: [{ key: 'detail.source', values: { source: item.source } }],
+        details: [],
       }
     case 'booking_decided':
       return { title: { key: item.outcome === 'declined' ? 'kind.bookingDeclined' : 'kind.bookingConfirmed' }, details: [bookingDetail(item, f)] }

@@ -55,11 +55,17 @@ describe('describeHistoryItem', () => {
     expect(line.details[2].values).toEqual({ status: { key: 'messageStatus.read', raw: 'read' }, time: 'T(r)' })
   })
 
+  it('(e) a stop shows no source detail: the stop channel is not stored', () => {
+    const line = describeHistoryItem({ kind: 'consent_revoked', id: ID, at: 'x', category: 'marketing' }, F)
+    expect(line.title.key).toBe('kind.consentRevoked')
+    expect(line.details).toEqual([])
+  })
+
   it('every key it produces for each kind exists in both locales', () => {
     const items = [
       { kind: 'message', id: ID, at: 'q', direction: 'inbound', category: 'service', templateName: null, campaignName: null, status: 'failed', statusAt: 'f', errorCode: '131049' },
       { kind: 'consent_granted', id: ID, at: 'x', category: 'marketing', source: 'whatsapp_join', grade: 'strong' },
-      { kind: 'consent_revoked', id: ID, at: 'x', category: 'marketing', source: 'whatsapp_join' },
+      { kind: 'consent_revoked', id: ID, at: 'x', category: 'marketing' },
       { kind: 'booking_created', id: ID, at: 'x', bookingDate: '2026-12-20', bookingTime: '19:30', partySize: 2 },
       { kind: 'booking_decided', id: ID, at: 'x', bookingDate: '2026-12-20', bookingTime: '19:30', partySize: 2, outcome: 'declined' },
       { kind: 'booking_cancelled', id: ID, at: 'x', bookingDate: '2026-12-20', bookingTime: '19:30', partySize: 2 },
