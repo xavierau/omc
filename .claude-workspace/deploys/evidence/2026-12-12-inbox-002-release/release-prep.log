@@ -1,0 +1,13 @@
+2026-12-12T02:47:45Z
+ * [new branch]        release    -> release-backup-d1f7aee8
+handle: d1f7aee876d367ec065afbb103bd38c096cad099
+.env.local present in tree
+.env.production.local copied
+fatal: --quiet is only valid with a single pathname
+?? AGENTS.md
+branch 'rel-inbox002' set up to track 'origin/main'.
+To https://github.com/xavierau/omc.git
+ * [new branch]        rel-inbox002 -> rel-inbox002
+HEAD 69bc4995f2590bdf7584c328c64167d967847374
+69bc4995f2590bdf7584c328c64167d967847374	refs/heads/rel-inbox002
+d1f7aee876d367ec065afbb103bd38c096cad099	refs/heads/release

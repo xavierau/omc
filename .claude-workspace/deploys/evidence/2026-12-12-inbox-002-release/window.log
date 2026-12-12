@@ -1,0 +1,39 @@
+2026-12-12T03:41:35Z
+2026-12-12T02:40:35Z 28090 3944
+2026-12-12T03:10:35Z 28100 3951
+2026-12-12T03:11:35Z 28110 3961
+== restart lines (marks 03:10:35..03:11:35)
+Traceback (most recent call last):
+  File "/home/forge/backups/2026-12-12-inbox-002/ac_window.py", line 32, in <module>
+    nb, cb = window(name, bs, be); na, ca = window(name, as_, ae)
+                                            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/forge/backups/2026-12-12-inbox-002/ac_window.py", line 22, in window
+    lines = open(LOGS[name], errors="replace").read().splitlines()[marks[a][name]:marks[b][name]]
+                                                                                  ~~~~~^^^
+KeyError: '2026-12-12T03:41:35Z'
+-- app
+
+> whatsapp-crm-scaffold@0.1.0 start
+> next start
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3100
+- Network:       http://10.148.0.3:3100
+✓ Ready in 537ms
+✓ Running next.config.ts took 615ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+-- worker
+Workers shutting down (draining active jobs) on SIGTERM...
+Workers shut down cleanly
+[CampaignQueue] Worker started
+[EventDispatchQueue] Worker started
+[ReceiptQueue] Worker started
+[EmailQueue] Worker started
+[IntegrationInboundQueue] Worker started
+[IntegrationOutboundQueue] Worker started
+[AgentReplyQueue] Worker started
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply
+daemon-746791:daemon-746791_00   RUNNING   pid 2385761, uptime 0:30:43
+daemon-801730:daemon-801730_00   RUNNING   pid 2385834, uptime 0:30:40
+health 200
+{'at': '2026-12-12T03:41:37.118057+00:00', 'ledger_ge_113': ['113', '114', '115', '116'], 'enabled': ['2e578557-e903-4b1d-877e-598b43956c39'], 'inbox_conv_by_restaurant': {'2e578557-e903-4b1d-877e-598b43956c39': 1}, 'inbox_msg_by_restaurant': {'2e578557-e903-4b1d-877e-598b43956c39': 4}, 'members_unsubscribed_total': 0, 'marketing_opted_out_total': 1, 'realtime_pub_inbox': ['inbox_live_signals']}

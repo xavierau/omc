@@ -2,6 +2,7 @@
 
 [Back to INDEX](../INDEX.md)
 
+- [2026-12-12-inbox-002-release](../deploys/2026-12-12-inbox-002-release.md) — INBOX-002 released (eccfa647, main 69bc4995), mig 115 (dev)
 - [2026-12-11-waq-017-release](../deploys/2026-12-11-waq-017-release.md) — WAQ-017 released (d1f7aee8, main cc1ed290, PR #285), mig 116, phone Q1–Q4 pass (dev)
 - [2026-12-11-waq-016-release](../deploys/2026-12-11-waq-016-release.md) — WAQ-016 released (19227080, main 26b82efb, PR #280), no migration (dev)
 - [2026-12-10-inbox-001-pilot-release](../deploys/2026-12-10-inbox-001-pilot-release.md) — INBOX-001 + WAQ-015 released (8481b9b3, mig 109-114), inbox on for OhMyClient only (dev)

@@ -1,0 +1,20 @@
+at 2026-12-12T03:11:16Z
+HEAD eccfa64790f5dbe6071e93edb9e4cfa40f6ada63
+RELEASE source_commit 69bc4995f2590bdf7584c328c64167d967847374 source_ref rel-inbox002 build_id GyymmPvcq-0wc223hmxTP
+BUILD_ID GyymmPvcq-0wc223hmxTP
+ M supabase/.temp/cli-latest
+route-cache .next/server/route-cache: absent
+route-cache .next/standalone/.next/server/route-cache: absent
+daemon-746791:daemon-746791_00   RUNNING   pid 2385761, uptime 0:00:25
+daemon-801730:daemon-801730_00   RUNNING   pid 2385834, uptime 0:00:22
+login http 200
+login embeds new id: 1; old es2_BJUWBY-WcsBrTb_ac: 0
+chunk /_next/static/chunks/37iqnemg7s-h5.js http 200
+health public 200 local 200
+unauth GET /api/dashboard/inbox 401
+unauth GET /api/dashboard/inbox/unread 401
+unauth GET /api/dashboard/inbox/assignees 401
+unauth POST /api/dashboard/inbox/<random 39405212-d5b0-467b-b132-28d8f814161f>/assign 401
+MemAvailable:    1895716 kB
+/dev/root          58447 33176     25255  57% /
+ 03:11:18 up 77 days, 21:53,  2 users,  load average: 1.15, 0.66, 0.42

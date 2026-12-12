@@ -1,0 +1,16 @@
+2026-12-12T03:11:31.156Z probe start host=uzimqndenngebzgndlhd.supabase.co role=anon (no session) filter=restaurant_id=eq.2e578557-e903-4b1d-877e-598b43956c39
+2026-12-12T03:12:31.201Z probe end (60 s)
+== channel statuses
++1.5s SUBSCRIBED
+== system messages
++4.9s {"message":"Unable to subscribe to changes with given parameters. An exception happened so please check your connect parameters: [event: UPDATE, schema: public, table: inbox_live_signals, filters: [{\"restaurant_id\", \"eq\", \"2e578557-e903-4b1d-877e-598b43956c39\", false}], select: nil]. Exception: ERROR P0001 (raise_exception) invalid column for filter restaurant_id","status":"error","extension":"postgres_changes","channel":"probe-anon-a2je93"}
+== postgres_changes events: 0
+== raw frames (push/receive, tokens redacted)
++0.1s push realtime:probe-anon-a2je93 phx_join (6, 6) {"config":{"broadcast":{"ack":false,"self":false},"presence":{"key":"<redacted 0>","enabled":false},"postgres_changes":[{"event":"INSERT","schema":"public","table":"inbox_live_signals","filter":"restaurant_id=eq.2e578557-e903-4b1d-877e-598b43956c39"},{"event":"UPDATE","schema":"public","table":"inbox_live_signals","filter":"restaurant_id=eq.2e578557-e903-4b1d-877e-598b43956c39"}],"private":false}}
++1.5s receive ok realtime:probe-anon-a2je93 phx_reply (6) {"status":"ok","response":{"postgres_changes":[{"id":15465193,"event":"INSERT","filter":"restaurant_id=eq.2e578557-e903-4b1d-877e-598b43956c39","schema":"public","table":"inbox_live_signals"},{"id":53820363,"event":"UPDATE","filter":"restaurant_id=eq.2e578557-e903-4b1d-877e-598b43956c39","schema":"public","table":"inbox_live_signals"}]}}
++4.9s receive error realtime:probe-anon-a2je93 system {"message":"Unable to subscribe to changes with given parameters. An exception happened so please check your connect parameters: [event: UPDATE, schema: public, table: inbox_live_signals, filters: [{\"restaurant_id\", \"eq\", \"2e578557-e903-4b1d-877e-598b43956c39\", false}], select: nil]. Exception: ERROR P0001 (raise_exception) invalid column for filter restaurant_id","status":"error","extension":"postgres_changes","channel":"probe-anon-a2je93"}
++25.9s push phoenix heartbeat (undefined, 7) {}
++26.0s receive ok phoenix phx_reply (7) {"status":"ok","response":{}}
++51.0s push phoenix heartbeat (undefined, 8) {}
++51.1s receive ok phoenix phx_reply (8) {"status":"ok","response":{}}
+VERDICT PASS: refused=true events=0

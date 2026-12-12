@@ -1,0 +1,16 @@
+02:23:27Z gh pr merge 281 --squash --match-head-commit 4c89d4f2 -> 'not mergeable: the merge commit cannot be cleanly created' (mergeable CONFLICTING, DIRTY)
+develop then 608e6122 (+ #286 30509342, #287 aece1827 since the branch's last develop merge 5f081a38)
+git merge-tree HEAD origin/develop: CONFLICT (content) .claude-workspace/poc-log.md; .claude/kanban.json auto-merged
+resolution: keep both sides (branch INBOX-002 W2/W2r2/W2r3 lines, then develop's WAQ-017 + WAQ-017 release lines; branch's duplicate WAQ-017 line dropped)
+merge commit:
+be2f2702c7b344a57a9027909ee0383951f3cb51 4c89d4f26f619da902e8bf4e4515d9fbcad4bfc6 608e61222bcd76b010ecb307f2c22733478368b6 chore: merge origin/develop (WAQ-017 records) into INBOX-002; poc-log keeps both sides
+files changed by the merge commit vs its first parent:
+ .../scope-check-pre-release-pr.log                 |  59 +++++
+ .../evidence/2026-12-11-waq-017/scope-check.log    |  59 +++++
+ .../deploys/evidence/2026-12-11-waq-017/scope.sh   |  38 +++
+ .claude-workspace/poc-log.md                       |   3 +-
+ .claude/kanban.json                                |  42 +--
+ 42 files changed, 1184 insertions(+), 21 deletions(-)
+code delta vs develop after resolution (outside workspace):  56 files changed, 5397 insertions(+), 97 deletions(-)
+ls-remote after push: be2f2702c7b344a57a9027909ee0383951f3cb51	refs/heads/feature/inbox-002-assignment-live
+02:33:34Z PR 281 mergeable MERGEABLE, CLEAN

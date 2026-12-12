@@ -1,0 +1,28 @@
+2026-12-12T02:40:39Z
+== commits origin/main..origin/develop
+4e53aa50 feat: INBOX-002 inbox assignment + live updates (slice 2) (#281)
+608e6122 Merge pull request #287 from xavierau/docs/waq-017-phone-check
+aece1827 docs(deploys): WAQ-017 owner phone check passed on prod
+9b06377f Merge pull request #286 from xavierau/docs/waq-017-release-2026-12-11
+30509342 docs(deploys): WAQ-017 release record (d1f7aee8, main cc1ed290, #285, migration 116)
+== tree diff develop vs feature head be2f2702 (empty = identical)
+== files outside .claude-workspace, main..develop
+      56
+== outside files not in the INBOX-002 squash 4e53aa50
+(end)
+== package/lock/deploy/release/env.example changed?
+none
+== process.env names added
+process.env.CHROME
+process.env.INBOX_ENCRYPTION_KEY
+process.env.INBOX_SLOT_PG_PORT
+process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+process.env.NEXT_PUBLIC_SUPABASE_URL
+process.env.PGPORT
+process.env.PLAYWRIGHT_CORE
+process.env.REALTIME_CONTAINER
+process.env.RUN_SLOT_DB_TESTS
+process.env.SUPABASE_SERVICE_ROLE_KEY
+process.env.WALK_BASE
+process.env.WALK_OUT
+(end)
