@@ -9,12 +9,12 @@ item: WAQ-019
 state: blocked
 brief: inline (WAQ-019 brief-v1, 2026-12-12)
 base: d3cad276
-head: 1105afb4
+head: 6d93b8f5
 branch: fix/waq-019-unsubscribed-pos-and-import-optout
 pushed: true
 stage: poc
 suite_changed: true
-gate: {result: pass, at: 2026-12-12T08:50Z}
+gate: {result: pass, at: 2026-12-12T16:07Z}
 next: {owner: main, action: "owner rulings on the two blockers; review PR (migration 117 vs 105, trigger early return, import fail-closed order); release with migration 117"}
 blockers:
   - "escalate_if (status gate ambiguous): staff inbox template send (inbox-staff-repository.ts:131 → staff-send-rules.ts:68 consentStateFrom) refuses EVERY template, UTILITY included, for an unsubscribed member or any category's latest opted_out row. Loyalty/service or marketing? Not changed."
@@ -51,3 +51,14 @@ scope_drift:
   - "EATS-001 F7 DB test (unsubscribed → not_found) replaced by unsubscribed → redeemed"
   - "cleanup removed the slot-0 throwaway container wt0-inbox-slot-pg (WT_SLOT unset); rebuilt at migration 116 on :55002, peer test data lost"
 next_step: "Get the owner's rulings on the inbox utility gate and the import guard key, then review PR #299."
+
+## r1 review fix (code-review #299 finding 1, brief WAQ-019 review fix r1)
+r1_ac:
+  AC-1: {result: partial, evidence: "r1-ac1-red.log (base: 5 failed / 6 passed) → r1-ac1-green.log (11 passed). '+852 9111 0001', '(852)91110001', '85291110001' and the valid dotted '+852.9123.4567' are blocked in preview and commit, no consent row, opted-out bucket. '+852.9111.0001' is NOT in the opted-out bucket: libphonenumber rates 9111 xxxx invalid for HK, so resolveLegacyMemberE164 throws and the row is rejected invalid_phone (no member, no consent). New dotted phone '+852.9123.4568' imports with consent stored as '+85291234568'."}
+  AC-2: {result: pass, evidence: "r1-ac2-vitest.log 876 files / 10665 tests passed, no flaky failures; r1-ac2-tsc.log exit 0 (2026-12-12T16:07Z)"}
+  AC-3: {result: pass, evidence: "fix commit 6d93b8f5 + records commit pushed to origin/fix/waq-019-unsubscribed-pos-and-import-optout; ls-remote SHA == HEAD; PR #299 updated"}
+r1_decisions:
+  - "shared key importContactPhoneKey (new file) replaces both preflight tryNormalize copies; resolve-legacy-member-e164.ts was already the single normaliser, no register-* change [decide_yourself]"
+  - "AC-1's '+852.9111.0001' asserted as invalid_phone, not opted out; the dotted opted-out case is proven with '+852.9123.4567' [deviation, flagged]"
+r1_scope_drift:
+  - "dotted + clean copies of one number in one file now give duplicate_phone_in_batch; resolver-unresolvable phones are rejected at preflight/preview instead of fan-out"
