@@ -9,7 +9,7 @@ item: INBOX-003-W1a
 state: done
 brief: inline (INBOX-003 W1a brief-v1, 2026-12-12, rulings 1-3)
 base: 8304fd3f
-head: 75db976f
+head: e205bd1b
 branch: feature/inbox-003-inbound-media
 pushed: true
 stage: poc
@@ -32,6 +32,35 @@ ac:
   AC-GATE: {result: pass, evidence: "tsc.log exit 0; full-vitest.log 880 files / 10699 tests passed; slot-db.log 96 files / 888 tests passed (slot-db-inbox-files.log 3 files 41/41); lint-touched.log 54 files exit 0"}
   AC-PR: {result: pass, evidence: "pushed 75db976f, ls-remote = HEAD; draft PR https://github.com/xavierau/omc/pull/301 into develop; impl note with '## Contract for W1b/W2'"}
 ---
+
+decisions:
+  - "Binary seal = byte variant of the text envelope (iv|tag|ct, +28 bytes), same keyring/key ids"
+  - "No-Redis deferral = after(), detached-promise fallback; inline runner retries 3x with backoff"
+  - "Size buckets le_100k/le_1m/le_5m/le_16m/over_16m/unknown"
+  - "Routing-once marker = media_routed_at claimed by CAS before the port call (at-most-once)"
+  - "Migration 118 uses one ALTER per column (schema-contract parser); media trigger named inbox_messages_media_signal (outside INBOX-002's pinned trigger set)"
+  - "Media processor lazy-loaded in inbox-media-enqueue.ts so the webhook route's import graph is unchanged"
+failed:
+  - "Gate round 1: schema-contract parser missed multi-ADD COLUMN; INBOX-002 slot test pinned trigger set; 2 webhook route tests broke on the grown import graph. Fixed same round; round 2 green; walk re-run 38/38"
+invariants:
+  - "Non-pilot routing unchanged: the skip requires inboxOn && mediaDeferred.has(messageId)"
+  - "Provider media id, caption, phone, storage path, bytes/base64 never logged or persisted outside the job payload"
+  - "No getPublicUrl/createSignedUrl in inbox media code; bucket public=false, no storage policies"
+  - "markStored only from pending/failed, markFailed only from pending"
+unverified:
+  - "Real Kapso media API shape (fake Kapso used; SDK types + recorded webhook shape only)"
+  - "BullMQ path with real Redis and scripts/start-worker.ts (unit-tested with a mocked bullmq only)"
+  - "Migration 118 on DEV/prod Supabase (applied only to slot DB and local stack)"
+review_focus:
+  - "src/app/api/dashboard/inbox/media/[messageId]/route.ts + src/application/inbox/read-inbox-media.ts (scoped query, headers)"
+  - "src/application/inbox/process-inbox-media.ts (CAS status moves, at-most-once routing, final-attempt semantics)"
+  - "src/application/inbox/download-inbox-media.ts (stream cap, res.ok)"
+  - "supabase/migrations/118_inbox_media.sql shape constraint + grants"
+  - "src/app/api/webhooks/whatsapp/handlers.ts skip"
+scope_drift:
+  - "Ruling-approved: 118_* (for 116_*), src/domain/ports/{inbox,staff-inbox}.ts, 3 UI test fixtures (media: null)"
+  - "Not in files_allowed: src/infrastructure/supabase/repositories/__tests__/inbox-media.slot.db.test.ts (new, house slot-DB location)"
+next_step: "Run /code-review on PR #301, then dispatch W1b/W2 against the contract in artifacts/2026-12-12-inbox-003-w1a-impl."
 
 ## Notes for the caller
 - Rulings 1–3 are recorded under "Not as asked" in the impl note. The mixed-restaurant POST test can't be written: one POST resolves one restaurant. A defensive `inboxOn` test stands in for it.
