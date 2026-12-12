@@ -2,7 +2,6 @@
 // wizard. Run before any DB writes so the orchestrator can short-circuit on
 // metadata errors and surface row rejections in the result.
 
-import { PhoneNumber } from '@/domain/value-objects/phone-number'
 import type { ConsentChannel } from '@/domain/value-objects/consent-channel'
 import {
   ImportBatchValidationError,
@@ -10,6 +9,7 @@ import {
   type ImportRowRejectReason,
 } from '@/domain/services/__errors__/import-errors'
 import { normalizeImportTagNames } from '@/domain/services/normalize-import-tags'
+import { importContactPhoneKey } from './import-contact-phone-key'
 
 export interface PreflightMetadata {
   source: string
@@ -95,7 +95,7 @@ function classifyRows(rows: PreflightRowInput[]): PreflightResult {
   const acceptedRows: PreflightAcceptedRow[] = []
   const rejected: PreflightReject[] = []
   for (const row of rows) {
-    const normalized = tryNormalize(row.phoneE164)
+    const normalized = importContactPhoneKey(row.phoneE164)
     if (!normalized) {
       rejected.push({ phoneE164: row.phoneE164, reason: 'invalid_phone' })
       continue
@@ -114,12 +114,4 @@ function classifyRows(rows: PreflightRowInput[]): PreflightResult {
     })
   }
   return { metadataError: null, acceptedRows, rejected }
-}
-
-function tryNormalize(raw: string): string | null {
-  try {
-    return PhoneNumber.create(raw).value
-  } catch {
-    return null
-  }
 }
