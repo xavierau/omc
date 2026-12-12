@@ -1,0 +1,7 @@
+2026-12-12T03:41:44Z
+2026-12-12T03:41:35Z 28120 3967
+== app: before 2026-12-12T02:40:35Z..2026-12-12T03:10:35Z 10 lines, 10 err/warn | after 2026-12-12T03:11:35Z..2026-12-12T03:41:35Z 10 lines, 10 err/warn
+  before    4  after    4  [Kapso] Error listing templates: WhatsApp configuration not
+  before    6  after    6  [StampRewards] reconcile {<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>}
+== worker: before 2026-12-12T02:40:35Z..2026-12-12T03:10:35Z 7 lines, 6 err/warn | after 2026-12-12T03:11:35Z..2026-12-12T03:41:35Z 6 lines, 6 err/warn
+  before    6  after    6  [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: <s> }

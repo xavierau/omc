@@ -1,0 +1,10 @@
+cd /home/forge/app.ohmyclient.io
+
+# release is an orphan branch force-pushed on every release — git pull can NEVER
+# merge it (unrelated histories). Fetch + checkout -qB replaces the local branch
+# with the fetched tip outright. See deploy/README.md — Forge deploy script.
+git fetch origin release
+git checkout -qB release FETCH_HEAD
+
+bash ./deploy.sh
+auto_source False

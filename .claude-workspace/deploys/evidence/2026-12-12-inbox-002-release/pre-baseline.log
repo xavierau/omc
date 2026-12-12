@@ -1,0 +1,29 @@
+http 200
+{
+  "region": "ap-southeast-2",
+  "walg_enabled": true,
+  "pitr_enabled": false,
+  "backups": [
+    {
+      "id": 2533279947,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-11T19:31:14.951Z",
+      "is_physical_backup": true
+    },
+    {
+      "id": 2523290438,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-10T19:31:15.677Z",
+      "is_physical_backup": true
+    },
+    {
+      "id": 2513241770,
+      "status": "COMPLETED",
+      "inserted_at": "2026-12-09T19:31:18.326Z",
+      "is_physical_backup": true
+    }
+  ]
+}
+2026-12-12T01:47:09Z
+http 201
+[{"p":{"at":"2026-12-12T01:47:10.403646+00:00","ro":"on","ledger_ge_113":["113","114","116"],"conv_assign_cols":null,"live_signals_table":null,"live_signals_rls":null,"live_signals_policies":null,"live_signals_grants":null,"realtime_pub_inbox":null,"inbox_triggers":null,"inbox_fns":["finish_inbox_retry","finish_inbox_staff_send","list_inbox_conversations"],"enabled":["2e578557-e903-4b1d-877e-598b43956c39"],"inbox_conv_by_restaurant":{"2e578557-e903-4b1d-877e-598b43956c39":1},"inbox_msg_by_restaurant":{"2e578557-e903-4b1d-877e-598b43956c39":4},"members_unsubscribed_total":0,"marketing_opted_out_total":1}}]

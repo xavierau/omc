@@ -1,0 +1,57 @@
+== pre-removal 2026-12-12T03:42:09Z (run from /Users/xavierau/Code/js/whatsapp-crm)
+feature local be2f2702c7b344a57a9027909ee0383951f3cb51 remote be2f2702c7b344a57a9027909ee0383951f3cb51
+diff --name-only be2f2702 origin/main: 0 files (0 = every INBOX-002 change is in main)
+diff --name-only 4c89d4f2 origin/main outside workspace+kanban: 0 files
+tree status:
+?? AGENTS.md
+tree branch: rel-inbox002 @ 69bc4995f2590bdf7584c328c64167d967847374
+slot: export WT_SLOT=16
+wt16 containers:
+supabase_storage_whatsapp-crm-wt16	Up 22 hours (healthy)
+supabase_rest_whatsapp-crm-wt16	Up 22 hours
+supabase_realtime_whatsapp-crm-wt16	Up 20 hours (healthy)
+supabase_auth_whatsapp-crm-wt16	Up 22 hours (healthy)
+supabase_kong_whatsapp-crm-wt16	Up 22 hours (healthy)
+supabase_db_whatsapp-crm-wt16	Up 22 hours (healthy)
+wt16-inbox-slot-pg	Up 24 hours (healthy)
+== stacks 2026-12-12T03:42:17Z
+volumes before: 2
+removed wt16-inbox-slot-pg
+<claude-code-hint v="1" type="plugin" value="supabase@claude-plugins-official" />
+A new version of Supabase CLI is available: v3.6.0 (currently installed v2.98.2)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+wt16 containers after: 0
+wt16 volumes after: 0
+other whatsapp-crm stacks untouched:
+supabase_rest_whatsapp-crm-w4	Up 3 days
+supabase_inbucket_whatsapp-crm-w4	Up 3 days (healthy)
+supabase_auth_whatsapp-crm-w4	Up 3 days (healthy)
+supabase_kong_whatsapp-crm-w4	Up 3 days (healthy)
+supabase_db_whatsapp-crm-w4	Up 3 days (healthy)
+== removal 2026-12-12T03:42:35Z
+moved untracked AGENTS.md -> /Users/xavierau/Code/js/whatsapp-crm--inbox-002.AGENTS.md.saved (     679 bytes)
+tree status now: [ M supabase/.temp/cli-latest]
+worktree_remove: released slot for /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+fatal: '/Users/xavierau/Code/js/whatsapp-crm--inbox-002' contains modified or untracked files, use --force to delete it
+dir exists: yes
+feature branch was be2f2702
+Deleted branch feature/inbox-002-assignment-live (was be2f2702).
+error: cannot delete branch 'rel-inbox002' used by worktree at '/Users/xavierau/Code/js/whatsapp-crm--inbox-002'
+slot registry:
+   -  /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+worktree list has inbox-002: 1
+local branches: 1 (0 = deleted); handle kept: d1f7aee8
+remote branch kept: be2f2702c7b344a57a9027909ee0383951f3cb51	refs/heads/feature/inbox-002-assignment-live
+wt16 containers: 0
+== retry 2026-12-12T03:42:45Z: supabase stop rewrote tracked supabase/.temp/cli-latest; restored from HEAD
+tree status now: []
+git worktree remove: ok
+dir exists: no
+Deleted branch rel-inbox002 (was 69bc4995).
+worktree list has inbox-002: 0
+slot registry: no entry for inbox-002 / slot 16
+local branches left: 0
+handle kept: d1f7aee876d367ec065afbb103bd38c096cad099
+remote feature branch kept: be2f2702c7b344a57a9027909ee0383951f3cb51
+docker ps -a wt16: 0
+main checkout status unchanged (count of entries): 196

@@ -1,0 +1,71 @@
+http 201
+[
+    {
+        "p": {
+            "at": "2026-12-12T03:11:27.047014+00:00",
+            "ro": "on",
+            "ledger_ge_113": [
+                "113",
+                "114",
+                "115",
+                "116"
+            ],
+            "conv_assign_cols": [
+                "assigned_at",
+                "assigned_user_id"
+            ],
+            "live_signals_table": "inbox_live_signals",
+            "live_signals_rls": {
+                "rls": true,
+                "replident": "d"
+            },
+            "live_signals_policies": [
+                {
+                    "name": "inbox_live_signals_select",
+                    "cmd": "SELECT",
+                    "roles": [
+                        "authenticated"
+                    ]
+                }
+            ],
+            "live_signals_grants": [
+                "authenticated:SELECT",
+                "postgres:DELETE",
+                "postgres:INSERT",
+                "postgres:REFERENCES",
+                "postgres:SELECT",
+                "postgres:TRIGGER",
+                "postgres:TRUNCATE",
+                "postgres:UPDATE",
+                "service_role:SELECT"
+            ],
+            "realtime_pub_inbox": [
+                "inbox_live_signals"
+            ],
+            "inbox_triggers": [
+                "inbox_conversations:inbox_conversations_live_signal",
+                "inbox_messages:inbox_messages_live_signal"
+            ],
+            "inbox_fns": [
+                "discard_inbox_staff_send",
+                "finish_inbox_retry",
+                "finish_inbox_staff_send",
+                "inbox_assign_conversation",
+                "inbox_claim_conversation",
+                "inbox_emit_live_signal",
+                "list_inbox_conversations"
+            ],
+            "enabled": [
+                "2e578557-e903-4b1d-877e-598b43956c39"
+            ],
+            "inbox_conv_by_restaurant": {
+                "2e578557-e903-4b1d-877e-598b43956c39": 1
+            },
+            "inbox_msg_by_restaurant": {
+                "2e578557-e903-4b1d-877e-598b43956c39": 4
+            },
+            "members_unsubscribed_total": 0,
+            "marketing_opted_out_total": 1
+        }
+    }
+]
