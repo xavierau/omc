@@ -1,0 +1,772 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--mem-005
+
+ ❯ src/domain/services/__tests__/member-history-page.test.ts (21 tests | 21 failed) 12ms
+     × normalises PostgREST timestamps to fixed-width UTC microseconds 4ms
+     × keeps two rows 1 microsecond apart in order 1ms
+     × answers null for anything that is not a timestamp 0ms
+     × round-trips a cursor 0ms
+     × rejects garbage 0ms
+     × rejects  0ms
+     × rejects 2026-12-12T03:04:05.000001Z|unknown_kind|00000000-0000-4000-8000-000000000001 0ms
+     × rejects 2026-12-12T03:04:05.000001Z|event|not-a-uuid 0ms
+     × rejects 2026-12-12 03:04:05|event|00000000-0000-4000-8000-000000000001 2ms
+     × rejects 2026-12-12T03:04:05Z|event|00000000-0000-4000-8000-000000000001 0ms
+     × rejects 2026-12-12T03:04:05.000001Z|event|00000000-0000-4000-8000-000000000001|extra 0ms
+     × has no bound on the first page 0ms
+     × includes the cursor timestamp for kinds that sort before the cursor kind 0ms
+     × excludes the cursor timestamp for kinds that sort after the cursor kind 0ms
+     × breaks the tie by id within the cursor kind 0ms
+     × orders newest first, then by kind and id descending 0ms
+     × honours the limit and points the cursor at the last item returned 0ms
+     × has no next page when exactly `limit` items exist 0ms
+     × splits same-timestamp ties across sources over pages without loss or duplication 0ms
+     × exhausts each source independently (one long source, one short, one empty) 0ms
+     × pages randomised collisions (1 µs apart and equal) without loss or duplication 1ms
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts (14 tests | 12 failed) 104ms
+     × covers every source the brief names 6ms
+     × maps every type and passes only the whitelisted detail fields 1ms
+     × keeps an unknown future type as its raw type with no detail 1ms
+     × carries a coupon code and a join source 1ms
+     × collapses delivered-then-read into one item at the furthest status 5ms
+     × shows a failure with its timestamp and error code, never the body 1ms
+     × gives a granted and a revoked item for a row that was revoked 1ms
+     × dates a promoted pending row at granted_at, not captured_at 1ms
+     × gives created, decided and checked-in items for a confirmed booking the diner arrived for 1ms
+     × reads a no-show as confirmed first, and a declined row as declined 0ms
+     × gives a cancelled item at cancelled_at 0ms
+     × gives an issued item with type, title and campaign 0ms
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts (14 tests | 14 failed) 24ms
+     × answers the first page, scoped by the caller tenant 8ms
+     × 404s a member of another restaurant and runs no source query 1ms
+     × 404s a non-uuid id without any query 1ms
+     × answers 401 from the tenant guard as the members route does 1ms
+     × answers 403 from the tenant guard as the members route does 1ms
+     × 400s a bad cursor ?before=garbage before any query 1ms
+     × 400s a bad cursor ?before= before any query 0ms
+     × 400s a bad cursor ?before=2026-12-12T03%3A04%3A05.000001Z%7Cnope%7C33333333-3333-4333-8333-333333333333 before any query 0ms
+     × 400s a bad limit ?limit=abc 2ms
+     × 400s a bad limit ?limit=0 1ms
+     × 400s a bad limit ?limit=-5 3ms
+     × 400s a bad limit ?limit=2.5 1ms
+     × passes a valid cursor through and caps the limit at 100 1ms
+     × answers 500 without internals when a source read fails 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 47 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > canonicalTimestamp > normalises PostgREST timestamps to fixed-width UTC microseconds
+Error: not implemented
+ ❯ canonicalTimestamp src/domain/services/member-history-page.ts:3:73
+      1| import type { HistoryCursor, HistoryItem, HistoryKind, MemberHistoryPa…
+      2| export type CursorBound = { op: 'none' } | { op: 'lte' | 'lt'; at: str…
+      3| export function canonicalTimestamp(_raw: string): string | null { thro…
+       |                                                                         ^
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:63:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > canonicalTimestamp > keeps two rows 1 microsecond apart in order
+Error: not implemented
+ ❯ canonicalTimestamp src/domain/services/member-history-page.ts:3:73
+      1| import type { HistoryCursor, HistoryItem, HistoryKind, MemberHistoryPa…
+      2| export type CursorBound = { op: 'none' } | { op: 'lte' | 'lt'; at: str…
+      3| export function canonicalTimestamp(_raw: string): string | null { thro…
+       |                                                                         ^
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:71:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > canonicalTimestamp > answers null for anything that is not a timestamp
+Error: not implemented
+ ❯ canonicalTimestamp src/domain/services/member-history-page.ts:3:73
+      1| import type { HistoryCursor, HistoryItem, HistoryKind, MemberHistoryPa…
+      2| export type CursorBound = { op: 'none' } | { op: 'lte' | 'lt'; at: str…
+      3| export function canonicalTimestamp(_raw: string): string | null { thro…
+       |                                                                         ^
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:77:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > round-trips a cursor
+Error: not implemented
+ ❯ encodeCursor src/domain/services/member-history-page.ts:4:65
+      2| export type CursorBound = { op: 'none' } | { op: 'lte' | 'lt'; at: str…
+      3| export function canonicalTimestamp(_raw: string): string | null { thro…
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+       |                                                                 ^
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:86:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects garbage
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects 
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects 2026-12-12T03:04:05.000001Z|unknown_kind|00000000-0000-4000-8000-000000000001
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects 2026-12-12T03:04:05.000001Z|event|not-a-uuid
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects 2026-12-12 03:04:05|event|00000000-0000-4000-8000-000000000001
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects 2026-12-12T03:04:05Z|event|00000000-0000-4000-8000-000000000001
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursor encoding > rejects 2026-12-12T03:04:05.000001Z|event|00000000-0000-4000-8000-000000000001|extra
+Error: not implemented
+ ❯ parseCursor src/domain/services/member-history-page.ts:5:73
+      3| export function canonicalTimestamp(_raw: string): string | null { thro…
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+       |                                                                         ^
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:98:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursorBound > has no bound on the first page
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:105:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursorBound > includes the cursor timestamp for kinds that sort before the cursor kind
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:108:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursorBound > excludes the cursor timestamp for kinds that sort after the cursor kind
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:111:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > cursorBound > breaks the tie by id within the cursor kind
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:114:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > mergeHistoryPage > orders newest first, then by kind and id descending
+Error: not implemented
+ ❯ mergeHistoryPage src/domain/services/member-history-page.ts:7:98
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+       |                                                                                                  ^
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:120:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > mergeHistoryPage > honours the limit and points the cursor at the last item returned
+Error: not implemented
+ ❯ mergeHistoryPage src/domain/services/member-history-page.ts:7:98
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+       |                                                                                                  ^
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:137:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > mergeHistoryPage > has no next page when exactly `limit` items exist
+Error: not implemented
+ ❯ mergeHistoryPage src/domain/services/member-history-page.ts:7:98
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+       |                                                                                                  ^
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:143:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > mergeHistoryPage > splits same-timestamp ties across sources over pages without loss or duplication
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:41:82
+ ❯ pageThrough src/domain/services/__tests__/member-history-page.test.ts:41:43
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:152:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > mergeHistoryPage > exhausts each source independently (one long source, one short, one empty)
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:41:82
+ ❯ pageThrough src/domain/services/__tests__/member-history-page.test.ts:41:43
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:164:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/47]⎯
+
+ FAIL  src/domain/services/__tests__/member-history-page.test.ts > mergeHistoryPage > pages randomised collisions (1 µs apart and equal) without loss or duplication
+Error: not implemented
+ ❯ cursorBound src/domain/services/member-history-page.ts:6:96
+      4| export function encodeCursor(_c: HistoryCursor): string { throw new Er…
+      5| export function parseCursor(_raw: string): HistoryCursor | null { thro…
+      6| export function cursorBound(_kind: HistoryKind, _c: HistoryCursor | nu…
+       |                                                                                                ^
+      7| export function mergeHistoryPage(_s: HistoryItem[][], _limit: number):…
+      8|
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:41:82
+ ❯ pageThrough src/domain/services/__tests__/member-history-page.test.ts:41:43
+ ❯ src/domain/services/__tests__/member-history-page.test.ts:178:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > schema contract > covers every source the brief names
+AssertionError: expected [] to deeply equal [ 'booking_requests', …(4) ]
+
+- Expected
++ Received
+
+- [
+-   "booking_requests",
+-   "consent_records",
+-   "coupons",
+-   "events",
+-   "whatsapp_messages",
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:37:70
+     35|
+     36|   it('covers every source the brief names', () => {
+     37|     expect([...new Set(HISTORY_STREAMS.map((s) => s.table))].sort()).t…
+       |                                                                      ^
+     38|       ['booking_requests', 'consent_records', 'coupons', 'events', 'wh…
+     39|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > events > maps every type and passes only the whitelisted detail fields
+AssertionError: expected undefined to deeply equal { kind: 'event', …(4) }
+
+- Expected:
+{
+  "at": "2026-12-12T03:04:05.123456Z",
+  "detail": {
+    "amount": 30,
+    "reason": "receipt",
+  },
+  "eventType": "points",
+  "id": "11111111-1111-4111-8111-111111111111",
+  "kind": "event",
+}
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:51:18
+     49|       data_json: { amount: 30, reason: 'receipt', receipt_id: 'r-1', p…
+     50|     })
+     51|     expect(item).toEqual({
+       |                  ^
+     52|       kind: 'event',
+     53|       id: ID,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > events > keeps an unknown future type as its raw type with no detail
+AssertionError: expected undefined to match object { kind: 'event', …(2) }
+
+- Expected:
+{
+  "detail": {},
+  "eventType": "tier_changed",
+  "kind": "event",
+}
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:62:18
+     60|   it('keeps an unknown future type as its raw type with no detail', ()…
+     61|     const [item] = mapAll('events', { id: ID, type: 'tier_changed', cr…
+     62|     expect(item).toMatchObject({ kind: 'event', eventType: 'tier_chang…
+       |                  ^
+     63|   })
+     64|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > events > carries a coupon code and a join source
+AssertionError: expected undefined to match object { detail: { couponCode: 'WEL-1' } }
+
+- Expected:
+{
+  "detail": {
+    "couponCode": "WEL-1",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:68:20
+     66|     const [redeem] = mapAll('events', { id: ID, type: 'redeem', create…
+     67|     const [join] = mapAll('events', { id: ID, type: 'join', created_at…
+     68|     expect(redeem).toMatchObject({ detail: { couponCode: 'WEL-1' } })
+       |                    ^
+     69|     expect(join).toMatchObject({ detail: { source: 'whatsapp', couponC…
+     70|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > whatsapp_messages > collapses delivered-then-read into one item at the furthest status
+AssertionError: expected [] to deeply equal [ { kind: 'message', …(9) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "at": "2026-12-12T03:00:00.000000Z",
+-     "campaignName": "Xmas",
+-     "category": "marketing",
+-     "direction": "outbound",
+-     "errorCode": null,
+-     "id": "11111111-1111-4111-8111-111111111111",
+-     "kind": "message",
+-     "status": "read",
+-     "statusAt": "2026-12-12T03:10:00.000000Z",
+-     "templateName": "xmas_promo",
+-   },
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:91:19
+     89|   it('collapses delivered-then-read into one item at the furthest stat…
+     90|     const items = mapAll('whatsapp_messages', { ...base, status: 'read…
+     91|     expect(items).toEqual([
+       |                   ^
+     92|       {
+     93|         kind: 'message',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > whatsapp_messages > shows a failure with its timestamp and error code, never the body
+AssertionError: expected undefined to match object { status: 'failed', …(3) }
+
+- Expected:
+{
+  "campaignName": null,
+  "errorCode": "131049",
+  "status": "failed",
+  "statusAt": "2026-12-12T03:00:03.000000Z",
+}
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:109:18
+    107|   it('shows a failure with its timestamp and error code, never the bod…
+    108|     const [item] = mapAll('whatsapp_messages', { ...base, status: 'fai…
+    109|     expect(item).toMatchObject({ status: 'failed', statusAt: '2026-12-…
+       |                  ^
+    110|     expect(JSON.stringify(item)).not.toContain('Merry')
+    111|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > gives a granted and a revoked item for a row that was revoked
+AssertionError: expected [] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "at": "2026-12-01T00:00:00.000000Z",
+-     "category": "marketing",
+-     "grade": "strong",
+-     "id": "11111111-1111-4111-8111-111111111111",
+-     "kind": "consent_granted",
+-     "source": "whatsapp_join",
+-   },
+-   {
+-     "at": "2026-12-05T00:00:00.000000Z",
+-     "category": "marketing",
+-     "id": "11111111-1111-4111-8111-111111111111",
+-     "kind": "consent_revoked",
+-     "source": "whatsapp_join",
+-   },
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:128:19
+    126|   it('gives a granted and a revoked item for a row that was revoked', …
+    127|     const items = mapAll('consent_records', stopped)
+    128|     expect(items).toEqual([
+       |                   ^
+    129|       { kind: 'consent_granted', id: ID, at: '2026-12-01T00:00:00.0000…
+    130|       { kind: 'consent_revoked', id: ID, at: '2026-12-05T00:00:00.0000…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > consent_records > dates a promoted pending row at granted_at, not captured_at
+AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+- [
+-   ObjectContaining {
+-     "at": "2026-12-02T00:00:00.000000Z",
+-     "kind": "consent_granted",
+-   },
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:138:19
+    136|   it('dates a promoted pending row at granted_at, not captured_at', ()…
+    137|     const items = mapAll('consent_records', { ...stopped, status: 'opt…
+    138|     expect(items).toEqual([expect.objectContaining({ kind: 'consent_gr…
+       |                   ^
+    139|   })
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > booking_requests > gives created, decided and checked-in items for a confirmed booking the diner arrived for
+AssertionError: expected [] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "at": "2026-12-10T01:00:00.000000Z",
+-     "bookingDate": "2026-12-20",
+-     "bookingTime": "19:30",
+-     "id": "11111111-1111-4111-8111-111111111111",
+-     "kind": "booking_created",
+-     "partySize": 4,
+-   },
+-   {
+-     "at": "2026-12-10T02:00:00.000000Z",
+-     "bookingDate": "2026-12-20",
+-     "bookingTime": "19:30",
+-     "id": "11111111-1111-4111-8111-111111111111",
+-     "kind": "booking_decided",
+-     "outcome": "confirmed",
+-     "partySize": 4,
+-   },
+-   {
+-     "at": "2026-12-20T11:31:00.000000Z",
+-     "bookingDate": "2026-12-20",
+-     "bookingTime": "19:30",
+-     "id": "11111111-1111-4111-8111-111111111111",
+-     "kind": "booking_checked_in",
+-     "partySize": 4,
+-   },
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:161:77
+    159|
+    160|   it('gives created, decided and checked-in items for a confirmed book…
+    161|     expect(mapAll('booking_requests', { ...booking, status: 'confirmed…
+       |                                                                             ^
+    162|       { kind: 'booking_created', id: ID, at: '2026-12-10T01:00:00.0000…
+    163|       { kind: 'booking_decided', id: ID, at: '2026-12-10T02:00:00.0000…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > booking_requests > reads a no-show as confirmed first, and a declined row as declined
+AssertionError: expected [] to deeply equal [ 'booking_created', …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "booking_created",
+-   "booking_decided",
+-   "booking_no_show",
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:170:39
+    168|   it('reads a no-show as confirmed first, and a declined row as declin…
+    169|     const noShow = mapAll('booking_requests', { ...booking, status: 'n…
+    170|     expect(noShow.map((i) => i.kind)).toEqual(['booking_created', 'boo…
+       |                                       ^
+    171|     expect(noShow[1]).toMatchObject({ outcome: 'confirmed' })
+    172|     const declined = mapAll('booking_requests', { ...booking, status: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > booking_requests > gives a cancelled item at cancelled_at
+AssertionError: expected [] to deeply equal [ 'booking_created', …(1) ]
+
+- Expected
++ Received
+
+- [
+-   "booking_created",
+-   "booking_cancelled",
+- ]
++ []
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:178:38
+    176|   it('gives a cancelled item at cancelled_at', () => {
+    177|     const items = mapAll('booking_requests', { ...booking, status: 'ca…
+    178|     expect(items.map((i) => i.kind)).toEqual(['booking_created', 'book…
+       |                                      ^
+    179|   })
+    180| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/47]⎯
+
+ FAIL  src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts > coupons > gives an issued item with type, title and campaign
+AssertionError: expected undefined to deeply equal { kind: 'coupon_issued', …(5) }
+
+- Expected:
+{
+  "at": "2026-12-01T00:00:00.000000Z",
+  "campaignName": "Welcome",
+  "couponType": "welcome",
+  "id": "11111111-1111-4111-8111-111111111111",
+  "kind": "coupon_issued",
+  "title": "Welcome 10% off",
+}
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/repositories/__tests__/member-history-streams.test.ts:185:18
+    183|   it('gives an issued item with type, title and campaign', () => {
+    184|     const [item] = mapAll('coupons', { id: ID, type: 'welcome', title:…
+    185|     expect(item).toEqual({ kind: 'coupon_issued', id: ID, at: '2026-12…
+       |                  ^
+    186|   })
+    187| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > answers the first page, scoped by the caller tenant
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:40:22
+     38|   it('answers the first page, scoped by the caller tenant', async () =…
+     39|     const r = await get()
+     40|     expect(r.status).toBe(200)
+       |                      ^
+     41|     expect(await r.json()).toEqual({
+     42|       items: [{ kind: 'event', id: EVENT_ID, at: '2026-12-12T03:04:05.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 404s a member of another restaurant and runs no source query
+AssertionError: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:57:22
+     55|     h.findMember.mockResolvedValue(null)
+     56|     const r = await get()
+     57|     expect(r.status).toBe(404)
+       |                      ^
+     58|     expect(h.readStreams).not.toHaveBeenCalled()
+     59|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 404s a non-uuid id without any query
+AssertionError: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:63:22
+     61|   it('404s a non-uuid id without any query', async () => {
+     62|     const r = await get('', 'not-a-uuid')
+     63|     expect(r.status).toBe(404)
+       |                      ^
+     64|     expect(h.findMember).not.toHaveBeenCalled()
+     65|     expect(h.readStreams).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > answers 401 from the tenant guard as the members route does
+AssertionError: expected 501 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:74:22
+     72|     vi.mocked(getTenantContext).mockRejectedValueOnce(new AuthError(me…
+     73|     const r = await get()
+     74|     expect(r.status).toBe(status)
+       |                      ^
+     75|     expect(await r.json()).toEqual({ error: message })
+     76|     expect(h.findMember).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > answers 403 from the tenant guard as the members route does
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:74:22
+     72|     vi.mocked(getTenantContext).mockRejectedValueOnce(new AuthError(me…
+     73|     const r = await get()
+     74|     expect(r.status).toBe(status)
+       |                      ^
+     75|     expect(await r.json()).toEqual({ error: message })
+     76|     expect(h.findMember).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad cursor ?before=garbage before any query
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad cursor ?before= before any query
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad cursor ?before=2026-12-12T03%3A04%3A05.000001Z%7Cnope%7C33333333-3333-4333-8333-333333333333 before any query
+AssertionError: expected 501 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:83:24
+     81|     async (q) => {
+     82|       const r = await get(q)
+     83|       expect(r.status).toBe(400)
+       |                        ^
+     84|       expect(h.findMember).not.toHaveBeenCalled()
+     85|       expect(h.readStreams).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad limit ?limit=abc
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad limit ?limit=0
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad limit ?limit=-5
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > 400s a bad limit ?limit=2.5
+AssertionError: expected 501 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:91:22
+     89|   it.each([['?limit=abc'], ['?limit=0'], ['?limit=-5'], ['?limit=2.5']…
+     90|     const r = await get(q)
+     91|     expect(r.status).toBe(400)
+       |                      ^
+     92|     expect(h.findMember).not.toHaveBeenCalled()
+     93|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > passes a valid cursor through and caps the limit at 100
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:97:22
+     95|   it('passes a valid cursor through and caps the limit at 100', async …
+     96|     const r = await get(`?before=${encodeURIComponent(CURSOR)}&limit=5…
+     97|     expect(r.status).toBe(200)
+       |                      ^
+     98|     expect(h.readStreams).toHaveBeenCalledWith(
+     99|       expect.objectContaining({ cursor: { at: '2026-12-12T03:04:05.000…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/47]⎯
+
+ FAIL  src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts > GET /api/dashboard/members/[id]/history > answers 500 without internals when a source read fails
+AssertionError: expected 501 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 501
+
+ ❯ src/app/api/dashboard/members/[id]/history/__tests__/route.test.ts:106:22
+    104|     h.readStreams.mockRejectedValue(new Error('readHistoryStream(event…
+    105|     const r = await get()
+    106|     expect(r.status).toBe(500)
+       |                      ^
+    107|     expect(await r.json()).toEqual({ error: 'Failed to load member his…
+    108|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/47]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  47 failed | 2 passed (49)
+   Start at  16:32:00
+   Duration  1.61s (transform 571ms, setup 0ms, import 972ms, tests 141ms, environment 0ms)
+
