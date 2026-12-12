@@ -44,7 +44,7 @@ r1:
     AC-1: {result: pass, evidence: "tests/evidence/2026-12-12-mem-005-r1/red.log (8 failing) -> green.log (62 passed, 3 files); cases (a)-(e) in member-history-streams.test.ts + labels (e)"}
     AC-2: {result: pass, evidence: "01-member-r-rejected-prompt-en-1440.jpg (no Agreed item, stop has no source); member S no Agreed; control 02-member-a-join-then-stop-en-1440.jpg; postgrest-filters.log"}
     AC-3: {result: pass, evidence: "tests/evidence/2026-12-12-mem-005-r1/gate-vitest-tsc.log: 878 files passed / 45 skipped, 10710 tests, tsc clean, exit 0; no flaky webhook failures this run; eslint.log clean on touched files"}
-    AC-4: {result: PUSH_PENDING, evidence: "impl note section 'r1 review fix'"}
+    AC-4: {result: pass, evidence: "fix db3de7da pushed, ls-remote = HEAD; PR #300 (OPEN, develop) head db3de7da + r1 comment #issuecomment-7654305485; impl note section r1 review fix"}
   discriminator: "consent_records.source deny-list of pending sources (inbound_first_*, my_card_*, partner_api) for opted_out rows with granted_at NULL; member-history-streams.ts:77-103; writers optin-prompt.ts:37, my-card-handler.ts:38, consent-record-repository.ts:27,308; granted_at only at consent-record-repository.ts:184 and 073:203"
   decided: "rejected prompt shows no neutral item (the existing consent_revoked event reads 'Declined marketing opt-in')"
   gap: "partner_api opted_out rows without granted_at get no grant item (could have been pending); MEM-006"
