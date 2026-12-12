@@ -84,6 +84,34 @@ describe('routeMessage: pilot media left to the job (AC-6, D4)', () => {
   })
 })
 
+// INBOX-003 W1a-fix1 F1: a pilot photo / voice note whose job could NOT be
+// handed off (not in mediaDeferred) is routed by the webhook: a photo as the
+// unmatched chain on its caption or stand-in (never the receipt path, AC-6),
+// a voice note exactly as today.
+describe('routeMessage: pilot media with no job falls back to the webhook routing (F1)', () => {
+  it('a pilot photo with no job → the unmatched chain on its caption, never handleReceiptImage', async () => {
+    const captions = new Map([['wamid.img', { kind: 'image' as const, caption: '呢個幾錢?' }]])
+    await routeMessage(image, R, vi.fn(), { inboxOn: true, mediaDeferred: new Set(), mediaFallback: captions })
+    expect(handleReceiptImage).not.toHaveBeenCalled()
+    expect(dispatchUnmatchedText).toHaveBeenCalledTimes(1)
+    const ctx = vi.mocked(dispatchUnmatchedText).mock.calls[0][0]
+    expect(ctx.message).toMatchObject({ messageId: 'wamid.img', from: '99912345678', type: 'text', text: '呢個幾錢?' })
+    expect(ctx).toMatchObject({ restaurantId: R, phone: '+99912345678', phoneNumberId: 'pn-1' })
+  })
+
+  it('a pilot photo with no job and no caption → the stand-in [photo]', async () => {
+    await routeMessage(image, R, vi.fn(), { inboxOn: true })
+    expect(handleReceiptImage).not.toHaveBeenCalled()
+    expect(vi.mocked(dispatchUnmatchedText).mock.calls[0][0].message).toMatchObject({ type: 'text', text: '[photo]' })
+  })
+
+  it('a pilot voice note with no job → the unmatched routing as today', async () => {
+    await routeMessage(audio, R, vi.fn(), { inboxOn: true, mediaDeferred: new Set() })
+    expect(dispatchUnmatchedText).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(dispatchUnmatchedText).mock.calls[0][0].message).toBe(audio)
+  })
+})
+
 describe("W1a's MediaRouting: today's unmatched chain on the caption / stand-in", () => {
   const input = { restaurantId: R, messageId: 'wamid.img', phone: '+99912345678', phoneNumberId: 'pn-1', media: null }
 

@@ -21,6 +21,7 @@ import { handleContactFormSubmission } from './contact-form-handler'
 import { handleBookCommand } from './book-handler'
 import { maybeHandleBookingConfirmCode } from './booking-confirm-code-handler'
 import { dispatchUnmatchedText } from './unmatched-text-handler'
+import { dispatchMediaAsText } from './media-routing'
 import { handleKeepPromotions, startInboundClassification, type InboundClassification } from './opt-out-handler'
 import { mayReachUnmatchedText } from './reaches-unmatched-text'
 import { handleMyCard } from './my-card-handler'
@@ -48,6 +49,11 @@ export interface RouteOptions {
    * with inboxOn, so a non-pilot restaurant routes exactly as before.
    */
   mediaDeferred?: ReadonlySet<string>
+  /**
+   * W1a-fix1 F1: the pilot photos / voice notes whose job could NOT be handed
+   * off, with their caption: the webhook routes them (a photo as unmatched text).
+   */
+  mediaFallback?: ReadonlyMap<string, { caption: string | null }>
 }
 
 export async function routeMessage(message: KapsoMessage, restaurantId: string, log: LogFn = noop, options: RouteOptions = {}) {
@@ -101,6 +107,10 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
     log('info', 'handler.media_deferred', { messageId: message.messageId, type: message.type })
     return
   }
+  // W1a-fix1 F1: a pilot photo with no job is routed here, as the unmatched
+  // chain on its caption or stand-in, never the receipt path (AC-6). A pilot
+  // voice note with no job falls through to today's routing.
+  if (inboxOn && message.type === 'image') return routePilotPhoto(message, restaurantId, log, options)
 
   // Preload the member ONCE for text messages so silent script-based
   // detection below reuses the row instead of issuing a second query.
@@ -125,6 +135,14 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   }
 
   return result
+}
+
+async function routePilotPhoto(message: KapsoMessage, restaurantId: string, log: LogFn, options: RouteOptions) {
+  log('info', 'handler.media_fallback', { messageId: message.messageId, type: message.type })
+  const caption = options.mediaFallback?.get(message.messageId)?.caption ?? null
+  const phoneNumberId = await getRestaurantPhoneNumberId(restaurantId)
+  const input = { restaurantId, messageId: message.messageId, phone: message.from, phoneNumberId, kind: 'image' as const, caption, timestamp: message.timestamp }
+  return dispatchMediaAsText(input, log)
 }
 
 interface DispatchOptions {

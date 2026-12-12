@@ -120,13 +120,61 @@ describe('processInboxMedia: retries and once-only routing (AC-R4, AC-R10, AC-R1
     expect(w.src.source.open).toHaveBeenCalledTimes(1)
   })
 
-  it('a routing failure is logged, not retried into a second route', async () => {
+  // INBOX-003 W1a-fix1 F4: a transient routing error is retried by the queue
+  // (the claim released), and the routing still happens once in the end.
+  it('a transient routing error on attempt 1 → the job rethrows, the claim is released, attempt 2 routes once', async () => {
     const w = world({ bytes: fakeJpeg() })
     vi.mocked(w.routing.routing.route).mockRejectedValueOnce(new Error('boom'))
-    await processInboxMedia(w.deps, w.job, { final: false })
-    await processInboxMedia(w.deps, w.job, { final: false })
+    await expect(processInboxMedia(w.deps, w.job, { final: false })).rejects.toThrow('boom')
+    expect(w.rows.store.releaseRouting).toHaveBeenCalledWith(R, w.id)
+    expect(w.row().routed).toBe(false)
+    expect(w.row().media.status).toBe('stored')
+    expect(await processInboxMedia(w.deps, w.job, { final: false })).toBe('already_stored')
+    expect(w.routing.routing.route).toHaveBeenCalledTimes(2)
+    expect(w.routing.calls).toHaveLength(1)
+    expect(w.row().routed).toBe(true)
+    expect(w.src.source.open).toHaveBeenCalledTimes(1)
+    expect(w.logs.lines.some((l) => l.event === 'inbox.media_route_failed' && l.data.outcome === 'retry')).toBe(true)
+  })
+
+  it('through the inline runner: a routing error then success → routed once, stored once', async () => {
+    const w = world({ bytes: fakeJpeg() })
+    vi.mocked(w.routing.routing.route).mockRejectedValueOnce(new Error('boom'))
+    await runInboxMediaInline((job, attempt) => processInboxMedia(w.deps, job, attempt), w.job, noSleep)
+    expect(w.routing.calls).toHaveLength(1)
+    expect(w.src.source.open).toHaveBeenCalledTimes(1)
+  })
+
+  it('a routing error on the final attempt → logged, no throw, never routed again', async () => {
+    const w = world({ bytes: fakeJpeg() })
+    vi.mocked(w.routing.routing.route).mockRejectedValueOnce(new Error('boom'))
+    expect(await processInboxMedia(w.deps, w.job, { final: true })).toBe('stored')
+    expect(w.rows.store.releaseRouting).not.toHaveBeenCalled()
+    expect(w.logs.lines.some((l) => l.event === 'inbox.media_route_failed' && l.data.outcome === 'gave_up')).toBe(true)
+    await processInboxMedia(w.deps, w.job, { final: true })
     expect(w.routing.routing.route).toHaveBeenCalledTimes(1)
-    expect(w.logs.lines.some((l) => l.event === 'inbox.media_route_failed')).toBe(true)
+  })
+
+  // F5: no download/decrypt for a message that is already routed.
+  it('an already-routed stored row: no object read, no decrypt', async () => {
+    const w = world({ bytes: fakeJpeg() })
+    await processInboxMedia(w.deps, w.job, { final: false })
+    const openBytes = vi.spyOn(w.keyring!, 'openBytes')
+    vi.mocked(w.objects.store.get).mockClear()
+    expect(await processInboxMedia(w.deps, w.job, { final: false })).toBe('already_stored')
+    expect(w.objects.store.get).not.toHaveBeenCalled()
+    expect(openBytes).not.toHaveBeenCalled()
+  })
+
+  // F1 backstop: the sweep's job for a row whose provider ref is lost.
+  it('a job with no provider media id (ref lost) → failed without a download, routed once on the caption', async () => {
+    const w = world({ bytes: fakeJpeg() })
+    expect(await processInboxMedia(w.deps, { ...w.job, providerMediaId: null }, { final: false })).toBe('failed')
+    expect(w.src.source.info).not.toHaveBeenCalled()
+    expect(w.row().media.status).toBe('failed')
+    expect(w.routing.calls).toHaveLength(1)
+    expect(w.routing.calls[0]).toMatchObject({ caption: CAPTION, media: null })
+    expect(w.logs.lines.at(-1)?.data).toMatchObject({ outcome: 'failed', reason: 'media_ref_lost' })
   })
 
   it('stored by an earlier attempt but not yet routed: the stored object is reopened for the port', async () => {

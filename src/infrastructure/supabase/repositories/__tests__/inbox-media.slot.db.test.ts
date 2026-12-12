@@ -44,11 +44,13 @@ async function storedMedia(daysAgo: number): Promise<string> {
 function memoryBucket() {
   const objects = new Map<string, string>()
   const lister = {
-    async listFolders() {
-      return [...new Set([...objects.keys()].map((p) => p.split('/')[0]))]
+    async listFolders(offset: number, limit: number) {
+      const items = [...new Set([...objects.keys()].map((p) => p.split('/')[0]))].sort().slice(offset, offset + limit)
+      return { items, listed: items.length }
     },
-    async listObjects(folder: string, offset: number, limit: number): Promise<InboxMediaObjectEntry[]> {
-      return [...objects.entries()].filter(([p]) => p.startsWith(`${folder}/`)).sort().slice(offset, offset + limit).map(([path, createdAt]) => ({ path, createdAt }))
+    async listObjects(folder: string, offset: number, limit: number) {
+      const items: InboxMediaObjectEntry[] = [...objects.entries()].filter(([p]) => p.startsWith(`${folder}/`)).sort().slice(offset, offset + limit).map(([path, createdAt]) => ({ path, createdAt }))
+      return { items, listed: items.length }
     },
   }
   const remove = async (paths: readonly string[]) => paths.filter((p) => objects.delete(p)).length

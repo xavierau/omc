@@ -47,6 +47,10 @@ export function fakeMediaRows(seed: FakeMediaRow[] = []) {
       row.routed = true
       return true
     }),
+    releaseRouting: vi.fn(async (restaurantId, id) => {
+      const row = find(restaurantId, id)
+      if (row) row.routed = false
+    }),
   }
   return { store, rows }
 }

@@ -4,6 +4,7 @@ import {
   type InboxMediaObjectLister,
   type InboxMediaObjects,
   type InboxMediaRetention,
+  type ListedPage,
 } from '@/domain/inbox/inbox-media-ports'
 import type { InboxLogFn, InboxPruneResult } from '@/domain/ports/inbox'
 
@@ -38,6 +39,7 @@ export interface InboxPruneReport extends InboxPruneResult {
 export const ORPHAN_MIN_AGE_MS = 24 * 60 * 60 * 1000
 const DUE_PAGE = 1000
 const LIST_PAGE = 100
+const FOLDER_PAGE = 1000
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
@@ -52,14 +54,18 @@ async function deleteDueObjects(deps: InboxMediaPruneDeps): Promise<number> {
   return paths.length > 0 ? deps.objects.remove(paths) : 0
 }
 
-async function folderObjects(deps: InboxMediaPruneDeps, folder: string) {
-  const all = []
-  for (let offset = 0; ; offset += LIST_PAGE) {
-    const page = await deps.lister.listObjects(folder, offset, LIST_PAGE)
-    all.push(...page)
-    if (page.length < LIST_PAGE) return all
+/** Every item of a paged Storage listing; the last page is the one whose RAW length is short (F6). */
+async function listAll<T>(pageAt: (offset: number, limit: number) => Promise<ListedPage<T>>, limit: number): Promise<T[]> {
+  const all: T[] = []
+  for (let offset = 0; ; offset += limit) {
+    const page = await pageAt(offset, limit)
+    all.push(...page.items)
+    if (page.listed < limit) return all
   }
 }
+
+const folderObjects = (deps: InboxMediaPruneDeps, folder: string) =>
+  listAll((offset, limit) => deps.lister.listObjects(folder, offset, limit), LIST_PAGE)
 
 async function orphansIn(deps: InboxMediaPruneDeps, folder: string): Promise<string[]> {
   const cutoff = deps.now().getTime() - ORPHAN_MIN_AGE_MS
@@ -73,7 +79,7 @@ async function orphansIn(deps: InboxMediaPruneDeps, folder: string): Promise<str
 
 async function sweepOrphans(deps: InboxMediaPruneDeps): Promise<number> {
   let deleted = 0
-  for (const folder of await deps.lister.listFolders()) {
+  for (const folder of await listAll((offset, limit) => deps.lister.listFolders(offset, limit), FOLDER_PAGE)) {
     const orphans = await orphansIn(deps, folder)
     if (orphans.length > 0) deleted += await deps.objects.remove(orphans)
   }

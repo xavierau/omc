@@ -1,6 +1,6 @@
 import type { InboxKeyring } from '@/domain/inbox/inbox-keyring'
 import type { InboxLogFn } from '@/domain/ports/inbox'
-import { inboxMediaPath, type InboxMediaJob, type InboxMediaObjects, type InboxMediaRow, type InboxMediaRows, type InboxMediaSource } from '@/domain/inbox/inbox-media-ports'
+import { inboxMediaPath, type DownloadableMediaJob, type InboxMediaJob, type InboxMediaObjects, type InboxMediaRow, type InboxMediaRows, type InboxMediaSource } from '@/domain/inbox/inbox-media-ports'
 import type { MediaRouting } from '@/domain/inbox/media-routing'
 import { sizeBucket } from '@/domain/inbox/media-type-policy'
 import { downloadInboxMedia, MediaTransientError } from './download-inbox-media'
@@ -16,7 +16,13 @@ import { safeErrorText } from './inbox-cipher'
  *
  * Then the routing port, exactly once per message: a compare-and-set on the
  * row's routing marker, so a retried or duplicated job never routes twice
- * (R11). Logs carry ids, kind, a size bucket and the outcome only (R8).
+ * (R11). A routing error on an earlier attempt releases the claim and
+ * rethrows, so the queue retries the route; on the last attempt it is logged
+ * and the job ends (W1a-fix1 F4). A message already routed is never
+ * downloaded or decrypted again (F5). A job without a provider media id (the
+ * stale-pending sweep could not recover it) fails the media without a
+ * download and still routes the caption. Logs carry ids, kind, a size bucket
+ * and the outcome only (R8).
  */
 export interface ProcessInboxMediaDeps {
   rows: InboxMediaRows
@@ -47,7 +53,7 @@ async function failRow(deps: ProcessInboxMediaDeps, job: InboxMediaJob, reason: 
   return null
 }
 
-async function downloadAndStore(deps: ProcessInboxMediaDeps, job: InboxMediaJob, keyring: InboxKeyring): Promise<Plain> {
+async function downloadAndStore(deps: ProcessInboxMediaDeps, job: DownloadableMediaJob, keyring: InboxKeyring): Promise<Plain> {
   const result = await downloadInboxMedia(deps.source, job)
   if (result.kind === 'rejected') return failRow(deps, job, result.reason, result.sizeHint)
   const sealed = keyring.sealBytes(result.bytes)
@@ -60,8 +66,10 @@ async function downloadAndStore(deps: ProcessInboxMediaDeps, job: InboxMediaJob,
 async function storeNew(deps: ProcessInboxMediaDeps, job: InboxMediaJob, attempt: MediaAttempt): Promise<Plain> {
   const keyring = deps.keyring()
   if (!keyring) return failRow(deps, job, 'no_key', null)
+  const { providerMediaId } = job
+  if (providerMediaId === null) return failRow(deps, job, 'media_ref_lost', null)
   try {
-    return await downloadAndStore(deps, job, keyring)
+    return await downloadAndStore(deps, { ...job, providerMediaId }, keyring)
   } catch (err) {
     const reason = err instanceof MediaTransientError ? err.reason : safeErrorText(err)
     if (!attempt.final) {
@@ -95,7 +103,20 @@ function captionOf(deps: ProcessInboxMediaDeps, row: InboxMediaRow): string | nu
   }
 }
 
-async function routeOnce(deps: ProcessInboxMediaDeps, job: InboxMediaJob, row: InboxMediaRow, media: Plain): Promise<void> {
+/** F4: on a retryable attempt the claim is released and the error rethrown, so the queue routes again later. */
+async function onRouteError(deps: ProcessInboxMediaDeps, job: InboxMediaJob, attempt: MediaAttempt, err: unknown): Promise<void> {
+  const ids = { restaurantId: job.restaurantId, messageId: job.messageId, kind: job.kind }
+  deps.log('error', 'inbox.media_route_failed', { ...ids, outcome: attempt.final ? 'gave_up' : 'retry', error: safeErrorText(err) })
+  if (attempt.final) return
+  try {
+    await deps.rows.releaseRouting(job.restaurantId, job.messageId)
+  } catch (releaseErr) {
+    deps.log('error', 'inbox.media_route_failed', { ...ids, outcome: 'release_failed', error: safeErrorText(releaseErr) })
+  }
+  throw err
+}
+
+async function routeOnce(deps: ProcessInboxMediaDeps, job: InboxMediaJob, row: InboxMediaRow, media: Plain, attempt: MediaAttempt): Promise<void> {
   if (row.routed || !row.providerMessageId) return
   if (!(await deps.rows.claimRouting(job.restaurantId, job.messageId))) return
   try {
@@ -109,8 +130,15 @@ async function routeOnce(deps: ProcessInboxMediaDeps, job: InboxMediaJob, row: I
       kind: job.kind,
     })
   } catch (err) {
-    deps.log('error', 'inbox.media_route_failed', { restaurantId: job.restaurantId, messageId: job.messageId, kind: job.kind, error: safeErrorText(err) })
+    await onRouteError(deps, job, attempt, err)
   }
+}
+
+/** The media for the routing port: a fresh download, or the stored object reopened (F5: never once routed). */
+function mediaFor(deps: ProcessInboxMediaDeps, job: InboxMediaJob, row: InboxMediaRow, attempt: MediaAttempt): Promise<Plain> {
+  if (row.media.status === 'pending' || row.media.status === 'failed') return storeNew(deps, job, attempt)
+  if (row.media.status === 'stored' && !row.routed) return reopenStored(deps, job, row)
+  return Promise.resolve(null)
 }
 
 export async function processInboxMedia(deps: ProcessInboxMediaDeps, job: InboxMediaJob, attempt: MediaAttempt): Promise<MediaJobOutcome> {
@@ -120,8 +148,8 @@ export async function processInboxMedia(deps: ProcessInboxMediaDeps, job: InboxM
     return 'missing'
   }
   const pendingOrFailed = row.media.status === 'pending' || row.media.status === 'failed'
-  const media = pendingOrFailed ? await storeNew(deps, job, attempt) : row.media.status === 'stored' ? await reopenStored(deps, job, row) : null
-  await routeOnce(deps, job, row, media)
+  const media = await mediaFor(deps, job, row, attempt)
+  await routeOnce(deps, job, row, media, attempt)
   if (!pendingOrFailed) return row.media.status === 'stored' ? 'already_stored' : 'missing'
   return media ? 'stored' : 'failed'
 }

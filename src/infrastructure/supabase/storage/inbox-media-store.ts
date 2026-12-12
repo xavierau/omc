@@ -7,7 +7,7 @@
  * the HTTP status only: never the path (R8).
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
-import type { InboxMediaObjectEntry, InboxMediaObjectLister, InboxMediaObjects } from '@/domain/inbox/inbox-media-ports'
+import type { InboxMediaObjectEntry, InboxMediaObjectLister, InboxMediaObjects, ListedPage } from '@/domain/inbox/inbox-media-ports'
 
 export const INBOX_MEDIA_BUCKET = 'inbox-media'
 const REMOVE_CHUNK = 100
@@ -50,18 +50,24 @@ export const inboxMediaObjects: InboxMediaObjects = {
 
 type Entry = { name: string; id: string | null; created_at?: string | null }
 
+/** One raw Storage page; `listed` counts every entry it held, before folder entries are filtered out (F6). */
+async function listPage(prefix: string, offset: number, limit: number): Promise<Entry[]> {
+  const { data, error } = await bucket().list(prefix, { limit, offset, sortBy: { column: 'name', order: 'asc' } })
+  if (error) throw storageError('list', error)
+  return (data ?? []) as Entry[]
+}
+
 export const inboxMediaLister: InboxMediaObjectLister = {
-  async listFolders() {
-    const { data, error } = await bucket().list('', { limit: 1000, offset: 0 })
-    if (error) throw storageError('list', error)
-    return ((data ?? []) as Entry[]).filter((e) => e.id === null).map((e) => e.name)
+  async listFolders(offset, limit): Promise<ListedPage<string>> {
+    const raw = await listPage('', offset, limit)
+    return { items: raw.filter((e) => e.id === null).map((e) => e.name), listed: raw.length }
   },
-  async listObjects(folder, offset, limit): Promise<InboxMediaObjectEntry[]> {
-    const { data, error } = await bucket().list(folder, { limit, offset, sortBy: { column: 'name', order: 'asc' } })
-    if (error) throw storageError('list', error)
-    return ((data ?? []) as Entry[])
+  async listObjects(folder, offset, limit): Promise<ListedPage<InboxMediaObjectEntry>> {
+    const raw = await listPage(folder, offset, limit)
+    const items = raw
       .filter((e) => e.id !== null)
       // No creation time: treated as brand new, so the orphan sweep keeps it.
       .map((e) => ({ path: `${folder}/${e.name}`, createdAt: e.created_at ?? new Date().toISOString() }))
+    return { items, listed: raw.length }
   },
 }

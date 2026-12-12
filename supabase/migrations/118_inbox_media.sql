@@ -5,9 +5,13 @@
 --     photo or voice note ('pending' at receipt, then 'stored' or 'failed' by the media job, 'purged'
 --     by the 90-day prune). media_mime is the SNIFFED type and only from the allow-list; media_bytes is
 --     the plaintext size within the caps (5 MB image, 16 MB audio); media_key_id names the inbox key
---     that sealed the stored object. media_routed_at is the job's once-only routing marker (R11).
---     No column holds a path, a URL or the provider media id: the object name is derived
---     (<restaurant_id>/<message_id>) and the provider id lives only in the job.
+--     that sealed the stored object. media_routed_at is the once-only routing marker (R11), taken by
+--     the job, or by the webhook when it routes a message whose job it could not hand off (W1a-fix1 F1).
+--     No column holds a path or a URL: the object name is derived (<restaurant_id>/<message_id>).
+--     W1a-fix1 F1: while the media is 'pending' the row keeps the provider media id SEALED with the
+--     inbox key (media_ref_ciphertext/media_ref_key_id, never plaintext) so the stale-pending sweep can
+--     hand a lost job off again; it is cleared when the media leaves 'pending' (shape constraint).
+--     media_queued_at marks that the webhook handed the job to the queue (a redelivery reads it).
 --   * The private bucket `inbox-media` (public = false). No storage policy is created, so anon and
 --     authenticated have no access; the service role reaches it through the Storage API only.
 --   * record_inbox_inbound takes p_media_kind (DEFAULT NULL, so every existing caller is unchanged)
@@ -16,19 +20,21 @@
 --     (media_status 'purged') and returns media_purged. The app deletes the storage objects first
 --     (D7) and sweeps orphans; SQL never deletes from storage.objects (that would leave the files).
 --   * inbox_media_due / inbox_media_stored_ids: the prune's two reads, service role only (a uuid[]
---     parameter instead of a long PostgREST .in() URL).
+--     parameter instead of a long PostgREST .in() URL). inbox_media_stale: the stale-pending sweep's
+--     read (W1a-fix1 F1), with the restaurant's sending number.
 --   * list_inbox_conversations returns the last message's media columns (the list preview, AC-3).
 --   * A media_status change emits a 'status' live signal, so an open thread refetches.
 --
 -- ROLLBACK (app rolled back first):
 --   DROP TRIGGER inbox_messages_media_signal ON inbox_messages; DROP FUNCTION inbox_messages_media_signal();
---   DROP FUNCTION inbox_media_due(INT, INT), inbox_media_stored_ids(UUID, UUID[]);
+--   DROP FUNCTION inbox_media_due(INT, INT), inbox_media_stored_ids(UUID, UUID[]), inbox_media_stale(INT, INT);
 --   DROP FUNCTION run_inbox_prune(INT, INT); re-run section 2 of 113_inbox_restaurant_switch.sql with its 109 grants;
 --   DROP FUNCTION list_inbox_conversations(UUID, TEXT, TIMESTAMPTZ, UUID, INT, UUID); re-run its 115 definition + grants;
 --   DROP FUNCTION record_inbox_inbound(UUID, TEXT, TEXT, TEXT, TIMESTAMPTZ, TEXT, TEXT, TEXT, TEXT); re-run its 109
 --     definition + grants;
 --   empty the bucket through the Storage API, then DELETE FROM storage.buckets WHERE id = 'inbox-media';
---   ALTER TABLE inbox_messages DROP CONSTRAINT inbox_messages_media_shape, DROP COLUMN media_routed_at,
+--   ALTER TABLE inbox_messages DROP CONSTRAINT inbox_messages_media_shape, DROP COLUMN media_queued_at,
+--     DROP COLUMN media_ref_key_id, DROP COLUMN media_ref_ciphertext, DROP COLUMN media_routed_at,
 --     DROP COLUMN media_key_id, DROP COLUMN media_status, DROP COLUMN media_bytes, DROP COLUMN media_mime,
 --     DROP COLUMN media_kind;
 
@@ -43,6 +49,9 @@ ALTER TABLE inbox_messages ADD COLUMN media_bytes INT CHECK (media_bytes > 0);
 ALTER TABLE inbox_messages ADD COLUMN media_status TEXT CHECK (media_status IN ('pending', 'stored', 'failed', 'purged'));
 ALTER TABLE inbox_messages ADD COLUMN media_key_id TEXT CHECK (char_length(media_key_id) BETWEEN 1 AND 64);
 ALTER TABLE inbox_messages ADD COLUMN media_routed_at TIMESTAMPTZ;
+ALTER TABLE inbox_messages ADD COLUMN media_ref_ciphertext TEXT CHECK (char_length(media_ref_ciphertext) <= 1024);
+ALTER TABLE inbox_messages ADD COLUMN media_ref_key_id TEXT CHECK (char_length(media_ref_key_id) BETWEEN 1 AND 64);
+ALTER TABLE inbox_messages ADD COLUMN media_queued_at TIMESTAMPTZ;
 
 ALTER TABLE inbox_messages ADD CONSTRAINT inbox_messages_media_shape CHECK (
   ((media_kind IS NULL) = (media_status IS NULL))
@@ -50,9 +59,12 @@ ALTER TABLE inbox_messages ADD CONSTRAINT inbox_messages_media_shape CHECK (
   AND (media_mime IS NULL OR split_part(media_mime, '/', 1) = media_kind)
   AND (media_bytes IS NULL OR media_bytes <= CASE media_kind WHEN 'image' THEN 5242880 ELSE 16777216 END)
   AND ((media_status = 'stored') = (media_mime IS NOT NULL AND media_bytes IS NOT NULL AND media_key_id IS NOT NULL))
+  AND ((media_ref_ciphertext IS NULL) = (media_ref_key_id IS NULL))
+  AND (media_ref_ciphertext IS NULL OR media_status = 'pending')
 );
 
 CREATE INDEX idx_inbox_messages_media_due ON inbox_messages (sent_at) WHERE media_status = 'stored';
+CREATE INDEX idx_inbox_messages_media_pending ON inbox_messages (created_at) WHERE media_status = 'pending';
 
 -- ── 2. Private bucket (no storage policies: service role only) ───────────────
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -154,7 +166,8 @@ BEGIN
   GET DIAGNOSTICS v_bodies = ROW_COUNT;
 
   UPDATE inbox_messages m
-     SET media_status = 'purged', media_mime = NULL, media_bytes = NULL, media_key_id = NULL
+     SET media_status = 'purged', media_mime = NULL, media_bytes = NULL, media_key_id = NULL,
+         media_ref_ciphertext = NULL, media_ref_key_id = NULL
    WHERE m.media_status IS NOT NULL AND m.media_status <> 'purged' AND m.sent_at < v_body_cutoff;
   GET DIAGNOSTICS v_media = ROW_COUNT;
 
@@ -196,6 +209,27 @@ SET search_path = public, pg_temp
 AS $$
   SELECT m.id FROM inbox_messages m
    WHERE m.restaurant_id = p_restaurant_id AND m.id = ANY (p_ids) AND m.media_status = 'stored';
+$$;
+
+-- W1a-fix1 F1: media still pending p_min_age_seconds after the row was stored, and within the
+-- sweep's 48 h horizon (a broken row is not retried forever), oldest first, one bounded page.
+CREATE FUNCTION inbox_media_stale(p_min_age_seconds INT, p_limit INT)
+RETURNS TABLE (restaurant_id UUID, message_id UUID, media_kind TEXT, ref_ciphertext TEXT, ref_key_id TEXT,
+               phone_number_id TEXT, created_at TIMESTAMPTZ)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT m.restaurant_id, m.id, m.media_kind, m.media_ref_ciphertext, m.media_ref_key_id,
+         r.kapso_phone_number_id, m.created_at
+    FROM inbox_messages m
+    LEFT JOIN restaurants r ON r.id = m.restaurant_id
+   WHERE m.media_status = 'pending'
+     AND m.created_at < now() - make_interval(secs => GREATEST(p_min_age_seconds, 60))
+     AND m.created_at > now() - interval '48 hours'
+   ORDER BY m.created_at, m.id
+   LIMIT LEAST(GREATEST(p_limit, 1), 500);
 $$;
 
 -- ── 6. List: + the last message's media columns (same body as 115 otherwise) ─
@@ -297,6 +331,7 @@ REVOKE ALL ON FUNCTION record_inbox_inbound(UUID, TEXT, TEXT, TEXT, TIMESTAMPTZ,
 REVOKE ALL ON FUNCTION run_inbox_prune(INT, INT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION inbox_media_due(INT, INT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION inbox_media_stored_ids(UUID, UUID[]) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION inbox_media_stale(INT, INT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION list_inbox_conversations(UUID, TEXT, TIMESTAMPTZ, UUID, INT, UUID) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION inbox_messages_media_signal() FROM PUBLIC, anon, authenticated, service_role;
 
@@ -304,4 +339,5 @@ GRANT EXECUTE ON FUNCTION record_inbox_inbound(UUID, TEXT, TEXT, TEXT, TIMESTAMP
 GRANT EXECUTE ON FUNCTION run_inbox_prune(INT, INT) TO service_role;
 GRANT EXECUTE ON FUNCTION inbox_media_due(INT, INT) TO service_role;
 GRANT EXECUTE ON FUNCTION inbox_media_stored_ids(UUID, UUID[]) TO service_role;
+GRANT EXECUTE ON FUNCTION inbox_media_stale(INT, INT) TO service_role;
 GRANT EXECUTE ON FUNCTION list_inbox_conversations(UUID, TEXT, TIMESTAMPTZ, UUID, INT, UUID) TO service_role;

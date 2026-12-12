@@ -5,7 +5,8 @@
  * ignored, so nothing from the payload is ever fetched (R4).
  *
  * `providerMediaId` is a short-lived Kapso handle. It travels in the media
- * job's data only; it is never persisted or logged (R8).
+ * job's data and is never logged (R8); the row keeps it only sealed with the
+ * inbox key while the media is pending (W1a-fix1 F1, the stale-pending sweep).
  */
 export type InboxMediaKind = 'image' | 'audio'
 export type InboxMediaStatus = 'pending' | 'stored' | 'failed' | 'purged'

@@ -8,7 +8,7 @@ import {
 import { createWebhookLogger } from '@/infrastructure/logging/logger'
 import { tryMarkProcessed } from '@/infrastructure/supabase/idempotency'
 import { PhoneNumber } from '@/domain/value-objects/phone-number'
-import { routeMessage } from './handlers'
+import { routeMessage, type RouteOptions } from './handlers'
 import { routeStatusEvent } from './status-handlers'
 import { routeQualityEvent } from './quality-handlers'
 import { routeTemplateStatusEvent } from './template-status-handlers'
@@ -57,7 +57,8 @@ export async function POST(request: NextRequest) {
     // this POST into the restaurant's inbox, before any routing, so the gate in
     // routeMessage sees the stored row. Never throws; dedupes per restaurant.
     // INBOX-003 D2: a photo / voice note is handed to the media job (never
-    // downloaded here); routeMessage leaves those messages to it (D4).
+    // downloaded here); routeMessage leaves those messages to it (D4). A media
+    // message whose job could not be handed off is routed here (W1a-fix1 F1).
     const ingest = inboxOn
       ? await ingestInboxWebhook(body, restaurantId, log, {
           ...ingestInboxDeps(),
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
         })
       : null
     const mediaDeferred = new Set(ingest?.mediaMessageIds ?? [])
+    const mediaFallback = ingest?.mediaFallback ?? new Map()
 
     const kind = classifyWebhookKind(body)
     log('info', 'webhook.kind', { kind })
@@ -96,7 +98,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (kind === 'inbound') {
-      return handleInbound(request, body, { restaurantId, inboxOn, mediaDeferred }, log)
+      return handleInbound(request, body, { restaurantId, inboxOn, mediaDeferred, mediaFallback }, log)
     }
 
     log('info', 'webhook.ignored', { reason: 'unrecognised payload' })
@@ -110,7 +112,7 @@ export async function POST(request: NextRequest) {
 async function handleInbound(
   request: NextRequest,
   body: unknown,
-  tenant: { restaurantId: string; inboxOn: boolean; mediaDeferred: ReadonlySet<string> },
+  tenant: { restaurantId: string; inboxOn: boolean } & Pick<RouteOptions, 'mediaDeferred' | 'mediaFallback'>,
   log: LogFn
 ): Promise<NextResponse> {
   const webhookHeaders = {
@@ -138,7 +140,7 @@ async function handleInbound(
     return NextResponse.json({ error: 'Idempotency claim failed' }, { status: 500 })
   }
 
-  await routeMessage(message, tenant.restaurantId, log, { inboxOn: tenant.inboxOn, mediaDeferred: tenant.mediaDeferred })
+  await routeMessage(message, tenant.restaurantId, log, { inboxOn: tenant.inboxOn, mediaDeferred: tenant.mediaDeferred, mediaFallback: tenant.mediaFallback })
   log('info', 'webhook.response', { status: 200 })
   return NextResponse.json({ status: 'ok' })
 }

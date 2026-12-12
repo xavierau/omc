@@ -11,10 +11,19 @@
  * The processor's composition (Kapso, Storage, the unmatched-text chain) is
  * loaded lazily, inside the deferred work, so the webhook route's module
  * graph does not grow by the whole routing chain at import time.
+ *
+ * W1a-fix1 F1 backstop: staleMediaSweeper() composes the stale-pending sweep
+ * for the worker's 5-minute scheduler job and the prune cron. Its re-enqueue
+ * goes through the same choice: BullMQ under the same job id with Redis, the
+ * deferred inline run without.
  */
 import { after } from 'next/server'
 import type { InboxMediaJob } from '@/domain/inbox/inbox-media-ports'
-import { addInboxMediaJob, runInboxMediaInline, type InboxMediaProcessor } from '@/infrastructure/queue/inbox-media-queue'
+import type { InboxLogFn } from '@/domain/ports/inbox'
+import { sweepStalePendingMedia, type StaleMediaSweepReport } from '@/application/inbox/sweep-stale-media'
+import { loadInboxKeyring } from '@/infrastructure/config/inbox-encryption-config'
+import { addInboxMediaJob, requeueInboxMediaJob, runInboxMediaInline, type InboxMediaProcessor } from '@/infrastructure/queue/inbox-media-queue'
+import { inboxMediaStaleRows } from '@/infrastructure/supabase/repositories/inbox-media-repository'
 
 export type DeferFn = (work: () => Promise<void>) => void
 
@@ -46,4 +55,16 @@ export function inboxMediaEnqueuer(options: InboxMediaEnqueueOptions = {}): (job
     if (redis) return enqueue(job)
     defer(async () => runInboxMediaInline(await processor(), job))
   }
+}
+
+/** Ids and counts only (R8). */
+const sweepLog: InboxLogFn = (level, event, data) => {
+  const line = JSON.stringify({ ts: new Date().toISOString(), level, event, ...data })
+  if (level === 'error') console.error(line)
+  else console.log(line)
+}
+
+export function staleMediaSweeper(log: InboxLogFn = sweepLog): () => Promise<StaleMediaSweepReport> {
+  const requeue = inboxMediaEnqueuer({ enqueue: requeueInboxMediaJob })
+  return () => sweepStalePendingMedia({ stale: inboxMediaStaleRows, keyring: loadInboxKeyring, requeue, now: () => new Date(), log })
 }

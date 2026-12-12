@@ -7,15 +7,23 @@ import type { SealedText } from './inbox-keyring'
  * foreign id reads as absent.
  */
 
-/** The `inbox-media` job (D2). `providerMediaId` lives here only: never persisted, never logged (R8). */
+/**
+ * The `inbox-media` job (D2). `providerMediaId` is never logged (R8); the row
+ * keeps it only sealed with the inbox key while the media is pending, for the
+ * stale-pending sweep (W1a-fix1 F1). Null = the sweep could not recover it:
+ * the job fails the media without a download and still routes the caption.
+ */
 export interface InboxMediaJob {
   restaurantId: string
   /** The inbox_messages row id (also the storage object name). */
   messageId: string
-  providerMediaId: string
+  providerMediaId: string | null
   phoneNumberId: string
   kind: InboxMediaKind
 }
+
+/** A job that can be downloaded: its provider media id is known. */
+export type DownloadableMediaJob = InboxMediaJob & { providerMediaId: string }
 
 /** What the job reads back from the stored row. */
 export interface InboxMediaRow {
@@ -43,6 +51,41 @@ export interface InboxMediaRows {
   markFailed(restaurantId: string, messageId: string): Promise<boolean>
   /** Compare-and-set on the routing marker: true for exactly one caller per message (R11). */
   claimRouting(restaurantId: string, messageId: string): Promise<boolean>
+  /** Undo this job's claim after a routing error it will retry (F4). */
+  releaseRouting(restaurantId: string, messageId: string): Promise<void>
+}
+
+/** What the webhook recorded about the hand-off of one pending media row (F1). */
+export interface MediaHandoff {
+  /** The provider media id sealed with the inbox key; null with no key. */
+  ref: SealedText | null
+  /** True when the media job was handed to the queue. */
+  queued: boolean
+}
+
+/** D2, webhook side (F1): the hand-off record, the queued marker a retry reads, and the routing claim. */
+export interface InboxMediaHandoffRows {
+  /** Only while the row is pending; a row the job already finished is left as it is. */
+  recordHandoff(restaurantId: string, messageId: string, handoff: MediaHandoff): Promise<void>
+  /** Whether an earlier delivery of this message handed its job to the queue. */
+  wasQueued(restaurantId: string, messageId: string): Promise<boolean>
+  claimRouting(restaurantId: string, messageId: string): Promise<boolean>
+}
+
+/** A media row still pending after the sweep's minimum age (F1 backstop). */
+export interface StalePendingMedia {
+  restaurantId: string
+  messageId: string
+  kind: InboxMediaKind
+  ref: SealedText | null
+  /** The restaurant's sending number; null when it has none. */
+  phoneNumberId: string | null
+  createdAt: string
+}
+
+export interface InboxMediaStaleRows {
+  /** Pending media rows older than `minAgeMs` (and younger than the sweep's horizon), oldest first. */
+  listStalePending(minAgeMs: number, limit: number): Promise<StalePendingMedia[]>
 }
 
 /** The private bucket (service role only). Paths are always inboxMediaPath(); bytes are sealed. */
@@ -59,10 +102,16 @@ export interface InboxMediaObjectEntry {
   createdAt: string
 }
 
-/** D7 orphan sweep: every object, one page at a time. */
+/** One Storage list page: the kept entries, and how many the raw page held (paging stops on `listed`, F6). */
+export interface ListedPage<T> {
+  items: T[]
+  listed: number
+}
+
+/** D7 orphan sweep: every folder and object, one page at a time. */
 export interface InboxMediaObjectLister {
-  listFolders(): Promise<string[]>
-  listObjects(folder: string, offset: number, limit: number): Promise<InboxMediaObjectEntry[]>
+  listFolders(offset: number, limit: number): Promise<ListedPage<string>>
+  listObjects(folder: string, offset: number, limit: number): Promise<ListedPage<InboxMediaObjectEntry>>
 }
 
 /** The provider (Kapso) side of a download: metadata, then the raw response (D3). */

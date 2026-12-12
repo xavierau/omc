@@ -1,5 +1,5 @@
 import { checkMedia, MEDIA_SIZE_CAPS, type AllowedMediaMime, type MediaRejection } from '@/domain/inbox/media-type-policy'
-import type { InboxMediaJob, InboxMediaSource } from '@/domain/inbox/inbox-media-ports'
+import type { DownloadableMediaJob, InboxMediaSource } from '@/domain/inbox/inbox-media-ports'
 
 /**
  * INBOX-003 D3 steps 1–3 (threat R3, R4, R5): fetch one media object by its
@@ -44,7 +44,7 @@ async function readCapped(response: Response, cap: number): Promise<Buffer | nul
   return Buffer.concat(chunks, total)
 }
 
-async function infoOf(source: InboxMediaSource, job: InboxMediaJob) {
+async function infoOf(source: InboxMediaSource, job: DownloadableMediaJob) {
   try {
     return await source.info(job.providerMediaId, job.phoneNumberId)
   } catch {
@@ -52,7 +52,7 @@ async function infoOf(source: InboxMediaSource, job: InboxMediaJob) {
   }
 }
 
-async function bodyOf(source: InboxMediaSource, job: InboxMediaJob, cap: number): Promise<Buffer | null> {
+async function bodyOf(source: InboxMediaSource, job: DownloadableMediaJob, cap: number): Promise<Buffer | null> {
   let response: Response
   try {
     response = await source.open(job.providerMediaId, job.phoneNumberId)
@@ -70,7 +70,7 @@ async function bodyOf(source: InboxMediaSource, job: InboxMediaJob, cap: number)
   }
 }
 
-export async function downloadInboxMedia(source: InboxMediaSource, job: InboxMediaJob): Promise<DownloadOutcome> {
+export async function downloadInboxMedia(source: InboxMediaSource, job: DownloadableMediaJob): Promise<DownloadOutcome> {
   const cap = MEDIA_SIZE_CAPS[job.kind]
   const info = await infoOf(source, job)
   if (info.fileSize !== null && info.fileSize > cap) return { kind: 'rejected', reason: 'too_large', sizeHint: info.fileSize }
