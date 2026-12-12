@@ -3,8 +3,11 @@
 # ports 5615x, scripts/inbox-003-w1a-stack.sh) with the fake WhatsApp provider
 # and a fake Kapso media API on 127.0.0.1:4010 (scripts/inbox-003-w1a-fake-kapso.mjs).
 # No REDIS_URL: the media job runs deferred past the webhook response.
+# W1a-fix1: W1A_REDIS_URL (a private redis-server, e.g. redis://127.0.0.1:6395)
+# runs the BullMQ path instead; `worker` starts scripts/start-worker.ts with the
+# same env (the walk spawns and stops it).
 #
-#   scripts/inbox-003-w1a-dev-app.sh seed | cleanup | run (default)
+#   scripts/inbox-003-w1a-dev-app.sh seed | cleanup | worker | run (default)
 #
 # Env file (default ~/.config/inbox-003-w1a/local-supabase.env, mode 600):
 # NEXT_PUBLIC_SUPABASE_URL (127.0.0.1/localhost), NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -34,7 +37,7 @@ cd "$ROOT"
 case "${1:-run}" in
   seed) exec npx tsx scripts/inbox-003-w1a-seed.ts ;;
   cleanup) exec npx tsx scripts/inbox-003-w1a-seed.ts cleanup ;;
-  run) ;;
+  run|worker) ;;
   *) echo "inbox-003-w1a: unknown command $1" >&2; exit 64 ;;
 esac
 
@@ -47,4 +50,11 @@ export STRIPE_MODE=test DEMO_RESTAURANT_ID=00000000-0000-4000-8000-000000000000
 PORT="${PORT:-3150}"
 export APP_URL="http://localhost:$PORT" NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
 unset REDIS_URL SUPABASE_URL 2>/dev/null || true
+case "${W1A_REDIS_URL:-}" in
+  '') ;;
+  redis://127.0.0.1:*) export REDIS_URL="$W1A_REDIS_URL" ;;
+  *) echo "inbox-003-w1a: W1A_REDIS_URL must be a local redis://127.0.0.1:<port>" >&2; exit 2 ;;
+esac
+# tsx sets no NODE_ENV (next dev does); the fake WhatsApp provider requires development.
+[ "${1:-run}" = worker ] && NODE_ENV=development exec npx tsx scripts/start-worker.ts
 exec npx next dev -p "$PORT"

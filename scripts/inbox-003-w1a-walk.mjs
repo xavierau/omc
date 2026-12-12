@@ -5,9 +5,15 @@
 // keys, cookies or secrets; synthetic media, +999 phones).
 //   set -a; . ~/.config/inbox-003-w1a/local-supabase.env; set +a
 //   node scripts/inbox-003-w1a-walk.mjs > <evidence>/walk.log
+// W1a-fix1: W1A_EVIDENCE names the evidence dir (fake-kapso.log is read from
+// it). With W1A_REDIS_PORT (a private redis-server; the app started with
+// W1A_REDIS_URL) the walk runs the BullMQ path: it starts and stops the worker
+// itself (worker.log) and adds step 7 (worker stopped + the Redis job lost →
+// the stale-pending sweep) and step 8 (Redis down at the webhook → the webhook
+// routes the photo once; the sweep later stores it without a second route).
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { openSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -21,6 +27,8 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 const A = 'a3a3a3a3-0000-4000-8000-00000000a113'
 const PNID = 'inbox-003-w1a-pnid-a'
 const RUN = randomBytes(3).toString('hex')
+const EVIDENCE = process.env.W1A_EVIDENCE ?? '.claude-workspace/tests/evidence/2026-12-12-inbox-003-w1a'
+const REDIS_PORT = process.env.W1A_REDIS_PORT ?? null
 
 const psql = (sql) => execFileSync('psql', ['-X', '-h', '127.0.0.1', '-p', process.env.PGPORT ?? '56152', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qtAc', sql], { env: { ...process.env, PGPASSWORD: 'postgres' }, encoding: 'utf8' }).trim()
 const sha = (b) => createHash('sha256').update(b).digest('hex').slice(0, 16)
@@ -39,7 +47,10 @@ const pad = (head, size, tail = []) => {
   Buffer.from(tail).copy(b, size - tail.length)
   return b
 }
-const PHOTO = pad([0xff, 0xd8, 0xff, 0xe0], 48_213, [0xff, 0xd9])
+const ascii = (str) => [...str].map((c) => c.charCodeAt(0))
+// The fake Kapso's photo: a structural JPEG with a 37-byte trailer after EOI (W1a-fix1 F7).
+const JPEG_HEAD = [0xff, 0xd8, 0xff, 0xe0, 0, 16, ...ascii('JFIF'), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xda, 0, 8, 1, 1, 0, 0, 0x3f, 0]
+const PHOTO = pad(JPEG_HEAD, 48_213, [0xff, 0xd9, ...Array.from({ length: 37 }, (_, i) => (i % 2 ? 0x42 : 0x00))])
 const VOICE = pad([0x4f, 0x67, 0x67, 0x53, 0, 2], 23_456)
 
 async function webhook(wamid, phone, message) {
@@ -90,7 +101,33 @@ const phone = (n) => `99955${RUN.slice(0, 3).replace(/\D/g, '0').padEnd(3, '0')}
 const W = { photo: `wamid.w1a-photo-${RUN}`, voice: `wamid.w1a-voice-${RUN}`, svg: `wamid.w1a-svg-${RUN}`, broken: `wamid.w1a-broken-${RUN}` }
 const CAPTION = '呢個套餐幾錢？🍜 W1A-CAPTION'
 
-console.log(`INBOX-003 W1a local walk ${new Date().toISOString()} run ${RUN}; app ${APP}; Supabase ${SB} (local); fake Kapso 127.0.0.1:4010; no REDIS_URL`)
+console.log(`INBOX-003 W1a local walk ${new Date().toISOString()} run ${RUN}; app ${APP}; Supabase ${SB} (local); fake Kapso 127.0.0.1:4010; ${REDIS_PORT ? `Redis 127.0.0.1:${REDIS_PORT} + worker (BullMQ)` : 'no REDIS_URL'}`)
+
+// ── W1a-fix1: the worker and Redis, when the walk runs the BullMQ path ─────────
+const redis = (...args) => execFileSync('redis-cli', ['-p', REDIS_PORT, ...args], { encoding: 'utf8' }).trim()
+const workerLog = () => { try { return readFileSync(join(EVIDENCE, 'worker.log'), 'utf8') } catch { return '' } }
+let worker = null
+async function startWorker() {
+  const before = workerLog().split('[InboxMediaQueue] Worker started').length
+  const fd = openSync(join(EVIDENCE, 'worker.log'), 'a')
+  worker = spawn('sh', ['scripts/inbox-003-w1a-dev-app.sh', 'worker'], { env: { ...process.env, W1A_REDIS_URL: `redis://127.0.0.1:${REDIS_PORT}` }, stdio: ['ignore', fd, fd], detached: true })
+  const up = await until(() => workerLog().split('[InboxMediaQueue] Worker started').length > before, 90_000)
+  console.log(`worker started (pid ${worker.pid}): ${up ? 'ready' : 'NOT READY'}`)
+  return up
+}
+async function stopWorker() {
+  if (!worker) return
+  const exited = new Promise((r) => worker.once('exit', r))
+  process.kill(-worker.pid, 'SIGTERM')
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 15_000))])
+  console.log('worker stopped')
+  worker = null
+}
+const appLog = () => readFileSync(join(EVIDENCE, 'app.log'), 'utf8') + workerLog()
+const routedLines = (wamid) => appLog().split('\n').filter((l) => l.includes('"inbox.media_route"') && l.includes(wamid) && l.includes('"routed"')).length
+const fallbackLines = (wamid) => readFileSync(join(process.cwd(), 'logs', `webhook-${new Date().toISOString().slice(0, 10)}.log`), 'utf8').split('\n').filter((l) => l.includes('handler.media_fallback') && l.includes(wamid)).length
+const outCount = (wamid) => psql(`SELECT count(*) FROM inbox_messages o WHERE o.kind = 'out' AND o.conversation_id = (SELECT conversation_id FROM inbox_messages WHERE restaurant_id = '${A}' AND provider_message_id = '${wamid}')`)
+if (REDIS_PORT) check('worker up before the walk (BullMQ path)', await startWorker())
 
 step('1. webhook: pilot photo (caption + a hostile link) answers before the download')
 const p = await webhook(W.photo, phone(1), { type: 'image', image: { id: 'km-photo-0001', mime_type: 'image/jpeg', sha256: 'x', caption: CAPTION, link: 'http://127.0.0.1:4011/steal' } })
@@ -116,7 +153,7 @@ check('voice stored: audio/ogg, 23456 bytes, no body', voice?.media_mime === 'au
 check('SVG declared jpeg → failed (sniff)', svg?.media_status === 'failed')
 check('Kapso 500 → failed after the retries', broken?.media_status === 'failed')
 check('duplicate delivery → one row', psql(`SELECT count(*) FROM inbox_messages WHERE provider_message_id = '${W.photo}'`) === '1')
-const kapsoLog = readFileSync(join(process.cwd(), '.claude-workspace/tests/evidence/2026-12-12-inbox-003-w1a/fake-kapso.log'), 'utf8')
+const kapsoLog = readFileSync(join(process.cwd(), EVIDENCE, 'fake-kapso.log'), 'utf8')
 const brokenFetches = kapsoLog.split('\n').filter((l) => l.includes('/files/km-broken-0001')).length
 const photoFetches = kapsoLog.split('\n').filter((l) => l.includes('/files/km-photo-0001')).length
 check('Kapso 500: 3 download attempts', brokenFetches === 3, `${brokenFetches}`)
@@ -173,6 +210,60 @@ check('recent voice note kept', (await storage(`${A}/${voice.id}`, SERVICE)).sta
 check('orphan 25 h deleted', (await storage(orphanOld, SERVICE)).status >= 400)
 check('orphan 23 h kept', (await storage(orphanYoung, SERVICE)).status === 200)
 await fetch(`${SB}/storage/v1/object/inbox-media`, { method: 'DELETE', headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json' }, body: JSON.stringify({ prefixes: [orphanYoung] }) })
+
+const cron = async () => {
+  const res = await fetch(`${APP}/api/cron/inbox-prune`, { method: 'POST', headers: { authorization: `Bearer ${secret('cron-secret')}` } })
+  const text = await res.text()
+  console.log(`curl -X POST -H 'authorization: Bearer <CRON_SECRET>' ${APP}/api/cron/inbox-prune  → ${res.status} ${text}`)
+  return { status: res.status, body: JSON.parse(text) }
+}
+const kapsoHits = (id) => readFileSync(join(process.cwd(), EVIDENCE, 'fake-kapso.log'), 'utf8').split('\n').filter((l) => l.includes(`/files/${id}`)).length
+
+if (REDIS_PORT) {
+  step('7. W1a-fix1: worker stopped and the Redis job lost → the stale-pending sweep re-enqueues it')
+  const lost = `wamid.w1a-lost-${RUN}`
+  await stopWorker()
+  check('lost-photo POST → 200', (await webhook(lost, phone(7), { type: 'image', image: { id: 'km-lost-0001', mime_type: 'image/jpeg', caption: 'W1A-LOST' } })).status === 200)
+  const lostRow = row(lost)
+  const jobKey = `bull:inbox-media:inbox-media-${A}-${lostRow?.id}`
+  check('row pending, not routed, the job waiting in Redis', lostRow?.media_status === 'pending' && !lostRow.routed && redis('EXISTS', jobKey) === '1')
+  redis('FLUSHALL')
+  check('Redis flushed: the job is gone', redis('EXISTS', jobKey) === '0')
+  psql(`UPDATE inbox_messages SET created_at = now() - interval '11 minutes' WHERE id = '${lostRow.id}'`)
+  const swept = await cron()
+  check('cron → 200, the sweep re-enqueued the row', swept.status === 200 && swept.body.staleMediaRequeued >= 1)
+  check('the job is back in Redis under the same job id', redis('EXISTS', jobKey) === '1')
+  await startWorker()
+  const lostDone = await until(() => { const r = row(lost); return r?.media_status === 'stored' && r.routed ? r : null })
+  console.log(`lost: ${JSON.stringify(lostDone)}`)
+  check('stored (image/jpeg, 31337 bytes) and routed', lostDone?.media_mime === 'image/jpeg' && lostDone?.media_bytes === 31337)
+  await new Promise((r) => setTimeout(r, 1500))
+  check('routed once (one inbox.media_route line, one automated reply)', routedLines(lost) === 1 && outCount(lost) === '1', `routes ${routedLines(lost)}, replies ${outCount(lost)}`)
+  check('downloaded once', kapsoHits('km-lost-0001') === 1, `${kapsoHits('km-lost-0001')}`)
+
+  step('8. W1a-fix1: Redis down at the webhook → answered fast, the photo routed by the webhook once; the sweep stores it later')
+  const down = `wamid.w1a-down-${RUN}`
+  await stopWorker()
+  redis('SHUTDOWN', 'NOSAVE')
+  const d = await webhook(down, phone(8), { type: 'image', image: { id: 'km-down-0001', mime_type: 'image/jpeg', caption: 'W1A-DOWN 幾錢?' } })
+  check('down-photo POST → 200 within 4 s (the enqueue fails fast)', d.status === 200 && d.ms < 4000, `${d.ms} ms`)
+  const downRow = row(down)
+  check('row pending and routed by the webhook (claim taken), not the receipt path', downRow?.media_status === 'pending' && downRow.routed && fallbackLines(down) === 1)
+  check('one automated reply', outCount(down) === '1', outCount(down))
+  execFileSync('redis-server', ['--port', REDIS_PORT, '--bind', '127.0.0.1', '--save', '', '--appendonly', 'no', '--daemonize', 'yes'])
+  await until(() => { try { return redis('PING') === 'PONG' } catch { return false } }, 10_000)
+  psql(`UPDATE inbox_messages SET created_at = now() - interval '11 minutes' WHERE id = '${downRow.id}'`)
+  await new Promise((r) => setTimeout(r, 3000)) // the app's producer reconnects to the restarted Redis
+  const swept2 = await cron()
+  check('cron → 200, the sweep re-enqueued the row', swept2.status === 200 && swept2.body.staleMediaRequeued >= 1)
+  await startWorker()
+  const downDone = await until(() => { const r = row(down); return r?.media_status === 'stored' ? r : null })
+  console.log(`down: ${JSON.stringify(downDone)}`)
+  check('stored (27182 bytes) by the swept job', downDone?.media_bytes === 27182)
+  await new Promise((r) => setTimeout(r, 1500))
+  check('never routed a second time (no job route, still one reply)', routedLines(down) === 0 && outCount(down) === '1', `routes ${routedLines(down)}, replies ${outCount(down)}`)
+  await stopWorker()
+}
 
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

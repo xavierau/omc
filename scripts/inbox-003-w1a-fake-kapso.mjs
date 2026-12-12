@@ -13,8 +13,16 @@ const pad = (head, size, tail = []) => {
   return b
 }
 const ascii = (s) => [...s].map((c) => c.charCodeAt(0))
+// A structural JPEG (SOI, APP0, SOS, filler, EOI) with a 37-byte trailer after EOI (W1a-fix1 F7).
+const jpeg = (size) => {
+  const head = [0xff, 0xd8, 0xff, 0xe0, 0, 16, ...ascii('JFIF'), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xda, 0, 8, 1, 1, 0, 0, 0x3f, 0]
+  return pad(head, size, [0xff, 0xd9, ...Array.from({ length: 37 }, (_, i) => (i % 2 ? 0x42 : 0x00))])
+}
 const MEDIA = {
-  'km-photo-0001': { mime: 'image/jpeg', bytes: pad([0xff, 0xd8, 0xff, 0xe0], 48_213, [0xff, 0xd9]) },
+  'km-photo-0001': { mime: 'image/jpeg', bytes: jpeg(48_213) },
+  // W1a-fix1 walk steps 7-8: a job lost in Redis, and Redis down at the webhook.
+  'km-lost-0001': { mime: 'image/jpeg', bytes: jpeg(31_337) },
+  'km-down-0001': { mime: 'image/jpeg', bytes: jpeg(27_182) },
   'km-voice-0001': { mime: 'audio/ogg; codecs=opus', bytes: pad([...ascii('OggS'), 0, 2], 23_456) },
   'km-svg-0001': { mime: 'image/jpeg', bytes: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>') },
   'km-broken-0001': { mime: 'image/jpeg', status: 500, bytes: Buffer.alloc(0) },
