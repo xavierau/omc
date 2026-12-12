@@ -9,7 +9,7 @@ item: WAQ-019
 state: blocked
 brief: inline (WAQ-019 brief-v1, 2026-12-12)
 base: d3cad276
-head: 1bcea1fa
+head: 1105afb4
 branch: fix/waq-019-unsubscribed-pos-and-import-optout
 pushed: true
 stage: poc
@@ -28,7 +28,7 @@ ac:
   AC-4: {result: pass, evidence: "01..08 in tests/evidence/2026-12-12-waq-019: zh 1440/390 + en 1440 preview with the opted-out line and count, commit result bucket, DB unchanged for the STOP member, repeat import writes nothing"}
   AC-5: {result: pass, evidence: "ac5-vitest-tail.log 875 files / 10654 tests passed (no flaky webhook failures); tsc exit 0 after the fixture fix (ac5-tsc.log, ac5-fixture-rerun.log); lint.log exit 0"}
   AC-6: {result: pass, evidence: "impl § Status gate sweep; debugging_journals/2026-12-12-unsubscribed-pos-and-import-optout.md; kanban WAQ-019"}
-  AC-7: {result: see final handoff block, evidence: "push + PR + CI are recorded in the dev's final handoff block"}
+  AC-7: {result: fail, evidence: "pushed (ls-remote = HEAD), PR #299 into develop opened with the required title/body; CI not green because the repo has no CI workflows (gh pr checks 299: no checks reported)"}
 decisions:
   - "guard key import_batch_id IS NOT NULL instead of a source string [escalated: blocker 2]"
   - "opted-out phones resolved by a STABLE service_role RPC returning TEXT[] (no row cap, no URL overflow) [decide_yourself: query shape]"
@@ -39,3 +39,15 @@ failed: []
 invariants:
   - "marketing audiences (067/079/086, execute-campaign, decide-welcome) still exclude members.status = 'unsubscribed'"
   - "START/JOIN consent inserts carry import_batch_id NULL and are never blocked by consent_partner_guard"
+unverified:
+  - "ui-layout-audit script not run on the wizard (one text line added to two existing lists; 390 shot shows no overflow)"
+  - "no CI exists on the repo, so PR #299 has no remote check run"
+review_focus:
+  - "supabase/migrations/117_unsubscribed_pos_and_import_opt_out.sql vs 105: only the member check changes in eats365_redeem_coupon"
+  - "consent_partner_guard early return: source <> 'partner_api' AND import_batch_id IS NULL"
+  - "src/application/import-contacts-batch.ts: opted-out lookup runs before insertImportBatch and fails closed"
+scope_drift:
+  - "preview-contacts-batch-zero-write.test.ts (QA test) now allows one read-only RPC by name, pinned STABLE by a contract test"
+  - "EATS-001 F7 DB test (unsubscribed → not_found) replaced by unsubscribed → redeemed"
+  - "cleanup removed the slot-0 throwaway container wt0-inbox-slot-pg (WT_SLOT unset); rebuilt at migration 116 on :55002, peer test data lost"
+next_step: "Get the owner's rulings on the inbox utility gate and the import guard key, then review PR #299."
