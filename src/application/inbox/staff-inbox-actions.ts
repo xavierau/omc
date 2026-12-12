@@ -10,6 +10,7 @@ import { openBody } from './inbox-dto'
 import { assertSendAllowed, targetOf, writableConversation, type StaffSendOutcome } from './send-staff-message'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
 import { safeErrorText } from './inbox-cipher'
+import { claimForSend } from './assign-conversation'
 
 async function retryablePreflight(deps: StaffInboxDeps, actor: InboxActor, conversationId: string, messageId: string) {
   const conv = await writableConversation(deps, actor, conversationId)
@@ -32,11 +33,14 @@ export async function retryStaffMessage(
   const conv = await retryablePreflight(deps, actor, conversationId, messageId)
   const claim = await deps.store.claimRetry(actor.restaurantId, conversationId, messageId)
   if (!claim) throw new InboxRequestError(409, 'retry_in_progress')
+  const release = () => deps.store.finishRetry(actor.restaurantId, messageId, claim.claimedAt, { status: 'failed', providerMessageId: null, statusError: null })
   const text = openBody(keyring, claim.body)
   if (text === null) {
-    await deps.store.finishRetry(actor.restaurantId, messageId, claim.claimedAt, { status: 'failed', providerMessageId: null, statusError: null })
+    await release()
     throw new InboxRequestError(422, 'retry_unavailable')
   }
+  // INBOX-002 R3 / F4: only the assignee (or the first sender on an unassigned conversation) retries; a refused claim releases the retry claim.
+  await claimForSend(deps, actor, conversationId, release)
   const result = await deps.sender.sendText(targetOf(actor, conv), text)
   const ok = result.ok && result.kapsoMessageId !== null
   const statusError = ok ? null : providerErrorText(result.error)

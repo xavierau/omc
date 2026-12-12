@@ -1,0 +1,35 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+
+ ❯ src/hooks/__tests__/inbox-live.test.ts (26 tests | 1 failed) 22ms
+     × join ack at 300 ms, ok at 2.4 s → never reconnecting, straight to live 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/__tests__/inbox-live.test.ts > AC-NITS N5 the join ack restarts the first-connect grace, so a slow postgres_changes ok does not flash the banner (W2 r3 N5) > join ack at 300 ms, ok at 2.4 s → never reconnecting, straight to live
+AssertionError: expected [ 'reconnecting' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reconnecting",
++ ]
+
+ ❯ src/hooks/__tests__/inbox-live.test.ts:395:22
+    393|     expect(h.states).toEqual([])
+    394|     vi.advanceTimersByTime(2_100)
+    395|     expect(h.states).toEqual([])
+       |                      ^
+    396|     h.channel().onStatus(LIVE_READY)
+    397|     expect(h.states).toEqual(['live'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  15:56:44
+   Duration  334ms (transform 66ms, setup 0ms, import 88ms, tests 22ms, environment 0ms)
+

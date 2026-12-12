@@ -2,17 +2,21 @@
 
 /**
  * INBOX-001 W2: the staff inbox in the browser. The list and the open thread
- * poll every 10 s (slice 1: no SSE); the sidebar badge polls every 30 s. A 503
+ * poll every 10 s while the live channel is down (INBOX-002 W2: live updates,
+ * the live safety refetch and the catch-up on a visible tab come from
+ * use-inbox-live.ts); the sidebar badge polls every 30 s. A 503
  * is "inbox unavailable" (INBOX_ENCRYPTION_KEY missing, AC-12): no data shown.
  * Sends never clear the draft unless the server says the message went out (AC-8).
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useTenant } from '@/hooks/use-tenant'
 import type { InboxView } from '@/domain/inbox/inbox-views'
 import type { InboxConversationSummaryDto, InboxMessageDto, InboxThreadDto } from '@/application/inbox/inbox-dto'
 import type { InboxTemplateDto } from '@/application/inbox/read-inbox'
 import { createReadTracker, type ReadTracker } from './inbox-timing'
 import { listAfterMore, listAfterPoll, threadAfterOlder, threadAfterPoll, threadMessages, walkListPages, type ListWindow } from './inbox-paging'
+import { createAssigner, type Assigner } from './inbox-assignment'
+import { createRefreshGate, refreshLatest, refreshList, scheduleWindowRefetch } from './inbox-refresh'
 
 export { mergeConversations, mergeMessages } from './inbox-paging'
 
@@ -50,8 +54,11 @@ export function inboxErrorCode(result: JsonResult): string {
   return typeof code === 'string' ? code : 'internal_error'
 }
 
-/** Polls `tick` every `ms` while the tab is visible, and once when it becomes visible again. */
-function usePoll(tick: () => void, ms: number, enabled: boolean) {
+/**
+ * Polls `tick` every `ms` while the tab is visible and, with `onVisible`, once when it becomes visible again
+ * (the inbox list and thread leave that to the live controller, which catches up in every state: W2 r2 F4).
+ */
+function usePoll(tick: () => void, ms: number, enabled: boolean, onVisible = true) {
   const latest = useRef(tick)
   useEffect(() => {
     latest.current = tick
@@ -62,12 +69,12 @@ function usePoll(tick: () => void, ms: number, enabled: boolean) {
       if (document.visibilityState === 'visible') latest.current()
     }
     const timer = setInterval(run, ms)
-    document.addEventListener('visibilitychange', run)
+    if (onVisible) document.addEventListener('visibilitychange', run)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', run)
     }
-  }, [ms, enabled])
+  }, [ms, enabled, onVisible])
 }
 
 interface ListState extends ListWindow {
@@ -75,28 +82,38 @@ interface ListState extends ListWindow {
   status: InboxLoadStatus
 }
 
-const listUrl = (view: InboxView, before: string | null) =>
+/** INBOX-002 W2: `live` = the live channel is SUBSCRIBED, so the 10 s poll pauses (AC-9). */
+export interface InboxPollOptions {
+  live?: boolean
+}
+
+export const listUrl = (view: InboxView, before: string | null) =>
   `/api/dashboard/inbox?view=${view}${before ? `&before=${encodeURIComponent(before)}` : ''}`
 
-export function useInboxList(view: InboxView) {
+export function useInboxList(view: InboxView, { live = false }: InboxPollOptions = {}) {
   const { restaurantId } = useTenant()
   const key = `${restaurantId ?? ''}|${view}`
   const [state, setState] = useState<ListState | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   // W2e (review r2 #3): a poll reads again every page loaded so far for this key.
   const loadedPages = useRef({ key, pages: 1 })
+  // INBOX-002 W2 r2 F2: an older response never overwrites a newer one; a read overtaken by "load more" reads again.
+  const [gate] = useState(createRefreshGate)
 
-  const refresh = useCallback(async () => {
-    const requested = loadedPages.current.key === key ? loadedPages.current.pages : 1
-    const walk = await walkListPages((before) => requestJson(listUrl(view, before)), requested)
-    const status = inboxLoadStatus(walk.status)
-    setState((prev) => {
-      const same = prev?.key === key ? prev : null
-      if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { key, status, conversations: [], nextCursor: null, pages: 1 }
-      const next = listAfterPoll(same, walk)
-      return next ? { key, status, ...next } : same
-    })
-  }, [key, view])
+  const refresh = useCallback(() => refreshList({
+    gate,
+    pages: () => (loadedPages.current.key === key ? loadedPages.current.pages : 1),
+    load: (requested) => walkListPages((before) => requestJson(listUrl(view, before)), requested),
+    apply: (walk) => {
+      const status = inboxLoadStatus(walk.status)
+      setState((prev) => {
+        const same = prev?.key === key ? prev : null
+        if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { key, status, conversations: [], nextCursor: null, pages: 1 }
+        const next = listAfterPoll(same, walk)
+        return next ? { key, status, ...next } : same
+      })
+    },
+  }), [key, view, gate])
 
   useEffect(() => {
     let active = true
@@ -107,7 +124,7 @@ export function useInboxList(view: InboxView) {
       active = false
     }
   }, [refresh])
-  usePoll(() => void refresh(), INBOX_POLL_MS, state?.key === key && state.status === 'ready')
+  usePoll(() => void refresh(), INBOX_POLL_MS, !live && state?.key === key && state.status === 'ready', false)
 
   const loadMore = useCallback(async () => {
     if (!state?.nextCursor || loadingMore) return
@@ -116,6 +133,8 @@ export function useInboxList(view: InboxView) {
     setLoadingMore(false)
     if (res.status !== 200) return
     const body = res.body as { conversations: InboxConversationSummaryDto[]; nextCursor: string | null }
+    // F2: a refresh in flight now sees one more page loaded, and reads again.
+    loadedPages.current = { key, pages: (loadedPages.current.key === key ? loadedPages.current.pages : 1) + 1 }
     setState((prev) => prev && prev.key === key ? { ...prev, ...listAfterMore(prev, body) } : prev)
   }, [state, loadingMore, view, key])
 
@@ -159,25 +178,28 @@ export function newestInbound(messages: InboxMessageDto[]): string | null {
   return null
 }
 
-export function useInboxThread(conversationId: string | null, onChanged: () => void) {
+export function useInboxThread(conversationId: string | null, onChanged: () => void, { live = false }: InboxPollOptions = {}) {
   const [state, setState] = useState<ThreadState | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const reads = useRef<ReadTracker>(createReadTracker())
+  // INBOX-002 W2 r2 F2: an older response never overwrites a newer one.
+  const [gate] = useState(createRefreshGate)
 
   const refresh = useCallback(async () => {
     if (!conversationId) return
-    const res = await requestJson(`/api/dashboard/inbox/${conversationId}`)
-    const status = inboxLoadStatus(res.status)
-    setState((prev) => {
-      const same = prev?.id === conversationId ? prev : null
-      if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { id: conversationId, status, thread: null, older: [], olderCursor: null }
-      const thread = res.body as InboxThreadDto
-      // W2e (review r2 #1): the previous newest page joins the older pages, so no message drops out between them.
-      const loaded = same?.thread ? { older: same.older, latest: same.thread.messages, olderCursor: same.olderCursor } : null
-      const { older, olderCursor } = threadAfterPoll(loaded, thread)
-      return { id: conversationId, status, thread, older, olderCursor }
+    await refreshLatest(gate, () => requestJson(`/api/dashboard/inbox/${conversationId}`), (res) => {
+      const status = inboxLoadStatus(res.status)
+      setState((prev) => {
+        const same = prev?.id === conversationId ? prev : null
+        if (status !== 'ready') return same && same.status === 'ready' && status === 'error' ? same : { id: conversationId, status, thread: null, older: [], olderCursor: null }
+        const thread = res.body as InboxThreadDto
+        // W2e (review r2 #1): the previous newest page joins the older pages, so no message drops out between them.
+        const loaded = same?.thread ? { older: same.older, latest: same.thread.messages, olderCursor: same.olderCursor } : null
+        const { older, olderCursor } = threadAfterPoll(loaded, thread)
+        return { id: conversationId, status, thread, older, olderCursor }
+      })
     })
-  }, [conversationId])
+  }, [conversationId, gate])
 
   useEffect(() => {
     reads.current.reset()
@@ -189,9 +211,13 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
       active = false
     }
   }, [refresh])
-  usePoll(() => void refresh(), INBOX_POLL_MS, state?.id === conversationId && state?.status === 'ready')
+  usePoll(() => void refresh(), INBOX_POLL_MS, !live && state?.id === conversationId && state?.status === 'ready', false)
 
   const current = state?.id === conversationId ? state : null
+  // F1: the window changing state (closing, closed) changes the composer; refetch then, signal or not.
+  // W2 r3 R1: armed again after every applied snapshot, so a boundary refetch that came back unchanged retries.
+  const snapshot = current?.thread ?? null
+  useEffect(() => (snapshot ? scheduleWindowRefetch(snapshot.conversation.window, () => void refresh()) : undefined), [snapshot, refresh])
   const messages = current?.thread ? threadMessages({ older: current.older, latest: current.thread.messages, olderCursor: current.olderCursor }) : []
 
   // AC-9: read up to the newest diner message shown, once per newest message.
@@ -230,6 +256,15 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
     return actionResult(res)
   }, [conversationId, refresh, onChanged])
 
+  // INBOX-002 W2: assign to me / reassign / unassign, one request at a time, then refresh.
+  const assign: Assigner = useMemo(() => createAssigner(
+    async (body) => (conversationId ? requestJson(`/api/dashboard/inbox/${conversationId}/assign`, { body }) : { status: 404, body: null }),
+    async () => {
+      await refresh()
+      onChanged()
+    }
+  ), [conversationId, refresh, onChanged])
+
   return {
     status: current?.status ?? 'loading',
     thread: current?.thread ?? null,
@@ -243,7 +278,45 @@ export function useInboxThread(conversationId: string | null, onChanged: () => v
     retry: (messageId: string) => act(`messages/${messageId}/retry`, {}),
     resolve: () => act('resolve', {}),
     reopen: () => act('reopen', {}),
+    assign,
   }
+}
+
+/** INBOX-002 W2 (D5, R2): the reassign picker's users, ids and display names of this restaurant only. */
+export interface InboxAssigneeOption {
+  userId: string
+  displayName: string | null
+}
+
+/**
+ * W2 r3 R3: what the staff-list read is keyed on. Nothing while no conversation is open or once a list is
+ * ready (F8: once per restaurant); otherwise the open conversation, so after an error opening another
+ * conversation (or the same one again) reads again.
+ */
+export function assigneesReadKey(status: InboxLoadStatus | null, openConversationId: string | null): string | null {
+  return openConversationId === null || status === 'ready' ? null : openConversationId
+}
+
+/** W2 r2 F8: read once per restaurant (the screen holds it, so switching conversations asks again for nothing). */
+export function useInboxAssignees(openConversationId: string | null) {
+  const { restaurantId } = useTenant()
+  const [result, setResult] = useState<{ key: string; status: InboxLoadStatus; users: InboxAssigneeOption[] } | null>(null)
+  const key = restaurantId ?? ''
+  const read = assigneesReadKey(result?.key === key ? result.status : null, openConversationId)
+  useEffect(() => {
+    if (read === null) return
+    let active = true
+    void requestJson('/api/dashboard/inbox/assignees').then((res) => {
+      if (!active) return
+      const status = inboxLoadStatus(res.status)
+      setResult({ key, status, users: status === 'ready' && Array.isArray(res.body) ? (res.body as InboxAssigneeOption[]) : [] })
+    })
+    return () => {
+      active = false
+    }
+  }, [key, read])
+  const current = result?.key === key ? result : null
+  return { status: current?.status ?? 'loading', users: current?.users ?? [] }
 }
 
 export function useInboxTemplates(enabled: boolean) {
@@ -335,6 +408,8 @@ export type ComposerAction =
   | { type: 'sent' }
   | { type: 'failed'; error: string; providerError: string | null }
   | { type: 'reset' }
+  /** INBOX-002 W2: the refusal no longer applies (assigned to me, reopened); the draft stays. */
+  | { type: 'clear_error' }
 
 export const EMPTY_COMPOSER: ComposerState = { draft: '', sending: false, error: null, providerError: null }
 
@@ -350,6 +425,8 @@ export function composerReducer(state: ComposerState, action: ComposerAction): C
       return { ...state, sending: false, error: action.error, providerError: action.providerError }
     case 'reset':
       return EMPTY_COMPOSER
+    case 'clear_error':
+      return state.error === null ? state : { ...state, error: null, providerError: null }
   }
 }
 

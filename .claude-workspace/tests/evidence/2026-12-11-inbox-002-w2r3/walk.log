@@ -1,0 +1,33 @@
+resource-lock: waiting for 'heavy' (held by PID 50568 CWD /Users/xavierau/Code/js/whatsapp-crm--waq-017-rel CMD bash -c date -u +%FT%TZ > .claude-workspace/deploys/evidence/2026-12-11-waq-017/gate-start.txt; npx tsc --noEmit > .claude-workspace/deploys/evidence/2026-12-11-waq-017/gate-tsc.log 2>&1; echo $? > .claude-workspace/deploys/evidence/2026-12-11-waq-017/gate-tsc.exit; npx vitest run > .claude-workspace/deploys/evidence/2026-12-11-waq-017/gate-vitest.log 2>&1; echo $? > .claude-workspace/deploys/evidence/2026-12-11-waq-017/gate-vitest.exit; date -u +%FT%TZ > .claude-workspace/deploys/evidence/2026-12-11-waq-017/gate-end.txt)
+PASS both staff reach the inbox from the sidebar 收件箱 entry
+PASS F3: A goes live only after the postgres_changes system ok (join reply first, ok before data-live=live) — join→ok 2475 ms, ok→live seen 27 ms
+PASS Realtime up: no reconnecting banner after the 2 s grace
+PASS Unassigned lists exactly the two open unassigned conversations (not the held, resolved or restaurant-B ones) — inbox-row-42307e9f-a5ca-490c-995e-69bfb0486dc6,inbox-row-8c1eecc7-3ac8-493b-8772-9ce9761a6f47
+PASS Unassigned rows carry the "Unassigned" chip
+PASS A's Mine view is empty with its own empty state
+PASS B's Mine view lists the conversation B holds, chip 'Assigned to you'
+PASS A: unassigned conversation → composer open, chip Unassigned, Assign to me offered
+PASS A: the send claims it → bubble shown, header "Assigned to you", DB assignee = A, one inbox.claim audit row — assignee=80d30f1c-c124-4118-aca2-7c62472f2477 claims=1
+PASS B (no reload): composer locks within 3 s of A's send (Realtime) — 2453 ms
+PASS B: the locked composer names A (long accented name) and offers Assign to me — 由 maría-josé.fernández-de-la-cruz-ñúñez-østergård 負責 只有 maría-josé.fernández-de-la-cruz-ñúñez-østergård 可以回覆。如要接手，請指派給自己。 指派給我
+PASS B: the list row chip names A
+PASS B: A's new bubble shows without a reload
+PASS B: Assign to me → unlocked, chip "Assigned to you", the draft typed before the lock is still there
+PASS DB: assignee = B, one inbox.reassign audit row (take-over from A) — reassign=1
+PASS A (no reload): composer locks naming B within 3 s (Realtime) — 418 ms
+PASS A: a double click on Assign to me sends one request and takes it back — posts=1
+PASS A: reassign to B via the picker → header names B, composer locks, DB assignee = B
+PASS the picker offers restaurant A staff only, by display name (no restaurant-B user, no email) — 指派給… | maría-josé.fernández-de-la-cruz-ñúñez-østergård | kit-wong (目前)
+PASS A: unassign → header "Unassigned", composer open, DB assignee null, audit inbox.unassign
+PASS B's list row for that conversation follows without a reload
+PASS F8: switching between 3 conversations makes exactly one GET /assignees — assignees GETs=1
+PASS restaurant B conversation never listed for A or B
+PASS Realtime down: the reconnecting banner shows — 重新連線中… 每 10 秒更新一次
+PASS A stale send → 409: composer locks with "Already assigned to <B>", draft kept, no message sent — texts before=1 after=1
+PASS A takes over after the refusal: the stale draft is back in the box, no error shown
+PASS B (no reload, Realtime down): the 10 s poll locks B's composer naming A — 6749 ms
+PASS Realtime back: the banner goes without a reload — 9505 ms
+PASS F3: after the restart the re-join reaches live only after a new postgres_changes system ok — ok→live seen 82 ms
+
+29/29 checks passed; layout blocking findings: 0; console errors: 9; 5xx: 0
+walk exit=0

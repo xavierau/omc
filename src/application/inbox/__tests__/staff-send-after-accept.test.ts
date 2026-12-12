@@ -18,7 +18,8 @@ const staffRows = () => world.messages.filter((m) => m.conversationId === conv.i
 
 beforeEach(() => {
   world = fakeStaffInbox()
-  conv = world.addConversation(R)
+  // INBOX-002: the actor already holds the conversation, so a send audits only itself (the claim row is R5's test).
+  conv = world.addConversation(R, { assignedUserId: actor.userId })
 })
 
 describe('AC-F5 a staff message the provider accepted is never reported as failed', () => {

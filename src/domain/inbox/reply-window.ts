@@ -29,6 +29,14 @@ export function replyWindow(lastInboundAt: string | null, now: Date): ReplyWindo
   return { state, closesAt, remainingMinutes }
 }
 
+/**
+ * INBOX-002 W2 r3 R1: the first instant (ms) replyWindow() reports 'closing' for a window closing at `closesAtMs`.
+ * remainingMinutes is floored, so 'closing' starts once less than THRESHOLD + 1 whole minutes remain.
+ */
+export function closingStartsAtMs(closesAtMs: number): number {
+  return closesAtMs - (CLOSING_THRESHOLD_MINUTES + 1) * 60_000 + 1
+}
+
 export function windowAllowsFreeText(window: ReplyWindow): boolean {
   return window.state !== 'closed'
 }

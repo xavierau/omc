@@ -1,0 +1,21 @@
+## M1 text claim moved before the pending row (W1 order)
+     × R3 text: assigned to X, Y sends → 409 assigned_to_other naming X; no provider call, no outbound row left, no handover 7ms
+     × F4 the pending row is not written (store answers null) → 404, assignee null, no claim row, nothing sent 1ms
+     × F4 the pending write throws → 500, assignee null, no claim row, nothing sent (text and template) 2ms
+     × F4 a refused claim whose undo fails still answers 409 and logs the ids (no body, no name) 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 41 passed (45)
+## M2 Assign to me ignores expectedAssigneeUserId
+     × F2 Y with expected = X on X's conversation → 200, Y is the assignee, one inbox.reassign row X → Y 7ms
+     × F2 two parallel take-overs with the same expected holder → exactly one 200, the other 409 naming the winner; one audit row 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 43 passed (45)
+## M3 retry assignment claim before the retry claim (W1 order)
+     × R3 retry: assigned to X, Y sends → 409 assigned_to_other naming X; no provider call, no outbound row left, no handover 8ms
+     × F4 retry_in_progress on an unassigned conversation → 409, assignee stays null, no inbox.claim row 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 43 passed (45)
+## M4 claim error without undo
+     × F4 the claim itself fails (DB error) → 500, the pending row / retry claim is taken back, nothing sent (text, template, retry) 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 45 passed (46)

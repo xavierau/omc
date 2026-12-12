@@ -1,0 +1,7 @@
+# R10 / R9 evidence, 2026-12-11T02:53:11Z, base 189941b7
+$ { git diff 189941b7 -- src supabase scripts; cat <untracked files in src supabase scripts>; } | grep -i -E "^\+.*(redis|ioredis|\.publish\(|\.subscribe\(|pubsub|EventEmitter|event-hub|inbox-event|text/event-stream|ReadableStream)"
+(no matches)
+$ grep per untracked file for the same terms
+(no matches)
+$ git diff 189941b7 --quiet -- package.json package-lock.json
+exit 0: no dependency change (R9)

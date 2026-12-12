@@ -17,6 +17,6 @@ export async function GET(request: NextRequest, { params }: Params) {
     const rawCursor = request.nextUrl.searchParams.get('before')
     const before = decodeCursor(rawCursor)
     if (rawCursor !== null && before === null) throw new InboxRequestError(422, 'invalid_cursor')
-    return getInboxThread(staffInboxDeps(), actor.restaurantId, conversationId, before)
+    return getInboxThread(staffInboxDeps(), actor, conversationId, before)
   })
 }

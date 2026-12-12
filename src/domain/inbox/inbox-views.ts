@@ -7,10 +7,12 @@
 import { replyWindow, type WindowState } from './reply-window'
 
 export const INBOX_VIEWS = ['open', 'awaiting_staff', 'window_closed', 'failed', 'resolved'] as const
-export type InboxView = (typeof INBOX_VIEWS)[number]
+/** INBOX-002 AC-5: open conversations assigned to the viewer / to nobody (filtered in SQL, migration 115). */
+export const INBOX_ASSIGNMENT_VIEWS = ['mine', 'unassigned'] as const
+export type InboxView = (typeof INBOX_VIEWS)[number] | (typeof INBOX_ASSIGNMENT_VIEWS)[number]
 
 export function isInboxView(value: unknown): value is InboxView {
-  return typeof value === 'string' && (INBOX_VIEWS as readonly string[]).includes(value)
+  return typeof value === 'string' && ([...INBOX_VIEWS, ...INBOX_ASSIGNMENT_VIEWS] as readonly string[]).includes(value)
 }
 
 export interface ChipSource {
