@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-12-inbox-003-inbound-media](specs/2026-12-12-inbox-003-inbound-media.md) — INBOX-003 inbox slice 3 PRD: inbound photos + voice notes (main)
 - [2026-12-11-inbox-002-assignment-live-updates](specs/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 inbox slice 2 PRD: assignment + live updates (main)
 - [2026-12-07-stamp-reward-retry](specs/2026-12-07-stamp-reward-retry.md) — EATS-005 PRD: a completed stamp card always gets its reward coupon (main)
 - [2026-12-04-eats365-dashboard-connect](specs/2026-12-04-eats365-dashboard-connect.md) — EATS-002 PRD: restaurant connects Eats365 from the dashboard (main)
@@ -181,6 +182,7 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-12-inbox-003-privacy-policy-draft](artifacts/2026-12-12-inbox-003-privacy-policy-draft.md) — INBOX-003 privacy-policy redline (EN+繁中) for legal review, AI/Gemini (dev)
 - [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
 - [2026-12-11-dev-inbox-002-w1r2-handoff](artifacts/2026-12-11-dev-inbox-002-w1r2-handoff.md) — INBOX-002 W1 r2 dev handoff: six PR #281 review fixes (dev)
 - [2026-12-11-inbox-002-w1-impl](artifacts/2026-12-11-inbox-002-w1-impl.md) — INBOX-002 W1 impl note: mig 115, claim/assign, Mine/Unassigned, live signals (dev)

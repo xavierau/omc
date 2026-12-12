@@ -1639,6 +1639,10 @@
             "kanban:INBOX-001",
             "kanban:AGENT-001",
             "kanban:BOOK-001"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-12-inbox-003-inbound-media",
+            "artifacts/2026-12-12-inbox-003-privacy-policy-draft"
           ]
         }
       ]
