@@ -1865,6 +1865,29 @@
       "label": "Review",
       "tasks": [
         {
+          "id": "MEM-005",
+          "title": "Member panel History: one chronological timeline per member, newest first, Load more (read-time, no new events)",
+          "description": "Owner decision 1a (2026-12-12). First slice of member life-cycle tracking: GET /api/dashboard/members/[id]/history merges events, whatsapp_messages, consent_records, booking_requests and coupons at read time (keyset cursor at|kind|id, 50 per page, max 100) and the member panel shows a History section with Load more, en + zh-HK, Hong Kong time. No new tables, columns, events or migrations.",
+          "priority": "high",
+          "labels": [
+            "members",
+            "dashboard",
+            "backend",
+            "frontend"
+          ],
+          "branch": "feature/mem-005-member-timeline",
+          "workspace_artifacts": [
+            "artifacts/2026-12-12-mem-005-impl.md",
+            "artifacts/2026-12-12-dev-mem-005-handoff.md",
+            "tests/evidence/2026-12-12-mem-005/"
+          ],
+          "related": [
+            "investigations/2026-12-12-member-lifecycle-tracking"
+          ],
+          "next": "MEM-006: make the missing life-cycle steps write events (resubscribe, consent at join, coupon issue/claim/expiry, booking decisions, tag changes, deletion); each new type then needs only its en/zh-HK label",
+          "notes": "POC. Walked on an isolated local Supabase (migrations 001-116) with fake data: en + zh-HK at 1440, en at 390; 125-item member paged to the end with UI count = SQL count; double-click Load more fetched one page. Not released."
+        },
+        {
           "id": "INBOX-001",
           "title": "Restaurant WhatsApp inbox, slice 1: text + template + handover (port of ebclub EB-020)",
           "description": "Owner 2026-12-09: port ebclub's operator inbox to OMC per restaurant. Slice 1 = store every in/out message per restaurant, /dashboard/inbox list+thread, reply in 24h window, template after, retry/read/resolve, handover where the bot sends nothing in reply (only human messages), bodies encrypted + 90d purge. Staff reply only from the web inbox (no Business App echoes). Slice 2 assignment+SSE, slice 3 media.",

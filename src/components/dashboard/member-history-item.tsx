@@ -59,7 +59,7 @@ export function MemberHistoryItemRow({ item }: { item: HistoryItem }) {
     <li className="flex gap-3 text-sm" data-testid={`member-history-item-${item.kind}-${item.id}`}>
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
           <p className="min-w-0 font-medium">{title}</p>
           <time dateTime={item.at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
             {formatHistoryTime(item.at, locale)}
