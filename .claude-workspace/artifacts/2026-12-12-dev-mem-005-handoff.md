@@ -25,7 +25,7 @@ ac:
   AC-4: {result: pass, evidence: "walk-log.md rows 7-8: 125 UI = 125 SQL (count-member-b.log), double-click → one page, join-only member shows one item; 02-member-b-end-125-en-1440.jpg"}
   AC-5: {result: pass, evidence: "gate-vitest-tsc.log (878 files passed, tsc clean); eslint.log: 1 pre-existing error member-detail-panel.tsx:151 (unchanged line at base)"}
   AC-6: {result: pass, evidence: ".claude/kanban.json MEM-005 (review column); ui-map/testid-registry.md row; impl note sections Sources / Columns that did not match"}
-  AC-7: {result: pass, evidence: "PR into develop; ls-remote SHA = HEAD; gh pr checks (see final message)"}
+  AC-7: {result: pass, evidence: "PR #300 into develop; ls-remote 39d1909b = HEAD at push; repo has no .github/workflows, gh pr checks reports none (CodeRabbit status pending at hand-off)"}
 decisions:
   - "11 streams, one per kind and timestamp column — PostgREST cannot order by coalesce/greatest, and a per-kind stream keeps the keyset exact [brief fixed: per-source ORDER BY + app merge]"
   - "consent grant has two streams (granted_at; captured_at when granted_at is null) — granted_at is only set on pending promotion (consent-record-repository.ts:184)"
