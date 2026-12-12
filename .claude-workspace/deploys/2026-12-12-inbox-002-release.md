@@ -78,6 +78,7 @@ Slice-1 Owner checklist (phone steps 1–10, W1–W4) in `deploys/2026-12-10-inb
 | `origin/release` | **`eccfa647`** (BUILD_ID `GyymmPvcq-0wc223hmxTP`) |
 | remote branches | `feature/inbox-002-assignment-live` kept (`be2f2702`); `rel-inbox002` at `69bc4995` (delete when convenient: `rtk proxy git push origin --delete rel-inbox002`) |
 | local refs | `release-backup-d1f7aee8` (rollback handle) |
+| records | this record + evidence: docs PR into develop (`docs/inbox-002-release-2026-12-12`). Kanban INBOX-002 → done with the release note: **PR #289** (`docs/inbox-002-kanban-done`, kanban only), left open because `.claude/` never counts as a low-risk merge under the push guard; it needs a human/main merge |
 | prod DB | ledger 115 added; `inbox_enabled_restaurants` unchanged (pilot only) |
 | Forge | env and jobs unchanged |
 | box `/home/forge/backups/2026-12-12-inbox-002/` | `q.sh`, `backups.sh`, `state.sql`, `post-verify.sh`, `ac_window.py`, `marks.sh`, `marks-r4.log`, `pre.json`, `post.json`, `managed-backups.json`. No secret file. Delete once the slice is settled |
