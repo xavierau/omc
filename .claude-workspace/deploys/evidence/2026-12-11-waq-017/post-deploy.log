@@ -1,0 +1,22 @@
+[forge command 15319250 finished]
+at 2026-12-11T08:41:43Z
+HEAD d1f7aee876d367ec065afbb103bd38c096cad099
+RELEASE source_commit cc1ed290416f74273fab4b400ecef5b1a0e72463 source_ref rel-waq017 build_id es2_BJUWBY-WcsBrTb_ac
+BUILD_ID es2_BJUWBY-WcsBrTb_ac
+ M supabase/.temp/cli-latest
+route-cache: absent
+daemon-746791:daemon-746791_00   RUNNING   pid 1979966, uptime 0:00:37
+daemon-801730:daemon-801730_00   RUNNING   pid 1980040, uptime 0:00:34
+login http 200
+login embeds new id: 1; old _NashKANAU6iG9w0WhcKd: 0
+chunk /_next/static/chunks/37iqnemg7s-h5.js http 200
+health public 200 local 200
+MemAvailable:    1930000 kB
+/dev/root          58447 32992     25439  57% /
+ 08:41:45 up 77 days,  3:23,  2 users,  load average: 1.16, 0.56, 0.31
+http 201
+[{"p":{"at":"2026-12-11T08:41:45.954773+00:00","ro":"on","ledger_max":"116","ledger_ge_114":["114","116"],"columns":[{"name":"opt_out_confidence","type":"double precision","nullable":"YES"},{"name":"opt_out_label","type":"text","nullable":"YES"},{"name":"outcome","type":"text","nullable":"NO"}],"checks":[{"name":"inbound_classifications_confidence_check","def":"CHECK (((confidence IS NULL) OR ((confidence >= (0)::double precision) AND (confidence <= (1)::double precision))))"},{"name":"inbound_classifications_opt_out_confidence_check","def":"CHECK (((opt_out_confidence IS NULL) OR ((opt_out_confidence >= (0)::double precision) AND (opt_out_confidence <= (1)::double precision))))"},{"name":"inbound_classifications_opt_out_label_check","def":"CHECK (((opt_out_label IS NULL) OR (opt_out_label = ANY (ARRAY['opt_out'::text, 'no'::text]))))"},{"name":"inbound_classifications_outcome_check","def":"CHECK ((outcome = ANY (ARRAY['booking_reply'::text, 'fallback'::text, 'error'::text, 'opt_out'::text, 'opt_out_asked'::text])))"}],"rows_total":52,"outcome_counts":{"fallback":35,"booking_reply":17},"opt_out_label_counts":{"null":52}}}]
+http 201
+[{"p":{"at":"2026-12-11T08:41:47.253346+00:00","ro":"on","ledger_max":"116","ledger_gt_115":["116"],"members_unsubscribed_total":0,"members_unsubscribed_by_restaurant":null,"marketing_opted_out_total":1,"marketing_opted_out_by_restaurant":{"96676002-4ba4-46cc-966c-061adc5d26f1":1},"consent_opted_out_by_category":{"marketing":1}}}]
+2026-12-11T08:40:55Z 27705 3699
+
