@@ -37,10 +37,10 @@ Base: develop `d3cad276`. Stage POC.
 - **AC-3** Given the conversation list, when the newest message is a photo or a voice note, then the row preview reads "Photo" or "Voice message" (localized, zh-HK and en), plus the caption when there is one.
 - **AC-4** Given a media link that staff opened, when it is used by anyone not logged into that restaurant, or after its short lifetime, then it does not return the media. Opening the photo again from the thread still works for the restaurant's staff.
 
-**Story 2, the right handler gets the photo** (the owner's "use the decision model to make the decision")
-- **AC-5** Given a diner sends a photo, when the Decisions model judges it to be a receipt (photo plus caption), then today's receipt handling runs unchanged: stamps, replies, confirmation.
-- **AC-6** Given a diner sends a photo that is not a receipt (a dish, a menu, a screenshot of a booking), when it is routed, then the receipt handler does NOT run. It goes through the same chain as an unmatched text (opt-out check, booking router, reply agent), with the photo attached.
-- **AC-7** Given the Decisions call fails or times out for a photo, when it is routed, then today's behaviour applies (receipt handler), so no receipt is lost to an outage.
+**Story 2, the right handler gets the photo** (revised 2026-12-12: owner "no more FlowForge" and "we didnt have the reciept feature use by any tenant now"; receipt reading moves to its own work item, kanban RCPT-001)
+- **AC-5** *(moved to RCPT-001: the Decisions model telling receipts from other photos belongs with the receipt feature, which no restaurant uses today.)*
+- **AC-6** Given a diner of a pilot restaurant sends a photo (a dish, a menu, a booking screenshot, or a receipt), when it is routed, then the receipt handler does NOT run: no "receipt received" or "not a member" reply, and nothing goes to FlowForge. It goes through the same chain as an unmatched text (opt-out check, booking router, reply agent), with the photo attached.
+- **AC-7** *(moved to RCPT-001, with AC-5.)*
 
 **Story 3, the agent understands it** ("both inbox and agent")
 - **AC-8** Given a diner sends a voice note, when it is routed, then it is treated as if the diner had typed what they said. The opt-out check, the booking router and the reply agent all receive the audio. Example: a voice note saying "table for 4 at 7 tonight" gets the same kind of reply as that text would.
@@ -51,7 +51,7 @@ Base: develop `d3cad276`. Stage POC.
 - **AC-11** Given the media download fails (expired id, Kapso error, over the size limit), when the message is stored, then the thread shows "Photo could not be loaded" / "Voice message could not be loaded". The routing still runs, with the caption only, and the failure is logged without the diner's phone or the media.
 
 **Release acceptance (first item, owner 2026-12-10)**
-- **AC-12** On prod, a real voice note and a real photo (one receipt, one not) sent from a phone to the OhMyClient number: each shows in the inbox (AC-1/2), the receipt goes to the receipt handler and the other photo does not (AC-5/6), and the voice note gets a reply that matches what was said (AC-8).
+- **AC-12** On prod, a real voice note and a real photo sent from a phone to the OhMyClient number: each shows in the inbox (AC-1/2), the photo gets no receipt reply (AC-6), and the voice note gets a reply that matches what was said (AC-8).
 
 ## UI Feedback States
 | action | success | warning | rejected / failed |
@@ -64,7 +64,7 @@ Base: develop `d3cad276`. Stage POC.
 
 ## Scope
 - **In:**
-  - inbound `image` and `audio` (voice notes and audio files) on any conversation of an inbox-enabled restaurant (today OhMyClient only): storage, inbox display, Decisions routing for photos, media passed to the opt-out check / booking router / reply agent;
+  - inbound `image` and `audio` (voice notes and audio files) on any conversation of an inbox-enabled restaurant (today OhMyClient only): storage, inbox display, photos taken off the receipt path, media passed to the opt-out check / booking router / reply agent (Google Gemini only);
   - zh-HK + en copy;
   - the 90-day purge of stored media.
 - **Out:** staff sending media; video, documents, stickers, location (they keep the `[type message]` placeholder); restaurants not in the inbox pilot (Open Question 1).
@@ -72,6 +72,7 @@ Base: develop `d3cad276`. Stage POC.
 
 ## Explicitly Not Handled
 - Staff sending photos/voice (owner: receive only).
+- Receipts: reading them with Gemini instead of FlowForge, a per-restaurant receipts switch, the Decisions receipt check, and the misfiring receipt reply in non-pilot restaurants all belong to RCPT-001.
 - Video, document, sticker, location, contacts messages: unchanged placeholder.
 - A transcript shown to staff (default per kanban: none; the agent hears the audio directly).
 - Backfill of media received before this release.
