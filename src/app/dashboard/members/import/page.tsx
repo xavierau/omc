@@ -37,6 +37,7 @@ const EMPTY_META: BatchMetaInput = {
 const EMPTY_LOOKUPS: PreviewLookups = {
   alreadyMemberPhones: [],
   activeConsentPhones: [],
+  optedOutPhones: [],
   status: 'ok',
 }
 

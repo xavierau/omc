@@ -75,6 +75,8 @@ export interface ImportContactsBatchResult {
   /** TAG-001 B2 / AM-1: the tag phase is best-effort — `failed` means the
    *  contacts imported fine but their tags did not land. */
   tagging: ImportTaggingResult
+  /** WAQ-019: skipped (not rejected) — the phone's latest marketing consent is opted_out. */
+  optedOutPhones: string[]
 }
 
 export interface ImportBatchSummary {

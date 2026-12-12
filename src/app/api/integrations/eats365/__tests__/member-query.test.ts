@@ -55,7 +55,7 @@ describe('AC-3: member by phone or id', () => {
     expect(list[1].offer_list).toEqual([{ offer_type: 2, discount_amount: 20 }])
     expect(list[2]).toMatchObject({ is_referring_store_defined_discount: true, discount_code: 'ref_id' })
     expect(filtersOf(membersQuery())).toEqual(
-      expect.arrayContaining([`eq:restaurant_id=${REST_A}`, 'eq:status=active', `in:phone=${[PHONE, PHONE.slice(1)]}`])
+      expect.arrayContaining([`eq:restaurant_id=${REST_A}`, `in:phone=${[PHONE, PHONE.slice(1)]}`])
     )
   })
 
@@ -397,5 +397,28 @@ describe('EATS-007: a reward coupon reaches the till under the reward name', () 
     const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
     const names = Object.fromEntries(body.member.coupon_list.map((c: { coupon_id: string; name: { default: string } }) => [c.coupon_id, c.name.default]))
     expect(names).toEqual({ 'c-reward': 'Free coffee', 'c-promo': '10% off' })
+  })
+})
+
+// WAQ-019 (#291, owner rule 2026-12-10 / WAQ-015): STOP opts out of marketing only. An unsubscribed
+// diner is still a member at the till: found by phone and by id, with points and coupons.
+describe('WAQ-019: an unsubscribed member is still a member at the till', () => {
+  const statusFilters = () => filtersOf(membersQuery()).filter((f) => f.startsWith('eq:status') || f.startsWith('neq:status'))
+
+  it('by phone -> 0 with the member and points; the lookup does not filter on members.status', async () => {
+    const ctx = withMember(memberRow({ status: 'unsubscribed' }), [couponRow({ id: 'c-unsub', expires_at: future })])
+    const body = await (await POST(post({ identifier_type: 'phone_number', identifier: PHONE }, authed(ctx)))).json()
+    expect(body.message_code).toBe(0)
+    expect(body.member).toMatchObject({ member_id: MEMBER_ID, point_balance: 120 })
+    expect(body.member.coupon_list.map((c: { coupon_id: string }) => c.coupon_id)).toEqual(['c-unsub'])
+    expect(statusFilters()).toEqual([])
+  })
+
+  it('by member_id -> 0 with the member; the lookup does not filter on members.status', async () => {
+    const ctx = withMember(memberRow({ status: 'unsubscribed' }))
+    const body = await (await POST(post({ identifier_type: 'member_id', identifier: MEMBER_ID }, authed(ctx)))).json()
+    expect(body.message_code).toBe(0)
+    expect(body.member.member_id).toBe(MEMBER_ID)
+    expect(statusFilters()).toEqual([])
   })
 })

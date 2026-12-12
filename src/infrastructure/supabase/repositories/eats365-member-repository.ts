@@ -3,7 +3,9 @@ import { mapRowToCoupon } from './coupon-mapper'
 import type { Coupon } from '@/domain/entities/coupon'
 
 // EATS-001 R3: every read is scoped in the query by the integration's
-// restaurant; only active members are visible to the POS (spec AC-4).
+// restaurant. WAQ-019 (#291): no members.status filter. 'unsubscribed' means
+// opted out of marketing only (owner rule 2026-12-10, WAQ-015), so the diner
+// keeps their points and coupons at the till.
 
 export interface PosMember {
   id: string
@@ -17,7 +19,7 @@ export type PosMemberLookup = { by: 'id'; memberId: string } | { by: 'phone'; ph
 /** Most coupons one member can show at the till. */
 export const POS_COUPON_LIMIT = 50
 
-export async function findActivePosMember(
+export async function findPosMember(
   restaurantId: string,
   lookup: PosMemberLookup
 ): Promise<PosMember | null> {
@@ -25,14 +27,13 @@ export async function findActivePosMember(
     .from('members')
     .select('id, phone, name, points_balance, joined_at')
     .eq('restaurant_id', restaurantId)
-    .eq('status', 'active')
   // (restaurant_id, phone) is unique, so at most one row per phone form. Ordered for a stable
   // tie-break; then the first listed form (the '+' one) wins (review G5).
   const query = lookup.by === 'id'
     ? base.eq('id', lookup.memberId).limit(1)
     : base.in('phone', lookup.phones).order('joined_at', { ascending: true }).order('id', { ascending: true }).limit(lookup.phones.length)
   const { data, error } = await query
-  if (error) throw new Error(`findActivePosMember: ${error.code ?? error.message}`)
+  if (error) throw new Error(`findPosMember: ${error.code ?? error.message}`)
   const rows = (data ?? []) as Array<Record<string, unknown>>
   return toPosMember(lookup.by === 'phone' ? pickPhoneMatch(rows, lookup.phones) : rows[0])
 }

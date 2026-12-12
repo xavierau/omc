@@ -1,0 +1,9 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--waq-019
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  23:12:21
+   Duration  396ms (transform 146ms, setup 0ms, import 244ms, tests 15ms, environment 0ms)
+

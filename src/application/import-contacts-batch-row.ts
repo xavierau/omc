@@ -33,6 +33,8 @@ export interface ImportOneRowInput {
 export type ImportRowOutcome =
   | { ok: true; gradeBucket: ConsentGrade; created: boolean; memberId: string | null }
   | { ok: false; reject: { phoneE164: string; reason: ImportRowRejectReason; message?: string } }
+  // WAQ-019: the DB guard refused the grant (a STOP landed after the batch lookup). Skipped, not rejected.
+  | { ok: false; optedOut: true; phoneE164: string }
 
 export async function importOneContactRow(
   input: ImportOneRowInput
@@ -84,6 +86,9 @@ async function persistConsentAndEvent(
 }
 
 function rejectFromConsentError(phoneE164: string, err: unknown): ImportRowOutcome {
+  if (err instanceof ConsentImportError && err.reason === 'opted_out') {
+    return { ok: false, optedOut: true, phoneE164 }
+  }
   const reason: ImportRowRejectReason =
     err instanceof ConsentImportError
       ? (err.reason as ImportRowRejectReason)

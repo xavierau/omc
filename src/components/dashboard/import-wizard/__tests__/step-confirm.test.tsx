@@ -42,6 +42,7 @@ const baseResult: ImportContactsBatchResult = {
   rejected: [],
   gradeBreakdown: { strong: 4, medium: 2, weak: 1, none: 1 },
   tagging: { status: 'ok', taggedMembers: 0 },
+  optedOutPhones: [],
 }
 
 const noop = () => {}
@@ -229,5 +230,21 @@ describe('StepConfirm — too_many_new_tags error copy (I-4)', () => {
     )
     const line = tree.find((el) => attr(el, 'children') === 'Request failed (500)')
     expect(line).toBeDefined()
+  })
+})
+
+// WAQ-019 (#292): opted-out rows are skipped, not rejected, and have their own count.
+describe('StepConfirm — opted-out count (WAQ-019)', () => {
+  it('renders data-stat="opted-out" with optedOutPhones.length, separate from the rejected count', () => {
+    const result: ImportContactsBatchResult = { ...baseResult, optedOutPhones: ['+85291110001', '+85291110004'] }
+    const tree = renderTree(
+      <StepConfirm isCommitting={false} result={result} error={null} onCommit={noop} onBack={noop} onDone={noop} />
+    )
+    const stat = tree.find((el) => attr(el, 'data-stat') === 'opted-out')
+    expect(stat).toBeDefined()
+    expect(JSON.stringify(attr(stat as ReactElement, 'children'))).toContain('t:confirm.optedOut')
+    expect(JSON.stringify(attr(stat as ReactElement, 'children'))).toContain('2')
+    const rejected = tree.find((el) => attr(el, 'data-stat') === 'rejected')
+    expect(JSON.stringify(attr(rejected as ReactElement, 'children'))).toContain('0')
   })
 })

@@ -41,6 +41,7 @@ function attr(el: ReactElement, name: string): unknown {
 const OK_LOOKUPS: PreviewLookups = {
   alreadyMemberPhones: [],
   activeConsentPhones: [],
+  optedOutPhones: [],
   status: 'ok',
 }
 
@@ -121,6 +122,7 @@ describe('StepGradePreview — mounts PreviewWarnings wired to rows/lookups/merg
     const lookups: PreviewLookups = {
       alreadyMemberPhones: ['+85291234567'],
       activeConsentPhones: [],
+      optedOutPhones: [],
       status: 'ok',
     }
     const tree = renderTree(
@@ -139,6 +141,7 @@ describe('StepGradePreview — row highlighting (AD-8 replacement)', () => {
     const lookups: PreviewLookups = {
       alreadyMemberPhones: ['+85291234567'],
       activeConsentPhones: [],
+      optedOutPhones: [],
       status: 'ok',
     }
     const tree = renderTree(

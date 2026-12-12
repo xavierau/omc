@@ -1,0 +1,30 @@
+    phone     |    status    
+--------------+--------------
+ +85291110001 | unsubscribed
+ +85291110002 | active
+ +85291110003 | active
+ +85291110004 | active
+ +85291110005 | active
+(5 rows)
+
+  phone_e164  |  status   | count 
+--------------+-----------+-------
+ +85291110001 | opted_out |     1
+ +85291110002 | opted_in  |     1
+ +85291110002 | opted_out |     1
+ +85291110003 | opted_in  |     1
+ +85291110004 | opted_in  |     1
+ +85291110005 | opted_in  |     1
+(6 rows)
+
+       type       | count 
+------------------+-------
+ consent_imported |     3
+(1 row)
+
+ row_count | medium_count 
+-----------+--------------
+         3 |            3
+         0 |            0
+(2 rows)
+

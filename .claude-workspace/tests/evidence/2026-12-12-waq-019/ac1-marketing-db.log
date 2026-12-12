@@ -1,0 +1,6 @@
+ ✓ src/infrastructure/supabase/__tests__/campaign-audience-rpcs.db.test.ts > 086 resolver — tags ∩ lapsed ∩ skip > unsubscribed members are never recipients 90ms
+      Tests  1 passed | 32 skipped (33)
+ ✓ src/infrastructure/supabase/__tests__/recipient-rpcs.db.test.ts > migration 079 — unsubscribed members never reach the worker > excludes an unsubscribed member from the tags RPC 50ms
+ ✓ src/infrastructure/supabase/__tests__/recipient-rpcs.db.test.ts > migration 079 — unsubscribed members never reach the worker > excludes an unsubscribed member from the selection RPC 50ms
+ ✓ src/infrastructure/supabase/__tests__/recipient-rpcs.db.test.ts > migration 079 — unsubscribed members never reach the worker > the unsubscribed member IS linked to the tag and IS selected (the filter is doing the work) 102ms
+      Tests  3 passed | 16 skipped (19)

@@ -1187,6 +1187,7 @@
       "warnAlreadyMemberSkip": "{count} rows are already members and will be skipped. Tick \"Merge with existing members\" to record consent for them instead.",
       "warnAlreadyMemberMerge": "{count} rows will be merged into existing members.",
       "warnActiveConsent": "{count} rows already hold active marketing consent and will be skipped either way.",
+      "warnOptedOut": "{count} rows opted out of marketing (they replied STOP) and will be skipped. They stay members; their points and rewards are not affected.",
       "lookupSkipped": "Too many rows ({count}) to pre-check for duplicates. Duplicates will be reported after commit.",
       "lookupFailed": "Couldn't pre-check for duplicates. You can still continue — duplicates will be reported after commit.",
       "showingFirst": "Showing the first {shown} of {count}"
@@ -1211,6 +1212,7 @@
       "aboutToCommit": "Once you confirm we will create the import batch, member rows, and consent records. This cannot be undone.",
       "successTitle": "Import committed",
       "successDescription": "{inserted} consent records written; {members} new members created.",
+      "optedOut": "Skipped, opted out of marketing",
       "rejected": "Rejected",
       "rejectedTitle": "{count} of {total} rows were rejected",
       "copy": "Copy list",

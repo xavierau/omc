@@ -2,6 +2,8 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-12 | dev | WAQ-019 r1 review fix: canonical phone key for import opt-out (PR #299) | done | artifacts/2026-12-12-dev-waq-019-handoff | main: re-review PR #299 r1; rule on AC-1 '+852.9111.0001' (invalid_phone, not opted out) | none |
+| 2026-12-12 | dev | WAQ-019 unsubscribed POS loyalty + import opt-out guard | blocked | artifacts/2026-12-12-dev-waq-019-handoff | owner: 2 rulings (inbox utility gate; import guard key); then review + release with mig 117 | inbox staff-send gate ambiguous; import source is free text |
 | 2026-12-12 | dev | INBOX-002 W3 merge + release + cleanup | done | deploys/2026-12-12-inbox-002-release | owner: two-staff live journey (Owner checklist); second staff login | none |
 | 2026-12-11 | dev | INBOX-002 W2 r3 round-2 review fixes (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2r3-handoff | main: re-review PR #281 r3, then W3 release | none |
 | 2026-12-11 | dev | INBOX-002 W2 r2 code-review fixes + develop merge (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2r2-handoff | main: re-review PR #281 W2 r2, then W3 release | none |

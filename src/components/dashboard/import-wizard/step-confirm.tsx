@@ -31,6 +31,7 @@ export function StepConfirm({ isCommitting, result, error, onCommit, onBack, onD
           <li data-stat="medium">{t('grade.medium')}: {result.gradeBreakdown.medium}</li>
           <li data-stat="weak">{t('grade.weak')}: {result.gradeBreakdown.weak}</li>
           <li data-stat="none">{t('grade.none')}: {result.gradeBreakdown.none}</li>
+          <li data-stat="opted-out">{t('confirm.optedOut')}: {result.optedOutPhones.length}</li>
           <li data-stat="rejected">{t('confirm.rejected')}: {result.rejected.length}</li>
           {result.tagging.taggedMembers > 0 && (
             <li data-stat="tagged-members">

@@ -1,0 +1,11 @@
+     × by phone -> 0 with the member and points; the lookup does not filter on members.status 15ms
+     × by member_id -> 0 with the member; the lookup does not filter on members.status 1ms
+     × awards the points to the member; the member lookup does not filter on members.status 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > WAQ-019: an unsubscribed member is still a member at the till > by phone -> 0 with the member and points; the lookup does not filter on members.status
+AssertionError: expected [ 'eq:status=active' ] to deeply equal []
+ FAIL  src/app/api/integrations/eats365/__tests__/member-query.test.ts > WAQ-019: an unsubscribed member is still a member at the till > by member_id -> 0 with the member; the lookup does not filter on members.status
+AssertionError: expected [ 'eq:status=active' ] to deeply equal []
+ FAIL  src/app/api/integrations/eats365/__tests__/transactions.test.ts > WAQ-019: close for an unsubscribed member > awards the points to the member; the member lookup does not filter on members.status
+AssertionError: expected [ 'eq:status=active' ] to deeply equal []
+      Tests  3 failed | 82 passed (85)

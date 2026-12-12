@@ -20,6 +20,7 @@ import {
   type PreflightMetadata,
   type PreflightResult,
 } from './import-contacts-batch-validation'
+import { findOptedOutMarketingPhones } from '@/infrastructure/supabase/repositories/marketing-opt-out-lookup'
 import { fanOutRows } from './import-contacts-batch-fanout'
 import {
   assertBatchTagsBelongToTenant,
@@ -62,6 +63,8 @@ export interface ImportContactsBatchResult {
   rejected: ImportRowReject[]
   gradeBreakdown: { strong: number; medium: number; weak: number; none: number }
   tagging: ImportTaggingResult
+  // WAQ-019 (#292): skipped, not rejected — their latest marketing consent is opted_out.
+  optedOutPhones: string[]
 }
 
 export type { ImportTaggingResult }
@@ -76,12 +79,18 @@ export async function importContactsBatch(
   // records behind, not a committed import with tagging.failed (review M-7).
   await assertBatchTagsBelongToTenant(input.restaurantId, input.tagIds)
   await assertNewTagBudget(input.restaurantId, preflight.acceptedRows)
+  // WAQ-019 (#292): never re-grant over a STOP. Read before any write; an error fails the import
+  // closed. The DB guard (migration 117) backs it up for a STOP that lands mid-batch.
+  const optedOut = await findOptedOutMarketingPhones(
+    input.restaurantId,
+    preflight.acceptedRows.map((row) => row.phoneE164)
+  )
   const batchId = randomUUID()
   const grade = gradeBatch(input, now)
   // B5: insert the batch row up-front with placeholder counts so per-row
   // FK references resolve even if fan-out crashes part-way.
   await insertImportBatch(buildPlaceholderBatchEntity({ input, batchId, now }))
-  const fanOut = await fanOutRows({ input, batchId, grade, rows: preflight.acceptedRows })
+  const fanOut = await fanOutRows({ input, batchId, grade, rows: preflight.acceptedRows, optedOut })
   const breakdown = countByGrade(fanOut.gradeBuckets)
   await updateImportBatchCounts(batchId, { rowCount: fanOut.inserted, gradeBreakdown: breakdown })
   return {
@@ -93,6 +102,7 @@ export async function importContactsBatch(
     // TAG-001 B2 / AM-1: batch-level ids + per-row CSV names, applied after
     // the fan-out and best-effort — a tag failure never fails the import.
     tagging: await runImportTagPhase({ input, fanOut }),
+    optedOutPhones: fanOut.optedOutPhones,
   }
 }
 

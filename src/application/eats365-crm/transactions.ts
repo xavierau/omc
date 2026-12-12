@@ -3,7 +3,7 @@ import {
   reversePosPoints,
   type CloseOutcome,
 } from '@/infrastructure/supabase/repositories/eats365-pos-rpc-repository'
-import { findActivePosMember } from '@/infrastructure/supabase/repositories/eats365-member-repository'
+import { findPosMember } from '@/infrastructure/supabase/repositories/eats365-member-repository'
 import { updateMemberLastVisit } from '@/infrastructure/supabase/repositories/member-repository'
 import { emitEvent } from '@/application/emit-event'
 import { POINTS_PER_DOLLAR } from '@/lib/constants'
@@ -37,7 +37,7 @@ export async function closeEats365Transaction(
   integration: PosIntegration
 ): Promise<TransactionResponse> {
   const member = isOurId(req.member_id)
-    ? await findActivePosMember(integration.restaurantId, { by: 'id', memberId: req.member_id })
+    ? await findPosMember(integration.restaurantId, { by: 'id', memberId: req.member_id })
     : null
   const { reference_id, final_price } = req.order
   const out = await closePosTransaction(scopeOf(integration), {

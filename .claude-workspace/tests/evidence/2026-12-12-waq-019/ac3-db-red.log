@@ -1,0 +1,20 @@
+     × reports only the phones whose LATEST marketing row is opted_out 364ms
+     × STOP then START (a newer opted_in row) -> no longer opted out 420ms
+     × is scoped to the restaurant: an opt-out at another restaurant does not count 386ms
+     × the guard refuses an import grant over opted_out, every time (re-import), and writes nothing 401ms
+     × anon and authenticated cannot call the lookup 91ms
+     × WAQ-019: an unsubscribed member's coupon -> redeemed, one redemption written 331ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > WAQ-019: an unsubscribed member's coupon -> redeemed, one redemption written
+ FAIL  src/infrastructure/supabase/repositories/__tests__/marketing-opt-out.db.test.ts > WAQ-019: migration 117 opted-out lookup + import guard > reports only the phones whose LATEST marketing row is opted_out
+ FAIL  src/infrastructure/supabase/repositories/__tests__/marketing-opt-out.db.test.ts > WAQ-019: migration 117 opted-out lookup + import guard > STOP then START (a newer opted_in row) -> no longer opted out
+ FAIL  src/infrastructure/supabase/repositories/__tests__/marketing-opt-out.db.test.ts > WAQ-019: migration 117 opted-out lookup + import guard > is scoped to the restaurant: an opt-out at another restaurant does not count
+ FAIL  src/infrastructure/supabase/repositories/__tests__/marketing-opt-out.db.test.ts > WAQ-019: migration 117 opted-out lookup + import guard > the guard refuses an import grant over opted_out, every time (re-import), and writes nothing
+ FAIL  src/infrastructure/supabase/repositories/__tests__/marketing-opt-out.db.test.ts > WAQ-019: migration 117 opted-out lookup + import guard > anon and authenticated cannot call the lookup
+ Test Files  2 failed (2)
+      Tests  6 failed | 44 passed (50)
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT

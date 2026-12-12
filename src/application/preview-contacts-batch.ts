@@ -5,7 +5,6 @@
 
 import { gradeConsent } from '@/domain/services/grade-consent-batch'
 import { ImportBatchValidationError } from '@/domain/services/__errors__/import-errors'
-import { PhoneNumber } from '@/domain/value-objects/phone-number'
 import { normalizeImportTagNames } from '@/domain/services/normalize-import-tags'
 import { validateMetadata } from './preview-contacts-batch-metadata'
 import { runPreviewLookups } from './preview-contacts-batch-lookups'
@@ -13,6 +12,7 @@ import type { PreviewLookups } from './preview-contacts-batch-lookups'
 import type { ConsentGrade } from '@/domain/value-objects/consent-status'
 import type { ConsentChannel } from '@/domain/value-objects/consent-channel'
 import type { ImportRowReject } from './import-contacts-batch'
+import { importContactPhoneKey } from './import-contact-phone-key'
 
 export interface PreviewBatchMetadata {
   source: string
@@ -103,7 +103,7 @@ function classifyRows(
   const rows: PreviewRow[] = []
   const rejected: ImportRowReject[] = []
   for (const row of inputRows) {
-    const normalized = tryNormalize(row.phoneE164)
+    const normalized = importContactPhoneKey(row.phoneE164)
     if (!normalized) {
       rejected.push({ phoneE164: row.phoneE164, reason: 'invalid_phone' })
       continue
@@ -124,12 +124,4 @@ function classifyRows(
     })
   }
   return { rows, rejected }
-}
-
-function tryNormalize(raw: string): string | null {
-  try {
-    return PhoneNumber.create(raw).value
-  } catch {
-    return null
-  }
 }

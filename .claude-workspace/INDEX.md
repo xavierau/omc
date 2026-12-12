@@ -145,6 +145,7 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-12-waq-019](tests/evidence/2026-12-12-waq-019/) — WAQ-019: red/green unit + DB, mig 117 rolled-back transcript, import wizard walk zh/en 1440/390, gate (dev)
 - [evidence/2026-12-11-inbox-002-w1](tests/evidence/2026-12-11-inbox-002-w1/) — INBOX-002 W1: slot-DB SQL tests, route tests, gate, R10 grep (dev)
 - [evidence/2026-12-11-inbox-002-w1r2](tests/evidence/2026-12-11-inbox-002-w1r2/) — INBOX-002 W1 r2: F1 deadlock red/green, slot-DB + route tests, mutants, gate (dev)
 - [evidence/2026-12-11-inbox-002-w2](tests/evidence/2026-12-11-inbox-002-w2/) — INBOX-002 W2: two-staff walk on real local Realtime (1440/390), R7 probe, mutants, gate (dev)
@@ -178,9 +179,12 @@ no artifact files were lost._
 - [2026-07-28-tpl-009-acceptance](tests/2026-07-28-tpl-009-acceptance.md) — I-1: end-to-end route integration suite + acceptance verdict PASSED (qa-engineer)
 
 ### Investigations
+- [2026-12-12-member-lifecycle-tracking](investigations/2026-12-12-member-lifecycle-tracking.md) — member lifecycle audit D1-D5; D1 (#291) and D3 (#292) fixed by WAQ-019 (main)
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-12-dev-waq-019-handoff](artifacts/2026-12-12-dev-waq-019-handoff.md) — WAQ-019 dev handoff: blocked on 2 owner rulings (inbox utility gate, import guard key) (dev)
+- [2026-12-12-waq-019-impl](artifacts/2026-12-12-waq-019-impl.md) — WAQ-019 impl note: POS loyalty for unsubscribed, import skips opted-out, mig 117, status gate sweep (dev)
 - [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
 - [2026-12-11-dev-inbox-002-w1r2-handoff](artifacts/2026-12-11-dev-inbox-002-w1r2-handoff.md) — INBOX-002 W1 r2 dev handoff: six PR #281 review fixes (dev)
 - [2026-12-11-inbox-002-w1-impl](artifacts/2026-12-11-inbox-002-w1-impl.md) — INBOX-002 W1 impl note: mig 115, claim/assign, Mine/Unassigned, live signals (dev)

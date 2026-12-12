@@ -1,0 +1,135 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--waq-019
+
+ ❯ src/application/__tests__/import-contacts-opt-out-phone-key.test.ts (11 tests | 5 failed) 24ms
+     × preview: +852.9123.4567 is matched as opted out under +85291234567 5ms
+     × commit: +852.9123.4567 lands in the opted-out bucket, no member work, no consent row 3ms
+     × +852.9111.0001 (unresolvable dotted form) is rejected invalid_phone in preview and commit, no consent row 2ms
+     × stores consent, looks up and creates the member under the canonical key 3ms
+     × preview shows the row under the canonical key 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/__tests__/import-contacts-opt-out-phone-key.test.ts > WAQ-019 r1: a formatting variant of an opted-out phone is skipped, never re-granted > preview: +852.9123.4567 is matched as opted out under +85291234567
+AssertionError: expected [ '+852.9123.4567' ] to deeply equal [ '+85291234567' ]
+
+- Expected
++ Received
+
+  [
+-   "+85291234567",
++   "+852.9123.4567",
+  ]
+
+ ❯ src/application/__tests__/import-contacts-opt-out-phone-key.test.ts:84:49
+     82|     const result = await preview(raw)
+     83|
+     84|     expect(result.rows.map((r) => r.phoneE164)).toEqual([canonical])
+       |                                                 ^
+     85|     expect(result.lookups.optedOutPhones).toEqual([canonical])
+     86|     expect(findOptedOutMarketingPhones).toHaveBeenCalledWith('rest-1',…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/application/__tests__/import-contacts-opt-out-phone-key.test.ts > WAQ-019 r1: a formatting variant of an opted-out phone is skipped, never re-granted > commit: +852.9123.4567 lands in the opted-out bucket, no member work, no consent row
+AssertionError: expected [] to deeply equal [ '+85291234567' ]
+
+- Expected
++ Received
+
+- [
+-   "+85291234567",
+- ]
++ []
+
+ ❯ src/application/__tests__/import-contacts-opt-out-phone-key.test.ts:92:35
+     90|     const result = await commit(raw)
+     91|
+     92|     expect(result.optedOutPhones).toEqual([canonical])
+       |                                   ^
+     93|     expect(result.inserted).toBe(0)
+     94|     expect(result.rejected).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/application/__tests__/import-contacts-opt-out-phone-key.test.ts > WAQ-019 r1: a formatting variant of an opted-out phone is skipped, never re-granted > +852.9111.0001 (unresolvable dotted form) is rejected invalid_phone in preview and commit, no consent row
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "grade": "medium",
++     "name": null,
++     "phoneE164": "+852.9111.0001",
++     "tags": [],
++   },
++ ]
+
+ ❯ src/application/__tests__/import-contacts-opt-out-phone-key.test.ts:103:24
+    101|   it('+852.9111.0001 (unresolvable dotted form) is rejected invalid_ph…
+    102|     const shown = await preview('+852.9111.0001')
+    103|     expect(shown.rows).toEqual([])
+       |                        ^
+    104|     expect(shown.rejected).toEqual([{ phoneE164: '+852.9111.0001', rea…
+    105|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/application/__tests__/import-contacts-opt-out-phone-key.test.ts > WAQ-019 r1: a new phone in a dotted format still imports, keyed canonically > stores consent, looks up and creates the member under the canonical key
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'rest-1', [ '+85291234568' ] ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "rest-1",
+    [
+-     "+85291234568",
++     "+852.9123.4568",
+    ],
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/application/__tests__/import-contacts-opt-out-phone-key.test.ts:118:41
+    116|     const result = await commit('+852.9123.4568')
+    117|
+    118|     expect(findOptedOutMarketingPhones).toHaveBeenCalledWith('rest-1',…
+       |                                         ^
+    119|     expect(result.inserted).toBe(1)
+    120|     expect(result.optedOutPhones).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/application/__tests__/import-contacts-opt-out-phone-key.test.ts > WAQ-019 r1: a new phone in a dotted format still imports, keyed canonically > preview shows the row under the canonical key
+AssertionError: expected [ '+852.9123.4568' ] to deeply equal [ '+85291234568' ]
+
+- Expected
++ Received
+
+  [
+-   "+85291234568",
++   "+852.9123.4568",
+  ]
+
+ ❯ src/application/__tests__/import-contacts-opt-out-phone-key.test.ts:128:49
+    126|     const result = await preview('+852.9123.4568')
+    127|
+    128|     expect(result.rows.map((r) => r.phoneE164)).toEqual(['+85291234568…
+       |                                                 ^
+    129|     expect(result.lookups.optedOutPhones).toEqual([])
+    130|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 6 passed (11)
+   Start at  23:12:29
+   Duration  532ms (transform 226ms, setup 0ms, import 340ms, tests 24ms, environment 0ms)
+

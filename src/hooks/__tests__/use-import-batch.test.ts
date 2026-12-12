@@ -29,6 +29,7 @@ const fixtureResult: ImportContactsBatchResult = {
   rejected: [],
   gradeBreakdown: { strong: 1, medium: 0, weak: 0, none: 0 },
   tagging: { status: 'ok', taggedMembers: 0 },
+  optedOutPhones: [],
 }
 
 const fixtureList: { batches: ImportBatchSummary[] } = {

@@ -12,6 +12,8 @@
  * Added by qa-engineer during acceptance verification; not part of the frozen
  * dev suite.
  */
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/supabase/client', () => ({
@@ -28,8 +30,13 @@ const writeSpies = {
   update: vi.fn(),
   upsert: vi.fn(),
   delete: vi.fn(),
-  rpc: vi.fn(),
+  rpc: vi.fn(async () => ({ data: [], error: null })),
 }
+
+// WAQ-019 (#292): the only RPC the preview may call is the opted-out lookup, a STABLE
+// SQL function (Postgres refuses INSERT/UPDATE/DELETE inside a non-volatile function).
+// Any other RPC still fails this test.
+const READ_ONLY_RPCS = ['marketing_opted_out_phones']
 
 /** Recording client: every write verb is a spy, every read verb chains. */
 function makeRecordingClient(rowsByTable: Record<string, unknown[]>) {
@@ -99,7 +106,15 @@ describe('previewContactsBatch — whole-path zero-write assertion (A19, T-B5.6)
     expect(writeSpies.update).not.toHaveBeenCalled()
     expect(writeSpies.upsert).not.toHaveBeenCalled()
     expect(writeSpies.delete).not.toHaveBeenCalled()
-    expect(writeSpies.rpc).not.toHaveBeenCalled()
+    const rpcNames = writeSpies.rpc.mock.calls.map((call) => (call as unknown[])[0])
+    expect(rpcNames.filter((name) => !READ_ONLY_RPCS.includes(name as string))).toEqual([])
+  })
+
+  it('WAQ-019: the allow-listed RPC is declared STABLE in its migration (so it cannot write)', () => {
+    const sql = fs.readFileSync(
+      path.join(process.cwd(), 'supabase/migrations/117_unsubscribed_pos_and_import_opt_out.sql'), 'utf8')
+    const definition = /FUNCTION public\.marketing_opted_out_phones\([\s\S]*?\$\$ LANGUAGE (\w+) (\w+)/.exec(sql)
+    expect(definition?.slice(1)).toEqual(['sql', 'STABLE'])
   })
 
   it('a rejected row contributes no phone to the lookups (T-B1.11 / A6 at the path level)', async () => {

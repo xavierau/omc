@@ -1,0 +1,31 @@
+    phone     |        name         |    status    
+--------------+---------------------+--------------
+ +85291110001 | 陳大文              | unsubscribed
+ +85291110002 | José Müller         | active
+ +85291110003 | Sales Team (sales@) | active
+ +85291110004 | Zoë Ng 吳嘉欣       | active
+ +85291110005 |                     | active
+(5 rows)
+
+  phone_e164  |  status   |                  source                  | imported 
+--------------+-----------+------------------------------------------+----------
+ +85291110001 | opted_out | whatsapp_optin_keyword                   | f
+ +85291110002 | opted_out | whatsapp_optin_keyword                   | f
+ +85291110002 | opted_in  | whatsapp_start_keyword                   | f
+ +85291110003 | opted_in  | 紙本會員登記簿 2025 (Paper sign-up book) | t
+ +85291110004 | opted_in  | 紙本會員登記簿 2025 (Paper sign-up book) | t
+ +85291110005 | opted_in  | 紙本會員登記簿 2025 (Paper sign-up book) | t
+(6 rows)
+
+       type       | count 
+------------------+-------
+ consent_imported |     3
+(1 row)
+
+    phone     | name_null |       type       
+--------------+-----------+------------------
+ +85291110003 | f         | consent_imported
+ +85291110004 | f         | consent_imported
+ +85291110005 | t         | consent_imported
+(3 rows)
+
