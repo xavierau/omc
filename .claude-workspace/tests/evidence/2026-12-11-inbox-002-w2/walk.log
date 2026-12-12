@@ -1,0 +1,28 @@
+PASS both staff reach the inbox from the sidebar 收件箱 entry
+PASS Realtime up: no reconnecting banner after the 2 s grace
+PASS Unassigned lists exactly the two open unassigned conversations (not the held, resolved or restaurant-B ones) — inbox-row-05e93d87-19b1-4332-8554-ad4a77dfadea,inbox-row-a2ef46a1-3cf4-4a50-8fd3-6bd83d4d4796
+PASS Unassigned rows carry the "Unassigned" chip
+PASS A's Mine view is empty with its own empty state
+PASS B's Mine view lists the conversation B holds, chip 'Assigned to you'
+PASS A: unassigned conversation → composer open, chip Unassigned, Assign to me offered
+PASS A: the send claims it → bubble shown, header "Assigned to you", DB assignee = A, one inbox.claim audit row — assignee=26832df1-482f-49a7-872b-531acb503f3f claims=1
+PASS B (no reload): composer locks within 3 s of A's send (Realtime) — 1754 ms
+PASS B: the locked composer names A (long accented name) and offers Assign to me — 由 maría-josé.fernández-de-la-cruz-ñúñez-østergård 負責 只有 maría-josé.fernández-de-la-cruz-ñúñez-østergård 可以回覆。如要接手，請指派給自己。 指派給我
+PASS B: the list row chip names A
+PASS B: A's new bubble shows without a reload
+PASS B: Assign to me → unlocked, chip "Assigned to you", the draft typed before the lock is still there
+PASS DB: assignee = B, one inbox.reassign audit row (take-over from A) — reassign=1
+PASS A (no reload): composer locks naming B within 3 s (Realtime) — 2 ms
+PASS A: a double click on Assign to me sends one request and takes it back — posts=1
+PASS A: reassign to B via the picker → header names B, composer locks, DB assignee = B
+PASS the picker offers restaurant A staff only, by display name (no restaurant-B user, no email) — 指派給… | maría-josé.fernández-de-la-cruz-ñúñez-østergård | kit-wong (目前)
+PASS A: unassign → header "Unassigned", composer open, DB assignee null, audit inbox.unassign
+PASS B's list row for that conversation follows without a reload
+PASS restaurant B conversation never listed for A or B
+PASS Realtime down: the reconnecting banner shows — 重新連線中… 每 10 秒更新一次
+PASS A stale send → 409: composer locks with "Already assigned to <B>", draft kept, no message sent — texts before=1 after=1
+PASS A takes over after the refusal: the stale draft is back in the box, no error shown
+PASS B (no reload, Realtime down): the 10 s poll locks B's composer naming A — 6790 ms
+PASS Realtime back: the banner goes without a reload — 8087 ms
+
+26/26 checks passed; layout blocking findings: 0; console errors: 9; 5xx: 0

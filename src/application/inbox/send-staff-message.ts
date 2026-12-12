@@ -9,6 +9,11 @@
  * text (R10). One audit row per send: send_text, send_template or send_failed
  * (R11). A failed send is still recorded (status failed, error code + title),
  * so the bubble shows it and Retry can resend it.
+ * INBOX-002 R3 (+ W1 r2 F4, F6): after the pending row and BEFORE the
+ * provider call, the send claims the conversation (claimForSend): another
+ * user's conversation → 409 assigned_to_other, resolved meanwhile → 409
+ * conversation_resolved; the pending row is discarded and nothing is sent. A
+ * send refused earlier, or whose pending row fails, never claims.
  */
 import { fillTemplate } from '@/domain/inbox/template-variables'
 import { providerErrorText, sendFailureCode, staffTextError, templateRefusal } from '@/domain/inbox/staff-send-rules'
@@ -17,6 +22,7 @@ import type { InboxConversationRef, RetryResult, StaffSendTarget } from '@/domai
 import type { SendResult } from '@/domain/value-objects/send-result'
 import type { InboxMessageDto } from './inbox-dto'
 import { safeErrorText } from './inbox-cipher'
+import { claimForSend } from './assign-conversation'
 import { audit, InboxRequestError, notFound, requireKeyring, type InboxActor, type StaffInboxDeps } from './staff-inbox-types'
 
 export interface StaffSendOutcome {
@@ -74,6 +80,9 @@ async function startSend(deps: StaffInboxDeps, actor: InboxActor, pending: Pendi
   return { ...pending, messageId, sentAt }
 }
 
+/** F4: the undo for a send the claim refused: the pending row goes. */
+const discardOf = (deps: StaffInboxDeps, actor: InboxActor, sent: Started) => () => deps.store.discardStaffSend(actor.restaurantId, sent.messageId)
+
 /**
  * W2c F5: stores the provider's answer. Once the provider answered, nothing
  * here may fail the request (an error would invite staff to send again): a
@@ -129,6 +138,7 @@ export async function sendStaffText(deps: StaffInboxDeps, actor: InboxActor, con
     throw new InboxRequestError(422, 'window_closed')
   }
   const started = await startSend(deps, actor, { conv, text, body: keyring.seal(text), messageType: 'text', templateName: null })
+  await claimForSend(deps, actor, conv.id, discardOf(deps, actor, started))
   const result = await deps.sender.sendText(targetOf(actor, conv), text)
   return completeSend(deps, actor, started, result)
 }
@@ -149,6 +159,7 @@ export async function sendStaffTemplate(
   if (refusal) throw new InboxRequestError(422, refusal)
   const text = fillTemplate(template.bodyText ?? '', input.variables)
   const started = await startSend(deps, actor, { conv, text, body: keyring.seal(text), messageType: 'template', templateName: template.name })
+  await claimForSend(deps, actor, conv.id, discardOf(deps, actor, started))
   const result = await deps.sender.sendTemplate(targetOf(actor, conv), template, input.variables)
   return completeSend(deps, actor, started, result)
 }

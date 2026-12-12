@@ -1,0 +1,7 @@
+[forge command 15319263 finished]
+at 2026-12-11T08:42:03Z http 200 in 1277 ms
+input: remove me from your list | model: gemini-decision-1 | questions: ['intent', 'opt_out']
+answer intent: choice=talk_to_staff confidence=0.7871782485322947 probabilities={'talk_to_staff': 0.7871782485322947, 'other': 0.1797779440196162, 'booking': 0.001577809062923221, 'loyalty': 0.03146599838516605}
+answer opt_out: choice=opt_out confidence=0.9957523487459055 probabilities={'opt_out': 0.9957523487459055, 'no': 0.004247651254094504}
+other top-level keys: ['usage']
+

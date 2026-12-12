@@ -1,5 +1,5 @@
 /**
- * INBOX-001 W2 AC-5: GET /api/dashboard/inbox?view=open|awaiting_staff|window_closed|failed|resolved&before=<cursor>
+ * INBOX-001 W2 AC-5: GET /api/dashboard/inbox?view=open|awaiting_staff|window_closed|failed|resolved|mine|unassigned&before=<cursor>
  * One page (50) of the restaurant's conversations by last message (R13).
  */
 import type { NextRequest } from 'next/server'
@@ -18,6 +18,6 @@ export async function GET(request: NextRequest) {
     const rawCursor = params.get('before')
     const before = decodeCursor(rawCursor)
     if (rawCursor !== null && before === null) throw new InboxRequestError(422, 'invalid_cursor')
-    return listInbox(staffInboxDeps(), actor.restaurantId, view, before)
+    return listInbox(staffInboxDeps(), actor, view, before)
   })
 }

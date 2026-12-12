@@ -2547,7 +2547,9 @@
       "awaiting_staff": "待員工處理",
       "window_closed": "回覆時限已過",
       "failed": "發送失敗",
-      "resolved": "已解決"
+      "resolved": "已解決",
+      "mine": "我的",
+      "unassigned": "未指派"
     },
     "chips": {
       "awaitingStaff": "待員工處理",
@@ -2646,7 +2648,31 @@
       "forbidden": "你沒有此收件箱的權限。",
       "unauthorized": "登入已過期，請重新登入。",
       "network": "沒有網絡連線。你的內容仍在，請再試一次。",
-      "generic": "出了點問題，請再試一次。"
+      "generic": "出了點問題，請再試一次。",
+      "assigned_to_other": "另一位同事正在處理這個對話。"
+    },
+    "emptyMineTitle": "沒有指派給你的對話",
+    "emptyMineHint": "你接手或回覆過的對話會顯示在這裡。",
+    "emptyUnassignedTitle": "所有對話都有人負責",
+    "emptyUnassignedHint": "未有人接手的食客對話會顯示在這裡。",
+    "liveReconnecting": "重新連線中… 每 10 秒更新一次",
+    "assign": {
+      "you": "由你負責",
+      "named": "由 {name} 負責",
+      "someone": "由一位同事負責",
+      "unassigned": "未指派",
+      "colleague": "一位同事",
+      "assignMe": "指派給我",
+      "reassignLabel": "指派給…",
+      "loadingUsers": "載入員工中…",
+      "current": "目前",
+      "unassign": "取消指派",
+      "raceLost": "已由 {name} 負責。",
+      "draftKept": "你的草稿已保留。",
+      "lockedHint": "只有 {name} 可以回覆。如要接手，請指派給自己。",
+      "assignFailed": "未能指派。",
+      "reassignFailed": "未能重新指派。",
+      "unassignFailed": "未能取消指派。"
     }
   }
 }

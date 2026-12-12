@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-11-inbox-002-assignment-live-updates](specs/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 inbox slice 2 PRD: assignment + live updates (main)
 - [2026-12-07-stamp-reward-retry](specs/2026-12-07-stamp-reward-retry.md) — EATS-005 PRD: a completed stamp card always gets its reward coupon (main)
 - [2026-12-04-eats365-dashboard-connect](specs/2026-12-04-eats365-dashboard-connect.md) — EATS-002 PRD: restaurant connects Eats365 from the dashboard (main)
 - [2026-12-03-eats365-crm-p1](specs/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 PRD: Eats365 POS calls our CRM endpoints (main)
@@ -23,6 +24,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-11-inbox-002-assignment-live-updates](plans/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 POC plan: W1 backend, W2 UI, Realtime signals (main)
 - [2026-12-07-stamp-reward-retry](plans/2026-12-07-stamp-reward-retry.md) — EATS-005 plan: issued marker, one-coupon guard, cron reconcile, 6 steps (main)
 - [2026-12-04-eats365-dashboard-connect](plans/2026-12-04-eats365-dashboard-connect.md) — EATS-002 plan: connect card, rotate, on/off, 6 steps (main)
 - [2026-12-03-eats365-roadmap](plans/2026-12-03-eats365-roadmap.md) — Eats365 roadmap P1-P3 + owner decisions, earning settings (main)
@@ -49,6 +51,7 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-11-inbox-002-assignment-live-updates](threats/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 threat model: assignment authz + live channel, R1-R10, CONDITIONAL (main)
 - [2026-12-07-stamp-reward-retry](threats/2026-12-07-stamp-reward-retry.md) — EATS-005 threat model: R1-R6, APPROVED (main)
 - [2026-12-04-eats365-dashboard-connect](threats/2026-12-04-eats365-dashboard-connect.md) — EATS-002 threat model: R1-R5, APPROVED (main)
 - [2026-12-03-eats365-crm-p1](threats/2026-12-03-eats365-crm-p1.md) — EATS-001 P1 threat model: R1-R13, CONDITIONAL (main)
@@ -142,6 +145,11 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-11-inbox-002-w1](tests/evidence/2026-12-11-inbox-002-w1/) — INBOX-002 W1: slot-DB SQL tests, route tests, gate, R10 grep (dev)
+- [evidence/2026-12-11-inbox-002-w1r2](tests/evidence/2026-12-11-inbox-002-w1r2/) — INBOX-002 W1 r2: F1 deadlock red/green, slot-DB + route tests, mutants, gate (dev)
+- [evidence/2026-12-11-inbox-002-w2](tests/evidence/2026-12-11-inbox-002-w2/) — INBOX-002 W2: two-staff walk on real local Realtime (1440/390), R7 probe, mutants, gate (dev)
+- [evidence/2026-12-11-inbox-002-w2r2](tests/evidence/2026-12-11-inbox-002-w2r2/) — INBOX-002 W2 r2: walk 29/29, F3 probe on real Realtime, mutants, gate (dev)
+- [evidence/2026-12-11-inbox-002-w2r3](tests/evidence/2026-12-11-inbox-002-w2r3/) — INBOX-002 W2 r3: red-first logs, mutants 11/11, gate, walk 29/29 (dev)
 - [evidence/2026-12-10-waq-015](tests/evidence/2026-12-10-waq-015/) — WAQ-015 walk: STOP/CARD/START/JOIN on local Supabase, trapped sends (dev)
 - [evidence/2026-12-07-stamp-reward-retry-r2](tests/evidence/2026-12-07-stamp-reward-retry-r2/) — EATS-005 r2: red/green unit+DB, mig 108 local, gate, push (dev)
 - [evidence/2026-12-07-stamp-reward-retry](tests/evidence/2026-12-07-stamp-reward-retry/) — EATS-005 evidence: DB red/green, curl walk, gate, push (dev)
@@ -173,6 +181,15 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
+- [2026-12-11-dev-inbox-002-w1r2-handoff](artifacts/2026-12-11-dev-inbox-002-w1r2-handoff.md) — INBOX-002 W1 r2 dev handoff: six PR #281 review fixes (dev)
+- [2026-12-11-inbox-002-w1-impl](artifacts/2026-12-11-inbox-002-w1-impl.md) — INBOX-002 W1 impl note: mig 115, claim/assign, Mine/Unassigned, live signals (dev)
+- [2026-12-11-dev-inbox-002-w2-handoff](artifacts/2026-12-11-dev-inbox-002-w2-handoff.md) — INBOX-002 W2 dev handoff: assignment UI + live updates (dev)
+- [2026-12-11-inbox-002-w2-impl](artifacts/2026-12-11-inbox-002-w2-impl.md) — INBOX-002 W2 impl note: assignment UI, locked composer, Realtime + poll fallback, anon-join fix (dev)
+- [2026-12-11-inbox-002-w2r2-impl](artifacts/2026-12-11-inbox-002-w2r2-impl.md) — INBOX-002 W2 r2 impl note: safety refetch, ordered refreshes, live on system ok (dev)
+- [2026-12-11-dev-inbox-002-w2r2-handoff](artifacts/2026-12-11-dev-inbox-002-w2r2-handoff.md) — INBOX-002 W2 r2 dev handoff: 8 PR #281 review fixes (dev)
+- [2026-12-11-inbox-002-w2r3-impl](artifacts/2026-12-11-inbox-002-w2r3-impl.md) — INBOX-002 W2 r3 impl note: window boundary, success-only gate, assignee retry (dev)
+- [2026-12-11-dev-inbox-002-w2r3-handoff](artifacts/2026-12-11-dev-inbox-002-w2r3-handoff.md) — INBOX-002 W2 r3 dev handoff: 3 important + 4 nit review fixes (dev)
 - [2026-12-10-dev-inbox-001-w2f-handoff](artifacts/2026-12-10-dev-inbox-001-w2f-handoff.md) — INBOX-001 W2f: develop (WAQ-015) merged, silent START in handover (dev)
 - [2026-12-09-dev-inbox-001-w1-handoff](artifacts/2026-12-09-dev-inbox-001-w1-handoff.md) — INBOX-001 W1 dev handoff: inbox backend slice, draft PR #269 (dev)
 - [2026-12-09-inbox-001-w1-impl](artifacts/2026-12-09-inbox-001-w1-impl.md) — INBOX-001 W1 impl note: mig 109, ingest, handover gate, send mirror, prune cron (dev)

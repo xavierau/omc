@@ -1,0 +1,2 @@
+NOTICE:  schema "storage" already exists, skipping
+ready: wt16-inbox-slot-pg on 127.0.0.1:55162, migrations up to 115_inbox_assignment_live_signals.sql

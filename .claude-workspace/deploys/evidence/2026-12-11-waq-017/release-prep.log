@@ -1,0 +1,20 @@
+2026-12-11T08:14:04Z
+From https://github.com/xavierau/omc
+ * [new branch]        release    -> release-backup-19227080
+handle: 1922708053e206f45327f43e20c8c3001b44fcd5
+Previous HEAD position was 18f983a9 feat: catch opt-out requests in any wording (WAQ-017) (#284)
+Switched to a new branch 'rel-waq017'
+branch 'rel-waq017' set up to track 'origin/main'.
+remote: 
+remote: Create a pull request for 'rel-waq017' on GitHub by visiting:        
+remote:      https://github.com/xavierau/omc/pull/new/rel-waq017        
+remote: 
+remote: GitHub found 125 vulnerabilities on xavierau/omc's default branch (2 critical, 48 high, 65 moderate, 10 low). To find out more, visit:        
+remote:      https://github.com/xavierau/omc/security/dependabot        
+remote: 
+To https://github.com/xavierau/omc.git
+ * [new branch]        rel-waq017 -> rel-waq017
+branch 'rel-waq017' set up to track 'origin/rel-waq017'.
+HEAD cc1ed290416f74273fab4b400ecef5b1a0e72463
+cc1ed290416f74273fab4b400ecef5b1a0e72463	refs/heads/rel-waq017
+1922708053e206f45327f43e20c8c3001b44fcd5	refs/heads/release

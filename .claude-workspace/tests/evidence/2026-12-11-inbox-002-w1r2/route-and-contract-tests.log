@@ -1,0 +1,10 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+
+ Test Files  4 passed | 1 skipped (5)
+      Tests  118 passed | 14 skipped (132)
+   Start at  11:44:44
+   Duration  2.90s (transform 3.19s, setup 0ms, import 4.97s, tests 523ms, environment 1ms)
+

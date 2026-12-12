@@ -1,0 +1,504 @@
+{
+  "started": "2026-12-11T06:01:51.219Z",
+  "checks": [
+    {
+      "name": "both staff reach the inbox from the sidebar 收件箱 entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F3: A goes live only after the postgres_changes system ok (join reply first, ok before data-live=live)",
+      "ok": true,
+      "detail": "join→ok 20 ms, ok→live seen 2096 ms"
+    },
+    {
+      "name": "Realtime up: no reconnecting banner after the 2 s grace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Unassigned lists exactly the two open unassigned conversations (not the held, resolved or restaurant-B ones)",
+      "ok": true,
+      "detail": "inbox-row-409b07a3-b64a-4a8f-87e2-9b4ea23d6fff,inbox-row-94aa2b52-c7aa-44e2-baef-3e9fc612f644"
+    },
+    {
+      "name": "Unassigned rows carry the \"Unassigned\" chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A's Mine view is empty with its own empty state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B's Mine view lists the conversation B holds, chip 'Assigned to you'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: unassigned conversation → composer open, chip Unassigned, Assign to me offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: the send claims it → bubble shown, header \"Assigned to you\", DB assignee = A, one inbox.claim audit row",
+      "ok": true,
+      "detail": "assignee=bb2656fc-1952-468c-b961-e0d7a4bd3b54 claims=1"
+    },
+    {
+      "name": "B (no reload): composer locks within 3 s of A's send (Realtime)",
+      "ok": true,
+      "detail": "2614 ms"
+    },
+    {
+      "name": "B: the locked composer names A (long accented name) and offers Assign to me",
+      "ok": true,
+      "detail": "由 maría-josé.fernández-de-la-cruz-ñúñez-østergård 負責 只有 maría-josé.fernández-de-la-cruz-ñúñez-østergård 可以回覆。如要接手，請指派給自己。 指派給我"
+    },
+    {
+      "name": "B: the list row chip names A",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: A's new bubble shows without a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: Assign to me → unlocked, chip \"Assigned to you\", the draft typed before the lock is still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "DB: assignee = B, one inbox.reassign audit row (take-over from A)",
+      "ok": true,
+      "detail": "reassign=1"
+    },
+    {
+      "name": "A (no reload): composer locks naming B within 3 s (Realtime)",
+      "ok": true,
+      "detail": "3 ms"
+    },
+    {
+      "name": "A: a double click on Assign to me sends one request and takes it back",
+      "ok": true,
+      "detail": "posts=1"
+    },
+    {
+      "name": "A: reassign to B via the picker → header names B, composer locks, DB assignee = B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the picker offers restaurant A staff only, by display name (no restaurant-B user, no email)",
+      "ok": true,
+      "detail": "指派給… | maría-josé.fernández-de-la-cruz-ñúñez-østergård | kit-wong (目前)"
+    },
+    {
+      "name": "A: unassign → header \"Unassigned\", composer open, DB assignee null, audit inbox.unassign",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B's list row for that conversation follows without a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F8: switching between 3 conversations makes exactly one GET /assignees",
+      "ok": true,
+      "detail": "assignees GETs=1"
+    },
+    {
+      "name": "restaurant B conversation never listed for A or B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Realtime down: the reconnecting banner shows",
+      "ok": true,
+      "detail": "重新連線中… 每 10 秒更新一次"
+    },
+    {
+      "name": "A stale send → 409: composer locks with \"Already assigned to <B>\", draft kept, no message sent",
+      "ok": true,
+      "detail": "texts before=1 after=1"
+    },
+    {
+      "name": "A takes over after the refusal: the stale draft is back in the box, no error shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B (no reload, Realtime down): the 10 s poll locks B's composer naming A",
+      "ok": true,
+      "detail": "6484 ms"
+    },
+    {
+      "name": "Realtime back: the banner goes without a reload",
+      "ok": true,
+      "detail": "8306 ms"
+    },
+    {
+      "name": "F3: after the restart the re-join reaches live only after a new postgres_changes system ok",
+      "ok": true,
+      "detail": "ok→live seen 94 ms"
+    }
+  ],
+  "audits": [
+    {
+      "name": "01-a-list-unassigned",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900"
+      ]
+    },
+    {
+      "name": "01-a-list-unassigned",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "name": "02-a-list-mine-empty",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900"
+      ]
+    },
+    {
+      "name": "02-a-list-mine-empty",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "name": "03-a-thread-unassigned",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "03-a-thread-unassigned",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"陳大文 +999550000301 非會員\" @80,36 163x66",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @76,647 256x26"
+      ]
+    },
+    {
+      "name": "04-a-thread-mine-after-send",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "04-a-thread-mine-after-send",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"陳大文 +999550000301 非會員\" @80,36 163x66",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @76,647 256x26"
+      ]
+    },
+    {
+      "name": "05-b-thread-locked-live",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @656,116 736x44"
+      ]
+    },
+    {
+      "name": "05-b-thread-locked-live",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 3
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"陳大文 +999550000301 非會員\" @80,36 163x66"
+      ]
+    },
+    {
+      "name": "06-a-thread-locked-by-b",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @656,116 736x44"
+      ]
+    },
+    {
+      "name": "06-a-thread-locked-by-b",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"陳大文 +999550000301 非會員 標示為已解決\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"陳大文 +999550000301 非會員\" @80,36 163x66"
+      ]
+    },
+    {
+      "name": "07-a-thread-reassigned-to-b",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @656,116 736x44"
+      ]
+    },
+    {
+      "name": "07-a-thread-reassigned-to-b",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"Mary Wong +999550000302 非會員\" @80,36 163x66"
+      ]
+    },
+    {
+      "name": "08-a-reconnecting-banner",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 21px / bottom 74px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @656,170 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,653 256x26"
+      ]
+    },
+    {
+      "name": "08-a-reconnecting-banner",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 3
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @80,90 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"Mary Wong +999550000302 非會員\" @80,90 163x66",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @76,645 256x26"
+      ]
+    },
+    {
+      "name": "09-a-send-refused-locked",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 21px / bottom 74px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @656,170 736x44"
+      ]
+    },
+    {
+      "name": "09-a-send-refused-locked",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 2
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @80,90 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"Mary Wong +999550000302 非會員\" @80,90 163x66"
+      ]
+    },
+    {
+      "name": "10-b-locked-by-poll-banner",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 3
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 21px / bottom 74px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @656,170 736x44"
+      ]
+    },
+    {
+      "name": "10-b-locked-by-poll-banner",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 4
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"Mary Wong +999550000302 非會員 標示為已解決\" @80,90 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"Mary Wong +999550000302 非會員\" @80,90 163x66"
+      ]
+    }
+  ],
+  "timings": {
+    "f3FirstConnect": {
+      "joinReplyAt": 1796968917786,
+      "systemOkAt": 1796968917806,
+      "liveSeenAt": 1796968919902,
+      "timeline": [
+        {
+          "t": 1796968919902,
+          "state": "live"
+        }
+      ]
+    },
+    "lockOnBAfterASendMs": 2614,
+    "lockOnAAfterBTakeOverMs": 3,
+    "bannerAfterReloadMs": 1258,
+    "pollCatchUpMs": 6484,
+    "bannerGoneAfterRestartMs": 8306,
+    "f3Rejoin": {
+      "systemOkAt": 1796968970454,
+      "liveSeenAt": 1796968970548,
+      "timeline": [
+        {
+          "t": 1796968970548,
+          "state": "live"
+        }
+      ]
+    }
+  },
+  "console": [
+    "B: WebSocket connection to 'ws://127.0.0.1:56161/realtime/v1/websocket?apikey=<redacted>&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 502",
+    "A: WebSocket connection to 'ws://127.0.0.1:56161/realtime/v1/websocket?apikey=<redacted>&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 502",
+    "A: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "failedRequests": [],
+  "realtimeA": [
+    {
+      "t": 1796968917786,
+      "event": "phx_reply",
+      "extension": null,
+      "status": "ok"
+    },
+    {
+      "t": 1796968917806,
+      "event": "system",
+      "extension": "postgres_changes",
+      "status": "ok"
+    },
+    {
+      "t": 1796968970438,
+      "event": "phx_reply",
+      "extension": null,
+      "status": "ok"
+    },
+    {
+      "t": 1796968970441,
+      "event": "phx_reply",
+      "extension": null,
+      "status": "ok"
+    },
+    {
+      "t": 1796968970441,
+      "event": "phx_close",
+      "extension": null,
+      "status": null
+    },
+    {
+      "t": 1796968970454,
+      "event": "system",
+      "extension": "postgres_changes",
+      "status": "ok"
+    }
+  ],
+  "devOverlayHidden": true,
+  "finished": "2026-12-11T06:02:50.549Z"
+}

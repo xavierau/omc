@@ -2547,7 +2547,9 @@
       "awaiting_staff": "Awaiting staff",
       "window_closed": "Window closed",
       "failed": "Failed",
-      "resolved": "Resolved"
+      "resolved": "Resolved",
+      "mine": "Mine",
+      "unassigned": "Unassigned"
     },
     "chips": {
       "awaitingStaff": "Awaiting staff",
@@ -2646,7 +2648,31 @@
       "forbidden": "You don't have access to this inbox.",
       "unauthorized": "Your session has ended. Log in again.",
       "network": "No connection. Your text is still here; try again.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "assigned_to_other": "Someone else is handling this conversation."
+    },
+    "emptyMineTitle": "Nothing assigned to you",
+    "emptyMineHint": "Conversations you take or reply to show up here.",
+    "emptyUnassignedTitle": "Every conversation has someone on it",
+    "emptyUnassignedHint": "New diner conversations that nobody has taken show up here.",
+    "liveReconnecting": "Reconnecting… updates every 10 s",
+    "assign": {
+      "you": "Assigned to you",
+      "named": "Assigned to {name}",
+      "someone": "Assigned to a colleague",
+      "unassigned": "Unassigned",
+      "colleague": "a colleague",
+      "assignMe": "Assign to me",
+      "reassignLabel": "Assign to…",
+      "loadingUsers": "Loading staff…",
+      "current": "current",
+      "unassign": "Unassign",
+      "raceLost": "Already assigned to {name}.",
+      "draftKept": "Your draft is kept.",
+      "lockedHint": "Only {name} can reply. Assign it to yourself to take over.",
+      "assignFailed": "Couldn't assign.",
+      "reassignFailed": "Couldn't reassign.",
+      "unassignFailed": "Couldn't unassign."
     }
   }
 }

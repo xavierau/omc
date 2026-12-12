@@ -1,0 +1,145 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-002
+
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts (16 tests | 7 failed) 23ms
+     × (a) a snapshot already "closing" at closesAt-240m30s arms for closesAt (+slack), and the thread refetches there, not before 6ms
+     × (b) a boundary refetch that comes back unchanged (client clock ahead) re-arms within 5 s instead of going dead 1ms
+     × (b) the same for a "closing" snapshot the server still reports after closesAt on our clock 0ms
+     × (c) property: the closing boundary is exactly the first instant reply-window.ts reports "closing" 2ms
+     × closed or no window → nothing armed 1ms
+     × thread: n+1 fails (status 0) and lands first, then n succeeds → n is applied 1ms
+     × list: n+1 fails (status 0) and lands first, then n succeeds → n is applied 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R1 the window timer follows the server rule and re-arms after every snapshot (W2 r3 R1) > (a) a snapshot already "closing" at closesAt-240m30s arms for closesAt (+slack), and the thread refetches there, not before
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:158:25
+    156|     scheduleWindowRefetch(win('closing', closesAt), refetch)
+    157|     vi.advanceTimersByTime(closesAt - NOW + WINDOW_BOUNDARY_SLACK_MS -…
+    158|     expect(refetch).not.toHaveBeenCalled()
+       |                         ^
+    159|     vi.advanceTimersByTime(1)
+    160|     expect(refetch).toHaveBeenCalledTimes(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R1 the window timer follows the server rule and re-arms after every snapshot (W2 r3 R1) > (b) a boundary refetch that comes back unchanged (client clock ahead) re-arms within 5 s instead of going dead
+AssertionError: expected "vi.fn()" to be called 2 times, but got 1 times
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:175:21
+    173|     expect(refetch).toHaveBeenCalledTimes(1)
+    174|     vi.advanceTimersByTime(RETRY_MS)
+    175|     expect(refetch).toHaveBeenCalledTimes(2)
+       |                     ^
+    176|     vi.advanceTimersByTime(RETRY_MS)
+    177|     expect(refetch).toHaveBeenCalledTimes(3)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R1 the window timer follows the server rule and re-arms after every snapshot (W2 r3 R1) > (b) the same for a "closing" snapshot the server still reports after closesAt on our clock
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:185:21
+    183|     scheduleWindowRefetch(win('closing', closesAt), refetch)
+    184|     vi.advanceTimersByTime(RETRY_MS)
+    185|     expect(refetch).toHaveBeenCalledTimes(1)
+       |                     ^
+    186|   })
+    187|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R1 the window timer follows the server rule and re-arms after every snapshot (W2 r3 R1) > (c) property: the closing boundary is exactly the first instant reply-window.ts reports "closing"
+AssertionError: expected 'closing' to be 'open' // Object.is equality
+
+Expected: "open"
+Received: "closing"
+
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:193:60
+    191|       const iso = new Date(closesAt).toISOString()
+    192|       const b = nextWindowBoundary(win('open', closesAt), NOW)!
+    193|       expect(replyWindowUntil(iso, new Date(b - 1)).state).toBe('open')
+       |                                                            ^
+    194|       expect(replyWindowUntil(iso, new Date(b)).state).toBe('closing')
+    195|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R1 the window timer follows the server rule and re-arms after every snapshot (W2 r3 R1) > closed or no window → nothing armed
+AssertionError: expected 1796968860000 to be null
+
+- Expected:
+null
+
++ Received:
+1796968860000
+
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:199:106
+    197|
+    198|   it('closed or no window → nothing armed', () => {
+    199|     expect(nextWindowBoundary({ state: 'closed', closesAt: new Date(NO…
+       |                                                                                                          ^
+    200|     expect(nextWindowBoundary({ state: 'closed', closesAt: null }, NOW…
+    201|     expect('WINDOW_RETRY_MS' in refreshModule && (refreshModule as { W…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R2 a failed newer refresh never blocks an older successful one (W2 r3 R2) > thread: n+1 fails (status 0) and lands first, then n succeeds → n is applied
+AssertionError: expected [ 'failed' ] to deeply equal [ 'failed', 'good' ]
+
+- Expected
++ Received
+
+  [
+    "failed",
+-   "good",
+  ]
+
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:217:39
+    215|     n.resolve({ status: 200, tag: 'good' })
+    216|     await first
+    217|     expect(applied.map((r) => r.tag)).toEqual(['failed', 'good'])
+       |                                       ^
+    218|     expect(applied.at(-1)).toEqual({ status: 200, tag: 'good' })
+    219|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/hooks/__tests__/inbox-refresh.test.ts > AC-R2 a failed newer refresh never blocks an older successful one (W2 r3 R2) > list: n+1 fails (status 0) and lands first, then n succeeds → n is applied
+AssertionError: expected [ 'list-failed', +0 ] to deeply equal [ 'list-good', 200 ]
+
+- Expected
++ Received
+
+  [
+-   "list-good",
+-   200,
++   "list-failed",
++   0,
+  ]
+
+ ❯ src/hooks/__tests__/inbox-refresh.test.ts:247:28
+    245|     reads[0].resolve(walk('list-good'))
+    246|     await first
+    247|     expect(applied.at(-1)).toEqual(['list-good', 200])
+       |                            ^
+    248|   })
+    249| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 9 passed (16)
+   Start at  15:56:33
+   Duration  327ms (transform 41ms, setup 0ms, import 55ms, tests 23ms, environment 0ms)
+

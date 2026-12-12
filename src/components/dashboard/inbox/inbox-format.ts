@@ -57,7 +57,7 @@ export const INBOX_ERROR_CODES = [
   'template_not_approved', 'template_unsupported', 'opted_out', 'marketing_consent_required',
   'template_variables_count', 'template_variable_empty', 'template_variable_whitespace', 'template_variable_spaces', 'template_variable_too_long',
   'not_found', 'retry_in_progress', 'not_retryable', 'retry_text_only', 'retry_unavailable',
-  'inbox_unavailable', 'forbidden', 'unauthorized', 'network',
+  'inbox_unavailable', 'forbidden', 'unauthorized', 'network', 'assigned_to_other',
 ] as const
 
 export function errorKey(code: string | null): string {

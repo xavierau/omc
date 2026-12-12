@@ -1,8 +1,10 @@
 import type { InboxKeyring } from '@/domain/inbox/inbox-keyring'
 import type { InboxLogFn } from '@/domain/ports/inbox'
 import type {
+  InboxAssignmentStore,
   InboxAudit,
   InboxAuditAction,
+  InboxAuditEntry,
   InboxConsentReader,
   InboxTemplateStore,
   InboxWindowReader,
@@ -21,6 +23,8 @@ export interface StaffInboxDeps {
   sender: StaffWhatsAppSender
   audit: InboxAudit
   names: StaffNameLookup
+  /** INBOX-002 D2: claim, reassign/unassign and the picker's user ids. */
+  assignment: InboxAssignmentStore
   /** Null when INBOX_ENCRYPTION_KEY is missing or invalid: the inbox is unavailable (R3). */
   keyring(): InboxKeyring | null
   /** R14: one staff send (text, template, retry) for this user; false over 30 a minute. */
@@ -55,16 +59,17 @@ export function requireKeyring(deps: Pick<StaffInboxDeps, 'keyring'>): InboxKeyr
   return keyring
 }
 
-/** R11: one audit row; a failed write is logged (ids only) and never undoes or fails the action. */
+/** R11: one audit row; a failed write is logged (ids only) and never undoes or fails the action. INBOX-002 R5: assignment rows carry old and new assignee ids. */
 export async function audit(
   deps: Pick<StaffInboxDeps, 'audit' | 'log'>,
   actor: InboxActor,
   action: InboxAuditAction,
   conversationId: string,
-  messageId: string | null
+  messageId: string | null,
+  assignment?: InboxAuditEntry['assignment']
 ): Promise<void> {
   try {
-    await deps.audit.record({ action, actorUserId: actor.userId, restaurantId: actor.restaurantId, conversationId, messageId })
+    await deps.audit.record({ action, actorUserId: actor.userId, restaurantId: actor.restaurantId, conversationId, messageId, ...(assignment ? { assignment } : {}) })
   } catch (err) {
     deps.log('error', 'inbox.audit_failed', { restaurantId: actor.restaurantId, conversationId, action, error: safeErrorText(err) })
   }

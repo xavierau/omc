@@ -9,6 +9,7 @@ import { loadInboxKeyring } from '@/infrastructure/config/inbox-encryption-confi
 import { getBaseMessagingProvider, getBaseTemplateProvider } from '@/infrastructure/whatsapp/provider-factory'
 import { getRestaurantPhoneNumberId } from '@/infrastructure/supabase/repositories/restaurant-repository'
 import { staffInboxStore } from '@/infrastructure/supabase/repositories/inbox-staff-repository'
+import { inboxAssignmentStore } from '@/infrastructure/supabase/repositories/inbox-assignment-repository'
 import {
   inboxAudit,
   inboxConsentReader,
@@ -88,6 +89,7 @@ export function staffInboxDeps(): StaffInboxDeps {
     sender: staffWhatsAppSender,
     audit: inboxAudit,
     names: staffNameLookup,
+    assignment: inboxAssignmentStore,
     keyring: () => loadInboxKeyring(),
     // R14: one Next process per site on Forge, so the in-process window holds per user.
     allowSend: (userId) => rateLimit(`inbox-send:${userId}`, { maxRequests: STAFF_SENDS_PER_MINUTE, windowMs: 60_000 }).success,

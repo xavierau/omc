@@ -1,0 +1,19 @@
+[forge command 15319773 finished]
+2026-12-11T08:57:42Z
+2026-12-11T08:25:55Z 27700 3696
+2026-12-11T08:40:55Z 27705 3699
+2026-12-11T08:41:55Z 27715 3710
+2026-12-11T08:56:56Z 27720 3714
+== app: before 2026-12-11T08:25:55Z..2026-12-11T08:40:55Z 5 lines, 5 err/warn | after 2026-12-11T08:41:55Z..2026-12-11T08:56:56Z 5 lines, 5 err/warn
+  before    2  after    2  [Kapso] Error listing templates: WhatsApp configuration not
+  before    3  after    3  [StampRewards] reconcile {<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>,<s>:<n>}
+== worker: before 2026-12-11T08:25:55Z..2026-12-11T08:40:55Z 3 lines, 3 err/warn | after 2026-12-11T08:41:55Z..2026-12-11T08:56:56Z 4 lines, 3 err/warn
+  before    3  after    3  [sweepIntegrationQueues] pruneOrphanIntegrationEvents failed { error: <s> }
+http 201
+[{"p":{"at":"2026-12-11T08:57:43.300068+00:00","ro":"on","ledger_max":"116","ledger_gt_115":["116"],"members_unsubscribed_total":0,"members_unsubscribed_by_restaurant":null,"marketing_opted_out_total":1,"marketing_opted_out_by_restaurant":{"96676002-4ba4-46cc-966c-061adc5d26f1":1},"consent_opted_out_by_category":{"marketing":1}}}]
+http 201
+rows 52 outcomes {'fallback': 35, 'booking_reply': 17} opt_out_labels {'null': 52} ledger 116 ro on
+daemon-746791:daemon-746791_00   RUNNING   pid 1979966, uptime 0:16:38
+daemon-801730:daemon-801730_00   RUNNING   pid 1980040, uptime 0:16:35
+health 200
+

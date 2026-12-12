@@ -4,21 +4,26 @@
  * INBOX-001 W2 AC-5: the view tabs and the conversation list. Each row shows
  * the contact (name, else number), the last message preview as plain text,
  * the time and the chips: unread, awaiting staff, window closing/closed,
- * failed, not a member, resolved.
+ * failed, not a member, resolved. INBOX-002 W2: the Mine and Unassigned views
+ * and the assignee chip on every row.
  */
 import { useLocale, useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { INBOX_VIEWS, type InboxView } from '@/domain/inbox/inbox-views'
+import { INBOX_ASSIGNMENT_VIEWS, INBOX_VIEWS, type InboxView } from '@/domain/inbox/inbox-views'
 import type { InboxConversationSummaryDto, InboxPreviewDto } from '@/application/inbox/inbox-dto'
 import { displayName, formatListTime } from './inbox-format'
+import { AssigneeChip } from './inbox-assignment'
+
+/** Open first, then the assignment views next to it (spec AC-5), then the rest of slice 1. */
+export const INBOX_TABS: readonly InboxView[] = [INBOX_VIEWS[0], ...INBOX_ASSIGNMENT_VIEWS, ...INBOX_VIEWS.slice(1)]
 
 export function InboxViewTabs({ view, onChange }: { view: InboxView; onChange: (view: InboxView) => void }) {
   const t = useTranslations('inbox')
   return (
     <div role="tablist" aria-label={t('viewsLabel')} className="flex flex-wrap gap-1">
-      {INBOX_VIEWS.map((v) => (
+      {INBOX_TABS.map((v) => (
         <button key={v} type="button" role="tab" aria-selected={v === view} data-testid={`inbox-view-${v}`} onClick={() => onChange(v)}
           className={cn('shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
             v === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
@@ -45,6 +50,7 @@ function Chips({ c }: { c: InboxConversationSummaryDto }) {
   const id = `inbox-row-${c.id}`
   return (
     <span className="flex flex-wrap items-center gap-1">
+      <AssigneeChip holder={c} testId={`inbox-assignee-chip-${c.id}`} />
       {c.chips.awaitingStaff ? <Badge variant="destructive" data-testid={`${id}-awaiting`}>{t('chips.awaitingStaff')}</Badge> : null}
       {c.chips.failed ? <Badge variant="destructive" data-testid={`${id}-failed`}>{t('chips.failed')}</Badge> : null}
       {c.chips.window !== 'open' ? (
@@ -59,7 +65,13 @@ function Chips({ c }: { c: InboxConversationSummaryDto }) {
   )
 }
 
+const EMPTY_KEYS: Partial<Record<InboxView, { title: string; hint: string }>> = {
+  mine: { title: 'emptyMineTitle', hint: 'emptyMineHint' },
+  unassigned: { title: 'emptyUnassignedTitle', hint: 'emptyUnassignedHint' },
+}
+
 export function InboxConversationList(props: {
+  view?: InboxView
   conversations: InboxConversationSummaryDto[]
   selectedId: string | null
   onSelect: (id: string) => void
@@ -71,10 +83,11 @@ export function InboxConversationList(props: {
   const t = useTranslations('inbox')
   const locale = useLocale()
   if (props.conversations.length === 0) {
+    const empty = (props.view && EMPTY_KEYS[props.view]) ?? { title: 'emptyTitle', hint: 'emptyHint' }
     return (
-      <div data-testid="inbox-list-empty" className="m-3 rounded-md border border-dashed border-border p-6 text-center">
-        <p className="text-sm font-medium">{t('emptyTitle')}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{t('emptyHint')}</p>
+      <div data-testid="inbox-list-empty" data-view={props.view ?? 'open'} className="m-3 rounded-md border border-dashed border-border p-6 text-center">
+        <p className="text-sm font-medium">{t(empty.title)}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t(empty.hint)}</p>
       </div>
     )
   }
