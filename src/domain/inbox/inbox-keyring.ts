@@ -21,6 +21,12 @@ export interface SealedText {
   readonly keyId: string
 }
 
+/** INBOX-003: a sealed media object (raw iv ‖ tag ‖ ciphertext) and the id of the key that sealed it. */
+export interface SealedBytes {
+  readonly bytes: Uint8Array
+  readonly keyId: string
+}
+
 export class InboxDecryptError extends Error {
   constructor(reason: string) {
     super(`inbox body could not be decrypted: ${reason}`)
@@ -64,15 +70,36 @@ export class InboxKeyring {
     return { ciphertext: packed.toString('base64'), keyId: this.currentId }
   }
 
+  /**
+   * INBOX-003 D3: the same envelope for binary media (iv ‖ tag ‖ ciphertext as
+   * raw bytes, no base64); the key id is stored beside it (media_key_id), so a
+   * rotated-out key still opens what it sealed.
+   */
+  sealBytes(plaintext: Uint8Array): SealedBytes {
+    const iv = randomBytes(IV_BYTES)
+    const cipher = createCipheriv(ALGORITHM, this.currentKey(), iv)
+    const body = Buffer.concat([cipher.update(plaintext), cipher.final()])
+    return { bytes: Buffer.concat([iv, cipher.getAuthTag(), body]), keyId: this.currentId }
+  }
+
+  openBytes(sealed: SealedBytes): Buffer {
+    const key = this.keys.get(sealed.keyId)
+    if (!key) throw new InboxDecryptError('unknown key id')
+    return InboxKeyring.decrypt(key, Buffer.from(sealed.bytes))
+  }
+
   open(sealed: SealedText): string {
     const key = this.keys.get(sealed.keyId)
     if (!key) throw new InboxDecryptError('unknown key id')
-    const packed = Buffer.from(sealed.ciphertext, 'base64')
+    return InboxKeyring.decrypt(key, Buffer.from(sealed.ciphertext, 'base64')).toString('utf8')
+  }
+
+  private static decrypt(key: Buffer, packed: Buffer): Buffer {
     if (packed.length < IV_BYTES + TAG_BYTES) throw new InboxDecryptError('truncated value')
     try {
       const decipher = createDecipheriv(ALGORITHM, key, packed.subarray(0, IV_BYTES))
       decipher.setAuthTag(packed.subarray(IV_BYTES, IV_BYTES + TAG_BYTES))
-      return Buffer.concat([decipher.update(packed.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]).toString('utf8')
+      return Buffer.concat([decipher.update(packed.subarray(IV_BYTES + TAG_BYTES)), decipher.final()])
     } catch {
       throw new InboxDecryptError('authentication failed')
     }

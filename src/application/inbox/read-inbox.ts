@@ -13,6 +13,7 @@ import {
   LIST_PREVIEW_CHARS,
   encodeCursor,
   openBody,
+  toMediaDto,
   toMessageDto,
   type InboxConversationSummaryDto,
   type InboxThreadDto,
@@ -33,6 +34,7 @@ function preview(row: InboxConversationRow, keyring: InboxKeyring): InboxConvers
     purged: row.last.bodyPurgedAt !== null,
     templateName: row.last.templateName,
     status: row.last.status,
+    media: toMediaDto(row.last.media),
   }
 }
 

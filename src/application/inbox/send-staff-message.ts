@@ -124,6 +124,7 @@ async function completeSend(deps: StaffInboxDeps, actor: InboxActor, sent: Start
       status: ok ? 'sent' : 'failed',
       statusError,
       retryable: !ok && sent.messageType === 'text',
+      media: null,
     },
   }
 }

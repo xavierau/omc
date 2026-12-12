@@ -2,7 +2,15 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/infrastructure/supabase/repositories/inbox-message-repository', () => ({
-  runInboxPrune: vi.fn(async () => ({ bodiesPurged: 3, conversationsDeleted: 1, waMessagesPurged: 7 })),
+  runInboxPrune: vi.fn(async () => ({ bodiesPurged: 3, conversationsDeleted: 1, waMessagesPurged: 7, mediaPurged: 2 })),
+}))
+// INBOX-003 D7: the media steps run against fakes here (nothing due, no objects); prune-inbox tests cover them.
+vi.mock('@/infrastructure/supabase/repositories/inbox-media-repository', () => ({
+  inboxMediaRetention: { dueForPurge: vi.fn(async () => []), storedIds: vi.fn(async () => new Set()) },
+}))
+vi.mock('@/infrastructure/supabase/storage/inbox-media-store', () => ({
+  inboxMediaObjects: { remove: vi.fn(async () => 0) },
+  inboxMediaLister: { listFolders: vi.fn(async () => []), listObjects: vi.fn(async () => []) },
 }))
 
 import { GET, POST } from '../route'
@@ -32,9 +40,10 @@ describe('/api/cron/inbox-prune', () => {
   })
 
   it('the right secret runs the sweep with the policy periods and returns its counts', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
     const res = await POST(req(`Bearer ${SECRET}`))
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ bodiesPurged: 3, conversationsDeleted: 1, waMessagesPurged: 7 })
+    expect(await res.json()).toEqual({ bodiesPurged: 3, conversationsDeleted: 1, waMessagesPurged: 7, mediaPurged: 2, mediaObjectsDeleted: 0, orphansDeleted: 0 })
     expect(runInboxPrune).toHaveBeenCalledWith(90, 12)
   })
 

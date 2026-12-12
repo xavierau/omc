@@ -69,6 +69,7 @@ export async function retryStaffMessage(
       status: ok ? 'sent' : 'failed',
       statusError,
       retryable: !ok,
+      media: null,
     },
   }
 }

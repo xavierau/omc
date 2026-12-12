@@ -1645,7 +1645,9 @@
             "specs/2026-12-12-inbox-003-inbound-media",
             "artifacts/2026-12-12-inbox-003-privacy-policy-draft",
             "threats/2026-12-12-inbox-003-inbound-media",
-            "plans/2026-12-12-inbox-003-inbound-media"
+            "plans/2026-12-12-inbox-003-inbound-media",
+            "artifacts/2026-12-12-inbox-003-w1a-impl",
+            "artifacts/2026-12-12-dev-inbox-003-w1a-handoff"
           ]
         },
         {

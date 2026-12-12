@@ -78,7 +78,7 @@ function conversationRow(world: FakeStaffInbox, c: FakeConversation): InboxConve
     ...c,
     hasFailed: own.some((m) => m.status === 'failed' && !m.automated),
     lastMessageAt: c.lastMessageAt,
-    last: last && { kind: last.kind, automated: last.automated, messageType: last.messageType, status: last.status, templateName: last.templateName, body: last.body, bodyPurgedAt: last.bodyPurgedAt },
+    last: last && { kind: last.kind, automated: last.automated, messageType: last.messageType, status: last.status, templateName: last.templateName, body: last.body, bodyPurgedAt: last.bodyPurgedAt, media: last.media },
   }
 }
 
@@ -288,6 +288,7 @@ export function fakeStaffInbox(options: { keyring?: InboxKeyring | null; allowSe
       statusError: null,
       authorUserId: null,
       templateName: null,
+      media: null,
       providerMessageId: null,
       retryClaimedAt: null,
       ...patch,

@@ -1,5 +1,5 @@
 /**
- * INBOX-001: inbox_messages writers and the retention sweep (migrations 109, 112).
+ * INBOX-001: inbox_messages writers and the retention sweep (migrations 109, 112; 118 media).
  * Atomic writers are the service-role-only SQL functions; every call carries
  * the restaurant id (threat R1/R2). Errors name the operation and the Postgres
  * code only: a PostgREST error's details can echo the failing row (R10).
@@ -34,6 +34,7 @@ export async function recordInboxInbound(input: InboundRecordInput): Promise<Inb
     p_message_type: input.messageType,
     p_body_ciphertext: input.body?.ciphertext ?? null,
     p_body_key_id: input.body?.keyId ?? null,
+    p_media_kind: input.mediaKind ?? null,
   })
   const row = Array.isArray(data) ? data[0] : null
   if (error || !row) throw inboxError('record_inbound', error ?? {})
@@ -136,5 +137,10 @@ export async function runInboxPrune(bodyDays: number, conversationMonths: number
   })
   const row = Array.isArray(data) ? data[0] : null
   if (error || !row) throw inboxError('prune', error ?? {})
-  return { bodiesPurged: row.bodies_purged, conversationsDeleted: row.conversations_deleted, waMessagesPurged: row.wa_messages_purged }
+  return {
+    bodiesPurged: row.bodies_purged,
+    conversationsDeleted: row.conversations_deleted,
+    waMessagesPurged: row.wa_messages_purged,
+    mediaPurged: row.media_purged ?? 0,
+  }
 }

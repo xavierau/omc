@@ -9,8 +9,25 @@ import type { DeliveryStatus } from '@/domain/inbox/delivery-status'
 import type { ConversationChips } from '@/domain/inbox/inbox-views'
 import type { WindowState } from '@/domain/inbox/reply-window'
 import type { InboxCursor, InboxMessageRow } from '@/domain/ports/staff-inbox'
+import type { StoredMediaInfo } from '@/domain/inbox/inbound-media'
 
 export const LIST_PREVIEW_CHARS = 120
+
+/**
+ * INBOX-003 D5 (contract for W1b/W2): what the browser learns about a photo /
+ * voice note. No path, bucket or provider id: the bytes are fetched from
+ * /api/dashboard/inbox/media/<message id>, derived client-side.
+ */
+export interface InboxMediaDto {
+  kind: 'image' | 'audio'
+  status: 'pending' | 'stored' | 'failed' | 'purged'
+  mime: string | null
+  bytes: number | null
+}
+
+export function toMediaDto(media: StoredMediaInfo | null): InboxMediaDto | null {
+  return media ? { kind: media.kind, status: media.status, mime: media.mime, bytes: media.bytes } : null
+}
 
 export interface InboxPreviewDto {
   direction: 'in' | 'out'
@@ -20,6 +37,7 @@ export interface InboxPreviewDto {
   purged: boolean
   templateName: string | null
   status: DeliveryStatus | null
+  media: InboxMediaDto | null
 }
 
 export interface InboxConversationSummaryDto {
@@ -52,6 +70,7 @@ export interface InboxMessageDto {
   statusError: string | null
   /** A failed staff text message: the Retry button. */
   retryable: boolean
+  media: InboxMediaDto | null
 }
 
 export interface InboxThreadDto {
@@ -105,6 +124,7 @@ export function toMessageDto(row: InboxMessageRow, keyring: InboxKeyring | null,
     status: row.status,
     statusError: row.statusError,
     retryable: row.kind === 'out' && !row.automated && row.status === 'failed' && row.messageType === 'text',
+    media: toMediaDto(row.media),
   }
 }
 

@@ -6,6 +6,7 @@
  */
 import { createServerSupabaseClient } from '@/infrastructure/supabase/client'
 import { isDeliveryStatus } from '@/domain/inbox/delivery-status'
+import { storedMediaInfo } from '@/domain/inbox/inbound-media'
 import type { SealedText } from '@/domain/inbox/inbox-keyring'
 import type { InboxView } from '@/domain/inbox/inbox-views'
 import type {
@@ -22,7 +23,7 @@ import { markInboxRead, reopenInboxConversation, resolveInboxConversation } from
 
 /** The columns a thread reads (no plaintext column exists, R3). */
 export const INBOX_MESSAGE_COLUMNS =
-  'id, kind, automated, message_type, body_ciphertext, body_key_id, body_purged_at, sent_at, status, status_error, author_user_id, template_name'
+  'id, kind, automated, message_type, body_ciphertext, body_key_id, body_purged_at, sent_at, status, status_error, author_user_id, template_name, media_kind, media_status, media_mime, media_bytes'
 
 type Row = Record<string, unknown>
 
@@ -45,6 +46,7 @@ export function toMessageRow(r: Row): InboxMessageRow {
     statusError: str(r.status_error),
     authorUserId: str(r.author_user_id),
     templateName: str(r.template_name),
+    media: storedMediaInfo(r.media_kind, r.media_status, r.media_mime, r.media_bytes),
   }
 }
 
@@ -72,6 +74,7 @@ export function toConversationRow(r: Row): InboxConversationRow {
           templateName: str(r.last_template_name),
           body: sealed(r.last_body_ciphertext, r.last_body_key_id),
           bodyPurgedAt: str(r.last_body_purged_at),
+          media: storedMediaInfo(r.last_media_kind, r.last_media_status, r.last_media_mime, r.last_media_bytes),
         }
       : null,
   }

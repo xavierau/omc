@@ -50,6 +50,15 @@ export async function inboxGet(route: string, handler: (actor: InboxActor) => Pr
   }
 }
 
+/** INBOX-003 D5: a GET that answers bytes (the media route); failures are the same JSON answers as inboxGet. */
+export async function inboxBinaryGet(route: string, handler: (actor: InboxActor) => Promise<Response>): Promise<Response> {
+  try {
+    return await handler(await inboxActor())
+  } catch (error) {
+    return errorResponse(error, route)
+  }
+}
+
 export interface InboxPostResult {
   status: number
   body: unknown

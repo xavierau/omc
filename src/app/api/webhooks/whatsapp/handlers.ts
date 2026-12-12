@@ -42,6 +42,12 @@ const noop: LogFn = () => {}
 /** INBOX-001 W2d (spec O7): the restaurant's inbox switch, read once per webhook POST (route.ts). Absent = OFF. */
 export interface RouteOptions {
   inboxOn?: boolean
+  /**
+   * INBOX-003 D4 (AC-6, R10): provider message ids of the pilot photos / voice
+   * notes the inbox handed to the media job; the job routes them. Honoured only
+   * with inboxOn, so a non-pilot restaurant routes exactly as before.
+   */
+  mediaDeferred?: ReadonlySet<string>
 }
 
 export async function routeMessage(message: KapsoMessage, restaurantId: string, log: LogFn = noop, options: RouteOptions = {}) {
@@ -87,6 +93,14 @@ export async function routeMessage(message: KapsoMessage, restaurantId: string, 
   await maybePromptOptin(message, restaurantId, log, preempt)
 
   if (await maybeHandleLanguageCommand(message, restaurantId)) return
+
+  // INBOX-003 D4: a pilot photo / voice note is not dispatched here (no receipt
+  // path, no '[audio message]' text): the media job calls the routing port once
+  // it has stored the media (or failed to).
+  if (inboxOn && options.mediaDeferred?.has(message.messageId)) {
+    log('info', 'handler.media_deferred', { messageId: message.messageId, type: message.type })
+    return
+  }
 
   // Preload the member ONCE for text messages so silent script-based
   // detection below reuses the row instead of issuing a second query.

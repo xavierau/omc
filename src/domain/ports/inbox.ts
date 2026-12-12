@@ -1,6 +1,7 @@
 import type { SealedText } from '@/domain/inbox/inbox-keyring'
 import type { DeliveryStatus } from '@/domain/inbox/delivery-status'
 import type { DinerHandoverReason, HandoverReason } from '@/domain/inbox/handover'
+import type { InboxMediaKind } from '@/domain/inbox/inbound-media'
 
 /**
  * INBOX-001: the inbox store's ports. Every method takes the restaurant id
@@ -18,6 +19,8 @@ export interface InboundRecordInput {
   sentAtIso: string
   messageType: string
   body: SealedText | null
+  /** INBOX-003 D1: a photo or voice note; the row starts with media_status 'pending'. */
+  mediaKind?: InboxMediaKind | null
 }
 
 export interface InboundRecordResult {
@@ -65,6 +68,8 @@ export interface InboxPruneResult {
   bodiesPurged: number
   conversationsDeleted: number
   waMessagesPurged: number
+  /** INBOX-003 D7: message rows whose media fields were cleared (media_status 'purged'). */
+  mediaPurged: number
 }
 
 export interface InboxHandoverStore {

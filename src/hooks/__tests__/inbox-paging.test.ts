@@ -21,7 +21,7 @@ const at = (n: number) => new Date(Date.UTC(2026, 11, 10, 0, 0, n)).toISOString(
 /* ---------- thread ---------- */
 
 function message(n: number, patch: Partial<InboxMessageDto> = {}): InboxMessageDto {
-  return { id: `m${pad(n)}`, direction: 'in', author: 'diner', staffName: null, type: 'text', text: `#${n}`, purged: false, templateName: null, sentAt: at(n), status: null, statusError: null, retryable: false, ...patch }
+  return { id: `m${pad(n)}`, direction: 'in', author: 'diner', staffName: null, type: 'text', text: `#${n}`, purged: false, templateName: null, sentAt: at(n), status: null, statusError: null, retryable: false, media: null, ...patch }
 }
 
 function threadServer(count: number) {
