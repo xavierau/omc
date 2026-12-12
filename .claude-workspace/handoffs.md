@@ -2,6 +2,7 @@
 
 | date | agent | item | status | artifact | next | blocker |
 |---|---|---|---|---|---|---|
+| 2026-12-12 | dev | INBOX-003 W1a inbound media storage + serving (PR #301) | done | artifacts/2026-12-12-dev-inbox-003-w1a-handoff | main: /code-review PR #301, then W1b/W2 | none |
 | 2026-12-12 | dev | INBOX-002 W3 merge + release + cleanup | done | deploys/2026-12-12-inbox-002-release | owner: two-staff live journey (Owner checklist); second staff login | none |
 | 2026-12-11 | dev | INBOX-002 W2 r3 round-2 review fixes (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2r3-handoff | main: re-review PR #281 r3, then W3 release | none |
 | 2026-12-11 | dev | INBOX-002 W2 r2 code-review fixes + develop merge (PR #281) | done | artifacts/2026-12-11-dev-inbox-002-w2r2-handoff | main: re-review PR #281 W2 r2, then W3 release | none |

@@ -1626,7 +1626,7 @@
         {
           "id": "INBOX-003",
           "title": "Inbound images and voice notes: inbox display, Decisions routing, agent understanding (INBOX slice 3)",
-          "description": "Owner 2026-12-10. Receive only (staff still reply with text). Inbound image/audio: download once via Kapso client.media.download({mediaId, phoneNumberId}) (already used by the receipt path, src/infrastructure/flowforge/client.ts) into a private bucket, encrypted and purged at 90d with the inbox body. Routing: Gemini Decisions API (gemini-decision-1 accepts image/audio input blocks, audio/ogg+opus included, read 2026-12-10) classifies the media plus caption; add a 'receipt' option for images so only receipts go to the receipt handler (today every image is a receipt). Agent: pass the image/audio as a part to its generateContent call, no separate transcription. Inbox: thumbnail + full-size view, audio player, short-lived tenant-scoped links. Owner decisions 2026-12-10: both inbox and agent; diner photos/voice may go to Google (supersedes the text-only R9 for media, privacy-policy copy to update); prod Gemini key is paid; order stays slice 1 -> slice 2 (assignment+SSE) -> this. Defaults: no staff-facing transcript. Needs a threat-model update (PII media to a third party, storage, link scoping). First acceptance item: one real voice note and one real photo end to end on the target.",
+          "description": "Owner 2026-12-10. Receive only (staff still reply with text). Inbound image/audio: download once via Kapso client.media.download({mediaId, phoneNumberId}) (already used by the receipt path, src/infrastructure/flowforge/client.ts) into a private bucket, encrypted and purged at 90d with the inbox body. Routing: Gemini Decisions API (gemini-decision-1 accepts image/audio input blocks, audio/ogg+opus included, read 2026-12-10) classifies the media plus caption; add a 'receipt' option for images so only receipts go to the receipt handler (today every image is a receipt). Agent: pass the image/audio as a part to its generateContent call, no separate transcription. Inbox: thumbnail + full-size view, audio player, short-lived tenant-scoped links. Owner decisions 2026-12-10: both inbox and agent; diner photos/voice may go to Google (supersedes the text-only R9 for media, privacy-policy copy to update); prod Gemini key is paid; order stays slice 1 -> slice 2 (assignment+SSE) -> this. Defaults: no staff-facing transcript. Needs a threat-model update (PII media to a third party, storage, link scoping). First acceptance item: one real voice note and one real photo end to end on the target. 2026-12-12: receipt routing moved to RCPT-001 (owner: no more FlowForge, no tenant uses receipts); INBOX-003 takes pilot photos off the receipt path entirely.",
           "priority": "medium",
           "labels": [
             "inbox",
@@ -1635,10 +1635,36 @@
             "agent"
           ],
           "related": [
-            "kanban:INBOX-002",
-            "kanban:INBOX-001",
             "kanban:AGENT-001",
-            "kanban:BOOK-001"
+            "kanban:BOOK-001",
+            "kanban:INBOX-001",
+            "kanban:INBOX-002",
+            "kanban:RCPT-001"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-12-inbox-003-inbound-media",
+            "artifacts/2026-12-12-inbox-003-privacy-policy-draft",
+            "threats/2026-12-12-inbox-003-inbound-media",
+            "plans/2026-12-12-inbox-003-inbound-media",
+            "artifacts/2026-12-12-inbox-003-w1a-impl",
+            "artifacts/2026-12-12-dev-inbox-003-w1a-handoff"
+          ]
+        },
+        {
+          "id": "RCPT-001",
+          "title": "Receipts: retire FlowForge, read with Gemini, per-restaurant switch (off by default)",
+          "description": "Owner 2026-12-12: 'no more FlowForge'; 'we didnt have the reciept feature use by any tenant now'; own work item (not inside INBOX-003). Today every inbound image in every restaurant goes to handleReceiptImage (route-resolver.ts: type image -> receipt-image): the diner gets 'receipt received' (or 'not a member') and the photo is uploaded to FlowForge (src/infrastructure/flowforge/client.ts, extraction_mode vllm), although no restaurant uses receipts. Scope to spec: (1) a per-restaurant receipts switch, default off, so photos never take the receipt path unless a restaurant uses receipts; (2) receipt reading via Gemini (src/infrastructure/gemini/receipt-parser.ts exists, no callers) and FlowForge removed (client, env vars, job); (3) the Decisions receipt check (photo + caption) moved here from INBOX-003 AC-5/AC-7. Privacy-policy draft §7 FlowForge placeholder goes once this ships. Not urgent: no tenant affected by a FlowForge outage. Also found 2026-12-12: the receipt queue drops imageId/phoneNumberId on the Redis path (src/infrastructure/queue/receipt-queue.ts:6-11,60), so FlowForge falls back to the URL fetch.",
+          "priority": "medium",
+          "labels": [
+            "receipts",
+            "gemini",
+            "privacy"
+          ],
+          "related": [
+            "kanban:INBOX-003"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-12-inbox-003-privacy-policy-draft"
           ]
         }
       ]

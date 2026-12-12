@@ -36,7 +36,7 @@ const AMY = 'dddddddd-0000-4000-8000-00000000000d'
 const LONG = 'María-José Fernández-de-la-Cruz Ñúñez-Østergård'
 
 function msg(patch: Partial<InboxMessageDto> = {}): InboxMessageDto {
-  return { id: 'm1', direction: 'in', author: 'diner', staffName: null, type: 'text', text: '我想訂位', purged: false, templateName: null, sentAt: '2026-12-11T02:00:00Z', status: null, statusError: null, retryable: false, ...patch }
+  return { id: 'm1', direction: 'in', author: 'diner', staffName: null, type: 'text', text: '我想訂位', purged: false, templateName: null, sentAt: '2026-12-11T02:00:00Z', status: null, statusError: null, retryable: false, media: null, ...patch }
 }
 
 type Conv = InboxThreadDto['conversation']
@@ -460,7 +460,7 @@ describe('AC-R3 the staff list is read again after an error, still once when rea
 function summary(patch: Partial<InboxConversationSummaryDto> = {}): InboxConversationSummaryDto {
   return {
     id: CID, phone: '+999550000001', contactName: '陳大文', memberId: null, memberName: null, lastMessageAt: '2026-12-11T02:00:00Z',
-    preview: { direction: 'in', automated: false, type: 'text', text: '我想訂位', purged: false, templateName: null, status: null },
+    preview: { direction: 'in', automated: false, type: 'text', text: '我想訂位', purged: false, templateName: null, status: null, media: null },
     chips: { unread: 1, awaitingStaff: false, window: 'open', failed: false, notMember: false, resolved: false },
     assigneeUserId: null, assigneeName: null, isMine: false, ...patch,
   }

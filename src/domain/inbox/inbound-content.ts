@@ -7,16 +7,23 @@
  *   interactive reply    → the button or list row TITLE the diner tapped
  *                          (routing keeps using the reply id)
  *   template quick reply → button.text
- *   anything else        → "[<type> message]" (slice 1 has no media)
+ *   anything else        → "[<type> message]"
+ *
+ * INBOX-003 D2: an image or audio message also carries its `media` (media id,
+ * declared mime, caption, voice; inbound-media.ts). Its `text` stays the
+ * placeholder; the inbox stores the caption as the body (ingest).
  *
  * Capped at 16,384 code points. `type` is the payload's own type, normalised
  * to a short lowercase word ('unknown' when absent or odd).
  */
+import { inboundMediaOf, type InboundMedia } from './inbound-media'
+
 export const MAX_INBOUND_TEXT_CODE_POINTS = 16_384
 
 export interface InboundContent {
   readonly type: string
   readonly text: string
+  readonly media: InboundMedia | null
 }
 
 type Obj = Record<string, unknown>
@@ -61,5 +68,7 @@ function capCodePoints(value: string): string {
 
 export function buildInboundContent(message: Obj): InboundContent {
   const type = typeOf(message)
-  return { type, text: capCodePoints(textFor(type, message)) }
+  const media = inboundMediaOf(type, message)
+  const capped = media?.caption ? { ...media, caption: capCodePoints(media.caption) } : media
+  return { type, text: capCodePoints(textFor(type, message)), media: capped }
 }

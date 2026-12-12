@@ -11,6 +11,7 @@ no artifact files were lost._
 - [ui-map/INDEX.md](ui-map/INDEX.md) — scaffolded 2026-08-24 (ui-test-runner), all fields TODO, no run has occurred yet
 
 ### Specs
+- [2026-12-12-inbox-003-inbound-media](specs/2026-12-12-inbox-003-inbound-media.md) — INBOX-003 inbox slice 3 PRD: inbound photos + voice notes (main)
 - [2026-12-11-inbox-002-assignment-live-updates](specs/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 inbox slice 2 PRD: assignment + live updates (main)
 - [2026-12-07-stamp-reward-retry](specs/2026-12-07-stamp-reward-retry.md) — EATS-005 PRD: a completed stamp card always gets its reward coupon (main)
 - [2026-12-04-eats365-dashboard-connect](specs/2026-12-04-eats365-dashboard-connect.md) — EATS-002 PRD: restaurant connects Eats365 from the dashboard (main)
@@ -24,6 +25,7 @@ no artifact files were lost._
 - [2026-06-07-stamp-collection-campaign](specs/2026-06-07-stamp-collection-campaign.md) — PRD: Stamp Collection Campaign ("Digital Stamp Card") (product-manager)
 
 ### Plans
+- [2026-12-12-inbox-003-inbound-media](plans/2026-12-12-inbox-003-inbound-media.md) — INBOX-003 POC plan: W1a storage, W1b Gemini media, W2 UI, W3 release (main)
 - [2026-12-11-inbox-002-assignment-live-updates](plans/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 POC plan: W1 backend, W2 UI, Realtime signals (main)
 - [2026-12-07-stamp-reward-retry](plans/2026-12-07-stamp-reward-retry.md) — EATS-005 plan: issued marker, one-coupon guard, cron reconcile, 6 steps (main)
 - [2026-12-04-eats365-dashboard-connect](plans/2026-12-04-eats365-dashboard-connect.md) — EATS-002 plan: connect card, rotate, on/off, 6 steps (main)
@@ -51,6 +53,7 @@ no artifact files were lost._
 - [2026-06-09-stamp-collection-build-plan](plans/2026-06-09-stamp-collection-build-plan.md) — Stamp Collection MVP, reviewed and build-ready (solution-architect)
 
 ### Threats
+- [2026-12-12-inbox-003-inbound-media](threats/2026-12-12-inbox-003-inbound-media.md) — INBOX-003 threat model: diner media storage, serving, Gemini, R1-R11, CONDITIONAL (main)
 - [2026-12-11-inbox-002-assignment-live-updates](threats/2026-12-11-inbox-002-assignment-live-updates.md) — INBOX-002 threat model: assignment authz + live channel, R1-R10, CONDITIONAL (main)
 - [2026-12-07-stamp-reward-retry](threats/2026-12-07-stamp-reward-retry.md) — EATS-005 threat model: R1-R6, APPROVED (main)
 - [2026-12-04-eats365-dashboard-connect](threats/2026-12-04-eats365-dashboard-connect.md) — EATS-002 threat model: R1-R5, APPROVED (main)
@@ -145,6 +148,8 @@ no artifact files were lost._
 - [2026-07-06-reply-001-review](reviews/2026-07-06-reply-001-review.md) — REPLY-001 per-tenant contact-redirect CTA (code-review-analyzer)
 
 ### Tests
+- [evidence/2026-12-12-inbox-003-w1a](tests/evidence/2026-12-12-inbox-003-w1a/) — INBOX-003 W1a: local-stack media walk 38/38, app/webhook logs deny-listed, gate (dev)
+- [evidence/2026-12-12-inbox-003-w1a-fix1](tests/evidence/2026-12-12-inbox-003-w1a-fix1/) — INBOX-003 W1a-fix1: red-first, real-PostgREST F3, walks inline 38/38 + BullMQ 53/53 (lost job, Redis down), gate (dev)
 - [evidence/2026-12-11-inbox-002-w1](tests/evidence/2026-12-11-inbox-002-w1/) — INBOX-002 W1: slot-DB SQL tests, route tests, gate, R10 grep (dev)
 - [evidence/2026-12-11-inbox-002-w1r2](tests/evidence/2026-12-11-inbox-002-w1r2/) — INBOX-002 W1 r2: F1 deadlock red/green, slot-DB + route tests, mutants, gate (dev)
 - [evidence/2026-12-11-inbox-002-w2](tests/evidence/2026-12-11-inbox-002-w2/) — INBOX-002 W2: two-staff walk on real local Realtime (1440/390), R7 probe, mutants, gate (dev)
@@ -181,6 +186,10 @@ no artifact files were lost._
 - [2026-07-03-campaign-broadcast-qr-instead-of-claim](investigations/2026-07-03-campaign-broadcast-qr-instead-of-claim.md) — Campaign broadcast sends QR eagerly instead of the claim-button flow (bug-hunter) — _status: resolved_
 
 ### Artifacts
+- [2026-12-12-inbox-003-w1a-impl](artifacts/2026-12-12-inbox-003-w1a-impl.md) — INBOX-003 W1a impl note: mig 118, media job, private bucket, staff media route, prune; W1b/W2 contract (dev)
+- [2026-12-12-dev-inbox-003-w1a-handoff](artifacts/2026-12-12-dev-inbox-003-w1a-handoff.md) — INBOX-003 W1a dev handoff: inbound media storage + serving, draft PR into develop (dev)
+- [2026-12-12-inbox-003-w1a-fix1-impl](artifacts/2026-12-12-inbox-003-w1a-fix1-impl.md) — INBOX-003 W1a-fix1: PR #301 review F1–F7 (hand-off fallback, stale sweep, fail-fast producer, route retry, paging, sniff); sealed media ref decision open (dev)
+- [2026-12-12-inbox-003-privacy-policy-draft](artifacts/2026-12-12-inbox-003-privacy-policy-draft.md) — INBOX-003 privacy-policy redline (EN+繁中) for legal review, AI/Gemini (dev)
 - [2026-12-11-dev-inbox-002-w1-handoff](artifacts/2026-12-11-dev-inbox-002-w1-handoff.md) — INBOX-002 W1 dev handoff: assignment + live-signal backend, PR into develop (dev)
 - [2026-12-11-dev-inbox-002-w1r2-handoff](artifacts/2026-12-11-dev-inbox-002-w1r2-handoff.md) — INBOX-002 W1 r2 dev handoff: six PR #281 review fixes (dev)
 - [2026-12-11-inbox-002-w1-impl](artifacts/2026-12-11-inbox-002-w1-impl.md) — INBOX-002 W1 impl note: mig 115, claim/assign, Mine/Unassigned, live signals (dev)

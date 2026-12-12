@@ -7,7 +7,7 @@ import { describeButtons, describeCta, describeImage, describeList, describeTemp
 // INBOX-001 AC-R4 (unit parts): stored content, timestamp clamp, phone/name normalisation; R9 mirrored text.
 describe('buildInboundContent', () => {
   it('text → its body', () => {
-    expect(buildInboundContent({ type: 'text', text: { body: 'hi there' } })).toEqual({ type: 'text', text: 'hi there' })
+    expect(buildInboundContent({ type: 'text', text: { body: 'hi there' } })).toEqual({ type: 'text', text: 'hi there', media: null })
   })
 
   it('button and list replies → the visible title, not the id', () => {
@@ -23,13 +23,14 @@ describe('buildInboundContent', () => {
 
   it('other types → a "[<type> message]" placeholder, never a URL or caption', () => {
     const image = buildInboundContent({ type: 'image', image: { id: 'm1', link: 'https://x.invalid/a.jpg', caption: 'receipt' } })
-    expect(image).toEqual({ type: 'image', text: '[image message]' })
+    // INBOX-003: the caption travels in `media` (stored as the encrypted body); the URL never does.
+    expect(image).toEqual({ type: 'image', text: '[image message]', media: { kind: 'image', providerMediaId: 'm1', declaredMime: null, caption: 'receipt', voice: false } })
     expect(buildInboundContent({ type: 'location', location: { latitude: 22.3 } }).text).toBe('[location message]')
     expect(buildInboundContent({ type: 'interactive', interactive: { type: 'nfm_reply' } }).text).toBe('[interactive message]')
   })
 
   it('a missing type is inferred from the payload; an odd type becomes unknown', () => {
-    expect(buildInboundContent({ text: { body: 'flat' } })).toEqual({ type: 'text', text: 'flat' })
+    expect(buildInboundContent({ text: { body: 'flat' } })).toEqual({ type: 'text', text: 'flat', media: null })
     expect(buildInboundContent({}).type).toBe('unknown')
     expect(buildInboundContent({ type: 'Weird Type!' }).text).toBe('[unknown message]')
   })

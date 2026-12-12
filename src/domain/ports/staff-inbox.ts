@@ -5,6 +5,7 @@ import type { AssignOutcome, ClaimOutcome, ClaimRequest } from '@/domain/inbox/a
 import type { ConsentState, InboxTemplate } from '@/domain/inbox/staff-send-rules'
 import type { StaffSendRecordInput } from '@/domain/ports/inbox'
 import type { SendResult } from '@/domain/value-objects/send-result'
+import type { StoredMediaInfo } from '@/domain/inbox/inbound-media'
 
 /**
  * INBOX-001 W2: the staff inbox's ports. Every method takes the restaurant id
@@ -23,9 +24,11 @@ export interface InboxMessageRow {
   statusError: string | null
   authorUserId: string | null
   templateName: string | null
+  /** INBOX-003 D5: null when the message carries no photo / voice note. */
+  media: StoredMediaInfo | null
 }
 
-export type LastMessageRow = Pick<InboxMessageRow, 'kind' | 'automated' | 'messageType' | 'status' | 'templateName' | 'body' | 'bodyPurgedAt'>
+export type LastMessageRow = Pick<InboxMessageRow, 'kind' | 'automated' | 'messageType' | 'status' | 'templateName' | 'body' | 'bodyPurgedAt' | 'media'>
 
 export interface InboxConversationRow {
   id: string

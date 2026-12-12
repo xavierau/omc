@@ -10,6 +10,7 @@ import {
   updateInboxOutboundStatus,
 } from '@/infrastructure/supabase/repositories/inbox-message-repository'
 import { restaurantIdForPhoneNumberId } from '@/infrastructure/supabase/repositories/inbox-conversation-repository'
+import { inboxMediaHandoffRows } from '@/infrastructure/supabase/repositories/inbox-media-repository'
 import { readInboxSwitch } from '@/infrastructure/supabase/repositories/inbox-switch-repository'
 import { applyInboxStatuses } from './apply-inbox-statuses'
 import { defaultInboxCipher } from './inbox-cipher'
@@ -37,6 +38,8 @@ export function ingestInboxDeps(): IngestInboxDeps {
     applyStatuses: (restaurantId, events) =>
       applyInboxStatuses(restaurantId, events, { find: findInboxOutboundStatus, update: updateInboxOutboundStatus, park: parkInboxStatus }),
     now: () => new Date(),
+    // INBOX-003 W1a-fix1 F1: the media hand-off record and the webhook's routing claim.
+    mediaRows: inboxMediaHandoffRows,
   }
 }
 

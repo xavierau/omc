@@ -1,0 +1,10 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-003
+
+
+ Test Files  96 passed | 2 skipped (98)
+      Tests  888 passed | 14 skipped (902)
+   Start at  18:56:43
+   Duration  18.54s (transform 4.74s, setup 0ms, import 8.64s, tests 32.93s, environment 6ms)
+
+slot-db exit 0

@@ -29,6 +29,13 @@ import {
   getWorker as getAgentReplyWorker,
 } from '@/infrastructure/queue/agent-reply-queue'
 import { agentReplyWorkerHandlers } from '@/app/api/webhooks/whatsapp/agent-handler'
+import {
+  ensureWorkerStarted as startInboxMediaWorker,
+  ensureInboxMediaSweepScheduler,
+  getWorker as getInboxMediaWorker,
+} from '@/infrastructure/queue/inbox-media-queue'
+import { inboxMediaProcessor } from '@/app/api/webhooks/whatsapp/inbox-media-handlers'
+import { staleMediaSweeper } from '@/app/api/webhooks/whatsapp/inbox-media-enqueue'
 
 function startAll(): void {
   startCampaignWorker()
@@ -38,11 +45,17 @@ function startAll(): void {
   startIntegrationInboundWorker()
   startIntegrationOutboundWorker()
   startAgentReplyWorker(agentReplyWorkerHandlers())
+  // INBOX-003 D3: pilot photos / voice notes (download, store, route once);
+  // W1a-fix1 F1: plus the stale-pending sweep every 5 minutes.
+  startInboxMediaWorker({ process: inboxMediaProcessor(), sweep: staleMediaSweeper() })
+  ensureInboxMediaSweepScheduler().catch((err) => {
+    console.error('[InboxMediaQueue] stale-media sweep scheduler not registered:', err instanceof Error ? err.name : err)
+  })
   // AGENT-001 R5: hourly retention purge. A Redis hiccup here must not kill the other workers.
   ensureAgentRetentionScheduler().catch((err) => {
     console.error('[AgentReplyQueue] retention scheduler not registered:', err instanceof Error ? err.name : err)
   })
-  console.log('Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply')
+  console.log('Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply, inbox-media')
 }
 
 function activeWorkers(): Worker[] {
@@ -54,6 +67,7 @@ function activeWorkers(): Worker[] {
     getIntegrationInboundWorker(),
     getIntegrationOutboundWorker(),
     getAgentReplyWorker(),
+    getInboxMediaWorker(),
   ].filter((w): w is Worker => w !== null)
 }
 

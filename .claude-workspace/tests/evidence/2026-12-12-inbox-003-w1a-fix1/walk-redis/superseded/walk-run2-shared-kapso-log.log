@@ -1,0 +1,104 @@
+INBOX-003 W1a local walk 2026-12-12T15:50:55.139Z run f3b02b; app http://localhost:3150; Supabase http://127.0.0.1:56151 (local); fake Kapso 127.0.0.1:4010; Redis 127.0.0.1:6395 + worker (BullMQ)
+worker started (pid 40407): ready
+PASS  worker up before the walk (BullMQ path)
+
+== 1. webhook: pilot photo (caption + a hostile link) answers before the download
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-photo-f3b02b]  → 200 in 386 ms
+PASS  photo POST → 200
+row right after the POST: {"id":"ff2476ee-b5d0-46bc-af11-92f0e0704b85","message_type":"image","media_kind":"image","media_status":"stored","media_mime":"image/jpeg","media_bytes":48213,"has_key":true,"routed":true,"has_body":true}
+PASS  row stored with media_kind image and the caption as the (sealed) body
+
+== 2. webhook: voice note, SVG declared jpeg, Kapso 500, duplicate photo
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [audio, wamid wamid.w1a-voice-f3b02b]  → 200 in 410 ms
+PASS  voice POST → 200
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-svg-f3b02b]  → 200 in 269 ms
+PASS  svg POST → 200
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-broken-f3b02b]  → 200 in 264 ms
+PASS  broken POST → 200
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-photo-f3b02b]  → 200 in 78 ms
+PASS  duplicate photo POST → 200
+
+== 3. the media job (deferred past the response, no Redis)
+photo: {"id":"ff2476ee-b5d0-46bc-af11-92f0e0704b85","message_type":"image","media_kind":"image","media_status":"stored","media_mime":"image/jpeg","media_bytes":48213,"has_key":true,"routed":true,"has_body":true}
+voice: {"id":"0c97002e-0453-4069-b9f4-9d5f461eb874","message_type":"audio","media_kind":"audio","media_status":"stored","media_mime":"audio/ogg","media_bytes":23456,"has_key":true,"routed":true,"has_body":false}
+svg: {"id":"c09220b8-705e-4f98-b004-81a14f7953d1","message_type":"image","media_kind":"image","media_status":"failed","media_mime":null,"media_bytes":null,"has_key":false,"routed":true,"has_body":false}
+broken: {"id":"82594013-53c1-45bd-8e44-fe5451b8fa2b","message_type":"image","media_kind":"image","media_status":"failed","media_mime":null,"media_bytes":null,"has_key":false,"routed":true,"has_body":false}
+PASS  photo stored: image/jpeg, 48213 bytes, key id, routed once
+PASS  voice stored: audio/ogg, 23456 bytes, no body
+PASS  SVG declared jpeg → failed (sniff)
+PASS  Kapso 500 → failed after the retries
+PASS  duplicate delivery → one row
+FAIL  Kapso 500: 3 download attempts  (6)
+FAIL  photo downloaded once despite the duplicate delivery  (2)
+PASS  hostile trap :4011 never hit
+PASS  no provider media id persisted
+
+== 4. storage: sealed at rest, private bucket
+PASS  object at inbox-media/<restaurant>/<message> (service role)  (48241 bytes)
+PASS  stored bytes are not the plaintext (sealed: iv+tag+ciphertext = +28 bytes)
+PASS  anon public URL refused  (400)
+PASS  anon object read refused  (400)
+PASS  bucket public = false
+
+== 5. staff media route
+curl http://localhost:3150/api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85  → 401 {"cache-control":"no-store","content-type":"application/json"} {"error":"unauthorized"}
+PASS  no session → 401
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85  → 200 {"cache-control":"private, no-store","content-disposition":"inline; filename=\"photo.jpg\"","content-type":"image/jpeg","x-content-type-options":"nosniff"} 48213 bytes sha256:2de94f6b571d027c
+PASS  A's staff → 200 with the original bytes
+PASS  exact headers inline
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85?download=1  → 200 {"cache-control":"private, no-store","content-disposition":"attachment; filename=\"photo.jpg\"","content-type":"image/jpeg","x-content-type-options":"nosniff"} 48213 bytes sha256:2de94f6b571d027c
+PASS  ?download=1 → attachment
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/0c97002e-0453-4069-b9f4-9d5f461eb874  → 200 {"cache-control":"private, no-store","content-disposition":"inline; filename=\"voice-message.ogg\"","content-type":"audio/ogg","x-content-type-options":"nosniff"} 23456 bytes sha256:ef486a5886eab2f4
+PASS  voice note → 200 audio/ogg, original bytes
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"not_found"}
+PASS  restaurant B's admin with A's id → 404
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/c09220b8-705e-4f98-b004-81a14f7953d1  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"media_failed"}
+PASS  failed (sniff) → 404 media_failed
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/82594013-53c1-45bd-8e44-fe5451b8fa2b  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"media_failed"}
+PASS  failed (Kapso 500) → 404 media_failed
+thread DTO for the photo: {"type":"image","text":"呢個套餐幾錢？🍜 W1A-CAPTION","media":{"kind":"image","status":"stored","mime":"image/jpeg","bytes":48213}}
+PASS  thread DTO media = {kind, status, mime, bytes}; caption shown as text; no path/bucket/provider id
+
+== 6. prune on the real Storage API (91 days, orphans)
+PASS  orphan uploaded (25 h)  (200)
+PASS  orphan uploaded (23 h)  (200)
+curl -X POST -H 'authorization: Bearer <CRON_SECRET>' http://localhost:3150/api/cron/inbox-prune  → 200 {"bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1,"staleMediaRequeued":0}
+PASS  prune → 200
+PASS  91-day photo: object deleted
+PASS  91-day photo: fields nulled, status purged
+curl -b <staff cookie> http://localhost:3150/api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85  → 404 {"cache-control":"no-store","content-type":"application/json"} {"error":"media_purged"}
+PASS  media route on the purged photo → 404 media_purged
+PASS  recent voice note kept
+PASS  orphan 25 h deleted
+PASS  orphan 23 h kept
+
+== 7. W1a-fix1: worker stopped and the Redis job lost → the stale-pending sweep re-enqueues it
+worker stopped
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-lost-f3b02b]  → 200 in 215 ms
+PASS  lost-photo POST → 200
+PASS  row pending, not routed, the job waiting in Redis
+PASS  Redis flushed: the job is gone
+curl -X POST -H 'authorization: Bearer <CRON_SECRET>' http://localhost:3150/api/cron/inbox-prune  → 200 {"bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0,"staleMediaRequeued":1}
+PASS  cron → 200, the sweep re-enqueued the row
+PASS  the job is back in Redis under the same job id
+worker started (pid 41589): ready
+lost: {"id":"4425a8f1-6a21-49fa-b509-0ae321254116","message_type":"image","media_kind":"image","media_status":"stored","media_mime":"image/jpeg","media_bytes":31337,"has_key":true,"routed":true,"has_body":true}
+PASS  stored (image/jpeg, 31337 bytes) and routed
+PASS  routed once (one inbox.media_route line, one automated reply)  (routes 1, replies 1)
+FAIL  downloaded once  (2)
+
+== 8. W1a-fix1: Redis down at the webhook → answered fast, the photo routed by the webhook once; the sweep stores it later
+worker stopped
+curl -X POST http://localhost:3150/api/webhooks/whatsapp  [image, wamid wamid.w1a-down-f3b02b]  → 200 in 235 ms
+PASS  down-photo POST → 200 within 4 s (the enqueue fails fast)  (235 ms)
+PASS  row pending and routed by the webhook (claim taken), not the receipt path
+PASS  one automated reply  (1)
+curl -X POST -H 'authorization: Bearer <CRON_SECRET>' http://localhost:3150/api/cron/inbox-prune  → 200 {"bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0,"staleMediaRequeued":1}
+PASS  cron → 200, the sweep re-enqueued the row
+worker started (pid 42192): ready
+down: {"id":"bb395452-5610-499f-bf39-0221e0c694aa","message_type":"image","media_kind":"image","media_status":"stored","media_mime":"image/jpeg","media_bytes":27182,"has_key":true,"routed":true,"has_body":true}
+PASS  stored (27182 bytes) by the swept job
+PASS  never routed a second time (no job route, still one reply)  (routes 0, replies 1)
+worker stopped
+
+50 passed, 3 failed

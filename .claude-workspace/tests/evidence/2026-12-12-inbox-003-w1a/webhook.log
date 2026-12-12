@@ -1,0 +1,47 @@
+{"timestamp":"2026-12-12T10:39:05.159Z","level":"info","event":"webhook.received","data":{"method":"POST","contentType":"application/json","bodySize":423},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.178Z","level":"info","event":"webhook.signature","data":{"valid":true},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.456Z","level":"info","event":"inbox.ingested","data":{"restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","stored":1,"duplicates":0,"statusesApplied":0,"media":1},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.456Z","level":"info","event":"webhook.kind","data":{"kind":"inbound"},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.457Z","level":"info","event":"parser.format","data":{"format":"kapso"},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.458Z","level":"info","event":"parser.result","data":{"messageId":"wamid.w1a-photo-9ff3d0","type":"image","from":"***0001","contactName":"Zoë Ñandú-Østergård"},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.504Z","level":"info","event":"webhook.idempotency","data":{"status":"new","idempotencyKey":"wamid.w1a-photo-9ff3d0"},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.624Z","level":"info","event":"optin.skip","data":{"reason":"system_keyword"},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.624Z","level":"info","event":"handler.media_deferred","data":{"messageId":"wamid.w1a-photo-9ff3d0","type":"image"},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.625Z","level":"info","event":"webhook.response","data":{"status":200},"requestId":"45838280-8488-4065-8609-822ffcfde522"}
+{"timestamp":"2026-12-12T10:39:05.823Z","level":"info","event":"webhook.received","data":{"method":"POST","contentType":"application/json","bodySize":364},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:05.824Z","level":"info","event":"webhook.signature","data":{"valid":true},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:05.905Z","level":"info","event":"inbox.ingested","data":{"restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","stored":1,"duplicates":0,"statusesApplied":0,"media":1},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:05.906Z","level":"info","event":"webhook.kind","data":{"kind":"inbound"},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:05.908Z","level":"info","event":"parser.format","data":{"format":"kapso"},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:05.908Z","level":"info","event":"parser.result","data":{"messageId":"wamid.w1a-voice-9ff3d0","type":"unknown","from":"***0002","contactName":"Zoë Ñandú-Østergård"},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:05.943Z","level":"info","event":"webhook.idempotency","data":{"status":"new","idempotencyKey":"wamid.w1a-voice-9ff3d0"},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:06.054Z","level":"info","event":"optin.skip","data":{"reason":"system_keyword"},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:06.055Z","level":"info","event":"handler.media_deferred","data":{"messageId":"wamid.w1a-voice-9ff3d0","type":"unknown"},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:06.055Z","level":"info","event":"webhook.response","data":{"status":200},"requestId":"dbb15d28-7171-4999-b350-06f1498bae7f"}
+{"timestamp":"2026-12-12T10:39:06.082Z","level":"info","event":"webhook.received","data":{"method":"POST","contentType":"application/json","bodySize":335},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.082Z","level":"info","event":"webhook.signature","data":{"valid":true},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.173Z","level":"info","event":"inbox.ingested","data":{"restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","stored":1,"duplicates":0,"statusesApplied":0,"media":1},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.182Z","level":"info","event":"webhook.kind","data":{"kind":"inbound"},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.189Z","level":"info","event":"parser.format","data":{"format":"kapso"},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.190Z","level":"info","event":"parser.result","data":{"messageId":"wamid.w1a-svg-9ff3d0","type":"image","from":"***0003","contactName":"Zoë Ñandú-Østergård"},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.224Z","level":"info","event":"webhook.idempotency","data":{"status":"new","idempotencyKey":"wamid.w1a-svg-9ff3d0"},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.306Z","level":"info","event":"optin.skip","data":{"reason":"system_keyword"},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.307Z","level":"info","event":"handler.media_deferred","data":{"messageId":"wamid.w1a-svg-9ff3d0","type":"image"},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.307Z","level":"info","event":"webhook.response","data":{"status":200},"requestId":"dfb9b19f-7bd2-44c1-a31c-93a86936521f"}
+{"timestamp":"2026-12-12T10:39:06.341Z","level":"info","event":"webhook.received","data":{"method":"POST","contentType":"application/json","bodySize":341},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.342Z","level":"info","event":"webhook.signature","data":{"valid":true},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.659Z","level":"info","event":"inbox.ingested","data":{"restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","stored":1,"duplicates":0,"statusesApplied":0,"media":1},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.661Z","level":"info","event":"webhook.kind","data":{"kind":"inbound"},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.662Z","level":"info","event":"parser.format","data":{"format":"kapso"},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.662Z","level":"info","event":"parser.result","data":{"messageId":"wamid.w1a-broken-9ff3d0","type":"image","from":"***0004","contactName":"Zoë Ñandú-Østergård"},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.685Z","level":"info","event":"webhook.idempotency","data":{"status":"new","idempotencyKey":"wamid.w1a-broken-9ff3d0"},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.842Z","level":"info","event":"optin.skip","data":{"reason":"system_keyword"},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.842Z","level":"info","event":"handler.media_deferred","data":{"messageId":"wamid.w1a-broken-9ff3d0","type":"image"},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.843Z","level":"info","event":"webhook.response","data":{"status":200},"requestId":"fcc1a20b-afd3-457d-a209-ed0e2987d3c5"}
+{"timestamp":"2026-12-12T10:39:06.876Z","level":"info","event":"webhook.received","data":{"method":"POST","contentType":"application/json","bodySize":373},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}
+{"timestamp":"2026-12-12T10:39:06.876Z","level":"info","event":"webhook.signature","data":{"valid":true},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}
+{"timestamp":"2026-12-12T10:39:06.928Z","level":"info","event":"inbox.ingested","data":{"restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","stored":0,"duplicates":1,"statusesApplied":0,"media":1},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}
+{"timestamp":"2026-12-12T10:39:06.929Z","level":"info","event":"webhook.kind","data":{"kind":"inbound"},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}
+{"timestamp":"2026-12-12T10:39:06.929Z","level":"info","event":"parser.format","data":{"format":"kapso"},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}
+{"timestamp":"2026-12-12T10:39:06.930Z","level":"info","event":"parser.result","data":{"messageId":"wamid.w1a-photo-9ff3d0","type":"image","from":"***0001","contactName":"Zoë Ñandú-Østergård"},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}
+{"timestamp":"2026-12-12T10:39:06.951Z","level":"info","event":"webhook.idempotency","data":{"status":"duplicate","idempotencyKey":"wamid.w1a-photo-9ff3d0"},"requestId":"ec1c3e8d-df6e-4c89-92b4-e546cbba1516"}

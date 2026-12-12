@@ -1,0 +1,36 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3150
+- Network:       http://192.168.0.234:3150
+- Environments: .env.local
+✓ Ready in 741ms
+✓ Running next.config.ts took 237ms
+
+✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable.
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ POST /api/webhooks/whatsapp 200 in 1500ms (next.js: 533ms, application-code: 967ms)
+{"ts":"2026-12-12T15:47:33.977Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"05289aac-34f1-4a44-bee0-38e26d3e8d57","kind":"image","outcome":"stored","sizeBucket":"le_100k"}
+{"ts":"2026-12-12T15:47:34.532Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-photo-584155","kind":"image","outcome":"routed","mediaAi":false}
+ POST /api/webhooks/whatsapp 200 in 438ms (next.js: 1.5ms, application-code: 436ms)
+{"ts":"2026-12-12T15:47:34.779Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"4b817947-f0e4-4f2e-a101-5c0dd354f9ef","kind":"audio","outcome":"stored","sizeBucket":"le_100k"}
+ POST /api/webhooks/whatsapp 200 in 231ms (next.js: 3ms, application-code: 228ms)
+{"ts":"2026-12-12T15:47:35.002Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-voice-584155","kind":"audio","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T15:47:35.046Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"e7321f73-f409-4664-a718-8460e1192798","kind":"image","outcome":"failed","reason":"unknown_type","sizeBucket":"le_100k"}
+ POST /api/webhooks/whatsapp 200 in 499ms (next.js: 1.9ms, application-code: 497ms)
+{"ts":"2026-12-12T15:47:35.420Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-svg-584155","kind":"image","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T15:47:35.456Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"4119095e-a705-42eb-bb57-e9aa2b9401f3","kind":"image","outcome":"retry","reason":"http_500"}
+ POST /api/webhooks/whatsapp 200 in 76ms (next.js: 1.4ms, application-code: 75ms)
+{"ts":"2026-12-12T15:47:37.532Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"4119095e-a705-42eb-bb57-e9aa2b9401f3","kind":"image","outcome":"retry","reason":"http_500"}
+{"ts":"2026-12-12T15:47:41.992Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"4119095e-a705-42eb-bb57-e9aa2b9401f3","kind":"image","outcome":"failed","reason":"http_500","sizeBucket":"unknown"}
+{"ts":"2026-12-12T15:47:42.158Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-broken-584155","kind":"image","outcome":"routed","mediaAi":false}
+ GET /api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57 401 in 1748ms (next.js: 1633ms, application-code: 115ms)
+ GET /api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57 200 in 622ms (next.js: 50ms, application-code: 572ms)
+ GET /api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57?download=1 200 in 377ms (next.js: 2ms, application-code: 374ms)
+ GET /api/dashboard/inbox/media/4b817947-f0e4-4f2e-a101-5c0dd354f9ef 200 in 205ms (next.js: 2ms, application-code: 203ms)
+ GET /api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57 404 in 241ms (next.js: 6ms, application-code: 235ms)
+ GET /api/dashboard/inbox/media/e7321f73-f409-4664-a718-8460e1192798 404 in 108ms (next.js: 1.3ms, application-code: 107ms)
+ GET /api/dashboard/inbox/media/4119095e-a705-42eb-bb57-e9aa2b9401f3 404 in 333ms (next.js: 1.6ms, application-code: 332ms)
+ GET /api/dashboard/inbox/d656328c-7563-495b-8ae9-a569050082c4 200 in 3.1s (next.js: 2.3s, application-code: 782ms)
+{"ts":"2026-12-12T15:47:53.738Z","level":"info","event":"inbox.pruned","bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1}
+ POST /api/cron/inbox-prune 200 in 1254ms (next.js: 69ms, application-code: 1185ms)
+ GET /api/dashboard/inbox/media/05289aac-34f1-4a44-bee0-38e26d3e8d57 404 in 468ms (next.js: 5ms, application-code: 463ms)
+[?25h

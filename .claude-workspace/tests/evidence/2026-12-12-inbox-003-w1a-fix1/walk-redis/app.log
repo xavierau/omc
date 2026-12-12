@@ -1,0 +1,95 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3150
+- Network:       http://192.168.0.234:3150
+- Environments: .env.local
+✓ Ready in 951ms
+✓ Running next.config.ts took 147ms
+
+○ Compiling / ...
+ GET / 307 in 878ms (next.js: 542ms, application-code: 336ms)
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ POST /api/webhooks/whatsapp 200 in 1437ms (next.js: 620ms, application-code: 818ms)
+ POST /api/webhooks/whatsapp 200 in 323ms (next.js: 9ms, application-code: 313ms)
+ POST /api/webhooks/whatsapp 200 in 298ms (next.js: 2ms, application-code: 296ms)
+ POST /api/webhooks/whatsapp 200 in 379ms (next.js: 1.8ms, application-code: 377ms)
+ POST /api/webhooks/whatsapp 200 in 87ms (next.js: 1.7ms, application-code: 85ms)
+ GET /api/dashboard/inbox/media/a0490e01-fd0f-4cc1-b59d-3f29dd07e18e 401 in 4.3s (next.js: 4.2s, application-code: 68ms)
+ GET /api/dashboard/inbox/media/a0490e01-fd0f-4cc1-b59d-3f29dd07e18e 200 in 838ms (next.js: 16ms, application-code: 822ms)
+ GET /api/dashboard/inbox/media/a0490e01-fd0f-4cc1-b59d-3f29dd07e18e?download=1 200 in 442ms (next.js: 3ms, application-code: 440ms)
+ GET /api/dashboard/inbox/media/96619909-fda3-48c0-b832-d3e3b21e316b 200 in 329ms (next.js: 6ms, application-code: 323ms)
+ GET /api/dashboard/inbox/media/a0490e01-fd0f-4cc1-b59d-3f29dd07e18e 404 in 197ms (next.js: 1.0ms, application-code: 196ms)
+ GET /api/dashboard/inbox/media/08535810-aa70-4ca1-a4c2-fa21e2ac6e18 404 in 127ms (next.js: 5ms, application-code: 122ms)
+ GET /api/dashboard/inbox/media/ac8bc171-b24a-4bed-bc7d-b3e9a7fb3e82 404 in 133ms (next.js: 5ms, application-code: 128ms)
+ GET /api/dashboard/inbox/d884906d-8ec7-42d3-96b9-92a6e6099861 200 in 2.7s (next.js: 2.5s, application-code: 254ms)
+{"ts":"2026-12-12T15:49:09.677Z","level":"info","event":"inbox.pruned","bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1}
+ POST /api/cron/inbox-prune 200 in 458ms (next.js: 54ms, application-code: 404ms)
+ GET /api/dashboard/inbox/media/a0490e01-fd0f-4cc1-b59d-3f29dd07e18e 404 in 323ms (next.js: 6ms, application-code: 317ms)
+ POST /api/webhooks/whatsapp 200 in 202ms (next.js: 1.6ms, application-code: 201ms)
+{"ts":"2026-12-12T15:49:12.411Z","level":"info","event":"inbox.pruned","bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0}
+{"ts":"2026-12-12T15:49:12.457Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+ POST /api/cron/inbox-prune 200 in 288ms (next.js: 3ms, application-code: 285ms)
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+ POST /api/webhooks/whatsapp 200 in 285ms (next.js: 8ms, application-code: 276ms)
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+{"ts":"2026-12-12T15:49:26.298Z","level":"info","event":"inbox.pruned","bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0}
+{"ts":"2026-12-12T15:49:26.336Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+ POST /api/cron/inbox-prune 200 in 247ms (next.js: 1.2ms, application-code: 246ms)
+ POST /api/webhooks/whatsapp 200 in 241ms (next.js: 4ms, application-code: 237ms)
+ POST /api/webhooks/whatsapp 200 in 392ms (next.js: 2ms, application-code: 390ms)
+ POST /api/webhooks/whatsapp 200 in 268ms (next.js: 0.9ms, application-code: 267ms)
+ POST /api/webhooks/whatsapp 200 in 249ms (next.js: 1.0ms, application-code: 247ms)
+ POST /api/webhooks/whatsapp 200 in 46ms (next.js: 1.3ms, application-code: 45ms)
+ GET /api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85 401 in 39ms (next.js: 17ms, application-code: 23ms)
+ GET /api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85 200 in 449ms (next.js: 1.3ms, application-code: 448ms)
+ GET /api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85?download=1 200 in 189ms (next.js: 1.6ms, application-code: 188ms)
+ GET /api/dashboard/inbox/media/0c97002e-0453-4069-b9f4-9d5f461eb874 200 in 233ms (next.js: 1.1ms, application-code: 232ms)
+ GET /api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85 404 in 143ms (next.js: 1.4ms, application-code: 141ms)
+ GET /api/dashboard/inbox/media/c09220b8-705e-4f98-b004-81a14f7953d1 404 in 152ms (next.js: 0.9ms, application-code: 151ms)
+ GET /api/dashboard/inbox/media/82594013-53c1-45bd-8e44-fe5451b8fa2b 404 in 143ms (next.js: 1.5ms, application-code: 141ms)
+ GET /api/dashboard/inbox/a0c093ee-e486-410b-ae45-aa44508e9e11 200 in 168ms (next.js: 5ms, application-code: 163ms)
+{"ts":"2026-12-12T15:51:10.289Z","level":"info","event":"inbox.pruned","bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1}
+ POST /api/cron/inbox-prune 200 in 105ms (next.js: 1.5ms, application-code: 103ms)
+ GET /api/dashboard/inbox/media/ff2476ee-b5d0-46bc-af11-92f0e0704b85 404 in 105ms (next.js: 4ms, application-code: 101ms)
+ POST /api/webhooks/whatsapp 200 in 207ms (next.js: 1.3ms, application-code: 206ms)
+{"ts":"2026-12-12T15:51:11.608Z","level":"info","event":"inbox.pruned","bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0}
+{"ts":"2026-12-12T15:51:11.624Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+ POST /api/cron/inbox-prune 200 in 63ms (next.js: 0.8ms, application-code: 62ms)
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+ POST /api/webhooks/whatsapp 200 in 219ms (next.js: 3ms, application-code: 217ms)
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+{"ts":"2026-12-12T15:51:22.473Z","level":"info","event":"inbox.pruned","bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0}
+{"ts":"2026-12-12T15:51:22.487Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+ POST /api/cron/inbox-prune 200 in 85ms (next.js: 1.1ms, application-code: 84ms)
+ POST /api/webhooks/whatsapp 200 in 271ms (next.js: 6ms, application-code: 264ms)
+ POST /api/webhooks/whatsapp 200 in 116ms (next.js: 1.9ms, application-code: 114ms)
+ POST /api/webhooks/whatsapp 200 in 111ms (next.js: 1.4ms, application-code: 109ms)
+ POST /api/webhooks/whatsapp 200 in 75ms (next.js: 1.6ms, application-code: 74ms)
+ POST /api/webhooks/whatsapp 200 in 63ms (next.js: 0.8ms, application-code: 62ms)
+ GET /api/dashboard/inbox/media/26788aa0-3797-4d98-8dac-397a710cb9bc 401 in 47ms (next.js: 15ms, application-code: 31ms)
+ GET /api/dashboard/inbox/media/26788aa0-3797-4d98-8dac-397a710cb9bc 200 in 703ms (next.js: 3ms, application-code: 700ms)
+ GET /api/dashboard/inbox/media/26788aa0-3797-4d98-8dac-397a710cb9bc?download=1 200 in 255ms (next.js: 1.6ms, application-code: 254ms)
+ GET /api/dashboard/inbox/media/d825f596-887a-447e-b320-4ccd09a9eeab 200 in 349ms (next.js: 1.3ms, application-code: 348ms)
+ GET /api/dashboard/inbox/media/26788aa0-3797-4d98-8dac-397a710cb9bc 404 in 262ms (next.js: 5ms, application-code: 257ms)
+ GET /api/dashboard/inbox/media/b6bf4b18-6ca2-4b3f-8b72-960c73896a30 404 in 208ms (next.js: 1.0ms, application-code: 207ms)
+ GET /api/dashboard/inbox/media/d4e517e2-a9b7-4db8-919c-3b155f34aee3 404 in 145ms (next.js: 0.9ms, application-code: 144ms)
+ GET /api/dashboard/inbox/a40f37b2-6854-4e10-afd9-e923c431d35d 200 in 157ms (next.js: 4ms, application-code: 154ms)
+{"ts":"2026-12-12T15:51:59.819Z","level":"info","event":"inbox.pruned","bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1}
+ POST /api/cron/inbox-prune 200 in 102ms (next.js: 1.4ms, application-code: 101ms)
+ GET /api/dashboard/inbox/media/26788aa0-3797-4d98-8dac-397a710cb9bc 404 in 135ms (next.js: 6ms, application-code: 129ms)
+ POST /api/webhooks/whatsapp 200 in 130ms (next.js: 1.5ms, application-code: 128ms)
+{"ts":"2026-12-12T15:52:01.078Z","level":"info","event":"inbox.pruned","bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0}
+{"ts":"2026-12-12T15:52:01.096Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+ POST /api/cron/inbox-prune 200 in 183ms (next.js: 1.3ms, application-code: 181ms)
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+ POST /api/webhooks/whatsapp 200 in 185ms (next.js: 4ms, application-code: 182ms)
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+[IntegrationInboundQueue] rate-limiter Redis error: connect ECONNREFUSED 127.0.0.1:6395
+{"ts":"2026-12-12T15:52:11.858Z","level":"info","event":"inbox.pruned","bodiesPurged":0,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":0,"mediaObjectsDeleted":0,"orphansDeleted":0}
+{"ts":"2026-12-12T15:52:11.882Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+ POST /api/cron/inbox-prune 200 in 141ms (next.js: 1.2ms, application-code: 139ms)
+[?25h

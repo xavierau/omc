@@ -1,0 +1,452 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-003
+
+ ❯ src/infrastructure/supabase/storage/__tests__/inbox-media-store.test.ts (3 tests | 2 failed) 9ms
+     × listFolders(offset, limit) asks Storage for that page and counts the raw entries 6ms
+     × listObjects drops folder entries from items but counts them in listed 1ms
+ ❯ src/application/inbox/__tests__/prune-inbox-media-paging.test.ts (2 tests | 2 failed) 65ms
+     × pages past 1000 folders: an orphan in folder 1500 is deleted 63ms
+     × a page shortened by folder entries does not stop the paging: the orphan on page 2 is deleted 1ms
+ ❯ src/domain/inbox/__tests__/inbox-media-domain.test.ts (34 tests | 9 failed) 20ms
+     × a JPEG with bytes after its end marker (a phone trailer, a motion clip) is accepted 6ms
+     × HEIC photo is not audio/mp4 1ms
+     × HEIF (mif1) photo is not audio/mp4 0ms
+     × AVIF photo is not audio/mp4 0ms
+     × QuickTime movie is not audio/mp4 0ms
+     × mp42 video is not audio/mp4 0ms
+     × isom with no track info is not audio/mp4 0ms
+     × M4A brand with a video track is not audio/mp4 0ms
+     × 3GP video is not audio/mp4 0ms
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-media-routing.test.ts (13 tests | 2 failed) 14ms
+     × a pilot photo with no job → the unmatched chain on its caption, never handleReceiptImage 5ms
+     × a pilot photo with no job and no caption → the stand-in [photo] 1ms
+ ❯ src/application/inbox/__tests__/ingest-inbox-media.test.ts (0 test)
+ ❯ src/application/inbox/__tests__/process-inbox-media.test.ts (18 tests | 5 failed) 105ms
+     × a transient routing error on attempt 1 → the job rethrows, the claim is released, attempt 2 routes once 8ms
+     × through the inline runner: a routing error then success → routed once, stored once 5ms
+     × a routing error on the final attempt → logged, no throw, never routed again 1ms
+     × an already-routed stored row: no object read, no decrypt 9ms
+     × a job with no provider media id (ref lost) → failed without a download, routed once on the caption 6ms
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts (13 tests | 8 failed) 20025ms
+     × the last attempt is flagged final (attemptsMade counts failed attempts) 4ms
+     × enableOfflineQueue false, a finite maxRetriesPerRequest and a bounded connect timeout 4ms
+       × refused (nothing listening): addInboxMediaJob rejects in under 3 s 10005ms
+       × blackholed (accepts, never answers): addInboxMediaJob rejects in under 3 s 10004ms
+     × no job with this id → added under the same job id 1ms
+     × a job still waiting / active / delayed → left alone (it will run) 0ms
+     × a finished job (completed / failed) is removed, then added again 0ms
+     × the sweep runs every 5 minutes on the inbox-media worker, dispatched by job name 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/application/inbox/__tests__/ingest-inbox-media.test.ts [ src/application/inbox/__tests__/ingest-inbox-media.test.ts ]
+Error: Cannot find module '../sweep-stale-media' imported from /Users/xavierau/Code/js/whatsapp-crm--inbox-003/src/application/inbox/__tests__/ingest-inbox-media.test.ts
+ ❯ src/application/inbox/__tests__/ingest-inbox-media.test.ts:10:1
+      8| import type { InboxMediaHandoffRows, InboxMediaJob, StalePendingMedia …
+      9| import { inboxMediaJobId } from '@/infrastructure/queue/inbox-media-qu…
+     10| import { sweepStalePendingMedia, STALE_PENDING_MIN_AGE_MS } from '../s…
+       | ^
+     11| import type { InboundRecordInput } from '@/domain/ports/inbox'
+     12| import { ingestInboxWebhook, type IngestInboxDeps } from '../ingest-in…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > a JPEG with bytes after its end marker (a phone trailer, a motion clip) is accepted
+AssertionError: expected { ok: false, reason: 'truncated' } to deeply equal { ok: true, mime: 'image/jpeg' }
+
+- Expected
++ Received
+
+  {
+-   "mime": "image/jpeg",
+-   "ok": true,
++   "ok": false,
++   "reason": "truncated",
+  }
+
+ ❯ src/domain/inbox/__tests__/inbox-media-domain.test.ts:77:60
+     75|   // INBOX-003 W1a-fix1 F7: the end-of-image marker is found by walkin…
+     76|   it('a JPEG with bytes after its end marker (a phone trailer, a motio…
+     77|     expect(ok('image', fakeJpeg(60_000, { trailer: 40 }))).toEqual({ o…
+       |                                                            ^
+     78|     expect(ok('image', fakeJpeg(200_000, { trailer: 120_000 }))).toEqu…
+     79|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > HEIC photo is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > HEIF (mif1) photo is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > AVIF photo is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > QuickTime movie is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > mp42 video is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > isom with no track info is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > M4A brand with a video track is not audio/mp4
+ FAIL  src/domain/inbox/__tests__/inbox-media-domain.test.ts > media type policy (AC-R3R5, R3) > 3GP video is not audio/mp4
+AssertionError: expected 'audio/mp4' to be null
+
+- Expected:
+null
+
++ Received:
+"audio/mp4"
+
+ ❯ src/domain/inbox/__tests__/inbox-media-domain.test.ts:108:35
+    106|   ])('%s is not audio/mp4', (_, options) => {
+    107|     const bytes = fakeMp4(options)
+    108|     expect(sniffMediaMime(bytes)).toBeNull()
+       |                                   ^
+    109|     expect(ok('audio', bytes)).toEqual({ ok: false, reason: 'unknown_t…
+    110|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > inbox-media queue > the last attempt is flagged final (attemptsMade counts failed attempts)
+TypeError: process is not a function
+ ❯ Module.dispatchInboxMediaJob src/infrastructure/queue/inbox-media-queue.ts:62:10
+     60|
+     61| export function dispatchInboxMediaJob(process: InboxMediaProcessor, jo…
+     62|   return process(job.data, attemptInfo(job))
+       |          ^
+     63| }
+     64|
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:63:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > producer connection (F2) > enableOfflineQueue false, a finite maxRetriesPerRequest and a bounded connect timeout
+AssertionError: expected { host: 'localhost', port: 6379, …(1) } to match object { enableOfflineQueue: false, …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "enableOfflineQueue": false,
+-   "maxRetriesPerRequest": 1,
++   "maxRetriesPerRequest": null,
+  }
+
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:107:29
+    105|     await (await import('../inbox-media-queue')).addInboxMediaJob(JOB)
+    106|     const opts = Queue.mock.calls.at(-1)?.[1] as { connection: Record<…
+    107|     expect(opts.connection).toMatchObject({ enableOfflineQueue: false,…
+       |                             ^
+    108|     expect(opts.connection.connectTimeout).toBeGreaterThan(0)
+    109|     expect(opts.connection.connectTimeout).toBeLessThanOrEqual(3000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > producer connection (F2) > with a real BullMQ queue and an unreachable Redis > refused (nothing listening): addInboxMediaJob rejects in under 3 s
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > producer connection (F2) > with a real BullMQ queue and an unreachable Redis > blackholed (accepts, never answers): addInboxMediaJob rejects in under 3 s
+Error: Test timed out in 10000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:131:7
+    129|         return `redis://127.0.0.1:${typeof address === 'object' && add…
+    130|       }],
+    131|     ])('%s: addInboxMediaJob rejects in under 3 s', async (_, url) => {
+       |       ^
+    132|       vi.stubEnv('REDIS_URL', await url())
+    133|       vi.spyOn(console, 'error').mockImplementation(() => {})
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > requeueInboxMediaJob / sweep schedule > no job with this id → added under the same job id
+TypeError: requeueInboxMediaJob is not a function
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:147:11
+    145|   it('no job with this id → added under the same job id', async () => {
+    146|     getJob.mockResolvedValueOnce(undefined)
+    147|     await requeueInboxMediaJob(JOB)
+       |           ^
+    148|     expect(getJob).toHaveBeenCalledWith('inbox-media-rest-a-row-1')
+    149|     expect(add).toHaveBeenCalledWith('media', JOB, expect.objectContai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > requeueInboxMediaJob / sweep schedule > a job still waiting / active / delayed → left alone (it will run)
+TypeError: requeueInboxMediaJob is not a function
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:155:13
+    153|     for (const state of ['waiting', 'active', 'delayed', 'prioritized'…
+    154|       getJob.mockResolvedValueOnce({ getState: async () => state, remo…
+    155|       await requeueInboxMediaJob(JOB)
+       |             ^
+    156|     }
+    157|     expect(add).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > requeueInboxMediaJob / sweep schedule > a finished job (completed / failed) is removed, then added again
+TypeError: requeueInboxMediaJob is not a function
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:163:11
+    161|     const remove = vi.fn(async () => undefined)
+    162|     getJob.mockResolvedValueOnce({ getState: async () => 'failed', rem…
+    163|     await requeueInboxMediaJob(JOB)
+       |           ^
+    164|     expect(remove).toHaveBeenCalledTimes(1)
+    165|     expect(add).toHaveBeenCalledTimes(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  src/infrastructure/queue/__tests__/inbox-media-queue.test.ts > requeueInboxMediaJob / sweep schedule > the sweep runs every 5 minutes on the inbox-media worker, dispatched by job name
+TypeError: ensureInboxMediaSweepScheduler is not a function
+ ❯ src/infrastructure/queue/__tests__/inbox-media-queue.test.ts:169:11
+    167|
+    168|   it('the sweep runs every 5 minutes on the inbox-media worker, dispat…
+    169|     await ensureInboxMediaSweepScheduler()
+       |           ^
+    170|     expect(INBOX_MEDIA_SWEEP_EVERY_MS).toBe(5 * 60 * 1000)
+    171|     expect(upsertJobScheduler).toHaveBeenCalledWith('inbox-media-stale…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  src/application/inbox/__tests__/process-inbox-media.test.ts > processInboxMedia: retries and once-only routing (AC-R4, AC-R10, AC-R11) > a transient routing error on attempt 1 → the job rethrows, the claim is released, attempt 2 routes once
+AssertionError: promise resolved "'stored'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"stored"
+
+ ❯ src/application/inbox/__tests__/process-inbox-media.test.ts:128:69
+    126|     const w = world({ bytes: fakeJpeg() })
+    127|     vi.mocked(w.routing.routing.route).mockRejectedValueOnce(new Error…
+    128|     await expect(processInboxMedia(w.deps, w.job, { final: false })).r…
+       |                                                                     ^
+    129|     expect(w.rows.store.releaseRouting).toHaveBeenCalledWith(R, w.id)
+    130|     expect(w.row().routed).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  src/application/inbox/__tests__/process-inbox-media.test.ts > processInboxMedia: retries and once-only routing (AC-R4, AC-R10, AC-R11) > through the inline runner: a routing error then success → routed once, stored once
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/application/inbox/__tests__/process-inbox-media.test.ts:144:29
+    142|     vi.mocked(w.routing.routing.route).mockRejectedValueOnce(new Error…
+    143|     await runInboxMediaInline((job, attempt) => processInboxMedia(w.de…
+    144|     expect(w.routing.calls).toHaveLength(1)
+       |                             ^
+    145|     expect(w.src.source.open).toHaveBeenCalledTimes(1)
+    146|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  src/application/inbox/__tests__/process-inbox-media.test.ts > processInboxMedia: retries and once-only routing (AC-R4, AC-R10, AC-R11) > a routing error on the final attempt → logged, no throw, never routed again
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/application/inbox/__tests__/process-inbox-media.test.ts:153:110
+    151|     expect(await processInboxMedia(w.deps, w.job, { final: true })).to…
+    152|     expect(w.rows.store.releaseRouting).not.toHaveBeenCalled()
+    153|     expect(w.logs.lines.some((l) => l.event === 'inbox.media_route_fai…
+       |                                                                                                              ^
+    154|     await processInboxMedia(w.deps, w.job, { final: true })
+    155|     expect(w.routing.routing.route).toHaveBeenCalledTimes(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  src/application/inbox/__tests__/process-inbox-media.test.ts > processInboxMedia: retries and once-only routing (AC-R4, AC-R10, AC-R11) > an already-routed stored row: no object read, no decrypt
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "60bb41e2-5460-4ac3-b642-77d081b4c1ea/b95e26a3-1a19-4de9-9944-ca5bb090f3df",
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/application/inbox/__tests__/process-inbox-media.test.ts:165:37
+    163|     vi.mocked(w.objects.store.get).mockClear()
+    164|     expect(await processInboxMedia(w.deps, w.job, { final: false })).t…
+    165|     expect(w.objects.store.get).not.toHaveBeenCalled()
+       |                                     ^
+    166|     expect(openBytes).not.toHaveBeenCalled()
+    167|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  src/application/inbox/__tests__/process-inbox-media.test.ts > processInboxMedia: retries and once-only routing (AC-R4, AC-R10, AC-R11) > a job with no provider media id (ref lost) → failed without a download, routed once on the caption
+AssertionError: expected 'stored' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "stored"
+
+ ❯ src/application/inbox/__tests__/process-inbox-media.test.ts:172:100
+    170|   it('a job with no provider media id (ref lost) → failed without a do…
+    171|     const w = world({ bytes: fakeJpeg() })
+    172|     expect(await processInboxMedia(w.deps, { ...w.job, providerMediaId…
+       |                                                                                                    ^
+    173|     expect(w.src.source.info).not.toHaveBeenCalled()
+    174|     expect(w.row().media.status).toBe('failed')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  src/application/inbox/__tests__/prune-inbox-media-paging.test.ts > orphan sweep paging (F6) > pages past 1000 folders: an orphan in folder 1500 is deleted
+AssertionError: expected "vi.fn()" to be called with arguments: [ 1000, 1000 ]
+
+Received:
+
+  1st vi.fn() call:
+
+- [
+-   1000,
+-   1000,
+- ]
++ []
+
+
+Number of calls: 1
+
+ ❯ src/application/inbox/__tests__/prune-inbox-media-paging.test.ts:44:34
+     42|     const d = deps(folders, (f) => (f === last ? [{ path: `${f}/${rand…
+     43|     const report = await pruneInbox(run, d)
+     44|     expect(d.lister.listFolders).toHaveBeenCalledWith(1000, 1000)
+       |                                  ^
+     45|     expect(report.orphansDeleted).toBe(1)
+     46|     expect(d.removed[0].startsWith(`${last}/`)).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  src/application/inbox/__tests__/prune-inbox-media-paging.test.ts > orphan sweep paging (F6) > a page shortened by folder entries does not stop the paging: the orphan on page 2 is deleted
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(3) ]
+
+Number of calls: 0
+
+ ❯ src/application/inbox/__tests__/prune-inbox-media-paging.test.ts:54:34
+     52|     const d = deps([folder], () => entries)
+     53|     const report = await pruneInbox(run, d)
+     54|     expect(d.lister.listObjects).toHaveBeenCalledWith(folder, 100, 100)
+       |                                  ^
+     55|     expect(report.orphansDeleted).toBe(125)
+     56|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  src/infrastructure/supabase/storage/__tests__/inbox-media-store.test.ts > inboxMediaLister (F6) > listFolders(offset, limit) asks Storage for that page and counts the raw entries
+AssertionError: expected [ 'r1', 'r2' ] to deeply equal { items: [ 'r1', 'r2' ], listed: 3 }
+
+- Expected:
+{
+  "items": [
+    "r1",
+    "r2",
+  ],
+  "listed": 3,
+}
+
++ Received:
+[
+  "r1",
+  "r2",
+]
+
+ ❯ src/infrastructure/supabase/storage/__tests__/inbox-media-store.test.ts:19:60
+     17|   it('listFolders(offset, limit) asks Storage for that page and counts…
+     18|     list.mockResolvedValueOnce({ data: [folder('r1'), file('stray'), f…
+     19|     expect(await inboxMediaLister.listFolders(1000, 1000)).toEqual({ i…
+       |                                                            ^
+     20|     expect(list).toHaveBeenCalledWith('', expect.objectContaining({ li…
+     21|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  src/infrastructure/supabase/storage/__tests__/inbox-media-store.test.ts > inboxMediaLister (F6) > listObjects drops folder entries from items but counts them in listed
+AssertionError: expected undefined to be 3 // Object.is equality
+
+- Expected:
+3
+
++ Received:
+undefined
+
+ ❯ src/infrastructure/supabase/storage/__tests__/inbox-media-store.test.ts:26:25
+     24|     list.mockResolvedValueOnce({ data: [folder('sub'), file('m1'), fil…
+     25|     const page = await inboxMediaLister.listObjects('r1', 0, 3)
+     26|     expect(page.listed).toBe(3)
+       |                         ^
+     27|     expect(page.items.map((e) => e.path)).toEqual(['r1/m1', 'r1/m2'])
+     28|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-media-routing.test.ts > routeMessage: pilot media with no job falls back to the webhook routing (F1) > a pilot photo with no job → the unmatched chain on its caption, never handleReceiptImage
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "pn-1",
+      "+99912345678",
+      "rest-1",
+      undefined,
+      "kapso-img",
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-media-routing.test.ts:95:36
+     93|     const captions = new Map([['wamid.img', { kind: 'image' as const, …
+     94|     await routeMessage(image, R, vi.fn(), { inboxOn: true, mediaDeferr…
+     95|     expect(handleReceiptImage).not.toHaveBeenCalled()
+       |                                    ^
+     96|     expect(dispatchUnmatchedText).toHaveBeenCalledTimes(1)
+     97|     const ctx = vi.mocked(dispatchUnmatchedText).mock.calls[0][0]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  src/app/api/webhooks/whatsapp/__tests__/inbox-media-routing.test.ts > routeMessage: pilot media with no job falls back to the webhook routing (F1) > a pilot photo with no job and no caption → the stand-in [photo]
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "pn-1",
+      "+99912345678",
+      "rest-1",
+      undefined,
+      "kapso-img",
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/app/api/webhooks/whatsapp/__tests__/inbox-media-routing.test.ts:104:36
+    102|   it('a pilot photo with no job and no caption → the stand-in [photo]'…
+    103|     await routeMessage(image, R, vi.fn(), { inboxOn: true })
+    104|     expect(handleReceiptImage).not.toHaveBeenCalled()
+       |                                    ^
+    105|     expect(vi.mocked(dispatchUnmatchedText).mock.calls[0][0].message).…
+    106|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+
+ Test Files  7 failed (7)
+      Tests  28 failed | 55 passed (83)
+   Start at  23:32:34
+   Duration  21.51s (transform 2.26s, setup 0ms, import 3.65s, tests 20.24s, environment 0ms)
+

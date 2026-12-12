@@ -49,7 +49,7 @@ describe('ingestInboxWebhook (R3, R4, R10)', () => {
   it('stores every message sealed, with E.164 phone, name and clamped time, and applies statuses', async () => {
     const d = deps()
     const result = await ingestInboxWebhook(post(SENTINEL, 'two'), R, vi.fn(), d)
-    expect(result).toEqual({ stored: 2, duplicates: 0, statusesApplied: 1 })
+    expect(result).toEqual({ stored: 2, duplicates: 0, statusesApplied: 1, mediaMessageIds: [], mediaFallback: new Map() })
     expect(d.rows[0]).toMatchObject({ restaurantId: R, phoneE164: '+85291234567', contactName: 'Ada', providerMessageId: 'wamid.0', messageType: 'text', sentAtIso: '2025-12-09T08:00:00.000Z' })
     expect(JSON.stringify(d.rows)).not.toContain(SENTINEL)
   })
@@ -69,7 +69,7 @@ describe('ingestInboxWebhook (R3, R4, R10)', () => {
       .mockRejectedValueOnce(new Error(`Invalid phone number: +85291234567 ${SENTINEL}`))
       .mockResolvedValueOnce({ conversationId: 'c', messageId: 'm', duplicate: true, handoverActive: false })
     const result = await ingestInboxWebhook(post('a', 'b'), R, log, deps({ recordInbound, applyStatuses: vi.fn(async () => { throw new Error('x') }) }))
-    expect(result).toEqual({ stored: 0, duplicates: 1, statusesApplied: 0 })
+    expect(result).toEqual({ stored: 0, duplicates: 1, statusesApplied: 0, mediaMessageIds: [], mediaFallback: new Map() })
     const logged = JSON.stringify(log.mock.calls)
     expect(logged).toContain('wamid.0')
     expect(logged).not.toMatch(/SENTINEL|85291234567/)
@@ -78,7 +78,7 @@ describe('ingestInboxWebhook (R3, R4, R10)', () => {
   it('skips a sender that is not an E.164 phone', async () => {
     const d = deps()
     const body = { message: { id: 'wamid.z', from: 'abc', type: 'text', text: { body: 'x' } } }
-    expect(await ingestInboxWebhook(body, R, vi.fn(), d)).toEqual({ stored: 0, duplicates: 0, statusesApplied: 0 })
+    expect(await ingestInboxWebhook(body, R, vi.fn(), d)).toEqual({ stored: 0, duplicates: 0, statusesApplied: 0, mediaMessageIds: [], mediaFallback: new Map() })
   })
 })
 
@@ -208,7 +208,7 @@ describe('agentInboxHandover (F1)', () => {
 
 describe('pruneInbox + key config', () => {
   it('passes the policy periods (90 days, 12 months)', async () => {
-    const run = vi.fn(async () => ({ bodiesPurged: 0, conversationsDeleted: 0, waMessagesPurged: 0 }))
+    const run = vi.fn(async () => ({ bodiesPurged: 0, conversationsDeleted: 0, waMessagesPurged: 0, mediaPurged: 0 }))
     await pruneInbox(run)
     expect(run).toHaveBeenCalledWith(90, 12)
   })

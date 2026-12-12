@@ -33,7 +33,7 @@ const XSS = '<img src=x onerror=alert(1)><script>alert(2)</script> https://evil.
 const CID = '11111111-1111-4111-8111-111111111111'
 
 function msg(patch: Partial<InboxMessageDto> = {}): InboxMessageDto {
-  return { id: 'm1', direction: 'in', author: 'diner', staffName: null, type: 'text', text: 'hi', purged: false, templateName: null, sentAt: '2026-12-09T02:00:00Z', status: null, statusError: null, retryable: false, ...patch }
+  return { id: 'm1', direction: 'in', author: 'diner', staffName: null, type: 'text', text: 'hi', purged: false, templateName: null, sentAt: '2026-12-09T02:00:00Z', status: null, statusError: null, retryable: false, media: null, ...patch }
 }
 
 function thread(conversation: Partial<InboxThreadDto['conversation']> = {}, messages: InboxMessageDto[] = [msg()]): InboxThreadDto {
@@ -47,7 +47,7 @@ function thread(conversation: Partial<InboxThreadDto['conversation']> = {}, mess
 function summary(patch: Partial<InboxConversationSummaryDto> = {}): InboxConversationSummaryDto {
   return {
     id: CID, phone: '+999550000001', contactName: null, memberId: null, memberName: null, lastMessageAt: '2026-12-09T02:00:00Z',
-    preview: { direction: 'in', automated: false, type: 'text', text: 'hi', purged: false, templateName: null, status: null },
+    preview: { direction: 'in', automated: false, type: 'text', text: 'hi', purged: false, templateName: null, status: null, media: null },
     chips: { unread: 2, awaitingStaff: true, window: 'closing', failed: true, notMember: true, resolved: false },
     assigneeUserId: null,
     assigneeName: null,

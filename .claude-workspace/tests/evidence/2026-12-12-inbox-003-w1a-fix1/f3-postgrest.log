@@ -1,0 +1,18 @@
+
+ RUN  v4.1.5 /Users/xavierau/Code/js/whatsapp-crm--inbox-003
+
+ ✓ src/infrastructure/supabase/repositories/__tests__/inbox-media.postgrest.db.test.ts > W1a-fix1 on a real Supabase (PostgREST + Storage) > F3: a 25 h-old object with a stored row survives the orphan sweep; a 25 h-old orphan is deleted 1354ms
+ ✓ src/infrastructure/supabase/repositories/__tests__/inbox-media.postgrest.db.test.ts > W1a-fix1 on a real Supabase (PostgREST + Storage) > F1: the hand-off record keeps the ref sealed while pending; a redelivery reads the queued marker 385ms
+ ✓ src/infrastructure/supabase/repositories/__tests__/inbox-media.postgrest.db.test.ts > W1a-fix1 on a real Supabase (PostgREST + Storage) > F1 backstop: the stale read returns pending rows older than the minimum age, with the sending number and the ref 318ms
+ERROR:  new row for relation "inbox_messages" violates check constraint "inbox_messages_media_shape"
+DETAIL:  Failing row contains (bb52400b-e10a-4b87-a638-0cb3f74737c0, 991f2710-91ea-430b-8a9c-7e120d7736b2, 51539d13-14af-4cce-b3a6-3d19b736ac8f, in, f, image, null, null, null, 2026-12-12 15:47:03.003261+00, wamid.f670cecb-d191-4ff5-a8ed-af2bbb5bdea7, null, null, null, null, null, 2026-12-12 15:47:03.003261+00, 6, image, null, null, failed, null, null, x, k, null).
+ ✓ src/infrastructure/supabase/repositories/__tests__/inbox-media.postgrest.db.test.ts > W1a-fix1 on a real Supabase (PostgREST + Storage) > F1/F4: the routing claim is taken once, released, and taken again 140ms
+ ✓ src/infrastructure/supabase/repositories/__tests__/inbox-media.postgrest.db.test.ts > W1a-fix1 on a real Supabase (PostgREST + Storage) > the shape constraint refuses a ref on a row that is not pending 166ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  23:46:59
+   Duration  3.87s (transform 403ms, setup 0ms, import 653ms, tests 2.81s, environment 0ms)
+
+exit 0
+PostgREST probe (before any change, migration 118 as in 75db976f): POST /rest/v1/rpc/inbox_media_stored_ids → ["<uuid>"] (flat string array); server postgrest/14.14. SETOF uuid kept; repository now fails closed on any non-string element.

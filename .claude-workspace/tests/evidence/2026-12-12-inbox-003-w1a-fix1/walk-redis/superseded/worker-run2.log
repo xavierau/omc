@@ -1,0 +1,56 @@
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+[CampaignQueue] Worker started
+[EventDispatchQueue] Worker started
+[ReceiptQueue] Worker started
+[EmailQueue] Worker started
+[IntegrationInboundQueue] Worker started
+[IntegrationOutboundQueue] Worker started
+[AgentReplyQueue] Worker started
+[InboxMediaQueue] Worker started
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply, inbox-media
+{"ts":"2026-12-12T15:50:59.927Z","level":"info","event":"agent.purged","deleted":0,"silences":0,"failedTenants":0}
+{"ts":"2026-12-12T15:51:00.226Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"ff2476ee-b5d0-46bc-af11-92f0e0704b85","kind":"image","outcome":"stored","sizeBucket":"le_100k"}
+{"ts":"2026-12-12T15:51:00.408Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-photo-f3b02b","kind":"image","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T15:51:00.918Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"0c97002e-0453-4069-b9f4-9d5f461eb874","kind":"audio","outcome":"stored","sizeBucket":"le_100k"}
+{"ts":"2026-12-12T15:51:01.042Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"c09220b8-705e-4f98-b004-81a14f7953d1","kind":"image","outcome":"failed","reason":"unknown_type","sizeBucket":"le_100k"}
+{"ts":"2026-12-12T15:51:01.132Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-voice-f3b02b","kind":"audio","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T15:51:01.205Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-svg-f3b02b","kind":"image","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T15:51:01.301Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"82594013-53c1-45bd-8e44-fe5451b8fa2b","kind":"image","outcome":"retry","reason":"http_500"}
+[InboxMediaQueue] Job inbox-media-a3a3a3a3-0000-4000-8000-00000000a113-82594013-53c1-45bd-8e44-fe5451b8fa2b (media) failed: MediaTransientError
+{"ts":"2026-12-12T15:51:03.522Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"82594013-53c1-45bd-8e44-fe5451b8fa2b","kind":"image","outcome":"retry","reason":"http_500"}
+[InboxMediaQueue] Job inbox-media-a3a3a3a3-0000-4000-8000-00000000a113-82594013-53c1-45bd-8e44-fe5451b8fa2b (media) failed: MediaTransientError
+{"ts":"2026-12-12T15:51:07.715Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"82594013-53c1-45bd-8e44-fe5451b8fa2b","kind":"image","outcome":"failed","reason":"http_500","sizeBucket":"unknown"}
+{"ts":"2026-12-12T15:51:07.767Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-broken-f3b02b","kind":"image","outcome":"routed","mediaAi":false}
+Workers shutting down (draining active jobs) on SIGTERM...
+Workers shut down cleanly
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+[CampaignQueue] Worker started
+[EventDispatchQueue] Worker started
+[ReceiptQueue] Worker started
+[EmailQueue] Worker started
+[IntegrationInboundQueue] Worker started
+[IntegrationOutboundQueue] Worker started
+[AgentReplyQueue] Worker started
+[InboxMediaQueue] Worker started
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply, inbox-media
+{"ts":"2026-12-12T15:51:16.763Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+{"ts":"2026-12-12T15:51:16.846Z","level":"info","event":"agent.purged","deleted":0,"silences":0,"failedTenants":0}
+{"ts":"2026-12-12T15:51:16.930Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"4425a8f1-6a21-49fa-b509-0ae321254116","kind":"image","outcome":"stored","sizeBucket":"le_100k"}
+{"ts":"2026-12-12T15:51:17.026Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"wamid.w1a-lost-f3b02b","kind":"image","outcome":"routed","mediaAi":false}
+Workers shutting down (draining active jobs) on SIGTERM...
+Workers shut down cleanly
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+[CampaignQueue] Worker started
+[EventDispatchQueue] Worker started
+[ReceiptQueue] Worker started
+[EmailQueue] Worker started
+[IntegrationInboundQueue] Worker started
+[IntegrationOutboundQueue] Worker started
+[AgentReplyQueue] Worker started
+[InboxMediaQueue] Worker started
+Workers started: campaign, event-dispatch, receipt, email-send, integration-inbound, integration-outbound, agent-reply, inbox-media
+{"ts":"2026-12-12T15:51:27.857Z","level":"info","event":"inbox.media_swept","found":1,"requeued":1,"skipped":0,"failed":0,"refLost":0}
+{"ts":"2026-12-12T15:51:27.861Z","level":"info","event":"agent.purged","deleted":0,"silences":0,"failedTenants":0}
+{"ts":"2026-12-12T15:51:27.959Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"bb395452-5610-499f-bf39-0221e0c694aa","kind":"image","outcome":"stored","sizeBucket":"le_100k"}
+Workers shutting down (draining active jobs) on SIGTERM...
+Workers shut down cleanly

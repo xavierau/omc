@@ -1,0 +1,27 @@
+ GET /login 200 in 731ms (next.js: 346ms, application-code: 385ms)
+ POST /api/webhooks/whatsapp 200 in 912ms (next.js: 254ms, application-code: 657ms)
+ POST /api/webhooks/whatsapp 200 in 243ms (next.js: 1.4ms, application-code: 242ms)
+{"ts":"2026-12-12T10:39:06.116Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"2496824b-b1ef-4cbb-bae9-a3b3d58617f1","kind":"image","outcome":"stored","sizeBucket":"le_100k"}
+{"ts":"2026-12-12T10:39:06.263Z","level":"info","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"eeadea22-8218-4087-b547-1de79c001d7e","kind":"audio","outcome":"stored","sizeBucket":"le_100k"}
+ POST /api/webhooks/whatsapp 200 in 251ms (next.js: 1.6ms, application-code: 249ms)
+{"ts":"2026-12-12T10:39:06.706Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","kind":"image","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T10:39:06.746Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","kind":"audio","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T10:39:06.793Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"da320d08-d587-4de0-a161-2e31a3361764","kind":"image","outcome":"failed","reason":"unknown_type","sizeBucket":"le_100k"}
+ POST /api/webhooks/whatsapp 200 in 512ms (next.js: 2.0ms, application-code: 510ms)
+{"ts":"2026-12-12T10:39:06.910Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"93161fe3-0ef0-45b8-a8f4-19a750535035","kind":"image","outcome":"retry","reason":"http_500"}
+ POST /api/webhooks/whatsapp 200 in 95ms (next.js: 5ms, application-code: 90ms)
+{"ts":"2026-12-12T10:39:07.017Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","kind":"image","outcome":"routed","mediaAi":false}
+{"ts":"2026-12-12T10:39:08.952Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"93161fe3-0ef0-45b8-a8f4-19a750535035","kind":"image","outcome":"retry","reason":"http_500"}
+{"ts":"2026-12-12T10:39:13.001Z","level":"warn","event":"inbox.media","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","messageId":"93161fe3-0ef0-45b8-a8f4-19a750535035","kind":"image","outcome":"failed","reason":"http_500","sizeBucket":"unknown"}
+{"ts":"2026-12-12T10:39:13.088Z","level":"info","event":"inbox.media_route","restaurantId":"a3a3a3a3-0000-4000-8000-00000000a113","kind":"image","outcome":"routed","mediaAi":false}
+ GET /api/dashboard/inbox/media/2496824b-b1ef-4cbb-bae9-a3b3d58617f1 401 in 900ms (next.js: 874ms, application-code: 27ms)
+ GET /api/dashboard/inbox/media/2496824b-b1ef-4cbb-bae9-a3b3d58617f1 200 in 146ms (next.js: 7ms, application-code: 139ms)
+ GET /api/dashboard/inbox/media/2496824b-b1ef-4cbb-bae9-a3b3d58617f1?download=1 200 in 115ms (next.js: 2ms, application-code: 112ms)
+ GET /api/dashboard/inbox/media/eeadea22-8218-4087-b547-1de79c001d7e 200 in 119ms (next.js: 2ms, application-code: 117ms)
+ GET /api/dashboard/inbox/media/2496824b-b1ef-4cbb-bae9-a3b3d58617f1 404 in 138ms (next.js: 2ms, application-code: 135ms)
+ GET /api/dashboard/inbox/media/da320d08-d587-4de0-a161-2e31a3361764 404 in 204ms (next.js: 1.0ms, application-code: 203ms)
+ GET /api/dashboard/inbox/media/93161fe3-0ef0-45b8-a8f4-19a750535035 404 in 168ms (next.js: 0.9ms, application-code: 168ms)
+ GET /api/dashboard/inbox/56cf7e2a-f438-42dc-bf8c-e588d218feae 200 in 1179ms (next.js: 989ms, application-code: 190ms)
+{"ts":"2026-12-12T10:39:17.349Z","level":"info","event":"inbox.pruned","bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted":1}
+ POST /api/cron/inbox-prune 200 in 257ms (next.js: 29ms, application-code: 228ms)
+ GET /api/dashboard/inbox/media/2496824b-b1ef-4cbb-bae9-a3b3d58617f1 404 in 184ms (next.js: 11ms, application-code: 173ms)
