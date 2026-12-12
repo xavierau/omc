@@ -1,6 +1,6 @@
 {
   "project": "OhMyClient WhatsApp CRM",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-12",
   "columns": {
     "backlog": {
       "label": "Backlog",
@@ -1858,34 +1858,6 @@
             "artifacts/2026-12-06-eats365-pos-stamps-r2-dev-handoff"
           ],
           "status_note": "2026-12-05: implemented on feature/eats365-p2-pos-stamps, PR stacked on feature/eats365-p2-pos-terms-forms. Local curl walk: close +1, retries no change, void -1 once, completion mints the reward coupon (no send), /member/query extra_information '1/2 — <campaign>'. Stamp-history label dropped by main ruling 2026-12-05 (no such list exists; slice 5). Migration 107 applied locally only. Not deployed."
-        },
-        {
-          "id": "INBOX-002",
-          "title": "Restaurant WhatsApp inbox, slice 2: assignment, locked composer, live updates",
-          "description": "Owner go 2026-12-11. Assign to self / reassign / unassign (any inbox user of the restaurant), only the assignee sends (first reply on an unassigned conversation claims it, race-safe), Mine + Unassigned views, audit; live list + thread updates within ~3 s with 10 s polling fallback, events carry no PII and never cross restaurants. Next: owner scope check, then threat model, then plan.",
-          "priority": "high",
-          "labels": [
-            "inbox",
-            "whatsapp",
-            "realtime"
-          ],
-          "related": [
-            "kanban:INBOX-001",
-            "kanban:INBOX-003"
-          ],
-          "workspace_artifacts": [
-            "specs/2026-12-11-inbox-002-assignment-live-updates",
-            "plans/2026-12-11-inbox-002-assignment-live-updates",
-            "threats/2026-12-11-inbox-002-assignment-live-updates",
-            "artifacts/2026-12-11-inbox-002-w1-impl",
-            "artifacts/2026-12-11-dev-inbox-002-w1-handoff",
-            "artifacts/2026-12-11-dev-inbox-002-w1r2-handoff",
-            "artifacts/2026-12-11-inbox-002-w2-impl",
-            "artifacts/2026-12-11-dev-inbox-002-w2-handoff",
-            "artifacts/2026-12-11-inbox-002-w2r2-impl",
-            "artifacts/2026-12-11-dev-inbox-002-w2r2-handoff"
-          ],
-          "branch": "feature/inbox-002-assignment-live"
         }
       ]
     },
@@ -2274,6 +2246,39 @@
     "done": {
       "label": "Done",
       "tasks": [
+        {
+          "id": "INBOX-002",
+          "title": "Restaurant WhatsApp inbox, slice 2: assignment, locked composer, live updates",
+          "description": "Owner go 2026-12-11. Assign to self / reassign / unassign (any inbox user of the restaurant), only the assignee sends (first reply on an unassigned conversation claims it, race-safe), Mine + Unassigned views, audit; live list + thread updates within ~3 s with 10 s polling fallback, events carry no PII and never cross restaurants. Next: owner scope check, then threat model, then plan.",
+          "priority": "high",
+          "labels": [
+            "inbox",
+            "whatsapp",
+            "realtime"
+          ],
+          "related": [
+            "kanban:INBOX-001",
+            "kanban:INBOX-003",
+            "github:281",
+            "github:288"
+          ],
+          "workspace_artifacts": [
+            "specs/2026-12-11-inbox-002-assignment-live-updates",
+            "plans/2026-12-11-inbox-002-assignment-live-updates",
+            "threats/2026-12-11-inbox-002-assignment-live-updates",
+            "artifacts/2026-12-11-inbox-002-w1-impl",
+            "artifacts/2026-12-11-dev-inbox-002-w1-handoff",
+            "artifacts/2026-12-11-dev-inbox-002-w1r2-handoff",
+            "artifacts/2026-12-11-inbox-002-w2-impl",
+            "artifacts/2026-12-11-dev-inbox-002-w2-handoff",
+            "artifacts/2026-12-11-inbox-002-w2r2-impl",
+            "artifacts/2026-12-11-dev-inbox-002-w2r2-handoff",
+            "artifacts/2026-12-11-inbox-002-w2r3-impl",
+            "deploys/2026-12-12-inbox-002-release"
+          ],
+          "branch": "feature/inbox-002-assignment-live",
+          "status_note": "2026-12-12: RELEASED to prod (main 69bc4995 via release PR #288; #281 squash 4e53aa50; release eccfa647, BUILD_ID GyymmPvcq-0wc223hmxTP, Forge 85580143). Migration 115 applied by deploy.sh before the app/worker restart (ledger 113-116; assigned_user_id/assigned_at, inbox_live_signals with RLS + SELECT policy, in supabase_realtime, live-signal triggers). No env, job or data change; inbox still on for OhMyClient only. Anon Realtime probe on prod refused (invalid column for filter restaurant_id, 0 events in 60 s); unauthenticated inbox/assignees/assign 401; 30 min log window unchanged. PENDING OWNER CHECK: the two-staff live journey (two OhMyClient logins: lock within 3 s with no reload, take-over keeps the draft, reconnect banner) is NOT RUN, BLOCKED on the second staff login; steps in deploys/2026-12-12-inbox-002-release Owner checklist. Worktree inbox-002 removed (slot 16, wt16 stacks); remote feature branch kept."
+        },
         {
           "id": "WAQ-017",
           "title": "Catch opt-out requests in any wording",
