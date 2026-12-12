@@ -1,0 +1,56 @@
+{
+ "audit": {
+  "url": "http://localhost:3170/dashboard/bookings?view=table",
+  "viewport": {
+   "w": 1280,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false,
+   "consistent": true,
+   "inner": [
+    1280,
+    900
+   ]
+  },
+  "page": {
+   "scrollW": 1280,
+   "scrollH": 1934,
+   "scrollable": true,
+   "overlaysOpen": []
+  },
+  "scanned": {
+   "elements": 433,
+   "domNodes": 618,
+   "capped": false
+  },
+  "cls": 0.010260986328124999,
+  "summary": {
+   "blocking": 0,
+   "warning": 1,
+   "info": 0
+  },
+  "truncated": false,
+  "findings": [
+   {
+    "check": "content-spill",
+    "sev": "warning",
+    "el": "svg @942,45 16x16",
+    "detail": "extends past its parent's left edge by 4px (parent: button[data-testid=\"bookings-view-calendar\"].inline-flex.h-8 \"Calendar\" @946,37 74x32)"
+   }
+  ]
+ },
+ "clip": {
+  "viewport": 1280,
+  "pageOverflow": 0,
+  "tableScroll": {
+   "scrollWidth": 974,
+   "clientWidth": 974
+  },
+  "elements": 88,
+  "clipped": []
+ },
+ "occlusion": {
+  "checked": 38,
+  "occluded": []
+ }
+}

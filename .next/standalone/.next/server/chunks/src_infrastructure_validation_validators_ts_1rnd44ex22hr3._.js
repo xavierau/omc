@@ -1,0 +1,3 @@
+module.exports=[609466,t=>{"use strict";let r=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,e=/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/,n=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,s=/^\+?[0-9]{8,15}$/;function u(t){return n.test(t)}t.s(["O",0,function(t){return Array.isArray(t)&&t.every(t=>"string"==typeof t&&u(t))},"r",0,function(t){return r.test(t)},"b",0,function(t){return s.test(t)},"l",0,function(t){return 0!==t.length&&!(t.length>50)&&e.test(t)},"v",0,u])}];
+
+//# sourceMappingURL=src_infrastructure_validation_validators_ts_1rnd44ex22hr3._.js.map

@@ -1,0 +1,3 @@
+module.exports=[514254,e=>{"use strict";var r=e.i(374720);e.s(["U",0,function(e){return e.headers.get("x-forwarded-for")??e.headers.get("x-real-ip")??"unknown"},"C",0,function(e){(0,r.createServerSupabaseClient)().from("admin_audit_logs").insert({user_id:e.userId,action:e.action,resource_type:e.resourceType,resource_id:e.resourceId??null,details:e.details??null,ip_address:e.ipAddress??null}).then(({error:e})=>{e&&console.error("Audit log insert failed:",e)})}])}];
+
+//# sourceMappingURL=src_infrastructure_supabase_audit-logger_ts_1yqytw1vxa0e1._.js.map

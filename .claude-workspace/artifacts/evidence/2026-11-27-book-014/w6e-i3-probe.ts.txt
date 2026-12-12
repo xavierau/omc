@@ -1,0 +1,50 @@
+// W6e I-3 real Stripe test-mode probe: a fresh 4242 payment on the connected account, a partial refund via the API
+// (as staff would in the dashboard), then the app's issueRefundOnce over the real Stripe adapter and the in-memory ledger.
+import Stripe from 'stripe'
+import { createStripeGateway } from '@/infrastructure/payments/stripe/stripe-gateway'
+import { createPaymentGatewayRegistry } from '@/infrastructure/payments/registry'
+import { issueRefundOnce } from '@/application/payments/issue-refund'
+import { FakeDepositLedger, memoryLog } from '@/test-utils/fake-booking-deposit'
+import { money } from '@/domain/value-objects/money'
+
+const ACCT = 'acct_1UgkeeBsmWz9nN6A'
+const key = process.env.STRIPE_SECRET_KEY!
+const stripe = new Stripe(key, { telemetry: false })
+const out = (k: string, v: unknown) => console.log(JSON.stringify({ at: new Date().toISOString(), step: k, ...(v as object) }))
+
+async function main() {
+  const pi = await stripe.paymentIntents.create(
+    { amount: 40000, currency: 'hkd', payment_method: 'pm_card_visa', confirm: true, automatic_payment_methods: { enabled: true, allow_redirects: 'never' }, metadata: { w6e: 'i3-probe' } },
+    { stripeAccount: ACCT }
+  )
+  out('payment', { pi: pi.id, status: pi.status, amount: pi.amount, currency: pi.currency })
+  const partial = await stripe.refunds.create({ payment_intent: pi.id, amount: 10000, metadata: { w6e: 'dashboard-partial' } }, { stripeAccount: ACCT })
+  out('partial_refund_outside_app', { refund: partial.id, status: partial.status, amount: partial.amount, currency: partial.currency })
+
+  const gateway = createStripeGateway({ secretKey: key, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET!, mode: 'test' })
+  out('adapter_listRefunds', { refunds: await gateway.listRefunds({ accountRef: ACCT, paymentRef: pi.id }) })
+
+  const ledger = new FakeDepositLedger(() => new Date())
+  const { log, lines } = memoryLog()
+  const seeded = await ledger.insertWithDeposit(
+    { restaurantId: 'rest-w6e', memberId: null, phone: '+85291234567', name: 'W6e probe', partySize: 4, bookingDate: '2026-12-24', bookingTime: '19:00', notes: null, source: 'chat', campaignId: null, token: null },
+    { periodKey: null, periodFirst: null, periodLast: null, perSlot: null, perMeal: null },
+    { id: 'dep-w6e-i3', providerCode: 'stripe', accountId: 'a', providerAccountId: ACCT, amount: money(40000, 'HKD'), holdExpiresAt: new Date(Date.now() + 1_800_000).toISOString(), linkTokenHash: 'a'.repeat(64) },
+    null
+  )
+  if (!seeded.ok) throw new Error('seed failed')
+  await ledger.attachSession('dep-w6e-i3', { sessionRef: 'cs_w6e', url: 'https://checkout.stripe.com/c/pay/cs_w6e' })
+  await ledger.markPaid({ depositId: 'dep-w6e-i3', paymentRef: pi.id, at: new Date() })
+  const begun = await ledger.beginRefund({
+    depositId: 'dep-w6e-i3', restaurantId: 'rest-w6e', from: 'paid', reason: 'declined', bookingStatuses: ['pending'], actor: { kind: 'user', userId: 'staff' }, at: new Date(),
+  })
+  const result = await issueRefundOnce({ registry: createPaymentGatewayRegistry({ stripe: () => gateway }), deposits: ledger, log }, begun!)
+  out('issueRefundOnce', { status: result.deposit.status, adopted: result.adopted, events: ledger.eventsOf('dep-w6e-i3') })
+  out('app_log', { lines })
+  const after = await stripe.refunds.list({ payment_intent: pi.id, limit: 100 }, { stripeAccount: ACCT })
+  out('stripe_refunds_after', { count: after.data.length, refunds: after.data.map((r) => ({ id: r.id, status: r.status, amount: r.amount })) })
+}
+main().catch((e) => {
+  console.log(JSON.stringify({ step: 'error', type: e?.type ?? e?.name, code: e?.code ?? null, statusCode: e?.statusCode ?? null, message: String(e?.message ?? '').replace(/(sk|rk)_(test|live)_[A-Za-z0-9]+/g, '[key]') }))
+  process.exit(1)
+})

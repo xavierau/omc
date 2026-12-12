@@ -1,0 +1,2 @@
+{"coupon_id":"09c57718-b5a5-49d5-841b-c837cc5ceddd","name":{"default":"10% off"},"offer_list":[{"offer_type":5,"product_code_list":["000001"]}],"condition_list":[],"has_end_time":true,"end_time":1799384003223,"is_referring_store_defined_discount":false}
+{"coupon_id":"21db16e4-b709-4136-b5ec-dfda71471109","name":{"default":"10% off"},"offer_list":[{"offer_type":1,"discount_percentage":10}],"condition_list":[],"has_end_time":true,"end_time":1799462346819,"is_referring_store_defined_discount":false}

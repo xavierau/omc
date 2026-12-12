@@ -1,0 +1,294 @@
+{
+  "tag": "zh-1280",
+  "steps": [
+    {
+      "step": "01-month",
+      "note": "Month grid; the date number opens the Day view",
+      "file": "01-month-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=calendar",
+      "audit": {
+        "blocking": 0,
+        "warning": 6,
+        "info": 9
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Today Tam 已確認 +85291000011 枱號 連結會員 已到\" @973,521 202x160 | 2 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Today Yip 已確認 +85291000012 枱號 連結會員 已到\" @973,714 202x160 | 2 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: li[data-testid=\"booking-row-6b64338e-ad90-4dec-bc84-1d747edaa98b\"].flex.gap-4 \"19:00 2 位 T | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 62px / bottom 134px)",
+        "row-misaligned: li[data-testid=\"booking-row-c957d8bf-e498-469a-b5f2-67694f0ee2c8\"].flex.gap-4 \"20:00 4 位 T | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 62px / bottom 134px)",
+        "text-truncated: span.truncate.text-xs \"35 位客人\" @728,252 47x16 | ellipsis truncation, 7px hidden (no tooltip); full text: \"35 位客人\"",
+        "text-truncated: span.truncate.text-xs \"1050 位客人\" @805,248 56x16 | ellipsis truncation, 11px hidden (no tooltip); full text: \"1050 位客人\""
+      ]
+    },
+    {
+      "check": "month day → Day view on that date (?view=day, its bookings drawn)",
+      "ok": true,
+      "detail": "/dashboard/bookings?view=day"
+    },
+    {
+      "check": "Day view summary equals the Calendar day panel’s (deposit hold included)",
+      "ok": true,
+      "detail": "{\"panelSummary\":\"9 個訂座 · 35 位客人 · 2 個待回覆\",\"daySummary\":\"9 個訂座 · 35 位客人 · 2 個待回覆\"}"
+    },
+    {
+      "check": "period bands 午市/晚市 show the capacity view’s numbers (meal guests / limit; every slot guests / limit)",
+      "ok": true,
+      "detail": "{\"periodTexts\":{\"午市\":\"12 / 60 位客人\",\"晚市\":\"20 / 60 位客人\"},\"api\":[[\"午市\",12,60,\"12:00:12/20 12:30:12/20 13:00:12/20 13:30:12/20 14:00:8/20 14:30:6/20\"],[\"晚市\",20,60,\"18:00:17/20 18:30:17/20 19:00:17/20 19:30:17/20 20:00:17/20 20:30:14/20 21:00:8/20\"]]}"
+    },
+    {
+      "check": "overlapping 19:00 bookings sit side by side (same top, different left, each under half the width)",
+      "ok": true,
+      "detail": "{\"b19\":{\"top\":897,\"left\":331,\"width\":224,\"height\":190},\"h19\":{\"top\":897,\"left\":559,\"width\":224,\"height\":190}}"
+    },
+    {
+      "check": "off-grid 16:10 staff booking keeps its hours open between lunch and dinner; one collapsed gap",
+      "ok": true,
+      "detail": "{\"lunch\":{\"top\":252,\"left\":329,\"width\":910,\"height\":32},\"lau\":{\"top\":593,\"left\":331,\"width\":906,\"height\":222},\"dinner\":{\"top\":768,\"left\":329,\"width\":910,\"height\":32}}"
+    },
+    {
+      "check": "a block crossing a period start is drawn over the period header and takes the click there",
+      "ok": true,
+      "detail": "{\"crosses\":true,\"hit\":\"bookings-day-block-eb0d67c8-bd6e-40d2-a4a5-1159d39929f8\"}"
+    },
+    {
+      "check": "block shows name, party, status and table",
+      "ok": true,
+      "detail": "\"19:00\\n陳生\\n4 位\\n已確認\\n枱 T3\""
+    },
+    {
+      "step": "02-day-show-cancelled",
+      "note": "Day view with Show cancelled on",
+      "file": "02-day-show-cancelled-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 18:00–21:00 20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 904x220 — not fully visible at page top",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 904x220 — not fully visible at page top",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
+      ]
+    },
+    {
+      "check": "cancelled booking hidden by default, shown with Show cancelled, hidden again",
+      "ok": true
+    },
+    {
+      "step": "02-day-view",
+      "note": "Day view: 午市 and 晚市 bands, totals, overlapping 19:00 blocks, off-grid 16:10",
+      "file": "02-day-view-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 18:00–21:00 20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 904x220 — not fully visible at page top",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 904x220 — not fully visible at page top",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)"
+      ]
+    },
+    {
+      "check": "clicking a block opens the booking detail with its actions",
+      "ok": true
+    },
+    {
+      "step": "03-table-too-long",
+      "note": "Table input: 21 characters, inline error, Save disabled",
+      "file": "03-table-too-long-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "column-misaligned: div.flex.min-w-0 \"黃小姐 已確認 +85291000007 儲存 取消 最多 20 個字（現有 2\" @953,234 222x188 | stacked children share no common left/right/center edge (spread left 8px / center 6px / right 6px)",
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 18:00–21:00 20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 504x220 — not fully visible at page top",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 504x220 — not fully visible at page top",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-faa2b6ce-113b-4336-8730-4d7b2cd78841\"].flex.gap-4 \"19:30 5 位 黃 | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 76px / bottom 162px)"
+      ]
+    },
+    {
+      "check": "21 characters: inline 20-character error, Save disabled, nothing saved",
+      "ok": true,
+      "detail": "最多 20 個字（現有 21 個）"
+    },
+    {
+      "step": "04-table-clash",
+      "note": "Clash warning: T3 is also booked 19:00 for 陳生 (4)",
+      "file": "04-table-clash-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "column-misaligned: div.flex.min-w-0 \"黃小姐 已確認 +85291000007 T3 已有 19:00 陳生（4 位）\" @953,234 222x192 | stacked children share no common left/right/center edge (spread left 8px / center 6px / right 6px)",
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 18:00–21:00 20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 504x220 — not fully visible at page top",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 504x220 — not fully visible at page top",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-faa2b6ce-113b-4336-8730-4d7b2cd78841\"].flex.gap-4 \"19:30 5 位 黃 | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 78px / bottom 166px)"
+      ]
+    },
+    {
+      "check": "clash warning names T3, 19:00, 陳生 and 4; nothing saved yet",
+      "ok": true,
+      "detail": "\"T3 已有 19:00 陳生（4 位）的訂座\\n\\n仍然儲存\\n取消\""
+    },
+    {
+      "check": "Save anyway saves (trimmed \"t3\"), toast \"Table saved\", block shows it",
+      "ok": true,
+      "detail": "{\"db\":\"t3\",\"toast\":\"已儲存枱號\"}"
+    },
+    {
+      "step": "05-table-saved",
+      "note": "Saved anyway: block shows the table; toast",
+      "file": "05-table-saved-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"黃小姐 已確認 +85291000007 枱 t3 連結會員\" @953,234 222x122 | 2 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+        "occluded: div[data-testid=\"bookings-day-period-晚市\"].absolute.inset-x-0 \"晚市 18:00–21:00 20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 504x220 — not fully visible at page top",
+        "occluded: span[data-testid=\"bookings-day-period-晚市-guests\"].whitespace-nowrap.text-xs \"20 / 60 位客人\"  | center point is covered by span.flex.h-full \"16:10 Walk-in Lau 3 位 已確認\" @332,594 504x220 — not fully visible at page top",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 12 / 20 12:30 12 / 20 13:00 12 / | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 12px / bottom 40px)",
+        "row-misaligned: li[data-testid=\"booking-row-faa2b6ce-113b-4336-8730-4d7b2cd78841\"].flex.gap-4 \"19:30 5 位 黃 | children in one row are neither top-, bottom- nor center-aligned (spread top 10px / center 43px / bottom 96px)"
+      ]
+    },
+    {
+      "check": "clearing T1 (empty) stores no table",
+      "ok": true,
+      "detail": "<null>"
+    },
+    {
+      "check": "no WhatsApp message for any table save",
+      "ok": true,
+      "detail": "0 -> 0"
+    },
+    {
+      "check": "next day → Sat 5 Dec; 300 blocks drawn; last response → 300 blocks in the DOM under 200 ms",
+      "ok": true,
+      "detail": "{\"start\":19695.5,\"done\":19938.39999999851,\"lastResponseEnd\":19830.39999999851,\"requests\":2,\"renderMs\":108}"
+    },
+    {
+      "step": "06-day-300",
+      "note": "Sat 5 Dec: 300 bookings",
+      "file": "06-day-300-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 53
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"12:00 330 / 20 12:30 330 / 20 13:00 33 | children in one row are neither top-, bottom- nor center-aligned (spread top 16px / center 36px / bottom 88px)"
+      ]
+    },
+    {
+      "check": "prev → Fri 4 Dec; Today → Wed 2 Dec",
+      "ok": true
+    },
+    {
+      "step": "10-day-capacity-error",
+      "note": "Thu 3 Dec: the capacity read failed (forced) → error with Retry, no blocks",
+      "file": "10-day-capacity-error-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Table Ki\" @0,0 1280x900 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 4px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "capacity read failed: error with Retry and no blocks (no 不限 fallback); Retry draws the timeline",
+      "ok": true,
+      "detail": "{\"blocks\":0,\"timeline\":false}"
+    },
+    {
+      "check": "closed special date: \"Closed today\" and the staff booking still drawn, no bands",
+      "ok": true,
+      "detail": "今日休息"
+    },
+    {
+      "step": "07-day-closed",
+      "note": "Mon 7 Dec (special date, closed): Closed today + one staff booking",
+      "file": "07-day-closed-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=day",
+      "audit": {
+        "blocking": 0,
+        "warning": 2,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Table Ki\" @0,0 1280x900 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 183px / bottom 398px)",
+        "row-misaligned: div[data-testid=\"bookings-day-timeline\"].flex.py-3 \"13:00 14:00 13:00 Closed-day Staff 8 位 | children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 48px / bottom 88px)"
+      ]
+    },
+    {
+      "check": "Today: table set inline, shown on the row, saved",
+      "ok": true,
+      "detail": "Bar 2"
+    },
+    {
+      "step": "08-today-table",
+      "note": "Today view: table Bar 2 on Today Tam",
+      "file": "08-today-table-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=today",
+      "audit": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 0
+      },
+      "blocking": [],
+      "warnings": [
+        "column-indent: div.flex.min-w-0 \"Today Tam +85291000011 枱 Bar 2\" @377,349 382x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)",
+        "column-indent: div.flex.min-w-0 \"Today Yip +85291000012 枱號\" @377,454 382x80 | 1 of 3 stacked children start 6px off the others' left edge (right edges match → stray margin/padding)",
+        "row-misaligned: div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 Walk Table Ki\" @0,0 1280x900 | children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 4px / bottom 24px)"
+      ]
+    },
+    {
+      "check": "Table view row shows the table",
+      "ok": true
+    },
+    {
+      "step": "09-table-view",
+      "note": "Table view: the table under the party size",
+      "file": "09-table-view-zh-1280.jpeg",
+      "url": "/dashboard/bookings?view=table",
+      "audit": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 1
+      },
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "check": "no WhatsApp message at all during the walk",
+      "ok": true,
+      "detail": "0 -> 0"
+    }
+  ],
+  "consoleErrors": []
+}

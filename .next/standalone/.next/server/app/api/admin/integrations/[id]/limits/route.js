@@ -1,0 +1,10 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/admin/integrations/[id]/limits/route.js")
+R.c("server/chunks/[root-of-the-server]__1n6aa8iaqrm8-._.js")
+R.c("server/chunks/_1f10pl-om_tfm._.js")
+R.c("server/chunks/1e69_supabase_repositories_integration-settings-repository_ts_1zk18qsj4vxw0._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/1oeh_server_app_api_admin_integrations_[id]_limits_route_actions_0i6co18ptbwr8.js")
+R.m(896689)
+module.exports=R.m(896689).exports

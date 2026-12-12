@@ -1,0 +1,45 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(dashboard)/layout,_N_T_/admin/(dashboard)/audit-logs/layout,_N_T_/admin/(dashboard)/audit-logs/page,_N_T_/admin/audit-logs"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/admin/!KGRhc2hib2FyZCk/audit-logs/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/47f4b31d46a1066fae3fbcb0c3dfe2195910f2168cdf2ea0389331943b2d0183/$/admin/audit-logs",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(dashboard)/audit-logs/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(dashboard)/layout,_N_T_/admin/(dashboard)/tenants/layout,_N_T_/admin/(dashboard)/tenants/new/layout,_N_T_/admin/(dashboard)/tenants/new/page,_N_T_/admin/tenants/new"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/admin/!KGRhc2hib2FyZCk/tenants/new/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 96,
+                    "slots": {
+                      "children": {
+                        "hints": 160,
+                        "slots": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/cdecd46e06aceb552331357d2e18366227426d9747279795209fcb4a9618522b/$/admin/tenants/new",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(dashboard)/tenants/new/page"
+    },
+    "isFallback": false
+  }
+}

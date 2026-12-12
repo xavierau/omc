@@ -1,0 +1,3 @@
+module.exports=[474473,e=>{"use strict";var t=e.i(971724),s=e.i(105954),i=e.i(226247),n=e.i(140561),r=e.i(562810),r=r;let a=t.z.object({text:s.z.string().max(2e4)}),z=t.z.object({templateId:s.z.string().max(64),variables:i.z.record(s.z.string().max(64),s.z.string().max(4096)).default({})}),o=t.z.object({upToMessageId:s.z.string().max(64)}),g=t.z.object({}).passthrough(),l=t.z.object({userId:n.z.union([s.z.string().max(64),r.null()]),expectedAssigneeUserId:n.z.union([s.z.string().max(64),r.null()]).optional()});e.s(["L",0,l,"F",0,g,"k",0,o,"n",0,z,"E",0,a],474473)}];
+
+//# sourceMappingURL=src_app_api_dashboard_inbox_inbox-schemas_ts_1w48nwsgcpp21._.js.map

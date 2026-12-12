@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/integrations/layout,_N_T_/dashboard/integrations/page,_N_T_/dashboard/integrations"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/dashboard/integrations/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/c1777bfad23d71ecee11b96ffbb4db721a4f35a0329fd721cce4c18d9c6053a1/$/dashboard/integrations",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/dashboard/integrations/page"
+    },
+    "isFallback": false
+  }
+}

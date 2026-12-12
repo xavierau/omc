@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/blocked/layout,_N_T_/dashboard/blocked/page,_N_T_/dashboard/blocked"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/dashboard/blocked/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/30df7e3177100307bf56583e4cc6c466e6d0deb1f6054aab5075a6bd74d0b5fb/$/dashboard/blocked",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/dashboard/blocked/page"
+    },
+    "isFallback": false
+  }
+}

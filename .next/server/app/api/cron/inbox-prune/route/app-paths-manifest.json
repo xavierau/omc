@@ -1,0 +1,3 @@
+{
+  "/api/cron/inbox-prune/route": "app/api/cron/inbox-prune/route.js"
+}

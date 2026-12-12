@@ -1,0 +1,3 @@
+{
+  "/api/cron/stamp-rewards/route": "app/api/cron/stamp-rewards/route.js"
+}

@@ -1,0 +1,37 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0m9-5-hl55myo.js"
+4:"/_next/static/chunks/0si648o17nk05.js"
+5:"/_next/static/chunks/0ax-cohmz4109.js"
+6:"/_next/static/chunks/2y8dz76hkjtn4.js"
+7:I[943750,["$3","$4","$5","$6"],"TenantProvider"]
+8:I[153296,["$3","$4","$5","$6"],"Sidebar"]
+9:I[339756,["$3","$4"],"default"]
+a:I[837457,["$3","$4"],"default"]
+11:I[347257,["$3","$4"],"ClientPageRoot"]
+12:"/_next/static/chunks/2k21rrolfs1vs.js"
+13:I[376279,["$3","$4","$5","$6","$12"],"default"]
+16:I[897367,["$3","$4"],"OutletBoundary"]
+17:"$Sreact.suspense"
+1a:"ViewportBoundary"
+1b:I[897367,["$3","$4"],"$1a"]
+1c:"MetadataBoundary"
+1d:I[897367,["$3","$4"],"$1c"]
+1e:I[27201,["$3","$4"],"IconMark"]
+c:X
+f:X
+f:C
+10:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$L11",null,{"Component":"$13","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@14","$@15"]}}],[["$","script","script-0",{"src":"/_next/static/chunks/2k21rrolfs1vs.js","async":true}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$c"}}]]
+d:[["children",{"s":"tags","h":96,"d":{"r":["$","$2","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","template":["$","$La",null,{}]}]]}],"p":"$@e","v":"$f","s":"$c"},"c":"$Q10"}]]
+1:[["children",{"s":"dashboard","h":64,"d":{"r":["$","$2","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/0ax-cohmz4109.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/2y8dz76hkjtn4.js","async":true}]],["$","$L7",null,{"children":["$","div",null,{"className":"flex min-h-screen","children":[["$","$L8",null,{}],["$","main",null,{"className":"flex-1 bg-background p-6 pl-16 lg:pl-8 lg:p-8 overflow-auto","children":["$","$L9",null,{"parallelRouterKey":"children","template":["$","$La",null,{}]}]}]]}]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"OhMyClient"}],["$","meta","1",{"name":"description","content":"No App Required — WhatsApp-powered CRM & loyalty platform"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.2vob68tjqpejf.ico","sizes":"256x256","type":"image/x-icon"}],["$","$L1e","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$c"}},"a":"$@20","u":"$@21","b":"GyymmPvcq-0wc223hmxTP"}
+14:{}
+15:"$10:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+18:null
+21:true
+c:300
+c:C
+20:0
+e:"$undefined"
+b:"$undefined"
+1f:"$undefined"
+19:"$undefined"

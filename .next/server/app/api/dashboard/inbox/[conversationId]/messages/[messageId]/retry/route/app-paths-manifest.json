@@ -1,0 +1,3 @@
+{
+  "/api/dashboard/inbox/[conversationId]/messages/[messageId]/retry/route": "app/api/dashboard/inbox/[conversationId]/messages/[messageId]/retry/route.js"
+}

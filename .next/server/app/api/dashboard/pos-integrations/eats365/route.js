@@ -1,0 +1,12 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/pos-integrations/eats365/route.js")
+R.c("server/chunks/[root-of-the-server]__05lhpf3w1fc07._.js")
+R.c("server/chunks/1e69_supabase_repositories_pos-integration-repository_ts_18ooq0gcz98o2._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/src_application_eats365-crm_connection_ts_05cfbbb7brw0c._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_177ykeuec38d4._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/1oeh_server_app_api_dashboard_pos-integrations_eats365_route_actions_00uncr722z_en.js")
+R.m(512187)
+module.exports=R.m(512187).exports

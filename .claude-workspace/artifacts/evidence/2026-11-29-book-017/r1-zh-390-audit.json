@@ -1,0 +1,185 @@
+{
+ "audit": {
+  "url": "http://localhost:3170/dashboard/bookings?view=table",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 2,
+   "mobile": true,
+   "consistent": true,
+   "inner": [
+    390,
+    844
+   ]
+  },
+  "page": {
+   "scrollW": 390,
+   "scrollH": 4104,
+   "scrollable": true,
+   "overlaysOpen": []
+  },
+  "scanned": {
+   "elements": 373,
+   "domNodes": 592,
+   "capped": false
+  },
+  "cls": 0,
+  "summary": {
+   "blocking": 0,
+   "warning": 14,
+   "info": 1
+  },
+  "truncated": false,
+  "findings": [
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-d879d005-f0f7-4394-9b8a-ed2ca77809ea\"].flex.flex-col \"12:00W2en Diner Wong 待確認 4 位 +8529111001\" @64,336 302x252",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,467 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-0872c605-a750-4c18-9c21-b55464e3caea\"].flex.flex-col \"13:00W3b Pending Refund Ma 已拒絕 2 位 +8529\" @64,600 302x204",
+    "detail": "1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,731 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-5265b269-99d4-4f20-a4f7-a4b536c62360\"].flex.flex-col \"13:30W3c Failing Refund Ng 已拒絕 2 位 +8529\" @64,816 302x204",
+    "detail": "1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,947 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-6af402f1-b7ac-4ed9-98ee-11be5ee59ead\"].flex.flex-col \"18:30W9 PAP Lam 待確認 3 位 +85291110010 AI \" @64,1032 302x214",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,1125 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-8369e8be-824e-4b9c-9992-9b1ec7a32088\"].flex.flex-col \"19:00W6c Reversal Ho 已拒絕 2 位 +8529123600\" @64,1258 302x204",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,1365 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-c4df0590-e47f-4ea3-97c8-de0057c31eb5\"].flex.flex-col \"19:30W6c Reversal Lam 已拒絕 2 位 +852912360\" @64,1767 302x300",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,1874 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-740bad7d-21cf-4975-83fa-ebcd62f058e8\"].flex.flex-col \"20:00W6c Reversal Chow 已拒絕 2 位 +85291236\" @64,2325 302x324",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,2456 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-de5b7c8c-0702-48a5-92bf-b5fcc56929c3\"].flex.flex-col \"20:00W7b Staff Hold Kwan 已確認 4 位 +852912\" @64,2661 302x251",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,2791 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-74de5b31-eec7-4303-ae0f-6276d0a5bcee\"].flex.flex-col \"20:30W6d Race Wong 已拒絕 2 位 +85291236003 \" @64,2924 302x300",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,3031 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-02950897-17b1-4efd-a0b4-e8cf49e6ceeb\"].flex.flex-col \"21:00W10 No Deposit Tsang 待確認 4 位 +85291\" @64,3236 302x224",
+    "detail": "1 of 4 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,3367 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-3738ccda-f738-4c07-a646-652c4473c52e\"].flex.flex-col \"21:00W6d R2 Chan 已拒絕 2 位 +85291236003 Wh\" @64,3472 302x320",
+    "detail": "1 of 6 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,3579 276x28"
+    ]
+   },
+   {
+    "check": "column-indent",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-7d0bbbac-0b27-48ad-9dc3-97e16d5b47f3\"].flex.flex-col \"21:30W6d R2 Ho 已拒絕 2 位 +85291236003 What\" @64,3804 302x204",
+    "detail": "1 of 5 stacked children start 8px off the others' left edge (right edges match → stray margin/padding)",
+    "items": [
+     "div.-ml-2.flex \"連結會員\" @73,3911 276x28"
+    ]
+   },
+   {
+    "check": "column-misaligned",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-c1417c75-45dc-410b-86c3-2a6d4281a66c\"].flex.flex-col \"19:30W7 Staff Hold Yip 已確認 4 位 +85291234\" @64,1474 302x281",
+    "detail": "stacked children share no common left/right/center edge (spread left 8px / center 57px / right 114px)",
+    "items": [
+     "div.flex.items-start \"19:30W7 Staff Hold Yip 已確認\" @81,1491 268x48",
+     "p.flex.flex-wrap \"4 位 +85291234007 職員建立 · walk-admin\" @81,1547 268x49",
+     "div.-ml-2.flex \"連結會員\" @73,1604 276x28",
+     "div.flex.flex-wrap \"已付訂金 HK$400\" @81,1640 268x20"
+    ]
+   },
+   {
+    "check": "column-misaligned",
+    "sev": "warning",
+    "el": "li[data-testid=\"booking-row-8b21c4cf-1c5e-4fec-b574-c5b764aea915\"].flex.flex-col \"20:00BOOK-017 Walk Chan 已拒絕 2 位 +8529123\" @64,2079 302x234",
+    "detail": "stacked children share no common left/right/center edge (spread left 8px / center 57px / right 114px)",
+    "items": [
+     "div.flex.items-start \"20:00BOOK-017 Walk Chan 已拒絕\" @81,2096 268x48",
+     "p.flex.flex-wrap \"2 位 +85291236017 WhatsApp 對話\" @81,2152 268x50",
+     "div.-ml-2.flex \"連結會員\" @73,2210 276x28",
+     "div.flex.flex-wrap \"已用其他方式退款 HK$200\" @81,2246 268x20"
+    ]
+   },
+   {
+    "check": "touch-target-under-44",
+    "sev": "info",
+    "el": null,
+    "detail": "63 interactive target(s) between 24 and 44px (below the 44px comfort size)"
+   }
+  ]
+ },
+ "clip": {
+  "viewport": 390,
+  "pageOverflow": 0,
+  "tableScroll": null,
+  "elements": 88,
+  "clipped": []
+ },
+ "occlusion": {
+  "checked": 38,
+  "occluded": []
+ }
+}

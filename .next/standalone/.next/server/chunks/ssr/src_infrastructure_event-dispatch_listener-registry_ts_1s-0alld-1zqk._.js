@@ -1,0 +1,3 @@
+module.exports=[99458,a=>{"use strict";var b=a.i(672521);let c=new Map;c.set("pos",a=>(0,b.$)(a)),a.s(["resolveListener",0,function(a){let b=a.indexOf(":");if(-1===b)throw Error(`Invalid listener key format: "${a}" (expected "prefix:id")`);let d=a.substring(0,b),e=a.substring(b+1),f=c.get(d);if(!f)throw Error(`Unknown listener prefix: "${d}"`);return f(e)}])}];
+
+//# sourceMappingURL=src_infrastructure_event-dispatch_listener-registry_ts_1s-0alld-1zqk._.js.map

@@ -1,0 +1,13 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/settings/contact-config/route.js")
+R.c("server/chunks/[root-of-the-server]__0db_k5lfaiax_._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_external_00lwrjwf-i_oa.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_restaurant-repository_ts_0n1cauyecs_0n._.js")
+R.c("server/chunks/_16jgs-yapb3ln._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/_11gybf23921ft._.js")
+R.c("server/chunks/1oeh_server_app_api_dashboard_settings_contact-config_route_actions_148_3hg_xtlfw.js")
+R.m(619673)
+module.exports=R.m(619673).exports

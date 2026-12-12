@@ -1,0 +1,10 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/dashboard/overview/route.js")
+R.c("server/chunks/src_domain_entities_member-booking_ts_0b5vj41gkl8ix._.js")
+R.c("server/chunks/_1tva_48mnximk._.js")
+R.c("server/chunks/[root-of-the-server]__0yni5v6okwdq7._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/_next-internal_server_app_api_dashboard_overview_route_actions_1w-4gckue8lb4.js")
+R.m(217380)
+module.exports=R.m(217380).exports

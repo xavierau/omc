@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/admin/quality/route.js")
+R.c("server/chunks/src_infrastructure_supabase_repositories_quality-kpi-queries_ts_0uqkt4hsx-vjq._.js")
+R.c("server/chunks/_1xwtkt_t0h1cc._.js")
+R.c("server/chunks/src_application_get-tenant-quality-overview_ts_0qq_h_57mkyzf._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/[root-of-the-server]__14qhkk4ddi2r6._.js")
+R.c("server/chunks/_next-internal_server_app_api_admin_quality_route_actions_1zfrw2bxf4uwz.js")
+R.m(121322)
+module.exports=R.m(121322).exports

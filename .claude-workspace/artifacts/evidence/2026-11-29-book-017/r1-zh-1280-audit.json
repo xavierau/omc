@@ -1,0 +1,60 @@
+{
+ "audit": {
+  "url": "http://localhost:3170/dashboard/bookings?view=table",
+  "viewport": {
+   "w": 1280,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false,
+   "consistent": true,
+   "inner": [
+    1280,
+    900
+   ]
+  },
+  "page": {
+   "scrollW": 1280,
+   "scrollH": 1822,
+   "scrollable": true,
+   "overlaysOpen": []
+  },
+  "scanned": {
+   "elements": 433,
+   "domNodes": 618,
+   "capped": false
+  },
+  "cls": 0.02363306037055122,
+  "summary": {
+   "blocking": 0,
+   "warning": 0,
+   "info": 1
+  },
+  "truncated": false,
+  "findings": [
+   {
+    "check": "layout-shift",
+    "sev": "info",
+    "el": null,
+    "detail": "cumulative layout shift 0.024 since load",
+    "sources": [
+     "div.contents.md:flex \"4 個要求待回覆 查看 今日 日曆 列表 新增訂座\" @709,32 539x42",
+     "div.p-3.border-t \"登出\" @0,1761 240x61"
+    ]
+   }
+  ]
+ },
+ "clip": {
+  "viewport": 1280,
+  "pageOverflow": 0,
+  "tableScroll": {
+   "scrollWidth": 974,
+   "clientWidth": 974
+  },
+  "elements": 88,
+  "clipped": []
+ },
+ "occlusion": {
+  "checked": 38,
+  "occluded": []
+ }
+}

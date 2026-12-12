@@ -1,0 +1,10 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/admin/tenants/[id]/campaign-pause/route.js")
+R.c("server/chunks/[root-of-the-server]__14qhkk4ddi2r6._.js")
+R.c("server/chunks/_0eg8mq-uaxmrv._.js")
+R.c("server/chunks/1e69_supabase_repositories_campaign-settings-repository_ts_1fbzc_0-26178._.js")
+R.c("server/chunks/[root-of-the-server]__1v1-l-83czzsr._.js")
+R.c("server/chunks/node_modules_1kt0z08ndv6nw._.js")
+R.c("server/chunks/_0csp9iyyd9h8-._.js")
+R.c("server/chunks/1oeh_server_app_api_admin_tenants_[id]_campaign-pause_route_actions_1cg2ue3bv0mq2.js")
+R.m(134392)
+module.exports=R.m(134392).exports

@@ -1,0 +1,3 @@
+module.exports=[194609,e=>{"use strict";var t=e.i(187357);function n(e){return"admin"===e.role}e.s(["N",0,n,"M",0,function(e){if(!n(e))throw new t.W("Forbidden",403)}])},620587,e=>{"use strict";var t=e.i(114118);e.s(["a",0,function(e,n){return(0,t.Y)().createTemplate(e,n)},"y",0,function(e,n){return(0,t.Y)().deleteTemplate(e,n)},"q",0,function(e,n,r){return(0,t.Y)().editTemplate(e,n,r)},"C",0,function(e){return(0,t.Y)().listTemplates(e)},"r",0,function(e){return(0,t.Y)().resolveWabaId(e)},"e",0,function(e,n,r){return(0,t.Y)().sendTemplate(e,n,r)}])}];
+
+//# sourceMappingURL=src_infrastructure_20f5q1fnrdtn3._.js.map

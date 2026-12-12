@@ -1,0 +1,3 @@
+{
+  "/api/integrations/eats365/transaction/void/route": "app/api/integrations/eats365/transaction/void/route.js"
+}

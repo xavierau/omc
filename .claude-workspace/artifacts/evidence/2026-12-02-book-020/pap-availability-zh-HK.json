@@ -1,0 +1,21 @@
+{
+  "dates": [
+    {
+      "date": "2026-12-24",
+      "open": true,
+      "times": [
+        "20:30"
+      ],
+      "max_party_size": 6,
+      "table_minutes": 120,
+      "note": {
+        "zh-HK": "聖誕夜只供應聖誕套餐（$888/位），兩輪入座：18:00 及 20:30。<b>請準時</b>",
+        "en": "Christmas Eve: set menu only ($888 per guest), two seatings: 18:00 and 20:30. See https://example.test/xmas"
+      }
+    }
+  ],
+  "interval_minutes": 30,
+  "table_minutes": null,
+  "max_party_size": 20,
+  "terms": null
+}

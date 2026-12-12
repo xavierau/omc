@@ -1,0 +1,3 @@
+{
+  "/api/dashboard/inbox/[conversationId]/route": "app/api/dashboard/inbox/[conversationId]/route.js"
+}
