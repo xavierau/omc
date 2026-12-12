@@ -8,7 +8,7 @@ import { baseMime, inboundMediaOf } from '../inbound-media'
 import { checkMedia, MEDIA_SIZE_CAPS, sizeBucket, sniffMediaMime } from '../media-type-policy'
 import { InboxDecryptError, InboxKeyring } from '../inbox-keyring'
 import { mediaRoutingText } from '../media-routing'
-import { fakeAac, fakeAmr, fakeHtml, fakeJpeg, fakeM4a, fakeMp3, fakeOgg, fakePng, fakeSvg, fakeWebp } from '@/test-utils/fake-media-bytes'
+import { fakeAac, fakeAmr, fakeHtml, fakeJpeg, fakeM4a, fakeMp3, fakeMp4, fakeOgg, fakePng, fakeSvg, fakeWebp } from '@/test-utils/fake-media-bytes'
 
 describe('inboundMediaOf / buildInboundContent (D2, R4)', () => {
   it('reads an image id, declared mime and caption; ignores link/url', () => {
@@ -70,6 +70,43 @@ describe('media type policy (AC-R3R5, R3)', () => {
     expect(ok('image', jpeg.subarray(0, 1000))).toEqual({ ok: false, reason: 'truncated' })
     expect(ok('image', fakePng().subarray(0, 100))).toEqual({ ok: false, reason: 'truncated' })
     expect(ok('image', Buffer.from([0xff, 0xd8]))).toEqual({ ok: false, reason: 'unknown_type' })
+  })
+
+  // INBOX-003 W1a-fix1 F7: the end-of-image marker is found by walking the segments, not in a 32-byte tail.
+  it('a JPEG with bytes after its end marker (a phone trailer, a motion clip) is accepted', () => {
+    expect(ok('image', fakeJpeg(60_000, { trailer: 40 }))).toEqual({ ok: true, mime: 'image/jpeg' })
+    expect(ok('image', fakeJpeg(200_000, { trailer: 120_000 }))).toEqual({ ok: true, mime: 'image/jpeg' })
+  })
+
+  it('a truncated JPEG is refused even when an EXIF thumbnail carries its own end marker', () => {
+    const jpeg = fakeJpeg(20_000, { thumbnail: true })
+    expect(ok('image', jpeg)).toEqual({ ok: true, mime: 'image/jpeg' })
+    expect(ok('image', jpeg.subarray(0, 10_000))).toEqual({ ok: false, reason: 'truncated' })
+  })
+
+  // F7: audio/mp4 only for audio brands; generic ISO brands only when every track is sound.
+  it.each([
+    ['M4A major', { major: 'M4A ', compatible: ['M4A ', 'mp42', 'isom'], tracks: ['soun'] }],
+    ['M4B major', { major: 'M4B ', compatible: ['M4B ', 'isom'] }],
+    ['mp42 with one sound track', { major: 'mp42', compatible: ['isom', 'mp42'], tracks: ['soun'] }],
+    ['isom with one sound track', { major: 'isom', compatible: ['isom', 'iso2', 'mp41'], tracks: ['soun'] }],
+  ])('%s → audio/mp4', (_, options) => {
+    expect(ok('audio', fakeMp4(options))).toEqual({ ok: true, mime: 'audio/mp4' })
+  })
+
+  it.each([
+    ['HEIC photo', { major: 'heic', compatible: ['mif1', 'heic'] }],
+    ['HEIF (mif1) photo', { major: 'mif1', compatible: ['mif1', 'heix'] }],
+    ['AVIF photo', { major: 'avif', compatible: ['avif', 'mif1'] }],
+    ['QuickTime movie', { major: 'qt  ', compatible: ['qt  '], tracks: ['vide', 'soun'] }],
+    ['mp42 video', { major: 'mp42', compatible: ['isom', 'mp42'], tracks: ['vide', 'soun'] }],
+    ['isom with no track info', { major: 'isom', compatible: ['isom'] }],
+    ['M4A brand with a video track', { major: 'M4A ', compatible: ['M4A '], tracks: ['vide'] }],
+    ['3GP video', { major: '3gp4', compatible: ['3gp4', 'isom'], tracks: ['vide'] }],
+  ])('%s is not audio/mp4', (_, options) => {
+    const bytes = fakeMp4(options)
+    expect(sniffMediaMime(bytes)).toBeNull()
+    expect(ok('audio', bytes)).toEqual({ ok: false, reason: 'unknown_type' })
   })
 
   it('family mismatch: audio bytes as an image, image bytes as audio, or a declared type of the other family', () => {

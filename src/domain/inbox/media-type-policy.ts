@@ -1,4 +1,6 @@
 import type { InboxMediaKind } from './inbound-media'
+import { jpegIsComplete } from './jpeg-structure'
+import { isAudioMp4 } from './mp4-brands'
 
 /**
  * INBOX-003 threat R3 / R5: which downloaded bytes the inbox may store.
@@ -6,7 +8,9 @@ import type { InboxMediaKind } from './inbound-media'
  * The type is decided from the bytes' magic number, never from the payload's
  * mime type alone: the declared type's family (image / audio) must agree with
  * the sniffed one and with the message kind. Anything else (an SVG or HTML
- * page posing as an image, a polyglot, an unknown format) is refused. Size
+ * page posing as an image, a polyglot, an unknown format) is refused; an
+ * ISO-BMFF file is audio/mp4 only by the brand and track allow-list of
+ * mp4-brands.ts (a HEIC still or a video is refused, W1a-fix1 F7). Size
  * caps (spec OQ4): images ≤ 5 MB, audio ≤ 16 MB, enforced while streaming.
  * Pure: no IO.
  */
@@ -52,7 +56,7 @@ export function sniffMediaMime(bytes: Uint8Array): AllowedMediaMime | null {
   if (ascii(bytes, 0, 'RIFF') && ascii(bytes, 8, 'WEBP')) return 'image/webp'
   if (ascii(bytes, 0, 'OggS')) return 'audio/ogg'
   if (ascii(bytes, 0, '#!AMR')) return 'audio/amr'
-  if (ascii(bytes, 4, 'ftyp')) return 'audio/mp4'
+  if (isAudioMp4(bytes)) return 'audio/mp4'
   if (ascii(bytes, 0, 'ID3')) return 'audio/mpeg'
   if (bytes.length >= 2 && isAdtsFrame(bytes[0], bytes[1])) return 'audio/aac'
   if (bytes.length >= 2 && isMp3Frame(bytes[0], bytes[1])) return 'audio/mpeg'
@@ -69,7 +73,7 @@ function tailHas(bytes: Uint8Array, marker: readonly number[], window: number): 
 
 /** Structural end checks for the image formats (an image cut short renders half or not at all). */
 function looksComplete(mime: AllowedMediaMime, bytes: Uint8Array): boolean {
-  if (mime === 'image/jpeg') return tailHas(bytes, [0xff, 0xd9], 32)
+  if (mime === 'image/jpeg') return jpegIsComplete(bytes)
   if (mime === 'image/png') return tailHas(bytes, [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82], 8)
   if (mime === 'image/webp') {
     const riffSize = (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24)) >>> 0

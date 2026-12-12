@@ -12,7 +12,46 @@ const pad = (head: number[], size: number, tail: number[] = []): Buffer => {
 
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
 
-export const fakeJpeg = (size = 2048) => pad([0xff, 0xd8, 0xff, 0xe0], size, [0xff, 0xd9])
+const be16 = (n: number) => [(n >> 8) & 0xff, n & 0xff]
+const be32 = (n: number) => [(n >>> 24) & 0xff, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff]
+const segment = (marker: number, payload: number[]) => [0xff, marker, ...be16(payload.length + 2), ...payload]
+const JFIF = segment(0xe0, [...ascii('JFIF'), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0])
+const SOS = segment(0xda, [1, 1, 0, 0, 0x3f, 0])
+/** An EXIF APP1 carrying a complete thumbnail JPEG (its own SOI ... EOI). */
+const EXIF_THUMB = segment(0xe1, [...ascii('Exif'), 0, 0, 0xff, 0xd8, ...SOS, 0x22, 0x22, 0xff, 0xd9])
+
+export interface FakeJpegOptions {
+  /** Bytes after the end-of-image marker (phones append metadata or a motion clip). */
+  trailer?: number
+  /** An EXIF thumbnail (with its own FFD9) before the main image. */
+  thumbnail?: boolean
+}
+
+/** SOI, APP0 (JFIF), optional EXIF thumbnail, SOS, entropy-coded filler, EOI, optional trailer; `size` bytes in all. */
+export function fakeJpeg(size = 2048, options: FakeJpegOptions = {}): Buffer {
+  const head = [0xff, 0xd8, ...JFIF, ...(options.thumbnail ? EXIF_THUMB : []), ...SOS]
+  const trailer = Array.from({ length: options.trailer ?? 0 }, (_, i) => (i % 2 === 0 ? 0x00 : 0x42))
+  return pad(head, size, [0xff, 0xd9, ...trailer])
+}
+
+const box = (type: string, payload: number[]) => [...be32(payload.length + 8), ...ascii(type), ...payload]
+const hdlr = (handler: string) => box('hdlr', [0, 0, 0, 0, 0, 0, 0, 0, ...ascii(handler), ...new Array(12).fill(0), 0])
+const trak = (handler: string) => box('trak', box('mdia', hdlr(handler)))
+
+export interface FakeMp4Options {
+  major: string
+  compatible?: string[]
+  /** Handler type per track ('soun' audio, 'vide' video); none → no moov box. */
+  tracks?: string[]
+}
+
+/** An ISO-BMFF file: ftyp (major + compatible brands), a moov with one trak per handler, then mdat filler. */
+export function fakeMp4(options: FakeMp4Options, size = 4096): Buffer {
+  const ftyp = box('ftyp', [...ascii(options.major), 0, 0, 0, 0, ...(options.compatible ?? []).flatMap(ascii)])
+  const moov = options.tracks ? box('moov', options.tracks.flatMap(trak)) : []
+  const head = [...ftyp, ...moov]
+  return pad([...head, ...be32(Math.max(size, head.length + 8) - head.length), ...ascii('mdat')], size)
+}
 export const fakePng = (size = 2048) =>
   pad([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], size, [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82])
 export function fakeWebp(size = 2048): Buffer {
