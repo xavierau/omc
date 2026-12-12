@@ -28,7 +28,7 @@ Pilot restaurants (`inbox_enabled_restaurants`, today OhMyClient) store inbound 
 - **UI:** `MessageBubble` (`components/dashboard/inbox/inbox-message.tsx:36`); list `PreviewLine` (`inbox-list.tsx:37`) shows `preview.text` literally. DTOs: `inbox-dto.ts:15,41`. Guard: `inboxGet` (`app/api/dashboard/inbox/inbox-http.ts:44`).
 
 ## Domain Model
-- `InboundMedia` (VO): `kind: 'image'|'audio'`, `declaredMime`, `voice: boolean`, `providerMediaId` (job data only, never persisted or logged, R8).
+- `InboundMedia` (VO): `kind: 'image'|'audio'`, `declaredMime`, `voice: boolean`, `providerMediaId` (job data; never logged, R8). Revised 2026-12-13 (W1a-fix1): while the row is `pending` it is also kept sealed with the inbox keyring (`media_ref_ciphertext`, `media_ref_key_id`) so the stale-pending sweep can rebuild a job lost in Redis; cleared on stored / failed / purge.
 - `StoredMedia` (on the inbox message): `media_kind`, `media_mime` (sniffed, allow-listed), `media_bytes`, `media_status: 'pending'|'stored'|'failed'|'purged'`, `media_key_id`. The object path is derived as `<restaurant_id>/<message_id>`, never client-supplied.
 - `MediaTypePolicy` (pure): magic-number sniff, allow-list, caps (5 MB image / 16 MB audio) (R3, R5).
 
