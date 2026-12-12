@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { INBOX_ASSIGNMENT_VIEWS, INBOX_VIEWS, type InboxView } from '@/domain/inbox/inbox-views'
 import type { InboxConversationSummaryDto, InboxPreviewDto } from '@/application/inbox/inbox-dto'
 import { displayName, formatListTime } from './inbox-format'
+import { MEDIA_COPY, mediaCaption, previewMediaKind } from './inbox-media'
 import { AssigneeChip } from './inbox-assignment'
 
 /** Open first, then the assignment views next to it (spec AC-5), then the rest of slice 1. */
@@ -38,8 +39,11 @@ function PreviewLine({ preview }: { preview: InboxPreviewDto | null }) {
   const t = useTranslations('inbox')
   if (!preview) return <span className="italic">{t('noMessages')}</span>
   const who = preview.direction === 'in' ? null : preview.automated ? t('previewAutomated') : t('previewStaff')
+  const kind = previewMediaKind(preview)
+  const caption = kind ? mediaCaption(preview.text) : null
   let body: string
-  if (preview.purged) body = t('purged')
+  if (preview.purged || preview.media?.status === 'purged') body = t('purged')
+  else if (kind) body = caption ? t('media.withCaption', { label: t(`media.${MEDIA_COPY[kind].label}`), caption }) : t(`media.${MEDIA_COPY[kind].label}`)
   else if (preview.templateName && preview.text === null) body = t('templateBadge', { name: preview.templateName })
   else body = preview.text ?? t('noText')
   return <span>{who ? `${who} ` : ''}{body}</span>

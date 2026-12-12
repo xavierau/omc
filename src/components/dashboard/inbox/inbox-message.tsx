@@ -13,6 +13,8 @@ import { cn } from '@/lib/utils'
 import type { InboxMessageDto } from '@/application/inbox/inbox-dto'
 import type { DeliveryStatus } from '@/domain/inbox/delivery-status'
 import { errorKey, formatInboxTime } from './inbox-format'
+import { mediaCaption } from './inbox-media'
+import { MessageMedia } from './inbox-media-message'
 
 export function DeliveryTicks({ status, testId }: { status: DeliveryStatus | null; testId?: string }) {
   const t = useTranslations('inbox')
@@ -28,7 +30,9 @@ export function DeliveryTicks({ status, testId }: { status: DeliveryStatus | nul
 
 function MessageText({ message }: { message: InboxMessageDto }) {
   const t = useTranslations('inbox')
-  if (message.purged) return <p className="text-sm italic text-muted-foreground" data-testid={`inbox-message-${message.id}-purged`}>{t('purged')}</p>
+  if (message.purged || message.media?.status === 'purged') return <p className="text-sm italic text-muted-foreground" data-testid={`inbox-message-${message.id}-purged`}>{t('purged')}</p>
+  // INBOX-003 W2: a photo / voice note (ruling #1: no caption = text null, no "(no text)" line).
+  if (message.media) return <MessageMedia id={message.id} media={message.media} caption={mediaCaption(message.text)} />
   if (message.text === null) return <p className="text-sm italic text-muted-foreground">{t('noText')}</p>
   return <p className="whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">{message.text}</p>
 }

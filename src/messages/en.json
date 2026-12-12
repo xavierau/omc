@@ -2673,6 +2673,22 @@
       "assignFailed": "Couldn't assign.",
       "reassignFailed": "Couldn't reassign.",
       "unassignFailed": "Couldn't unassign."
+    },
+    "media": {
+      "photo": "Photo",
+      "voice": "Voice message",
+      "withCaption": "{label}: {caption}",
+      "photoLoading": "Loading photo…",
+      "voiceLoading": "Loading voice message…",
+      "photoUnavailable": "Photo unavailable",
+      "voiceUnavailable": "Voice message unavailable",
+      "photoLoadFailed": "Photo could not be loaded",
+      "voiceCantPlay": "Can't play this voice message here",
+      "retry": "Retry",
+      "download": "Download it",
+      "openPhoto": "Open the photo full size",
+      "viewerTitle": "Photo from the diner",
+      "close": "Close"
     }
   }
 }

@@ -2673,6 +2673,22 @@
       "assignFailed": "未能指派。",
       "reassignFailed": "未能重新指派。",
       "unassignFailed": "未能取消指派。"
+    },
+    "media": {
+      "photo": "相片",
+      "voice": "語音訊息",
+      "withCaption": "{label}：{caption}",
+      "photoLoading": "載入相片中…",
+      "voiceLoading": "載入語音訊息中…",
+      "photoUnavailable": "未能取得相片",
+      "voiceUnavailable": "未能取得語音訊息",
+      "photoLoadFailed": "無法載入相片",
+      "voiceCantPlay": "此瀏覽器無法播放這則語音訊息",
+      "retry": "重試",
+      "download": "下載",
+      "openPhoto": "查看原圖",
+      "viewerTitle": "食客傳來的相片",
+      "close": "關閉"
     }
   }
 }
