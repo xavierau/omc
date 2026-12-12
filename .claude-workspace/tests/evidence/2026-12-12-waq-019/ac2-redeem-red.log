@@ -1,0 +1,5 @@
+     × WAQ-019: an unsubscribed member's coupon -> redeemed, one redemption written 488ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/application/eats365-crm/__tests__/eats365-crm.db.test.ts > R10 + R11: redeem is atomic and idempotent per (integration, request_token) > WAQ-019: an unsubscribed member's coupon -> redeemed, one redemption written
+AssertionError: expected 'not_found' to be 'redeemed' // Object.is equality
+      Tests  1 failed | 43 passed (44)

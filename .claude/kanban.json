@@ -1865,6 +1865,31 @@
       "label": "Review",
       "tasks": [
         {
+          "id": "WAQ-019",
+          "title": "Unsubscribed members keep loyalty at the POS; contact import never re-grants over a STOP",
+          "description": "Owner rule 2026-12-10 (WAQ-015): STOP opts out of marketing only. (#291) The Eats365 member lookup (findPosMember, was findActivePosMember) and eats365_redeem_coupon (migration 117) no longer require members.status='active', so an unsubscribed diner is found at the till, earns points and redeems coupons; marketing audiences (067/079/086, execute-campaign, decide-welcome) still exclude them. (#292) The contact import skips a phone whose latest marketing consent row (captured_at DESC) is opted_out: no member write, no consent row, no consent_imported event; shown as its own 'opted out' line in the preview and count in the result. Lookup = RPC marketing_opted_out_phones (117); DB guard consent_partner_guard extended to import rows (import_batch_id IS NOT NULL; the import source is free text). START/JOIN re-opt-in unaffected. Out of scope: import grade 'none' writing opted_in (owner decision on #292), web-join consent (#293).",
+          "priority": "high",
+          "labels": [
+            "whatsapp",
+            "loyalty",
+            "eats365",
+            "consent",
+            "import"
+          ],
+          "related": [
+            "github:291",
+            "github:292",
+            "kanban:WAQ-015",
+            "investigations/2026-12-12-member-lifecycle-tracking"
+          ],
+          "workspace_artifacts": [
+            "artifacts/2026-12-12-waq-019-impl",
+            "artifacts/2026-12-12-dev-waq-019-handoff",
+            "investigations/2026-12-12-member-lifecycle-tracking"
+          ],
+          "status_note": "2026-12-12: implemented on fix/waq-019-unsubscribed-pos-and-import-optout (PR into develop). Blocked on 2 owner rulings: (1) inbox staff send blocks UTILITY templates for unsubscribed members (staff-send-rules.ts consentStateFrom), not changed; (2) import guard keyed on import_batch_id because the import source is free text."
+        },
+        {
           "id": "INBOX-001",
           "title": "Restaurant WhatsApp inbox, slice 1: text + template + handover (port of ebclub EB-020)",
           "description": "Owner 2026-12-09: port ebclub's operator inbox to OMC per restaurant. Slice 1 = store every in/out message per restaurant, /dashboard/inbox list+thread, reply in 24h window, template after, retry/read/resolve, handover where the bot sends nothing in reply (only human messages), bodies encrypted + 90d purge. Staff reply only from the web inbox (no Business App echoes). Slice 2 assignment+SSE, slice 3 media.",

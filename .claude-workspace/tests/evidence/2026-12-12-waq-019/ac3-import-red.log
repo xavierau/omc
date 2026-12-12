@@ -1,0 +1,31 @@
+     × merge=false: opted out wins over already-a-member and active consent 4ms
+     × merge=true: opted out wins over already-a-member and active consent 1ms
+     × a phone only in optedOutPhones (no member, no active consent) still counts as opted out 0ms
+     × merge=false: shows the opted-out line with its count and no member/consent line for that row 4ms
+     × merge=true: shows the opted-out line with its count and no member/consent line for that row 1ms
+     × renders data-stat="opted-out" with optedOutPhones.length, separate from the rejected count 3ms
+     × WAQ-019: throws ConsentImportError(opted_out) when the opted_out guard refuses the insert 8ms
+     × WAQ-019: a consent insert refused as opted_out -> optedOut outcome, no consent_imported event 6ms
+ FAIL  src/application/__tests__/import-contacts-batch-opt-out.test.ts [ src/application/__tests__/import-contacts-batch-opt-out.test.ts ]
+Error: Cannot find package '@/infrastructure/supabase/repositories/marketing-opt-out-lookup' imported from /Users/xavierau/Code/js/whatsapp-crm--waq-019/src/application/__tests__/import-contacts-batch-opt-out.test.ts
+ FAIL  src/application/__tests__/preview-contacts-batch-lookups.test.ts [ src/application/__tests__/preview-contacts-batch-lookups.test.ts ]
+Error: Cannot find package '@/infrastructure/supabase/repositories/marketing-opt-out-lookup' imported from /Users/xavierau/Code/js/whatsapp-crm--waq-019/src/application/__tests__/preview-contacts-batch-lookups.test.ts
+ FAIL  src/infrastructure/supabase/repositories/__tests__/marketing-opt-out-lookup.test.ts [ src/infrastructure/supabase/repositories/__tests__/marketing-opt-out-lookup.test.ts ]
+Error: Cannot find module '/src/infrastructure/supabase/repositories/marketing-opt-out-lookup' imported from /Users/xavierau/Code/js/whatsapp-crm--waq-019/src/infrastructure/supabase/repositories/__tests__/marketing-opt-out-lookup.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/application/__tests__/import-contacts-batch-row.test.ts > importOneContactRow > WAQ-019: a consent insert refused as opted_out -> optedOut outcome, no consent_imported event
+AssertionError: expected { ok: false, reject: { …(3) } } to deeply equal { ok: false, optedOut: true, …(1) }
+ FAIL  src/infrastructure/supabase/repositories/__tests__/consent-record-repository.test.ts > insertConsentRecord > WAQ-019: throws ConsentImportError(opted_out) when the opted_out guard refuses the insert
+AssertionError: expected Error: insertConsentRecord: consent_opted… to match object { name: 'ConsentImportError', …(1) }
+ FAIL  src/components/dashboard/import-wizard/__tests__/preview-warning-helpers.test.ts > buildPreviewWarnings — opted out (WAQ-019) > merge=false: opted out wins over already-a-member and active consent
+ FAIL  src/components/dashboard/import-wizard/__tests__/preview-warning-helpers.test.ts > buildPreviewWarnings — opted out (WAQ-019) > merge=true: opted out wins over already-a-member and active consent
+AssertionError: expected undefined to be 1 // Object.is equality
+ FAIL  src/components/dashboard/import-wizard/__tests__/preview-warning-helpers.test.ts > buildPreviewWarnings — opted out (WAQ-019) > a phone only in optedOutPhones (no member, no active consent) still counts as opted out
+AssertionError: expected undefined to be 1 // Object.is equality
+ FAIL  src/components/dashboard/import-wizard/__tests__/preview-warnings.test.tsx > PreviewWarnings — opted out (WAQ-019) > merge=false: shows the opted-out line with its count and no member/consent line for that row
+ FAIL  src/components/dashboard/import-wizard/__tests__/preview-warnings.test.tsx > PreviewWarnings — opted out (WAQ-019) > merge=true: shows the opted-out line with its count and no member/consent line for that row
+AssertionError: expected undefined to be defined
+ FAIL  src/components/dashboard/import-wizard/__tests__/step-confirm.test.tsx > StepConfirm — opted-out count (WAQ-019) > renders data-stat="opted-out" with optedOutPhones.length, separate from the rejected count
+AssertionError: expected undefined to be defined
+ Test Files  8 failed (8)
+      Tests  8 failed | 66 passed (74)

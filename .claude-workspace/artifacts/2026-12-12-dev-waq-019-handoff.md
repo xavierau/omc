@@ -1,0 +1,41 @@
+---
+id: artifacts/2026-12-12-dev-waq-019-handoff
+type: handoff
+contract: handoff-file-v1
+author: dev
+created: 2026-12-12
+status: active
+item: WAQ-019
+state: blocked
+brief: inline (WAQ-019 brief-v1, 2026-12-12)
+base: d3cad276
+head: 1bcea1fa
+branch: fix/waq-019-unsubscribed-pos-and-import-optout
+pushed: true
+stage: poc
+suite_changed: true
+gate: {result: pass, at: 2026-12-12T08:50Z}
+next: {owner: main, action: "owner rulings on the two blockers; review PR (migration 117 vs 105, trigger early return, import fail-closed order); release with migration 117"}
+blockers:
+  - "escalate_if (status gate ambiguous): staff inbox template send (inbox-staff-repository.ts:131 → staff-send-rules.ts:68 consentStateFrom) refuses EVERY template, UTILITY included, for an unsubscribed member or any category's latest opted_out row. Loyalty/service or marketing? Not changed."
+  - "escalate_if (fixed item looks wrong): 'block the import source value(s)': the import source is free text from the wizard, so no fixed value exists. Implemented as import_batch_id IS NOT NULL (only the import sets it; START/JOIN leave it NULL). Confirm."
+refs: [artifacts/2026-12-12-waq-019-impl, tests/evidence/2026-12-12-waq-019, investigations/2026-12-12-member-lifecycle-tracking, kanban:WAQ-019, github:291, github:292]
+---
+ac:
+  AC-1: {result: pass, evidence: "ac1-eats-red.log → ac1-eats-green.log (87 passed); ac1-marketing.log + ac1-marketing-db.log (unsubscribed still excluded)"}
+  AC-2: {result: pass, evidence: "ac2.sql + ac2-transcript.log on slot DB 001..116 + 117, rolled back: redeem redeemed, import insert raises consent_opted_out_absorbing, START insert ok"}
+  AC-3: {result: pass, evidence: "ac3-import-red.log → ac3-import-green.log (94 passed); ac3-db-red.log → ac3-db-green.log (73 passed)"}
+  AC-4: {result: pass, evidence: "01..08 in tests/evidence/2026-12-12-waq-019: zh 1440/390 + en 1440 preview with the opted-out line and count, commit result bucket, DB unchanged for the STOP member, repeat import writes nothing"}
+  AC-5: {result: pass, evidence: "ac5-vitest-tail.log 875 files / 10654 tests passed (no flaky webhook failures); tsc exit 0 after the fixture fix (ac5-tsc.log, ac5-fixture-rerun.log); lint.log exit 0"}
+  AC-6: {result: pass, evidence: "impl § Status gate sweep; debugging_journals/2026-12-12-unsubscribed-pos-and-import-optout.md; kanban WAQ-019"}
+  AC-7: {result: see final handoff block, evidence: "push + PR + CI are recorded in the dev's final handoff block"}
+decisions:
+  - "guard key import_batch_id IS NOT NULL instead of a source string [escalated: blocker 2]"
+  - "opted-out phones resolved by a STABLE service_role RPC returning TEXT[] (no row cap, no URL overflow) [decide_yourself: query shape]"
+  - "commit fails closed on a lookup error; preview degrades to no line [decide_yourself]"
+  - "F7 DB test (unsubscribed → not_found) replaced by unsubscribed → redeemed [fixed: loyalty for unsubscribed]"
+  - "zero-write QA test allows one read-only RPC by name, pinned STABLE by a contract test [decide_yourself]"
+failed: []
+invariants:
+  - "marketing audiences (067/079/086, execute-campaign, decide-welcome) still exclude members.status = 'unsubscribed'"
+  - "START/JOIN consent inserts carry import_batch_id NULL and are never blocked by consent_partner_guard"

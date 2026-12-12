@@ -1,0 +1,5 @@
+ ✓ src/application/__tests__/decide-welcome.test.ts > decideWelcome (INT-001 WI-3, D3-D5/T-H8) > member unsubscribed -> skipped_opted_out, without needing template resolution 3ms
+ ✓ src/application/__tests__/execute-campaign.test.ts > executeCampaign > filters out unsubscribed members 5ms
+ ✓ src/application/__tests__/process-welcome-send-job.test.ts > processWelcomeSendJob (INT-001 WI-4) > zero coupon rows for every skipped_* outcome > skipped_opted_out (member unsubscribed since create) -> no mint, no send, no create-job write 4ms
+ Test Files  3 passed (3)
+      Tests  3 passed | 91 skipped (94)
