@@ -1,0 +1,58 @@
+INBOX-003 W2 browser walk 2026-12-12T15:47:37.233Z locale en; app http://localhost:3180 (local stack slot 18); Chrome system
+
+== AC-RUN reach the media conversation from the sidebar
+PASS [AC-1] a new photo arrives (webhook) while the staff member is in the app
+PASS [AC-11] its media job is held at the fake Kapso → pending
+PASS [AC-RUN] sidebar "Inbox" → the inbox list with the media conversation
+
+== AC-3 list previews
+PASS [AC-3] photo without caption reads "Photo"  (Photo)
+PASS [AC-3] voice note reads "Voice message"  (Voice message)
+PASS [AC-3] photo with caption reads "Photo: 好味"  (Photo: 好味)
+PASS [AC-3] long accented caption follows the label  (Photo: María-José Fernández-de-la-Cruz Ñúñez-Øster)
+PASS [AC-3] 1440px: the long caption row truncates with an ellipsis, no page overflow  ({"docW":1440,"vw":1440,"rowRight":616,"truncated":true,"overflow":"ellipsis"})
+PASS [AC-3] 390px: the long caption row truncates with an ellipsis, no page overflow  ({"docW":390,"vw":390,"rowRight":358,"truncated":true,"overflow":"ellipsis"})
+
+== AC-1 / AC-11 open the thread: pending, failed, purged, load error
+PASS [AC-11] pending: the skeleton box + loading label
+PASS [AC-11] failed photo: "Photo unavailable", no Retry
+PASS [AC-11] failed voice note: "Voice message unavailable", no Retry
+PASS [AC-11] purged photo: "Message removed after 90 days"
+PASS [AC-11] forced 500 on a stored photo: "Photo could not be loaded" + Retry
+PASS [AC-LAYOUT] all 23 stored thumbnails loaded
+PASS [AC-LAYOUT] no layout shift: every photo bubble keeps its size from skeleton to loaded image  (23 measured loading→loaded, 0 changed size, sizes 240x192)
+PASS [AC-1] thumbnails are real decoded images  (naturalWidth 1280)
+
+== AC-11 Retry with the route restored
+PASS [AC-11] Retry re-requests the route (?r=1) and shows the image
+
+== AC-1 caption + full-size viewer
+PASS [AC-1] stored photo shows the thumbnail with the caption under it
+PASS [AC-1] click → inbox-media-viewer with the full-size image  (naturalWidth 1600)
+PASS [AC-1] focus is trapped in the viewer (4 Tabs stay inside)
+PASS [AC-1] Esc closes; focus returns to the thumbnail
+PASS [AC-1] click outside closes; focus returns to the thumbnail
+PASS [AC-1] browser Back closes; same URL, no reload, focus returns to the thumbnail
+PASS [AC-1] opening it twice in a row works; history is back where it started
+PASS [AC-LAYOUT] 390px: the open viewer fits the viewport  ({"l":15.6015625,"r":374.3984375,"t":287.453125,"vw":390,"docW":390})
+
+== AC-2 voice notes in Chromium
+PASS [AC-2] Ogg/Opus voice note: inbox-media-audio player with a duration that plays  ({"duration":3.6,"played":true,"t":1.137607,"controls":true,"error":null})
+PASS [AC-2] MP4/AAC audio file: inbox-media-audio player with a duration that plays  ({"duration":3.597007,"played":true,"t":1.137944,"controls":true,"error":null})
+
+== AC-1 the held photo is released → it appears without a reload
+PASS [AC-1] a newly stored photo appears via the existing live update/poll, no reload  (3135 ms after release, live=live)
+
+== AC-LAYOUT thread with 20 thumbnails at 1440 / 390
+PASS [AC-LAYOUT] 1440px thread: 0 blocking in the layout audit, no horizontal page overflow  (blocking 0, warnings 5, cls 0.005321609224965706, docW 1440)
+PASS [AC-LAYOUT] 390px thread: 0 blocking in the layout audit, no horizontal page overflow  (blocking 0, warnings 4, cls 0.005321609224965706, docW 390)
+PASS [AC-LAYOUT] 1440px open viewer: 0 blocking in the layout audit  (blocking 0, warnings 5)
+PASS [AC-LAYOUT] 390px open viewer: 0 blocking in the layout audit  (blocking 0, warnings 4)
+
+== AC-R2 network: media only through the route
+PASS [AC-R2] every media request goes to /api/dashboard/inbox/media/<id> (28 requests)
+PASS [AC-R2] no storage/v1/object, no Kapso host, no Supabase host for media
+PASS [AC-R2] 200 media responses carry Cache-Control private, no-store + nosniff (27)  ({"cc":"private, no-store","nosniff":"nosniff","ct":"image/jpeg"})
+PASS [AC-R2] logged-out context: 401 and no image renders  (401 {"error":"unauthorized"}; naturalWidth 0)
+
+ALL PASS: 37 pass, 0 fail (phase browser, en)

@@ -1,0 +1,9 @@
+INBOX-003 W2 WebKit pass 2026-12-12T15:47:16.761Z (Playwright WebKit, headless, macOS; NOT a real iPhone)
+logged in
+Ogg/Opus: checking
+PASS [AC-2] WebKit Ogg/Opus: result recorded (plays, or falls back)  ({"outcome":"plays","duration":null,"played":true,"t":0.8680124580006259})
+MP4/AAC: checking
+PASS [AC-2] WebKit MP4/AAC: "can't play" text + download link to the route  ({"outcome":"fallback","text":"Can't play this voice message here\nDownload it","href":"/api/dashboard/inbox/media/9eb6d90e-58a1-4aa3-adbd-a0a0d18d206c?download=1"})
+webkit result: {"Ogg/Opus":{"outcome":"plays","duration":null,"played":true,"t":0.8680124580006259},"MP4/AAC":{"outcome":"fallback","text":"Can't play this voice message here\nDownload it","href":"/api/dashboard/inbox/media/9eb6d90e-58a1-4aa3-adbd-a0a0d18d206c?download=1"}}
+
+ALL PASS: 2 pass, 0 fail (phase webkit)

@@ -1,0 +1,200 @@
+{
+  "audits": [
+    {
+      "name": "list",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 2
+      },
+      "cls": 0.00530516975308642,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900"
+      ]
+    },
+    {
+      "name": "list",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 3
+      },
+      "cls": 0.00530516975308642,
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "name": "thread-pending",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 2
+      },
+      "cls": 0.00530516975308642,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6159px / center 3116px / bottom 72px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-load-error",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 132px / center 2732px / bottom 5597px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 236px / center 2716px / bottom 5669px) div.grid.gap-4 \"進行中 我的 未指派 待員工處理 回覆時限已過 發送失敗 已解決 María-J\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-caption",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4705px / center 1768px / bottom 1170px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4809px / center 1784px / bottom 1242px) div.grid.gap-4 \"進行中 我的 未指派 待員工處理 回覆時限已過 發送失敗 已解決 María-J\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "viewer",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4705px / center 1768px / bottom 1170px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4809px / center 1784px / bottom 1242px) div.grid.gap-4 \"進行中 我的 未指派 待員工處理 回覆時限已過 發送失敗 已解決 María-J\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "viewer",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 3
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 163x66",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @76,647 256x26"
+      ]
+    },
+    {
+      "name": "thread-audio",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4951px / center 2014px / bottom 924px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 5055px / center 2030px / bottom 996px) div.grid.gap-4 \"進行中 我的 未指派 待員工處理 回覆時限已過 發送失敗 已解決 María-J\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-thumbnails",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 2090px / center 847px / bottom 3785px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 2194px / center 831px / bottom 3857px) div.grid.gap-4 \"進行中 我的 未指派 待員工處理 回覆時限已過 發送失敗 已解決 María-J\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "thread-thumbnails",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 3
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 163x66",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @76,647 256x26"
+      ]
+    },
+    {
+      "name": "viewer-audit",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4683px / center 1746px / bottom 1192px) div.flex.min-h-screen \"OhMyClient WhatsApp 智能客戶管理 W2 茶餐廳 INBOX-\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4787px / center 1762px / bottom 1264px) div.grid.gap-4 \"進行中 我的 未指派 待員工處理 回覆時限已過 發送失敗 已解決 María-J\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @652,655 256x26"
+      ]
+    },
+    {
+      "name": "viewer-audit",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 3,
+        "info": 3
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 163x66",
+        "text-truncated: ellipsis truncation, 22px hidden (has title/aria-label); full text: \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"你好，我是餐廳的同事，請問有甚麼可以幫你？\" @76,647 256x26"
+      ]
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "mediaRequests": 29
+}

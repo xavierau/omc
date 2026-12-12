@@ -1,0 +1,210 @@
+{
+  "audits": [
+    {
+      "name": "list",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 1,
+        "info": 2
+      },
+      "cls": 0.00530516975308642,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 32px / center 20px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900"
+      ]
+    },
+    {
+      "name": "list",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 0,
+        "info": 3
+      },
+      "cls": 0.00530516975308642,
+      "blocking": [],
+      "warnings": []
+    },
+    {
+      "name": "thread-pending",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 2
+      },
+      "cls": 0.00530516975308642,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 5924px / center 2998px / bottom 72px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "thread-load-error",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 132px / center 2614px / bottom 5361px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 236px / center 2598px / bottom 5433px) div.grid.gap-4 \"Open Mine Unassigned Awaiting staff Wind\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "thread-caption",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4705px / center 1886px / bottom 934px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4809px / center 1902px / bottom 1006px) div.grid.gap-4 \"Open Mine Unassigned Awaiting staff Wind\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "viewer",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4705px / center 1886px / bottom 934px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4809px / center 1902px / bottom 1006px) div.grid.gap-4 \"Open Mine Unassigned Awaiting staff Wind\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "viewer",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 3
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 192x66",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "thread-audio",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4951px / center 2132px / bottom 688px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 5055px / center 2148px / bottom 760px) div.grid.gap-4 \"Open Mine Unassigned Awaiting staff Wind\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "thread-thumbnails",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 2090px / center 729px / bottom 3549px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 2194px / center 713px / bottom 3621px) div.grid.gap-4 \"Open Mine Unassigned Awaiting staff Wind\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "thread-thumbnails",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 3
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 192x66",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "viewer-audit",
+      "width": 1440,
+      "summary": {
+        "blocking": 0,
+        "warning": 5,
+        "info": 2
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4683px / center 1864px / bottom 956px) div.flex.min-h-screen \"OhMyClient Powered by WhatsApp W2 茶餐廳 IN\" @0,0 1440x900",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 4787px / center 1880px / bottom 1028px) div.grid.gap-4 \"Open Mine Unassigned Awaiting staff Wind\" @272,104 1136x724",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 9px / bottom 23px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @656,116 736x44",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    },
+    {
+      "name": "viewer-audit",
+      "width": 390,
+      "summary": {
+        "blocking": 0,
+        "warning": 4,
+        "info": 3
+      },
+      "cls": 0.005321609224965706,
+      "blocking": [],
+      "warnings": [
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 6px / center 20px / bottom 45px) div.flex.items-start \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 270x66",
+        "row-misaligned: children in one row are neither top-, bottom- nor center-aligned (spread top 8px / center 17px / bottom 42px) div.flex.min-w-0 \"María-José Fernández-de-la-Cruz Ñúñez-Øs\" @80,36 192x66",
+        "text-truncated: ellipsis truncation, 46px hidden (has title/aria-label); full text: \"Hi, this is the restaurant team. How can we help?\" button[data-testid=\"inbox-quick-reply-0\"].max-w-[16rem].shrink-0 \"Hi, this is the restaurant team. How c",
+        "text-truncated: ellipsis truncation, 42px hidden (has title/aria-label); full text: \"Thanks, we're looking into it and will reply soon.\" button[data-testid=\"inbox-quick-reply-1\"].max-w-[16rem].shrink-0 \"Thanks, we're looking into it and wil"
+      ]
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "mediaRequests": 28
+}

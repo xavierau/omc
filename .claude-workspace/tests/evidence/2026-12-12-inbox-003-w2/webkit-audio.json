@@ -1,0 +1,13 @@
+{
+  "Ogg/Opus": {
+    "outcome": "plays",
+    "duration": null,
+    "played": true,
+    "t": 0.8680124580006259
+  },
+  "MP4/AAC": {
+    "outcome": "fallback",
+    "text": "Can't play this voice message here\nDownload it",
+    "href": "/api/dashboard/inbox/media/9eb6d90e-58a1-4aa3-adbd-a0a0d18d206c?download=1"
+  }
+}

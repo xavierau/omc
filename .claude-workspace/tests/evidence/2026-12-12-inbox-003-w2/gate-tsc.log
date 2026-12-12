@@ -1,0 +1,2 @@
+resource-lock: waiting for 'heavy' (held by PID 28358 CWD /Users/xavierau/Code/js/payment_management-ck-gates-follow-module CMD pnpm gate)
+tsc exit 0

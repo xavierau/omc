@@ -1,0 +1,13 @@
+
+== setup: open 5 conversations, then hand them to staff (run 87c882)
+
+== setup: 30 signed media webhook POSTs
+PASS [AC-RUN] 30 webhook POSTs → 200
+PASS [AC-RUN] every media job settled through W1a's real job path (stored or failed)
+PASS [AC-RUN] awaiting staff: the media job routed each photo/voice note and the bot stayed silent  (0 bot replies after the handover)
+PASS [AC-RUN] 28 stored, 2 failed (Kapso 500 → failed after retries)  (stored 28)
+PASS [AC-RUN] stored objects are in Storage (inbox-media bucket)
+PASS [AC-11] the 91-day photo is purged by the real prune  ({"bodiesPurged":1,"conversationsDeleted":0,"waMessagesPurged":0,"mediaPurged":1,"mediaObjectsDeleted":1,"orphansDeleted")
+state: 30 messages, 5 conversations
+
+ALL PASS: 6 pass, 0 fail (phase setup)
